@@ -13,15 +13,20 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "leanSPHINCS 144-bit WOTS+C leaf frontier of pq-ratchets PR 183 (2,024 B) in EthLib runFrame: exact input guard, and every accepted input costs exactly 5,716 gas",
-      "status": "provisional",
-      "points": "0",
+      "status": "credited",
+      "points": "120",
+      "awardBudget": "150",
+      "initialPaid": "120",
+      "impactReserve": "30",
+      "reserveReturned": "0",
+      "reserveSettled": false,
       "impact": null,
       "dependencies": [
         "pr-214-20e57052bed2-8cef7b3043cb"
       ],
       "report": "reports/pr-821-1f8f3fcbe0d8-4ac0cb71a720.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49007830738",
-      "updatedAt": "2026-12-12T20:32:40.333Z",
+      "updatedAt": "2026-12-12T20:32:45.901Z",
       "commentId": 7658707913,
       "needsResume": true
     },
