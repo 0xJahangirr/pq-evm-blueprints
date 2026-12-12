@@ -20,13 +20,30 @@
       "impactReserve": "95",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-1013-d4e3f039aff8-5c110138a417",
+        "status": "provisional",
+        "budget": 95,
+        "band_points": 31,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 1,
+            "id": "pr-214-20e57052bed2-8cef7b3043cb",
+            "points": "31",
+            "reason_excerpt": "Substantive infrastructure reuse is demonstrated: runE_frame converts the downstream abstract execution into an EthLib runFrame result, while adv_of and the dec1/decP/decD/decS machinery support opcode-step soundness. The bounded dependency excerpt describes the corresponding bridge from related symbolic states and finite execution to runFrame and gas accounting. This is useful, replaceable execution infrastructure, not merely a citation or the deliberately retained leadFrame reference. The downstream nonzero abstraction, tracked-memory case split and loop induction do not establish discovery ",
+            "reason_hash": "13a0f749cb50bcaad936d65660ea44adcdb0158f20e23d0d825f24462e0ae72c"
+          }
+        ],
+        "reason": "Award one band, paying 31 points from the existing 95-point reserve; return the remaining 64 points to the downstream contributor. The 380-point upfront payout remains unchanged. The evidence supports meaningful executor reuse, but not impact beyond infrastructure warranting a higher band. No separate award is made for underlying step lemmas or unlisted interpreter sources, avoiding duplicated or recursive attribution. No artificial splitting or circular attribution is demonstrated for the awarded reuse."
+      },
       "dependencies": [
         "pr-214-20e57052bed2-8cef7b3043cb"
       ],
       "report": "reports/pr-1013-d4e3f039aff8-5c110138a417.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49040170433",
-      "updatedAt": "2026-12-12T23:56:48.139Z",
+      "updatedAt": "2026-12-12T23:56:52.136Z",
       "commentId": 7653570501,
       "needsResume": true
     },
