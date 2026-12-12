@@ -15,6 +15,23 @@
       "title": "EthLib PQ consensus: exact availability reads after any successful parent payload step",
       "status": "credited",
       "points": "225",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "1125",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1125",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "225",
+        "total_award_budgets": "185575",
+        "total_awarded": "185185",
+        "total_impact_points": "6539",
+        "total_initial_points": "178646",
+        "total_note_points": "12000",
+        "total_reserved_points": "390",
+        "total_returned_points": "33961",
+        "transferable": false
+      },
       "awardBudget": "225",
       "initialPaid": "180",
       "impactReserve": "45",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-921-bf7a96ac9d7e-9c456576c9fd.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/48987016919",
-      "updatedAt": "2026-12-12T17:41:52.641Z",
+      "updatedAt": "2026-12-12T17:41:58.988Z",
       "commentId": 7654460892,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-944-6b3a6cd13fd5-0c8432707401",
