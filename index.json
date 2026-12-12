@@ -15,6 +15,23 @@
       "title": "A replayed voluntary exit fails exactly with exitAlreadyInitiated: EthLib processVoluntaryExit on its own result, at every fork including PQ (EthLib@7e6e4b91)",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "31",
+        "initial_points": "7805",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "7836",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "1425",
+        "total_award_budgets": "197025",
+        "total_awarded": "196605",
+        "total_impact_points": "6685",
+        "total_initial_points": "189920",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "36075",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-640-07c2fc4b7b4e-0c37d44c82f0.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
-      "updatedAt": "2026-12-12T22:58:58.707Z",
+      "updatedAt": "2026-12-12T22:59:03.102Z",
       "commentId": 7661250539,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-997-f8681db53dce-e56f936b292d",
