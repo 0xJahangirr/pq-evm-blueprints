@@ -1,6 +1,70 @@
 {
   "entries": [
     {
+      "id": "pr-976-a408fc45ecc6-597251ac8c6b",
+      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+      "chainId": 61999,
+      "repository": "MuncleUscles/pq-evm-blueprints",
+      "pr": 976,
+      "head": "a408fc45ecc6c80e44dc377018602cd054961347",
+      "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+      "policy": "77580ddfcdad10983a0187bbc05913dd7728cb05bf148fc46fa6c280e8c1b08b",
+      "protocolCommit": "2721681181c33ead8a4f251b5c167d7055a16a0c",
+      "evidenceKind": "formal",
+      "verification": "verified",
+      "title": "EthLib#2060: the effective-balance fall bound effectiveFall_le at every fork, PQ included, without its hypothesis P.fork < .pq",
+      "status": "credited",
+      "points": "380",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "380",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "380",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "193700",
+        "total_awarded": "193185",
+        "total_impact_points": "6623",
+        "total_initial_points": "186562",
+        "total_note_points": "12000",
+        "total_reserved_points": "515",
+        "total_returned_points": "35377",
+        "transferable": false
+      },
+      "awardBudget": "475",
+      "initialPaid": "380",
+      "impactReserve": "95",
+      "reserveReturned": "0",
+      "reserveSettled": false,
+      "impact": {
+        "downstream": "pr-976-a408fc45ecc6-597251ac8c6b",
+        "status": "provisional",
+        "budget": 95,
+        "band_points": 31,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 2,
+            "id": "pr-369-4a819e171d40-44d5cd1ab033",
+            "points": "62",
+            "reason_excerpt": "Substantive reuse beyond routine infrastructure: the earlier invariant supplies the disjunction that a pending-consolidation source satisfies the withdrawal-delay bound or has already exited. For the active validator being bounded, the downstream proof excludes the exited case, obtaining the precise delay fact needed to prevent a consolidation debit. This replaces the upstream invariant responsible for the pre-PQ restriction and enables the fall bound at PQ without adding the missing delay-ordering assumption. The exact artifact's proof-body use is independently verified. This is a distinct su",
+            "reason_hash": "ce37351d3767bc8463d2cfe3d3ed18456b265a4578ca7a740b918a5a154bb08d"
+          }
+        ],
+        "reason": "Award two bands, totaling 62 points from the existing 95-point reserve. The demonstrated reuse removes a specific mathematical obstruction and is not readily replaceable by the upstream invariant under the downstream hypotheses. Band3 is not justified: the downstream contribution still supplies the active-validator specialization, transport through epoch stages, and adapted fall-bound proof; the evidence does not establish unusually strong impact beyond this concrete extension. No circular attribution or duplicative award is evidenced. The remaining 33 points return to the downstream contribut"
+      },
+      "dependencies": [
+        "pr-369-4a819e171d40-44d5cd1ab033"
+      ],
+      "report": "reports/pr-976-a408fc45ecc6-597251ac8c6b.json",
+      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
+      "updatedAt": "2026-12-12T21:32:05.902Z",
+      "commentId": 7650723772,
+      "needsResume": true
+    },
+    {
       "id": "pr-893-61c3ad5b90a7-78599ee538eb",
       "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
       "chainId": 61999,
@@ -62,70 +126,6 @@
       "updatedAt": "2026-12-12T21:29:16.788Z",
       "commentId": 7650649726,
       "needsResume": false
-    },
-    {
-      "id": "pr-976-a408fc45ecc6-597251ac8c6b",
-      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
-      "chainId": 61999,
-      "repository": "MuncleUscles/pq-evm-blueprints",
-      "pr": 976,
-      "head": "a408fc45ecc6c80e44dc377018602cd054961347",
-      "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
-      "policy": "77580ddfcdad10983a0187bbc05913dd7728cb05bf148fc46fa6c280e8c1b08b",
-      "protocolCommit": "2721681181c33ead8a4f251b5c167d7055a16a0c",
-      "evidenceKind": "formal",
-      "verification": "verified",
-      "title": "EthLib#2060: the effective-balance fall bound effectiveFall_le at every fork, PQ included, without its hypothesis P.fork < .pq",
-      "status": "credited",
-      "points": "380",
-      "walletTotalPoints": {
-        "impact_points": "0",
-        "initial_points": "380",
-        "mode": "contribution points on this Intelligent Contract",
-        "note_points": "0",
-        "points": "380",
-        "problem": "pq-evm-blueprints",
-        "returned_points": "0",
-        "total_award_budgets": "193700",
-        "total_awarded": "193185",
-        "total_impact_points": "6623",
-        "total_initial_points": "186562",
-        "total_note_points": "12000",
-        "total_reserved_points": "515",
-        "total_returned_points": "35377",
-        "transferable": false
-      },
-      "awardBudget": "475",
-      "initialPaid": "380",
-      "impactReserve": "95",
-      "reserveReturned": "0",
-      "reserveSettled": false,
-      "impact": {
-        "downstream": "pr-976-a408fc45ecc6-597251ac8c6b",
-        "status": "provisional",
-        "budget": 95,
-        "band_points": 31,
-        "paid_points": "0",
-        "returned_points": "0",
-        "allocations": [
-          {
-            "band": 2,
-            "id": "pr-369-4a819e171d40-44d5cd1ab033",
-            "points": "62",
-            "reason_excerpt": "Substantive reuse beyond routine infrastructure: the earlier invariant supplies the disjunction that a pending-consolidation source satisfies the withdrawal-delay bound or has already exited. For the active validator being bounded, the downstream proof excludes the exited case, obtaining the precise delay fact needed to prevent a consolidation debit. This replaces the upstream invariant responsible for the pre-PQ restriction and enables the fall bound at PQ without adding the missing delay-ordering assumption. The exact artifact's proof-body use is independently verified. This is a distinct su",
-            "reason_hash": "ce37351d3767bc8463d2cfe3d3ed18456b265a4578ca7a740b918a5a154bb08d"
-          }
-        ],
-        "reason": "Award two bands, totaling 62 points from the existing 95-point reserve. The demonstrated reuse removes a specific mathematical obstruction and is not readily replaceable by the upstream invariant under the downstream hypotheses. Band3 is not justified: the downstream contribution still supplies the active-validator specialization, transport through epoch stages, and adapted fall-bound proof; the evidence does not establish unusually strong impact beyond this concrete extension. No circular attribution or duplicative award is evidenced. The remaining 33 points return to the downstream contribut"
-      },
-      "dependencies": [
-        "pr-369-4a819e171d40-44d5cd1ab033"
-      ],
-      "report": "reports/pr-976-a408fc45ecc6-597251ac8c6b.json",
-      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
-      "updatedAt": "2026-12-12T21:27:32.125Z",
-      "commentId": 7650723772,
-      "needsResume": true
     },
     {
       "id": "pr-975-29058800208e-ee389ffcc81e",
