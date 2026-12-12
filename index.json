@@ -15,6 +15,23 @@
       "title": "EthLib SSTORE net gas metering is path independent: k+1 warm writes to a slot cost k reads plus the direct write, Istanbul to Glamsterdam",
       "status": "credited",
       "points": "325",
+      "walletTotalPoints": {
+        "impact_points": "31",
+        "initial_points": "5276",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "5307",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "976",
+        "total_award_budgets": "185025",
+        "total_awarded": "184635",
+        "total_impact_points": "6539",
+        "total_initial_points": "178096",
+        "total_note_points": "12000",
+        "total_reserved_points": "390",
+        "total_returned_points": "33851",
+        "transferable": false
+      },
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-798-960ae67a0448-c5016cfe9c52.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/48987016919",
-      "updatedAt": "2026-12-12T17:27:43.340Z",
+      "updatedAt": "2026-12-12T17:27:50.556Z",
       "commentId": 7656095240,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-910-240d0677bd88-8d89143c01c9",
