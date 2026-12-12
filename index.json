@@ -15,6 +15,23 @@
       "title": "From PQ a legacy builder deposit registers an exiting builder that cannot bid, and the builders sweep refunds what the payload withdrawals leave of it (formal)",
       "status": "credited",
       "points": "225",
+      "walletTotalPoints": {
+        "impact_points": "470",
+        "initial_points": "10900",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "11370",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "2460",
+        "total_award_budgets": "190925",
+        "total_awarded": "190535",
+        "total_impact_points": "6623",
+        "total_initial_points": "183912",
+        "total_note_points": "12000",
+        "total_reserved_points": "390",
+        "total_returned_points": "34947",
+        "transferable": false
+      },
       "awardBudget": "225",
       "initialPaid": "180",
       "impactReserve": "45",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-947-eaf815cf489d-e218b24fb87b.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49007830738",
-      "updatedAt": "2026-12-12T20:16:04.731Z",
+      "updatedAt": "2026-12-12T20:16:10.779Z",
       "commentId": 7657407172,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-896-cef5ff432684-f97088849150",
