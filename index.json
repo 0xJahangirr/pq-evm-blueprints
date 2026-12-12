@@ -20,13 +20,30 @@
       "impactReserve": "95",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-976-a408fc45ecc6-597251ac8c6b",
+        "status": "provisional",
+        "budget": 95,
+        "band_points": 31,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 2,
+            "id": "pr-369-4a819e171d40-44d5cd1ab033",
+            "points": "62",
+            "reason_excerpt": "Substantive reuse beyond routine infrastructure: the earlier invariant supplies the disjunction that a pending-consolidation source satisfies the withdrawal-delay bound or has already exited. For the active validator being bounded, the downstream proof excludes the exited case, obtaining the precise delay fact needed to prevent a consolidation debit. This replaces the upstream invariant responsible for the pre-PQ restriction and enables the fall bound at PQ without adding the missing delay-ordering assumption. The exact artifact's proof-body use is independently verified. This is a distinct su",
+            "reason_hash": "ce37351d3767bc8463d2cfe3d3ed18456b265a4578ca7a740b918a5a154bb08d"
+          }
+        ],
+        "reason": "Award two bands, totaling 62 points from the existing 95-point reserve. The demonstrated reuse removes a specific mathematical obstruction and is not readily replaceable by the upstream invariant under the downstream hypotheses. Band3 is not justified: the downstream contribution still supplies the active-validator specialization, transport through epoch stages, and adapted fall-bound proof; the evidence does not establish unusually strong impact beyond this concrete extension. No circular attribution or duplicative award is evidenced. The remaining 33 points return to the downstream contribut"
+      },
       "dependencies": [
         "pr-369-4a819e171d40-44d5cd1ab033"
       ],
       "report": "reports/pr-976-a408fc45ecc6-597251ac8c6b.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
-      "updatedAt": "2026-12-12T21:27:19.737Z",
+      "updatedAt": "2026-12-12T21:27:24.944Z",
       "commentId": 7650723772,
       "needsResume": true
     },
