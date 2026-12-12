@@ -15,6 +15,23 @@
       "title": "EthLib committeeCountsValid defect: a zero maximum passes with an empty rotation, against the Config field doc",
       "status": "credited",
       "points": "325",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "800",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "800",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "160",
+        "total_award_budgets": "196400",
+        "total_awarded": "195980",
+        "total_impact_points": "6685",
+        "total_initial_points": "189295",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "35950",
+        "transferable": false
+      },
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-991-8af691cdd56d-3ffb9b8f6370.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
-      "updatedAt": "2026-12-12T22:45:48.264Z",
+      "updatedAt": "2026-12-12T22:45:52.622Z",
       "commentId": 7652770762,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-981-390cef7575e4-aa5b7e791d3a",
