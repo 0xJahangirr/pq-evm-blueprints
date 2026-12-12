@@ -15,6 +15,23 @@
       "title": "EthLib point evaluation 0x0a: length before gas, hash before decode, exact first-failure taxonomy",
       "status": "credited",
       "points": "225",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "750",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "300",
+        "points": "750",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "90",
+        "total_award_budgets": "195425",
+        "total_awarded": "195005",
+        "total_impact_points": "6685",
+        "total_initial_points": "188320",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "35755",
+        "transferable": false
+      },
       "awardBudget": "225",
       "initialPaid": "180",
       "impactReserve": "45",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-988-262f15863c53-a0c25171a321.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
-      "updatedAt": "2026-12-12T22:30:09.810Z",
+      "updatedAt": "2026-12-12T22:30:15.271Z",
       "commentId": 7655549713,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-518-7086766b8e15-df0c109e5610",
