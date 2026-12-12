@@ -14,7 +14,7 @@
       "verification": "verified",
       "title": "ETHFALCON-512 forward NTT frontier of pq-ratchets PR 312 (2,126 B) in EthLib runFrame: every accepted input costs exactly 51,514 gas",
       "status": "credited",
-      "points": "380",
+      "points": "444",
       "walletTotalPoints": {
         "impact_points": "31",
         "initial_points": "5656",
@@ -35,15 +35,15 @@
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
-      "reserveReturned": "0",
-      "reserveSettled": false,
+      "reserveReturned": "64",
+      "reserveSettled": true,
       "impact": {
         "downstream": "pr-801-b4d955864815-1e4445b07a16",
-        "status": "provisional",
+        "status": "settled",
         "budget": 95,
         "band_points": 31,
-        "paid_points": "0",
-        "returned_points": "0",
+        "paid_points": "31",
+        "returned_points": "64",
         "allocations": [
           {
             "band": 1,
@@ -60,7 +60,7 @@
       ],
       "report": "reports/pr-801-b4d955864815-1e4445b07a16.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/48991579563",
-      "updatedAt": "2026-12-12T19:23:17.546Z",
+      "updatedAt": "2026-12-12T19:23:24.472Z",
       "commentId": 7657520934,
       "needsResume": true
     },
