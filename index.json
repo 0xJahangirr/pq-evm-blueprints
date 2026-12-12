@@ -15,13 +15,30 @@
       "title": "EthLib builder-index flag defect: builder 2^40 aliases builder 0, round-trip clears the flag",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "475",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "475",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "95",
+        "total_award_budgets": "188475",
+        "total_awarded": "187990",
+        "total_impact_points": "6582",
+        "total_initial_points": "181408",
+        "total_note_points": "12000",
+        "total_reserved_points": "485",
+        "total_returned_points": "34403",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-960-fc0fb32e380c-f75940390f0b.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/48991579563",
-      "updatedAt": "2026-12-12T19:17:16.505Z",
+      "updatedAt": "2026-12-12T19:17:23.399Z",
       "commentId": 7650469858,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-801-b4d955864815-1e4445b07a16",
