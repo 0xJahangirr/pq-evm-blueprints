@@ -15,6 +15,23 @@
       "title": "After one successful EthLib proposer lookahead step every replay succeeds; k replays read the old lookahead, then the same last-epoch proposers (formal)",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "429",
+        "initial_points": "10675",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "11104",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "2415",
+        "total_award_budgets": "186375",
+        "total_awarded": "185985",
+        "total_impact_points": "6582",
+        "total_initial_points": "179403",
+        "total_note_points": "12000",
+        "total_reserved_points": "390",
+        "total_returned_points": "34078",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-945-53e6ddc2ac55-35dd081da807.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/48987016919",
-      "updatedAt": "2026-12-12T18:03:41.629Z",
+      "updatedAt": "2026-12-12T18:03:48.813Z",
       "commentId": 7652946468,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-944-6b3a6cd13fd5-0c8432707401",
