@@ -13,7 +13,7 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "ETHFALCON-512 inverse NTT frontier of pq-ratchets PR 420 (2,369 B) in EthLib runFrame: exact gas of every accepted input and of all 34 rejections",
-      "status": "submitted",
+      "status": "provisional",
       "points": "0",
       "impact": null,
       "dependencies": [
@@ -21,7 +21,7 @@
       ],
       "report": "reports/pr-1013-d4e3f039aff8-5c110138a417.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49040170433",
-      "updatedAt": "2026-12-12T23:47:32.227Z",
+      "updatedAt": "2026-12-12T23:47:36.149Z",
       "commentId": 7653570501,
       "needsResume": true
     },
