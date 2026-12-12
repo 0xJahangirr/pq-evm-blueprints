@@ -20,13 +20,30 @@
       "impactReserve": "95",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-801-b4d955864815-1e4445b07a16",
+        "status": "provisional",
+        "budget": 95,
+        "band_points": 31,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 1,
+            "id": "pr-214-20e57052bed2-8cef7b3043cb",
+            "points": "31",
+            "reason_excerpt": "Verified proof-body reuse is substantive: runE_frame converts the downstream abstract execution into an EthLib runFrame result, while adv_of and dec1/decP/decD/decS support its step-soundness proofs. The eligible excerpt establishes the earlier execution-to-runFrame bridge with gas accounting. This saves rebuilding execution bookkeeping and the runFrame induction, but is replaceable infrastructure rather than a new mathematical discovery or demonstrated reuse beyond routine infrastructure.",
+            "reason_hash": "b043c90e23907a1f6c7db5fe731dd7b77b10092d1c82098c73d14810df4bf6b2"
+          }
+        ],
+        "reason": "Award one band, paying 31 points from the existing 95-point reserve. The evidence supports meaningful infrastructure reuse, not merely an import or citation, but does not justify a higher band. Credit is confined to the listed eligible artifact; underlying components are not separately rewarded, and no recursive attribution occurs. The remaining 64 points return to the downstream contributor, with the 380-point upfront payout unchanged and the fixed 475-point total preserved."
+      },
       "dependencies": [
         "pr-214-20e57052bed2-8cef7b3043cb"
       ],
       "report": "reports/pr-801-b4d955864815-1e4445b07a16.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/48991579563",
-      "updatedAt": "2026-12-12T19:14:55.970Z",
+      "updatedAt": "2026-12-12T19:15:03.444Z",
       "commentId": 7657520934,
       "needsResume": true
     },
