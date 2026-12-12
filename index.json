@@ -1,6 +1,31 @@
 {
   "entries": [
     {
+      "id": "pr-979-f70de31cad18-702fe6abc639",
+      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+      "chainId": 61999,
+      "repository": "MuncleUscles/pq-evm-blueprints",
+      "pr": 979,
+      "head": "f70de31cad18c1e167939f655acc6a34f3d1fff0",
+      "wallet": "0xD8fe1BcaD49d6417810be5ADaf0d100b1880cb09",
+      "policy": "77580ddfcdad10983a0187bbc05913dd7728cb05bf148fc46fa6c280e8c1b08b",
+      "protocolCommit": "addd924bc8e2799b05806656e5b56135471e5b1b",
+      "evidenceKind": "formal",
+      "verification": "verified",
+      "title": "Packed ML-DSA inverse NTT frontier kernel of pq-ratchets PR 325 (24,514 B) in EthLib runFrame: every accepted input costs exactly 32,951 gas",
+      "status": "provisional",
+      "points": "0",
+      "impact": null,
+      "dependencies": [
+        "pr-214-20e57052bed2-8cef7b3043cb"
+      ],
+      "report": "reports/pr-979-f70de31cad18-702fe6abc639.json",
+      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
+      "updatedAt": "2026-12-12T21:47:09.900Z",
+      "commentId": 7659343728,
+      "needsResume": true
+    },
+    {
       "id": "pr-980-49819779b512-c64561e6c415",
       "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
       "chainId": 61999,
@@ -85,31 +110,6 @@
       "updatedAt": "2026-12-12T21:42:34.956Z",
       "commentId": 7651154175,
       "needsResume": false
-    },
-    {
-      "id": "pr-979-f70de31cad18-702fe6abc639",
-      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
-      "chainId": 61999,
-      "repository": "MuncleUscles/pq-evm-blueprints",
-      "pr": 979,
-      "head": "f70de31cad18c1e167939f655acc6a34f3d1fff0",
-      "wallet": "0xD8fe1BcaD49d6417810be5ADaf0d100b1880cb09",
-      "policy": "77580ddfcdad10983a0187bbc05913dd7728cb05bf148fc46fa6c280e8c1b08b",
-      "protocolCommit": "addd924bc8e2799b05806656e5b56135471e5b1b",
-      "evidenceKind": "formal",
-      "verification": "verified",
-      "title": "Packed ML-DSA inverse NTT frontier kernel of pq-ratchets PR 325 (24,514 B) in EthLib runFrame: every accepted input costs exactly 32,951 gas",
-      "status": "provisional",
-      "points": "0",
-      "impact": null,
-      "dependencies": [
-        "pr-214-20e57052bed2-8cef7b3043cb"
-      ],
-      "report": "reports/pr-979-f70de31cad18-702fe6abc639.json",
-      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
-      "updatedAt": "2026-12-12T21:41:01.978Z",
-      "commentId": 7659343728,
-      "needsResume": true
     },
     {
       "id": "pr-893-61c3ad5b90a7-78599ee538eb",
