@@ -15,6 +15,23 @@
       "title": "Exact overflow threshold for EthLib maxGasLimitAfter",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "150",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "150",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "30",
+        "total_award_budgets": "187450",
+        "total_awarded": "187060",
+        "total_impact_points": "6582",
+        "total_initial_points": "180478",
+        "total_note_points": "12000",
+        "total_reserved_points": "390",
+        "total_returned_points": "34293",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-954-dc966225bb74-e771ac4d9c88.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/48989376927",
-      "updatedAt": "2026-12-12T18:51:30.364Z",
+      "updatedAt": "2026-12-12T18:51:35.409Z",
       "commentId": 7649377425,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-955-c46cb75def51-1307ac34b7d6",
