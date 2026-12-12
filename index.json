@@ -15,15 +15,32 @@
       "title": "leanPCS privacy-PIOP sumcheck frontier of pq-ratchets PR 152 (2,010 B) in EthLib runFrame: exact input guard, and every accepted input costs exactly 25,710 gas",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "31",
+        "initial_points": "5276",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "5307",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "976",
+        "total_award_budgets": "186525",
+        "total_awarded": "186135",
+        "total_impact_points": "6582",
+        "total_initial_points": "179553",
+        "total_note_points": "12000",
+        "total_reserved_points": "390",
+        "total_returned_points": "34108",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [
         "pr-214-20e57052bed2-8cef7b3043cb"
       ],
       "report": "reports/pr-782-588fb13cf583-d4bf85501135.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/48989376927",
-      "updatedAt": "2026-12-12T18:21:03.317Z",
+      "updatedAt": "2026-12-12T18:21:10.239Z",
       "commentId": 7656934557,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-946-cc2c10552509-6daa49eb8c9a",
