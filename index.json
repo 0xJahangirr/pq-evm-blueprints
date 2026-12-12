@@ -1,6 +1,70 @@
 {
   "entries": [
     {
+      "id": "pr-944-6b3a6cd13fd5-0c8432707401",
+      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+      "chainId": 61999,
+      "repository": "MuncleUscles/pq-evm-blueprints",
+      "pr": 944,
+      "head": "6b3a6cd13fd53eb4bb1cc122eb96fd3ab168921b",
+      "wallet": "0xD8fe1BcaD49d6417810be5ADaf0d100b1880cb09",
+      "policy": "77580ddfcdad10983a0187bbc05913dd7728cb05bf148fc46fa6c280e8c1b08b",
+      "protocolCommit": "2721681181c33ead8a4f251b5c167d7055a16a0c",
+      "evidenceKind": "formal",
+      "verification": "verified",
+      "title": "Keccak-f[1600] frontier kernel of pq-ratchets PR 322 (16,196 B) in EthLib runFrame: halts after exactly 22,437 gas with 800 bytes out",
+      "status": "credited",
+      "points": "520",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "1244",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "300",
+        "points": "1244",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "44",
+        "total_award_budgets": "186225",
+        "total_awarded": "185705",
+        "total_impact_points": "6539",
+        "total_initial_points": "179166",
+        "total_note_points": "12000",
+        "total_reserved_points": "520",
+        "total_returned_points": "33961",
+        "transferable": false
+      },
+      "awardBudget": "650",
+      "initialPaid": "520",
+      "impactReserve": "130",
+      "reserveReturned": "0",
+      "reserveSettled": false,
+      "impact": {
+        "downstream": "pr-944-6b3a6cd13fd5-0c8432707401",
+        "status": "provisional",
+        "budget": 130,
+        "band_points": 43,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 1,
+            "id": "pr-214-20e57052bed2-8cef7b3043cb",
+            "points": "43",
+            "reason_excerpt": "Useful, substantive but replaceable proof infrastructure. The downstream proof uses runE_frame to turn its abstract execution into an EthLib runFrame result, and adv_of plus dec1/decP/decD/decS to connect abstract steps to concrete execution. The eligible excerpt's leadFrame statement supports this execution-to-runFrame role. These are genuine semantic dependencies, not merely imports or citations, but their demonstrated contribution is reusable execution and gas-accounting infrastructure rather than a new mathematical discovery or unusually strong impact.",
+            "reason_hash": "8bf634f45e4d0f1935b86b93f81ac1862c2cc9144eadd55be7539cd80311b088"
+          }
+        ],
+        "reason": "Award one band, paying 43 points from the existing 130-point attribution reserve. The verified use supports modest infrastructure impact; repeated use across opcode cases does not justify counting separate contributions. No circular attribution or artificial splitting is demonstrated, and no separate award is made for unlisted predecessors or their overlapping infrastructure. The remaining 87 points return to the downstream contributor, with the 520-point upfront payout unchanged. No additional points or recursive propagation are created."
+      },
+      "dependencies": [
+        "pr-214-20e57052bed2-8cef7b3043cb"
+      ],
+      "report": "reports/pr-944-6b3a6cd13fd5-0c8432707401.json",
+      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/48987016919",
+      "updatedAt": "2026-12-12T17:59:06.199Z",
+      "commentId": 7649326202,
+      "needsResume": true
+    },
+    {
       "id": "pr-945-53e6ddc2ac55-35dd081da807",
       "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
       "chainId": 61999,
@@ -64,70 +128,6 @@
       "updatedAt": "2026-12-12T17:53:44.453Z",
       "commentId": 7656499036,
       "needsResume": false
-    },
-    {
-      "id": "pr-944-6b3a6cd13fd5-0c8432707401",
-      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
-      "chainId": 61999,
-      "repository": "MuncleUscles/pq-evm-blueprints",
-      "pr": 944,
-      "head": "6b3a6cd13fd53eb4bb1cc122eb96fd3ab168921b",
-      "wallet": "0xD8fe1BcaD49d6417810be5ADaf0d100b1880cb09",
-      "policy": "77580ddfcdad10983a0187bbc05913dd7728cb05bf148fc46fa6c280e8c1b08b",
-      "protocolCommit": "2721681181c33ead8a4f251b5c167d7055a16a0c",
-      "evidenceKind": "formal",
-      "verification": "verified",
-      "title": "Keccak-f[1600] frontier kernel of pq-ratchets PR 322 (16,196 B) in EthLib runFrame: halts after exactly 22,437 gas with 800 bytes out",
-      "status": "credited",
-      "points": "520",
-      "walletTotalPoints": {
-        "impact_points": "0",
-        "initial_points": "1244",
-        "mode": "contribution points on this Intelligent Contract",
-        "note_points": "300",
-        "points": "1244",
-        "problem": "pq-evm-blueprints",
-        "returned_points": "44",
-        "total_award_budgets": "186225",
-        "total_awarded": "185705",
-        "total_impact_points": "6539",
-        "total_initial_points": "179166",
-        "total_note_points": "12000",
-        "total_reserved_points": "520",
-        "total_returned_points": "33961",
-        "transferable": false
-      },
-      "awardBudget": "650",
-      "initialPaid": "520",
-      "impactReserve": "130",
-      "reserveReturned": "0",
-      "reserveSettled": false,
-      "impact": {
-        "downstream": "pr-944-6b3a6cd13fd5-0c8432707401",
-        "status": "provisional",
-        "budget": 130,
-        "band_points": 43,
-        "paid_points": "0",
-        "returned_points": "0",
-        "allocations": [
-          {
-            "band": 1,
-            "id": "pr-214-20e57052bed2-8cef7b3043cb",
-            "points": "43",
-            "reason_excerpt": "Useful, substantive but replaceable proof infrastructure. The downstream proof uses runE_frame to turn its abstract execution into an EthLib runFrame result, and adv_of plus dec1/decP/decD/decS to connect abstract steps to concrete execution. The eligible excerpt's leadFrame statement supports this execution-to-runFrame role. These are genuine semantic dependencies, not merely imports or citations, but their demonstrated contribution is reusable execution and gas-accounting infrastructure rather than a new mathematical discovery or unusually strong impact.",
-            "reason_hash": "8bf634f45e4d0f1935b86b93f81ac1862c2cc9144eadd55be7539cd80311b088"
-          }
-        ],
-        "reason": "Award one band, paying 43 points from the existing 130-point attribution reserve. The verified use supports modest infrastructure impact; repeated use across opcode cases does not justify counting separate contributions. No circular attribution or artificial splitting is demonstrated, and no separate award is made for unlisted predecessors or their overlapping infrastructure. The remaining 87 points return to the downstream contributor, with the 520-point upfront payout unchanged. No additional points or recursive propagation are created."
-      },
-      "dependencies": [
-        "pr-214-20e57052bed2-8cef7b3043cb"
-      ],
-      "report": "reports/pr-944-6b3a6cd13fd5-0c8432707401.json",
-      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/48987016919",
-      "updatedAt": "2026-12-12T17:51:41.885Z",
-      "commentId": 7649326202,
-      "needsResume": true
     },
     {
       "id": "pr-921-bf7a96ac9d7e-9c456576c9fd",
