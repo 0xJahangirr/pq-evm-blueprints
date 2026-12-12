@@ -14,7 +14,7 @@
       "verification": "verified",
       "title": "EthLib#2060: the effective-balance fall bound effectiveFall_le at every fork, PQ included, without its hypothesis P.fork < .pq",
       "status": "credited",
-      "points": "380",
+      "points": "413",
       "walletTotalPoints": {
         "impact_points": "0",
         "initial_points": "380",
@@ -35,15 +35,15 @@
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
-      "reserveReturned": "0",
-      "reserveSettled": false,
+      "reserveReturned": "33",
+      "reserveSettled": true,
       "impact": {
         "downstream": "pr-976-a408fc45ecc6-597251ac8c6b",
-        "status": "provisional",
+        "status": "settled",
         "budget": 95,
         "band_points": 31,
-        "paid_points": "0",
-        "returned_points": "0",
+        "paid_points": "62",
+        "returned_points": "33",
         "allocations": [
           {
             "band": 2,
@@ -60,7 +60,7 @@
       ],
       "report": "reports/pr-976-a408fc45ecc6-597251ac8c6b.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
-      "updatedAt": "2026-12-12T21:33:02.605Z",
+      "updatedAt": "2026-12-12T21:33:08.976Z",
       "commentId": 7650723772,
       "needsResume": true
     },
