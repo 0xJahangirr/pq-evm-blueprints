@@ -15,6 +15,23 @@
       "title": "A 20-byte Fusaka common-bitmask reduction at exactly 54m + 23 gas",
       "status": "credited",
       "points": "475",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "9869",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "9869",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "1949",
+        "total_award_budgets": "190700",
+        "total_awarded": "190310",
+        "total_impact_points": "6623",
+        "total_initial_points": "183687",
+        "total_note_points": "12000",
+        "total_reserved_points": "390",
+        "total_returned_points": "34902",
+        "transferable": false
+      },
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-896-cef5ff432684-f97088849150.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49007830738",
-      "updatedAt": "2026-12-12T20:13:35.525Z",
+      "updatedAt": "2026-12-12T20:13:41.198Z",
       "commentId": 7656528365,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-947-eaf815cf489d-e218b24fb87b",
