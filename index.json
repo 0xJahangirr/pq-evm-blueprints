@@ -15,13 +15,30 @@
       "title": "Hex-prefix trie key encoding is an exact code (formal)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "0",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "0",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "196875",
+        "total_awarded": "196455",
+        "total_impact_points": "6685",
+        "total_initial_points": "189770",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "36045",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-981-390cef7575e4-aa5b7e791d3a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
-      "updatedAt": "2026-12-12T22:49:16.408Z",
+      "updatedAt": "2026-12-12T22:49:22.151Z",
       "commentId": 7661187580,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-620-04136f6bffbf-febcff447fc7",
