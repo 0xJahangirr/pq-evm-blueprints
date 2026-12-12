@@ -15,6 +15,23 @@
       "title": "Prove PeerDAS matrix assembly from independent blob chunks",
       "status": "credited",
       "points": "325",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "325",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "325",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "65",
+        "total_award_budgets": "195200",
+        "total_awarded": "194780",
+        "total_impact_points": "6685",
+        "total_initial_points": "188095",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "35710",
+        "transferable": false
+      },
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-985-6d0c4f03e4ec-c189242d84a6.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
-      "updatedAt": "2026-12-12T22:25:49.517Z",
+      "updatedAt": "2026-12-12T22:25:54.135Z",
       "commentId": 7651564191,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-984-f0a83034df2c-50aca29c77f9",
