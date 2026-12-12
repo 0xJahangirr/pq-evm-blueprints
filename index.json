@@ -15,6 +15,23 @@
       "title": "PeerDAS: exact arrival orders preserving successful EthLib matrix recovery",
       "status": "credited",
       "points": "225",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "1575",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1575",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "315",
+        "total_award_budgets": "198425",
+        "total_awarded": "198005",
+        "total_impact_points": "6685",
+        "total_initial_points": "191320",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "36355",
+        "transferable": false
+      },
       "awardBudget": "225",
       "initialPaid": "180",
       "impactReserve": "45",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1003-092b0e0d8042-d76f537846eb.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
-      "updatedAt": "2026-12-12T23:25:58.098Z",
+      "updatedAt": "2026-12-12T23:26:02.536Z",
       "commentId": 7654477654,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1002-2e5c2888265c-5faabba1a061",
