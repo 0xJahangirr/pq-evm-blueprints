@@ -15,6 +15,23 @@
       "title": "EthLib calldata floor threshold: floor binds iff extras <= 6*tokens pre-Glamsterdam, 60*zero+48*nonzero from Glamsterdam (EthLib@7e6e4b91)",
       "status": "credited",
       "points": "650",
+      "walletTotalPoints": {
+        "impact_points": "42",
+        "initial_points": "1185",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1227",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "225",
+        "total_award_budgets": "189125",
+        "total_awarded": "188735",
+        "total_impact_points": "6613",
+        "total_initial_points": "182122",
+        "total_note_points": "12000",
+        "total_reserved_points": "390",
+        "total_returned_points": "34597",
+        "transferable": false
+      },
       "awardBudget": "650",
       "initialPaid": "520",
       "impactReserve": "130",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-964-2fb89105c9b4-c98350a388a6.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/48991579563",
-      "updatedAt": "2026-12-12T19:33:53.001Z",
+      "updatedAt": "2026-12-12T19:33:59.027Z",
       "commentId": 7649686218,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-966-2bed59df0445-437cf0c951c4",
