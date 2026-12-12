@@ -15,6 +15,23 @@
       "title": "The supply potential does not rise across the upgrade to PQ: EthLib's supply-potential bounds extend past PQ (EthLib@7e6e4b91)",
       "status": "credited",
       "points": "325",
+      "walletTotalPoints": {
+        "impact_points": "31",
+        "initial_points": "6630",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "6661",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "1190",
+        "total_award_budgets": "193225",
+        "total_awarded": "192805",
+        "total_impact_points": "6623",
+        "total_initial_points": "186182",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "35377",
+        "transferable": false
+      },
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-519-07bc1a40b75c-f078c964176f.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
-      "updatedAt": "2026-12-12T21:12:59.054Z",
+      "updatedAt": "2026-12-12T21:13:03.531Z",
       "commentId": 7659636534,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-975-29058800208e-ee389ffcc81e",
