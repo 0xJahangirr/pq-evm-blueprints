@@ -15,6 +15,23 @@
       "title": "EthLib checkGasLimit dead-parent taxonomy: a valid child exists iff parent >= 4997; first-London rescue iff parent >= 2499",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "150",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "150",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "30",
+        "total_award_budgets": "199200",
+        "total_awarded": "198685",
+        "total_impact_points": "6685",
+        "total_initial_points": "192000",
+        "total_note_points": "12000",
+        "total_reserved_points": "515",
+        "total_returned_points": "36415",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1012-ef301c27b197-afd9c4e014c9.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49040170433",
-      "updatedAt": "2026-12-12T23:53:21.015Z",
+      "updatedAt": "2026-12-12T23:53:24.988Z",
       "commentId": 7653324415,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1013-d4e3f039aff8-5c110138a417",
