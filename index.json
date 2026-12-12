@@ -15,6 +15,23 @@
       "title": "EIP-8530 deposit-key erasure in EthLib: PQ builder-exit keys erase 16 bytes, legacy derivations are domain-separated, native VRF roots ignore the key",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "300",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "300",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "60",
+        "total_award_budgets": "186525",
+        "total_awarded": "186135",
+        "total_impact_points": "6582",
+        "total_initial_points": "179553",
+        "total_note_points": "12000",
+        "total_reserved_points": "390",
+        "total_returned_points": "34108",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-946-cc2c10552509-6daa49eb8c9a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/48989376927",
-      "updatedAt": "2026-12-12T18:18:55.082Z",
+      "updatedAt": "2026-12-12T18:19:01.840Z",
       "commentId": 7648611995,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-782-588fb13cf583-d4bf85501135",
