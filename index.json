@@ -1,6 +1,31 @@
 {
   "entries": [
     {
+      "id": "pr-976-a408fc45ecc6-597251ac8c6b",
+      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+      "chainId": 61999,
+      "repository": "MuncleUscles/pq-evm-blueprints",
+      "pr": 976,
+      "head": "a408fc45ecc6c80e44dc377018602cd054961347",
+      "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+      "policy": "77580ddfcdad10983a0187bbc05913dd7728cb05bf148fc46fa6c280e8c1b08b",
+      "protocolCommit": "2721681181c33ead8a4f251b5c167d7055a16a0c",
+      "evidenceKind": "formal",
+      "verification": "verified",
+      "title": "EthLib#2060: the effective-balance fall bound effectiveFall_le at every fork, PQ included, without its hypothesis P.fork < .pq",
+      "status": "provisional",
+      "points": "0",
+      "impact": null,
+      "dependencies": [
+        "pr-369-4a819e171d40-44d5cd1ab033"
+      ],
+      "report": "reports/pr-976-a408fc45ecc6-597251ac8c6b.json",
+      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
+      "updatedAt": "2026-12-12T21:24:20.831Z",
+      "commentId": 7650723772,
+      "needsResume": true
+    },
+    {
       "id": "pr-977-51a0bd3df579-0a96d1b1ed0f",
       "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
       "chainId": 61999,
@@ -62,31 +87,6 @@
       "updatedAt": "2026-12-12T21:17:53.096Z",
       "commentId": 7650601930,
       "needsResume": false
-    },
-    {
-      "id": "pr-976-a408fc45ecc6-597251ac8c6b",
-      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
-      "chainId": 61999,
-      "repository": "MuncleUscles/pq-evm-blueprints",
-      "pr": 976,
-      "head": "a408fc45ecc6c80e44dc377018602cd054961347",
-      "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
-      "policy": "77580ddfcdad10983a0187bbc05913dd7728cb05bf148fc46fa6c280e8c1b08b",
-      "protocolCommit": "2721681181c33ead8a4f251b5c167d7055a16a0c",
-      "evidenceKind": "formal",
-      "verification": "verified",
-      "title": "EthLib#2060: the effective-balance fall bound effectiveFall_le at every fork, PQ included, without its hypothesis P.fork < .pq",
-      "status": "provisional",
-      "points": "0",
-      "impact": null,
-      "dependencies": [
-        "pr-369-4a819e171d40-44d5cd1ab033"
-      ],
-      "report": "reports/pr-976-a408fc45ecc6-597251ac8c6b.json",
-      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
-      "updatedAt": "2026-12-12T21:16:18.778Z",
-      "commentId": 7650723772,
-      "needsResume": true
     },
     {
       "id": "pr-519-07bc1a40b75c-f078c964176f",
