@@ -15,13 +15,30 @@
       "title": "EL-B2: EIP-8483 PQ registration predeploys extend EthLib SYSTEM_CONTRACTS exactly (backward-compatible, types [1,2,3,4,5,6], disjoint)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "0",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "0",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "194175",
+        "total_awarded": "193755",
+        "total_impact_points": "6685",
+        "total_initial_points": "187070",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "35505",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-982-7bdd0d48224a-707bc701d009.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
-      "updatedAt": "2026-12-12T21:58:03.225Z",
+      "updatedAt": "2026-12-12T21:58:09.138Z",
       "commentId": 7651430248,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-617-6e168c3adc29-496416fa31be",
