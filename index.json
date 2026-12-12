@@ -20,13 +20,30 @@
       "impactReserve": "30",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-803-7e2a390d682a-d3e91002e2aa",
+        "status": "provisional",
+        "budget": 30,
+        "band_points": 10,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 1,
+            "id": "pr-214-20e57052bed2-8cef7b3043cb",
+            "points": "10",
+            "reason_excerpt": "The downstream proof body verifiably uses PR 214's frame-level infrastructure. runE_frame turns the abstract run into an EthLib runFrame statement. adv_of and dec1/decP/decD/decS drive each single-step soundness proof and the jsplit branch. This work is real and would be costly to redo, so it is more than citation-only use. But it is generic bridge and per-opcode step infrastructure, not new mathematics. The downstream's own contributions are the extended abstract interpreter (PC and MCOPY), the exact-gas theorem for the PR 311 bytecode, and the 10,658-step kernel-decided run. The downstream a",
+            "reason_hash": "d87ee07fc5e565de46c2c2b35771106dc42e299023aad79c5700312ee0f8ad4b"
+          }
+        ],
+        "reason": "Only one eligible dependency exists, and its proof-body use is verified. PR 214 supplies reusable runFrame-bridge and step-lemma infrastructure that the downstream result actually needs. It is replaceable known infrastructure and not a source of the downstream discovery, so a single modest band is warranted and the rest of the reserve stays unspent. Wallet and account arrangements played no role."
+      },
       "dependencies": [
         "pr-214-20e57052bed2-8cef7b3043cb"
       ],
       "report": "reports/pr-803-7e2a390d682a-d3e91002e2aa.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/48991579563",
-      "updatedAt": "2026-12-12T19:50:47.892Z",
+      "updatedAt": "2026-12-12T19:50:54.582Z",
       "commentId": 7658137223,
       "needsResume": true
     },
