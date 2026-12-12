@@ -15,6 +15,23 @@
       "title": "EthLib system-contract set is exact at every fork: six addresses, monotone, disjoint from precompiles and protocol verifiers",
       "status": "credited",
       "points": "650",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "650",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "650",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "130",
+        "total_award_budgets": "191725",
+        "total_awarded": "191305",
+        "total_impact_points": "6623",
+        "total_initial_points": "184682",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "35077",
+        "transferable": false
+      },
       "awardBudget": "650",
       "initialPaid": "520",
       "impactReserve": "130",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-971-f8c0db301361-c186ab4af8dd.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49007830738",
-      "updatedAt": "2026-12-12T20:37:07.836Z",
+      "updatedAt": "2026-12-12T20:37:13.744Z",
       "commentId": 7650053211,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-821-1f8f3fcbe0d8-4ac0cb71a720",
