@@ -15,6 +15,23 @@
       "title": "EIP-7702 delegation indicator is an exact code over EthLib: validity, reader and injectivity (EIP-8298 SETCODEFROM / EIP-8151 retirement substrate)",
       "status": "credited",
       "points": "325",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "325",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "325",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "65",
+        "total_award_budgets": "196075",
+        "total_awarded": "195655",
+        "total_impact_points": "6685",
+        "total_initial_points": "188970",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "35885",
+        "transferable": false
+      },
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-989-cf415c2172b4-278852cb720e.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49023067206",
-      "updatedAt": "2026-12-12T22:39:01.860Z",
+      "updatedAt": "2026-12-12T22:39:06.597Z",
       "commentId": 7652537931,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-991-8af691cdd56d-3ffb9b8f6370",
