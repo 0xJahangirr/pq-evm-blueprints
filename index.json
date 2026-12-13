@@ -15,13 +15,30 @@
       "title": "Exact blobIndices law for PeerDAS partial data column sidecars over EthLib",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "30",
+        "initial_points": "5100",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "300",
+        "points": "5130",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "960",
+        "total_award_budgets": "200600",
+        "total_awarded": "200180",
+        "total_impact_points": "6716",
+        "total_initial_points": "193464",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "36759",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1044-e12a694d179b-5f03fc20daf3.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49049114232",
-      "updatedAt": "2026-12-13T02:26:15.122Z",
+      "updatedAt": "2026-12-13T02:26:20.288Z",
       "commentId": 7657757359,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1042-755c6296eaa9-f6643dd69f0d",
