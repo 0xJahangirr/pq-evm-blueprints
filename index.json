@@ -15,6 +15,23 @@
       "title": "EIP-8530 PQ upgrade: same-role legacy-key filters do not stop cross-role key aliasing between validators and builders (formal)",
       "status": "credited",
       "points": "225",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "450",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "450",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "90",
+        "total_award_budgets": "211625",
+        "total_awarded": "211205",
+        "total_impact_points": "6916",
+        "total_initial_points": "204289",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "38764",
+        "transferable": false
+      },
       "awardBudget": "225",
       "initialPaid": "180",
       "impactReserve": "45",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1248-211c68370d20-3954fc94b341.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49092042204",
-      "updatedAt": "2026-12-13T09:36:48.104Z",
+      "updatedAt": "2026-12-13T09:36:52.570Z",
       "commentId": 7669089389,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1173-fdfcb17006d6-2f1965168211",
