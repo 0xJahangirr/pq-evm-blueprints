@@ -15,6 +15,23 @@
       "title": "EthLib request gates exact at mainnet: canRequest masks overflow, switch gate has no tenure, two gates asymmetric (EthLib@7e6e4b91)",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "42",
+        "initial_points": "1485",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1527",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "285",
+        "total_award_budgets": "211775",
+        "total_awarded": "211355",
+        "total_impact_points": "6916",
+        "total_initial_points": "204439",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "38794",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1157-716a42925be2-61c35afafe2a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49092443070",
-      "updatedAt": "2026-12-13T09:43:11.742Z",
+      "updatedAt": "2026-12-13T09:43:15.665Z",
       "commentId": 7666393474,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1173-fdfcb17006d6-2f1965168211",
