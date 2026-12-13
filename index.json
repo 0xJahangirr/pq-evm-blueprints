@@ -15,6 +15,23 @@
       "title": "EthLib schedule validity exact: blob and gas limit schedule acceptance, rejection witnesses, and largest blob limit",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "150",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "150",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "30",
+        "total_award_budgets": "200450",
+        "total_awarded": "200030",
+        "total_impact_points": "6716",
+        "total_initial_points": "193314",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "36729",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1031-c4720c832fd6-d42a9d65ea49.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49049093664",
-      "updatedAt": "2026-12-13T01:52:11.242Z",
+      "updatedAt": "2026-12-13T01:52:15.450Z",
       "commentId": 7656032106,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1034-1e46223bb303-0da2509217fe",
