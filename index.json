@@ -15,6 +15,23 @@
       "title": "EIP-8141 frame decoding exact first-failure taxonomy: unknownMode iff code >= 5, reservedFlags iff flags >= 16, field-order precedence (EthLib@7e6e4b91)",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "150",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "150",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "30",
+        "total_award_budgets": "202800",
+        "total_awarded": "202380",
+        "total_impact_points": "6778",
+        "total_initial_points": "195602",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "37137",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1056-d879d829a754-0e0dc04bea25.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49049110240",
-      "updatedAt": "2026-12-13T03:23:27.493Z",
+      "updatedAt": "2026-12-13T03:23:31.854Z",
       "commentId": 7658375704,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1010-ac6c6a256a81-c9ccd6b83366",
