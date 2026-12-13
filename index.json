@@ -15,6 +15,23 @@
       "title": "EIP-1559 base fee: exact one-block budget, fixed-point fiber and zero-target law over EthLib",
       "status": "credited",
       "points": "225",
+      "walletTotalPoints": {
+        "impact_points": "30",
+        "initial_points": "5325",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "300",
+        "points": "5355",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "1005",
+        "total_award_budgets": "209325",
+        "total_awarded": "208905",
+        "total_impact_points": "6916",
+        "total_initial_points": "201989",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "38304",
+        "transferable": false
+      },
       "awardBudget": "225",
       "initialPaid": "180",
       "impactReserve": "45",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1203-9dc7348bd35f-4594c9df67e3.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49087505050",
-      "updatedAt": "2026-12-13T08:43:12.005Z",
+      "updatedAt": "2026-12-13T08:43:16.026Z",
       "commentId": 7668528729,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1260-e8f047f04eb6-23afa1fcc8a9",
