@@ -15,6 +15,23 @@
       "title": "EIP-7732 builder bid coverage: exact error, true and false trichotomy (formal)",
       "status": "credited",
       "points": "650",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "2175",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "2175",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "435",
+        "total_award_budgets": "205375",
+        "total_awarded": "204955",
+        "total_impact_points": "6778",
+        "total_initial_points": "198177",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "37652",
+        "transferable": false
+      },
       "awardBudget": "650",
       "initialPaid": "520",
       "impactReserve": "130",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1222-67030653b3e8-f89f587dc6a8.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49072779615",
-      "updatedAt": "2026-12-13T05:53:04.500Z",
+      "updatedAt": "2026-12-13T05:53:09.221Z",
       "commentId": 7664586975,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1102-fd7d941481b8-908c16fc9750",
