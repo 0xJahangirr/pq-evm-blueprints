@@ -20,14 +20,38 @@
       "impactReserve": "45",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-1120-51325958de49-dbb3cadd5577",
+        "status": "provisional",
+        "budget": 45,
+        "band_points": 15,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 2,
+            "id": "pr-660-a5b0e4e09e81-aa54cc8b64ac",
+            "points": "30",
+            "reason_excerpt": "The verified proof body uses PR 660 in a substantive way. The step lemmas push0L, notL, ternL, msizeL, mldG, mstG, mst8G, retG and revG are used unchanged in astep_sound. Its memory lemmas emIn, emz and size_wr are used the same way. The statement itself is stated through its decoder lzd, and s0_iff and fold_or use its b0, or0 and xor0. Most of the abstract interpreter and its soundness argument is PR 660's design, restated with two new rules, and the decided-segment method comes from it too. This is more than citation, and it saves real proof work. It is not band 3: the downstream result adds",
+            "reason_hash": "3970030cec820208f7cf8146ed286808d8411225e723db27b56deef2c9a2e3d7"
+          },
+          {
+            "band": 1,
+            "id": "pr-214-20e57052bed2-8cef7b3043cb",
+            "points": "15",
+            "reason_excerpt": "The proof body uses PR 214's runE_frame, adv_of, dec1/decP/decD/decS, runE_add, runE_succ and leadFrame to connect abstract runs to EthLib's runFrame. This is real, necessary infrastructure, and the use is verified. It is generic step-semantics and run-composition machinery that was already known and fairly standard. It is also reused through PR 660's interpreter design, and the downstream novelty lies elsewhere. That makes it useful but replaceable infrastructure, so band 1.",
+            "reason_hash": "f448eae51b4b6984a9aaf3141457d7a5bffdb3c0bdcbabd0ed656d909fe19fb2"
+          }
+        ],
+        "reason": "Two bands are allocated: band 2 to PR 660 for substantive reuse of its interpreter lemmas, memory lemmas and decoder, and band 1 to PR 214 for step-semantics and runFrame bridge infrastructure. The total is 3 bands, within the global ceiling. Both uses are verified in the proof body, and neither credit depends on wallet or account arrangement. The downstream result's own new contributions (ld_fresh, deep OR tracking, cnd_iff and the acceptance condition) are not credited to the dependencies. The remaining reserve is not spent and returns to the downstream contributor."
+      },
       "dependencies": [
         "pr-214-20e57052bed2-8cef7b3043cb",
         "pr-660-a5b0e4e09e81-aa54cc8b64ac"
       ],
       "report": "reports/pr-1120-51325958de49-dbb3cadd5577.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49080938419",
-      "updatedAt": "2026-12-13T07:27:43.059Z",
+      "updatedAt": "2026-12-13T07:27:46.902Z",
       "commentId": 7666894652,
       "needsResume": true
     },
