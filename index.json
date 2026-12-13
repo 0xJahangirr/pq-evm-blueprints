@@ -15,6 +15,23 @@
       "title": "Exact first-error taxonomy for EthLib checkCells PeerDAS cell exchange",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "150",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "150",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "30",
+        "total_award_budgets": "199975",
+        "total_awarded": "199555",
+        "total_impact_points": "6716",
+        "total_initial_points": "192839",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "36634",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1029-d803c9d6bb58-99e8561d7672.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49047343891",
-      "updatedAt": "2026-12-13T01:11:25.702Z",
+      "updatedAt": "2026-12-13T01:11:29.740Z",
       "commentId": 7655629643,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1068-d3b85b1fba91-c3ad89129d3f",
