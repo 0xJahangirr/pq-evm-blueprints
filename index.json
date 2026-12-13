@@ -13,13 +13,15 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EIP-8141 mempool: the exact VERIFY gas limit at which the block's coinbase stops mattering to a validation prefix",
-      "status": "verifying",
+      "status": "submitted",
       "points": "0",
       "impact": null,
-      "dependencies": [],
+      "dependencies": [
+        "pr-595-0e78a878ebea-d86adf0c753a"
+      ],
       "report": "reports/pr-1048-c7561bc09cc0-11e99d1a97a8.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49049114232",
-      "updatedAt": "2026-12-13T02:35:48.974Z",
+      "updatedAt": "2026-12-13T02:35:53.334Z",
       "commentId": 7657324537,
       "needsResume": true
     },
