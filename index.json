@@ -15,13 +15,30 @@
       "title": "EthLib Snappy preamble exact: acceptance and first-failure taxonomy of readPreamble and declaredLength",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "150",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "150",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "30",
+        "total_award_budgets": "223875",
+        "total_awarded": "223455",
+        "total_impact_points": "7058",
+        "total_initial_points": "216397",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "41072",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1277-7f7b5c8406c7-6374d0106a0c.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49160310630",
-      "updatedAt": "2026-12-13T21:48:38.569Z",
+      "updatedAt": "2026-12-13T21:48:43.382Z",
       "commentId": 7678341998,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1121-afb0f17cea4a-79642a6ab851",
