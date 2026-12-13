@@ -15,13 +15,30 @@
       "title": "EthLib flag earning exact at mainnet: read errors mask wrongSource, source iff delay <= 5, head at delay 1 pre-PQ, 2 from PQ (EthLib@7e6e4b91)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "42",
+        "initial_points": "1335",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1377",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "255",
+        "total_award_budgets": "205700",
+        "total_awarded": "205280",
+        "total_impact_points": "6778",
+        "total_initial_points": "198502",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "37717",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1098-6f88e45f7b17-d41fb4a46ca6.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49079534895",
-      "updatedAt": "2026-12-13T07:04:28.747Z",
+      "updatedAt": "2026-12-13T07:04:33.943Z",
       "commentId": 7661491195,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1101-0eaeeb92cf9d-f31dace6f111",
