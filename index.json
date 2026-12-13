@@ -15,6 +15,23 @@
       "title": "EthLib EIP-7251 pending deposits exact: 16 exiting-target deposits wipe carried churn, 15 carry it all",
       "status": "credited",
       "points": "225",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "775",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "775",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "155",
+        "total_award_budgets": "223650",
+        "total_awarded": "223230",
+        "total_impact_points": "7058",
+        "total_initial_points": "216172",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "41027",
+        "transferable": false
+      },
       "awardBudget": "225",
       "initialPaid": "180",
       "impactReserve": "45",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1316-0190c576c5b1-ab4909ac8a44.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49158784631",
-      "updatedAt": "2026-12-13T21:05:48.773Z",
+      "updatedAt": "2026-12-13T21:05:52.469Z",
       "commentId": 7675753475,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1253-f532c5e355b3-e32f987d147d",
