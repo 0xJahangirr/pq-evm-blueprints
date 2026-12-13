@@ -1,6 +1,29 @@
 {
   "entries": [
     {
+      "id": "pr-1266-40ae47675069-34a78fb762a8",
+      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+      "chainId": 61999,
+      "repository": "MuncleUscles/pq-evm-blueprints",
+      "pr": 1266,
+      "head": "40ae476750690de96fd0c17154fee150c0d1bb15",
+      "wallet": "0x4C10dBd7B820c798Bbfe3a559e93b4bB357200EC",
+      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "evidenceKind": "formal",
+      "verification": "verified",
+      "title": "EthLib builder_config defect: a non-object POST body is accepted as {} and silently resets the key configuration",
+      "status": "verifying",
+      "points": "0",
+      "impact": null,
+      "dependencies": [],
+      "report": "reports/pr-1266-40ae47675069-34a78fb762a8.json",
+      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49097267848",
+      "updatedAt": "2026-12-13T10:20:33.117Z",
+      "commentId": 7669260898,
+      "needsResume": true
+    },
+    {
       "id": "pr-1096-86d959e81b55-1359549ea145",
       "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
       "chainId": 61999,
@@ -79,27 +102,6 @@
       "updatedAt": "2026-12-13T10:19:47.156Z",
       "commentId": 7669674251,
       "needsResume": false
-    },
-    {
-      "id": "pr-1266-40ae47675069-34a78fb762a8",
-      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
-      "chainId": 61999,
-      "repository": "MuncleUscles/pq-evm-blueprints",
-      "pr": 1266,
-      "head": "40ae476750690de96fd0c17154fee150c0d1bb15",
-      "wallet": "0x4C10dBd7B820c798Bbfe3a559e93b4bB357200EC",
-      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
-      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
-      "title": "Submission PR #1266",
-      "status": "verifying",
-      "points": "0",
-      "impact": null,
-      "dependencies": [],
-      "report": "reports/pr-1266-40ae47675069-34a78fb762a8.json",
-      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49097260289",
-      "updatedAt": "2026-12-13T10:17:54.753Z",
-      "commentId": 7669260898,
-      "needsResume": true
     },
     {
       "id": "pr-1144-7d9bf5dc2671-2610add337ea",
