@@ -15,6 +15,23 @@
       "title": "Fast confirmation coverage gate exact: whole-epoch containment, overflow frontier, one-slot misalignment tightness (formal)",
       "status": "credited",
       "points": "475",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "2650",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "2650",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "530",
+        "total_award_budgets": "209800",
+        "total_awarded": "209380",
+        "total_impact_points": "6916",
+        "total_initial_points": "202464",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "38399",
+        "transferable": false
+      },
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1286-686361b3f115-141cdb94d85b.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49087505050",
-      "updatedAt": "2026-12-13T08:48:45.963Z",
+      "updatedAt": "2026-12-13T08:48:50.234Z",
       "commentId": 7668991422,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-990-b54c2d8f7504-2c947c5b0494",
