@@ -13,13 +13,16 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact acceptance condition and gas of the packed ML-DSA inverse NTT record (pq-ratchets PR 515) in EthLib runFrame: WF iff 32,303 gas, else revert at 15,183",
-      "status": "verifying",
+      "status": "submitted",
       "points": "0",
       "impact": null,
-      "dependencies": [],
+      "dependencies": [
+        "pr-214-20e57052bed2-8cef7b3043cb",
+        "pr-660-a5b0e4e09e81-aa54cc8b64ac"
+      ],
       "report": "reports/pr-1120-51325958de49-dbb3cadd5577.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49079534895",
-      "updatedAt": "2026-12-13T07:07:10.148Z",
+      "updatedAt": "2026-12-13T07:07:14.136Z",
       "commentId": 7666894652,
       "needsResume": true
     },
