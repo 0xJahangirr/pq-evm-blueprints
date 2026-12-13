@@ -15,6 +15,23 @@
       "title": "EthLib block event defect: a Gloas store adds builder_index and block_hash to a pre-Gloas block's event, against the pinned event stream",
       "status": "credited",
       "points": "475",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "850",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "850",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "170",
+        "total_award_budgets": "203600",
+        "total_awarded": "203180",
+        "total_impact_points": "6778",
+        "total_initial_points": "196402",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "37297",
+        "transferable": false
+      },
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1065-badaa3fe7a3a-867b40b6cc2c.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49049110240",
-      "updatedAt": "2026-12-13T03:58:19.097Z",
+      "updatedAt": "2026-12-13T03:58:23.199Z",
       "commentId": 7659148937,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1062-fb2d435b9abf-3d29906af068",
