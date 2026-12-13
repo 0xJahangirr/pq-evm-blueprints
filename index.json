@@ -20,13 +20,30 @@
       "impactReserve": "65",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-1077-7b7f75196ec2-a72fa8ee1093",
+        "status": "provisional",
+        "budget": 65,
+        "band_points": 21,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 1,
+            "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+            "points": "21",
+            "reason_excerpt": "Verified proof-body reuse applies the record's revert_runFrame component to terminate both rejection paths, establishing empty-output reverts with exact gas costs of 46 and 1,177. This is useful execution infrastructure rather than citation-only use. Its role is replaceable REVERT/runFrame plumbing, not the substantive lane-abstraction argument connecting packed execution to the NTT, so band1 is appropriate. The two applications and inherited executor machinery do not warrant separate awards.",
+            "reason_hash": "3c8928329de933f68519e9f4e287edab796ddbaf46c74ab7ecff5b40bc381bd9"
+          }
+        ],
+        "reason": "Award 21 points from the existing 65-point attribution reserve; return the remaining 44 points to the downstream contributor, leaving the upfront payout unchanged. The evidence supports modest infrastructure impact, not discovery credit or stronger demonstrated mathematical impact. No additional credit is assigned for transitive dependencies, unrelated components of the bundled record, or repeated applications."
+      },
       "dependencies": [
         "pr-381-4ce1e3a93b76-10776e5d029d"
       ],
       "report": "reports/pr-1077-7b7f75196ec2-a72fa8ee1093.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49160310630",
-      "updatedAt": "2026-12-13T23:01:01.953Z",
+      "updatedAt": "2026-12-13T23:01:06.216Z",
       "commentId": 7681017472,
       "needsResume": true
     },
