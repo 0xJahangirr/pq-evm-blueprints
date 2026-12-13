@@ -15,6 +15,23 @@
       "title": "EIP-8141 two settled frame transactions: exact supply conservation with escrow split and inclusion anchor",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "30",
+        "initial_points": "5475",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "300",
+        "points": "5505",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "1035",
+        "total_award_budgets": "219850",
+        "total_awarded": "219430",
+        "total_impact_points": "6996",
+        "total_initial_points": "212434",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "40329",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1280-a75a5558dc66-2131dc0491a3.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49125791672",
-      "updatedAt": "2026-12-13T17:08:06.138Z",
+      "updatedAt": "2026-12-13T17:08:11.240Z",
       "commentId": 7669423582,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1278-6610bcdeb26e-1d90aa706abb",
