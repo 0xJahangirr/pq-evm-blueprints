@@ -15,13 +15,30 @@
       "title": "EthLib EIP-2780 payAuthorization exact: 183600/9000/35190 charge table, code-read defect, 2 of 3 memoized (EthLib@7e6e4b91)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "225",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "225",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "45",
+        "total_award_budgets": "202800",
+        "total_awarded": "202380",
+        "total_impact_points": "6778",
+        "total_initial_points": "195602",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "37137",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1010-ac6c6a256a81-c9ccd6b83366.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49049110240",
-      "updatedAt": "2026-12-13T03:22:49.520Z",
+      "updatedAt": "2026-12-13T03:22:54.623Z",
       "commentId": 7664875674,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1056-d879d829a754-0e0dc04bea25",
