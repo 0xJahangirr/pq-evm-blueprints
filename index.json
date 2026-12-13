@@ -15,6 +15,23 @@
       "title": "Four KoalaBear Poseidon2 S-boxes in 24 Fusaka bytes at exactly 97 gas",
       "status": "credited",
       "points": "225",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "12294",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "12294",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "2434",
+        "total_award_budgets": "223425",
+        "total_awarded": "223005",
+        "total_impact_points": "7058",
+        "total_initial_points": "215947",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "40982",
+        "transferable": false
+      },
       "awardBudget": "225",
       "initialPaid": "180",
       "impactReserve": "45",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1207-0d7efeccc06a-52a3f84c7c66.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49148230507",
-      "updatedAt": "2026-12-13T20:47:25.650Z",
+      "updatedAt": "2026-12-13T20:47:30.225Z",
       "commentId": 7678007633,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1072-4eb3778eaa7d-8c798bcd44ae",
