@@ -15,6 +15,23 @@
       "title": "Exact ledger law for EthLib FrameTxState.addRefund",
       "status": "credited",
       "points": "225",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "225",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "225",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "45",
+        "total_award_budgets": "208625",
+        "total_awarded": "208205",
+        "total_impact_points": "6823",
+        "total_initial_points": "201382",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "38257",
+        "transferable": false
+      },
       "awardBudget": "225",
       "initialPaid": "180",
       "impactReserve": "45",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1139-17f5949b94eb-88149793f5e1.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49084246339",
-      "updatedAt": "2026-12-13T08:21:42.814Z",
+      "updatedAt": "2026-12-13T08:21:47.415Z",
       "commentId": 7664174279,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1203-9dc7348bd35f-4594c9df67e3",
