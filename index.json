@@ -15,13 +15,30 @@
       "title": "leanXMSS (4,58,106) QROM EUF-CMA certifies 43.4 bits at (2^40, 2^32), never 128 bits under the credited accounting",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "0",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "0",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "200300",
+        "total_awarded": "199880",
+        "total_impact_points": "6716",
+        "total_initial_points": "193164",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "36699",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1034-1e46223bb303-0da2509217fe.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49049093664",
-      "updatedAt": "2026-12-13T01:48:07.012Z",
+      "updatedAt": "2026-12-13T01:48:12.320Z",
       "commentId": 7655718521,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1031-c4720c832fd6-d42a9d65ea49",
