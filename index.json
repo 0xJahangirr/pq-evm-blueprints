@@ -15,13 +15,30 @@
       "title": "Prove the exact set-bit position law for SSZ progressive container layouts",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "650",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "650",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "130",
+        "total_award_budgets": "214800",
+        "total_awarded": "214380",
+        "total_impact_points": "6916",
+        "total_initial_points": "207464",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "39399",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1329-84f81422332f-8622e0d4eb8b.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49114528765",
-      "updatedAt": "2026-12-13T13:33:39.234Z",
+      "updatedAt": "2026-12-13T13:33:44.491Z",
       "commentId": 7672768775,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1144-01b5878ee18e-e3e920c425da",
