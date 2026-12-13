@@ -15,6 +15,23 @@
       "title": "EIP-8530 / EIP-7732: exactly when a wire-vote batch changes the next global fork-choice result",
       "status": "credited",
       "points": "1200",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "7126",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "7126",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "926",
+        "total_award_budgets": "207600",
+        "total_awarded": "207180",
+        "total_impact_points": "6823",
+        "total_initial_points": "200357",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "38052",
+        "transferable": false
+      },
       "awardBudget": "1200",
       "initialPaid": "960",
       "impactReserve": "240",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1259-b68684df2451-da6ab4556006.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49083763442",
-      "updatedAt": "2026-12-13T07:57:54.492Z",
+      "updatedAt": "2026-12-13T07:57:58.875Z",
       "commentId": 7668217833,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1138-ef0b21dddb09-ccd589c2efdd",
