@@ -13,13 +13,15 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "IV-H (EIP-8298): the pc stays at an opcode position for any code, so a code with no SETCODEFROM instruction is immutable, 0xa7 in push data allowed",
-      "status": "verifying",
+      "status": "submitted",
       "points": "0",
       "impact": null,
-      "dependencies": [],
+      "dependencies": [
+        "pr-620-04136f6bffbf-febcff447fc7"
+      ],
       "report": "reports/pr-1367-82e9ed714544-8acce045bdd6.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49129685147",
-      "updatedAt": "2026-12-13T20:19:37.876Z",
+      "updatedAt": "2026-12-13T20:19:41.922Z",
       "commentId": 7675280259,
       "needsResume": true
     },
