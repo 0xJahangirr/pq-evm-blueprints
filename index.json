@@ -15,6 +15,23 @@
       "title": "IV-H (EIP-8250): with NONCE_MANAGER code 0x60006000fd no keyed frame transaction runs twice in a chain; only the protocol writes its slots (formal)",
       "status": "credited",
       "points": "1200",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "1824",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1824",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "304",
+        "total_award_budgets": "226025",
+        "total_awarded": "225540",
+        "total_impact_points": "7058",
+        "total_initial_points": "218482",
+        "total_note_points": "12000",
+        "total_reserved_points": "485",
+        "total_returned_points": "41437",
+        "transferable": false
+      },
       "awardBudget": "1200",
       "initialPaid": "960",
       "impactReserve": "240",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1314-970106c8c2dd-30399324f434.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49160310630",
-      "updatedAt": "2026-12-13T23:01:51.525Z",
+      "updatedAt": "2026-12-13T23:01:55.507Z",
       "commentId": 7672471391,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1077-7b7f75196ec2-a72fa8ee1093",
