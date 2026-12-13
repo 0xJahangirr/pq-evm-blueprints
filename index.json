@@ -15,6 +15,23 @@
       "title": "Across the PQ upgrade a validator whose exit is still to come has reached its activation with the seed gap; only past exits break it (EthLib@7e6e4b91)",
       "status": "credited",
       "points": "475",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "1595",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1595",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "195",
+        "total_award_budgets": "221125",
+        "total_awarded": "220705",
+        "total_impact_points": "6996",
+        "total_initial_points": "213709",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "40584",
+        "transferable": false
+      },
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1295-b6428e373515-2beac04d9d20.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49125791672",
-      "updatedAt": "2026-12-13T18:10:36.599Z",
+      "updatedAt": "2026-12-13T18:10:41.033Z",
       "commentId": 7671230824,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-904-0d7ba58545f3-1f6b20a872ae",
