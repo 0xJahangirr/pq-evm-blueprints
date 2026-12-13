@@ -15,6 +15,23 @@
       "title": "Exact Gloas bid-selection law: first accepted maximizer wins, local wins ties, gossip terms saturate at 2^64-1",
       "status": "credited",
       "points": "475",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "775",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "775",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "155",
+        "total_award_budgets": "211400",
+        "total_awarded": "210980",
+        "total_impact_points": "6916",
+        "total_initial_points": "204064",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "38719",
+        "transferable": false
+      },
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1149-b8c43960e776-258206fff598.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49091573462",
-      "updatedAt": "2026-12-13T09:18:27.221Z",
+      "updatedAt": "2026-12-13T09:18:31.647Z",
       "commentId": 7663334988,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-634-97e9fbb23884-18b2061bf6a4",
