@@ -1,6 +1,27 @@
 {
   "entries": [
     {
+      "id": "pr-1305-a995098d21d9-81d24e81e8f6",
+      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+      "chainId": 61999,
+      "repository": "MuncleUscles/pq-evm-blueprints",
+      "pr": 1305,
+      "head": "a995098d21d9b0697dcb4ce402342f02dd94703d",
+      "wallet": "0xfe54e4777A22670127beb8EBeC5C5A1962A7B07C",
+      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "title": "Submission PR #1305",
+      "status": "expired",
+      "points": "0",
+      "impact": null,
+      "dependencies": [],
+      "report": "reports/pr-1305-a995098d21d9-81d24e81e8f6.json",
+      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49103934607",
+      "updatedAt": "2026-12-13T11:37:35.226Z",
+      "commentId": 7671014536,
+      "needsResume": false
+    },
+    {
       "id": "pr-1243-965fe632a99e-da5d5808ffdb",
       "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
       "chainId": 61999,
@@ -139,27 +160,6 @@
       "updatedAt": "2026-12-13T11:33:55.644Z",
       "commentId": 7671011239,
       "needsResume": false
-    },
-    {
-      "id": "pr-1305-a995098d21d9-81d24e81e8f6",
-      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
-      "chainId": 61999,
-      "repository": "MuncleUscles/pq-evm-blueprints",
-      "pr": 1305,
-      "head": "a995098d21d9b0697dcb4ce402342f02dd94703d",
-      "wallet": "0xfe54e4777A22670127beb8EBeC5C5A1962A7B07C",
-      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
-      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
-      "title": "Submission PR #1305",
-      "status": "verifying",
-      "points": "0",
-      "impact": null,
-      "dependencies": [],
-      "report": "reports/pr-1305-a995098d21d9-81d24e81e8f6.json",
-      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49103843448",
-      "updatedAt": "2026-12-13T11:32:17.304Z",
-      "commentId": 7671014536,
-      "needsResume": true
     },
     {
       "id": "pr-1144-16cd2a96c57e-b87fd5ad6cfc",
