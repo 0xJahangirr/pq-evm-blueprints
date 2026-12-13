@@ -15,6 +15,23 @@
       "title": "Exact first-occurrence dedup census for BuilderConfig.entryTerms",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "150",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "150",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "30",
+        "total_award_budgets": "199350",
+        "total_awarded": "198930",
+        "total_impact_points": "6716",
+        "total_initial_points": "192214",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "36509",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1016-e46a159cb4d4-fb2e497c32fb.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49040170433",
-      "updatedAt": "2026-12-13T00:06:45.531Z",
+      "updatedAt": "2026-12-13T00:06:51.274Z",
       "commentId": 7654833644,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1006-4f31a6c769c6-713079198e19",
