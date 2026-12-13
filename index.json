@@ -15,6 +15,23 @@
       "title": "II-A: Batched WHIR cap checks and a KoalaBear transcript challenge at exactly 43m + 77 Fusaka gas",
       "status": "credited",
       "points": "325",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "10344",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "10344",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "2044",
+        "total_award_budgets": "210925",
+        "total_awarded": "210505",
+        "total_impact_points": "6916",
+        "total_initial_points": "203589",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "38624",
+        "transferable": false
+      },
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1148-fa758779faa9-09263380681a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49090927463",
-      "updatedAt": "2026-12-13T09:11:35.840Z",
+      "updatedAt": "2026-12-13T09:11:40.505Z",
       "commentId": 7668008736,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1149-b8c43960e776-258206fff598",
