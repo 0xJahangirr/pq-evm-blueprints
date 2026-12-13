@@ -15,13 +15,30 @@
       "title": "ReqResp by-root validity checks no coverage: copies of one requested item fill a valid response, masking omissions (formal)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "3550",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "3550",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "710",
+        "total_award_budgets": "215275",
+        "total_awarded": "214855",
+        "total_impact_points": "6916",
+        "total_initial_points": "207939",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "39494",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1334-440daf2237ca-f5dfb031454b.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49116158301",
-      "updatedAt": "2026-12-13T13:54:24.729Z",
+      "updatedAt": "2026-12-13T13:54:29.638Z",
       "commentId": 7673121980,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1233-4c8b1743ba61-ff45f29d6f6e",
