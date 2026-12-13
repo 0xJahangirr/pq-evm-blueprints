@@ -13,15 +13,15 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact slot deadline and aggregator stagger characterization for EthLib Consensus.Time",
-      "status": "provisional",
+      "status": "expired",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1231-bb6dfa9584f1-5dfc9df40742.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49114675348",
-      "updatedAt": "2026-12-13T13:38:55.953Z",
+      "updatedAt": "2026-12-13T13:38:59.964Z",
       "commentId": 7665123626,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1119-5dcfc0b6b7e0-4a74fe35c737",
