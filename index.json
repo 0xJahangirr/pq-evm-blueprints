@@ -13,15 +13,20 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "ETHDILITHIUM inverse NTT frontier of pq-ratchets PR 311 (2,349 B) in EthLib runFrame: FIPS 204 Alg. 42 + 256^-1 on all lanes in 35,999 gas; reverts 46/17,360",
-      "status": "provisional",
-      "points": "0",
+      "status": "credited",
+      "points": "960",
+      "awardBudget": "1200",
+      "initialPaid": "960",
+      "impactReserve": "240",
+      "reserveReturned": "0",
+      "reserveSettled": false,
       "impact": null,
       "dependencies": [
         "pr-381-4ce1e3a93b76-10776e5d029d"
       ],
       "report": "reports/pr-1122-aa6d309a2a08-7c3fd14d29ef.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49121946121",
-      "updatedAt": "2026-12-13T15:31:51.085Z",
+      "updatedAt": "2026-12-13T15:31:55.269Z",
       "commentId": 7674389388,
       "needsResume": true
     },
