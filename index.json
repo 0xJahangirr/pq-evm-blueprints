@@ -15,6 +15,23 @@
       "title": "EIP-8141/8250/7906 FrameValidity: exact first-failure precedence, atomic-batch isolation and error localization",
       "status": "credited",
       "points": "325",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "325",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "325",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "65",
+        "total_award_budgets": "210125",
+        "total_awarded": "209705",
+        "total_impact_points": "6916",
+        "total_initial_points": "202789",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "38464",
+        "transferable": false
+      },
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-990-b54c2d8f7504-2c947c5b0494.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49087505050",
-      "updatedAt": "2026-12-13T08:56:01.168Z",
+      "updatedAt": "2026-12-13T08:56:05.271Z",
       "commentId": 7668776533,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1148-fa758779faa9-09263380681a",
