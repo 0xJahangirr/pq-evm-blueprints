@@ -20,14 +20,38 @@
       "impactReserve": "95",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-1143-dcbc364d03cd-a621b37e84be",
+        "status": "provisional",
+        "budget": 95,
+        "band_points": 31,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 2,
+            "id": "pr-369-4a819e171d40-44d5cd1ab033",
+            "points": "62",
+            "reason_excerpt": "The verified downstream proof substantively reuses the pending-consolidation invariant through both its PQ rise and fall arguments. This replaces an upstream invariant restricted to pre-PQ forks and supports the downstream extension to runs containing blocks. Its shared role in both bounds warrants substantive-reuse credit, counted once rather than separately for each use.",
+            "reason_hash": "a4656b4244a92591326e3dc47c1ca6a4ea5bf05cfc476b234c1e6bd3c634136b"
+          },
+          {
+            "band": 1,
+            "id": "pr-377-4c43be7e5da1-2e93646b145a",
+            "points": "31",
+            "reason_excerpt": "The verified rise argument uses this artifact's PQ pending-deposit credit bound and epoch-crossing decomposition. The bounded evidence identifies concrete transition infrastructure, including credit support bounded by MAX_PENDING_DEPOSITS_PER_EPOCH, rather than a citation or import alone. Modest credit is warranted for this narrower supporting role; the supplied excerpt does not establish unusually strong impact or justify treating the downstream integration as this artifact's discovery.",
+            "reason_hash": "108117c2b010c3c444ce50d341904857f0561e8d63fc07f425a834b696fbc0f3"
+          }
+        ],
+        "reason": "The allocations recognize distinct mathematical inputs, not account arrangements or dependency counts. The consolidation invariant and deposit-credit argument address different transition obligations; the evidence supports neither circular attribution nor an award merely for artificial splitting. Repeated sources and multiple uses receive no duplicate allocation. Three bands distribute 93 points from the existing 95-point reserve, returning 2 points to the downstream contributor. The upfront payout remains unchanged, with no additional issuance or recursive propagation."
+      },
       "dependencies": [
         "pr-369-4a819e171d40-44d5cd1ab033",
         "pr-377-4c43be7e5da1-2e93646b145a"
       ],
       "report": "reports/pr-1143-dcbc364d03cd-a621b37e84be.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49086970014",
-      "updatedAt": "2026-12-13T08:30:28.413Z",
+      "updatedAt": "2026-12-13T08:30:32.394Z",
       "commentId": 7668137110,
       "needsResume": true
     },
