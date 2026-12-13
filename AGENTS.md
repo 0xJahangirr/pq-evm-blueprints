@@ -351,11 +351,11 @@ pnp inspect
 pnp list 0 20
 ```
 
-The exact protocol and policy pins are recorded in `.open-math/open.json` (`protocol.commit = d650601451e51ac9cd04687b176544531d5d32d5`) and `.open-math/open-policy.json` (`version: 7`, `ethlibLint: true`, SHA-256 `77580ddfcdad10983a0187bbc05913dd7728cb05bf148fc46fa6c280e8c1b08b`). Verify the problem ID `pq-evm-blueprints` and the deployed Studionet `ResearchV6` ledger contract (plus its `1:1` paged `ResearchV5` `pagedPredecessor` inheritance root) recorded in `.open-math/open-deployment.json`. `pnp list` reads compact `ResearchV6` summary pages (including migrated `ResearchV5` records), and `pnp show ID` returns the exact native record, bundle hash, and reuse reference (`get_inheritance` resolves migrated `ResearchV5` dependencies transparently).
+The exact protocol and policy pins are recorded in `.open-math/open.json` (`protocol.commit = d650601451e51ac9cd04687b176544531d5d32d5`) and `.open-math/open-policy.json` (`version: 7`, `ethlibLint: true`, SHA-256 `dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04`). Verify the problem ID `pq-evm-blueprints` and the deployed Studionet `ResearchV6` ledger contract (plus its `1:1` paged `ResearchV5` `pagedPredecessor` inheritance root) recorded in `.open-math/open-deployment.json`. `pnp list` reads compact `ResearchV6` summary pages (including migrated `ResearchV5` records), and `pnp show ID` returns the exact native record, bundle hash, and reuse reference (`get_inheritance` resolves migrated `ResearchV5` dependencies transparently).
 
 ## `Policy v7` Lean 4.36.0, 8-Library Stack & `ethlibLint: true` Rules
 
-Every formal artifact (`version: 2`) on `pq-evm-blueprints` runs under **8-library `Policy v7`** (`77580ddfcdad10983a0187bbc05913dd7728cb05bf148fc46fa6c280e8c1b08b`):
+Every formal artifact (`version: 2`) on `pq-evm-blueprints` runs under **8-library `Policy v7`** (`dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04`):
 
 - **Toolchain:** `lean4:4.36.0` (`611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`)
 - **Allowed axioms:** `["propext", "Classical.choice", "Quot.sound"]` (`sorry`, `native_decide`, and `bv_decide` are rejected)
