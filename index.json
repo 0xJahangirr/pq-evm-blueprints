@@ -15,6 +15,23 @@
       "title": "EIP-7732 at PQ: when reversing accepted attestations changes the full epoch state by one builder withdrawal",
       "status": "credited",
       "points": "225",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "7351",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "7351",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "971",
+        "total_award_budgets": "212000",
+        "total_awarded": "211580",
+        "total_impact_points": "6916",
+        "total_initial_points": "204664",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "38839",
+        "transferable": false
+      },
       "awardBudget": "225",
       "initialPaid": "180",
       "impactReserve": "45",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1279-4e1bc991d4b6-967aa0ca70f6.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49101606357",
-      "updatedAt": "2026-12-13T11:24:05.417Z",
+      "updatedAt": "2026-12-13T11:24:10.708Z",
       "commentId": 7670013565,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1311-6162a69324b7-963e4d448296",
