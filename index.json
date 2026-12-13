@@ -1,6 +1,32 @@
 {
   "entries": [
     {
+      "id": "pr-1120-51325958de49-dbb3cadd5577",
+      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+      "chainId": 61999,
+      "repository": "MuncleUscles/pq-evm-blueprints",
+      "pr": 1120,
+      "head": "51325958de4933395a88fb3d781a05a0e035f33e",
+      "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "evidenceKind": "formal",
+      "verification": "verified",
+      "title": "Exact acceptance condition and gas of the packed ML-DSA inverse NTT record (pq-ratchets PR 515) in EthLib runFrame: WF iff 32,303 gas, else revert at 15,183",
+      "status": "provisional",
+      "points": "0",
+      "impact": null,
+      "dependencies": [
+        "pr-214-20e57052bed2-8cef7b3043cb",
+        "pr-660-a5b0e4e09e81-aa54cc8b64ac"
+      ],
+      "report": "reports/pr-1120-51325958de49-dbb3cadd5577.json",
+      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49079534895",
+      "updatedAt": "2026-12-13T07:13:00.492Z",
+      "commentId": 7666894652,
+      "needsResume": true
+    },
+    {
       "id": "pr-990-814f5ba4397e-8b2bcbd679d5",
       "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
       "chainId": 61999,
@@ -114,32 +140,6 @@
       "updatedAt": "2026-12-13T07:10:42.026Z",
       "commentId": 7667469810,
       "needsResume": false
-    },
-    {
-      "id": "pr-1120-51325958de49-dbb3cadd5577",
-      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
-      "chainId": 61999,
-      "repository": "MuncleUscles/pq-evm-blueprints",
-      "pr": 1120,
-      "head": "51325958de4933395a88fb3d781a05a0e035f33e",
-      "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
-      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
-      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
-      "evidenceKind": "formal",
-      "verification": "verified",
-      "title": "Exact acceptance condition and gas of the packed ML-DSA inverse NTT record (pq-ratchets PR 515) in EthLib runFrame: WF iff 32,303 gas, else revert at 15,183",
-      "status": "provisional",
-      "points": "0",
-      "impact": null,
-      "dependencies": [
-        "pr-214-20e57052bed2-8cef7b3043cb",
-        "pr-660-a5b0e4e09e81-aa54cc8b64ac"
-      ],
-      "report": "reports/pr-1120-51325958de49-dbb3cadd5577.json",
-      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49079534895",
-      "updatedAt": "2026-12-13T07:10:07.609Z",
-      "commentId": 7666894652,
-      "needsResume": true
     },
     {
       "id": "pr-1098-6f88e45f7b17-d41fb4a46ca6",
