@@ -15,6 +15,23 @@
       "title": "From PQ, exits queued in turn in one state each leave at the epoch one exit of their prefix sum would get; the split succeeds where the sum overflows (formal)",
       "status": "credited",
       "points": "475",
+      "walletTotalPoints": {
+        "impact_points": "516",
+        "initial_points": "11375",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "11891",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "2555",
+        "total_award_budgets": "215750",
+        "total_awarded": "215330",
+        "total_impact_points": "6916",
+        "total_initial_points": "208414",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "39589",
+        "transferable": false
+      },
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1233-4c8b1743ba61-ff45f29d6f6e.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49116837167",
-      "updatedAt": "2026-12-13T14:07:57.248Z",
+      "updatedAt": "2026-12-13T14:08:01.648Z",
       "commentId": 7667060011,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1307-c7c57abb563f-b391bab7871b",
