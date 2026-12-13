@@ -15,6 +15,23 @@
       "title": "IV-G: PQ validator balance conservation and exact hysteresis after withdrawals",
       "status": "credited",
       "points": "475",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "10819",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "10819",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "2139",
+        "total_award_budgets": "215275",
+        "total_awarded": "214855",
+        "total_impact_points": "6916",
+        "total_initial_points": "207939",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "39494",
+        "transferable": false
+      },
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1119-5dcfc0b6b7e0-4a74fe35c737.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49116158301",
-      "updatedAt": "2026-12-13T13:49:31.946Z",
+      "updatedAt": "2026-12-13T13:49:36.936Z",
       "commentId": 7672978823,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1136-1013f71a40ff-ffb8b921d4c1",
