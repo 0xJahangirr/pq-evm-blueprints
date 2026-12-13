@@ -15,13 +15,30 @@
       "title": "Exact EthLib aggregate due time: fork regimes, aggregator delay law and first-error taxonomy of getAggregateDueMs",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "300",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "300",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "60",
+        "total_award_budgets": "222725",
+        "total_awarded": "222305",
+        "total_impact_points": "6996",
+        "total_initial_points": "215309",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "40904",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1351-4ffcf4d59083-0e0037663ff8.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49126304310",
-      "updatedAt": "2026-12-13T19:51:08.158Z",
+      "updatedAt": "2026-12-13T19:51:13.467Z",
       "commentId": 7674782670,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1298-75737d030656-d47f1f039f22",
