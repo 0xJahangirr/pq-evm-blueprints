@@ -15,6 +15,23 @@
       "title": "EIP-8530: formal leaf-binding separation, mixed-epoch impossibility, and LE64-tagged entry encoding over pinned EthLib",
       "status": "credited",
       "points": "650",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "8001",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "8001",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "1101",
+        "total_award_budgets": "214650",
+        "total_awarded": "214230",
+        "total_impact_points": "6916",
+        "total_initial_points": "207314",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "39369",
+        "transferable": false
+      },
       "awardBudget": "650",
       "initialPaid": "520",
       "impactReserve": "130",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1323-f5040c424c3a-c74611974a93.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49111371908",
-      "updatedAt": "2026-12-13T13:04:34.458Z",
+      "updatedAt": "2026-12-13T13:04:38.561Z",
       "commentId": 7672160789,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-457-1023e61ddf74-481db253903c",
