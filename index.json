@@ -15,6 +15,23 @@
       "title": "IV-H (EIP-8141/8250): a default-code sponsor of a fresh sender must reserve 183,600 state gas in its pay frame, else the transaction is invalid (formal)",
       "status": "credited",
       "points": "225",
+      "walletTotalPoints": {
+        "impact_points": "326",
+        "initial_points": "21806",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "22132",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "3726",
+        "total_award_budgets": "223875",
+        "total_awarded": "223455",
+        "total_impact_points": "7058",
+        "total_initial_points": "216397",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "41072",
+        "transferable": false
+      },
       "awardBudget": "225",
       "initialPaid": "180",
       "impactReserve": "45",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1121-afb0f17cea4a-79642a6ab851.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49160310630",
-      "updatedAt": "2026-12-13T21:47:05.402Z",
+      "updatedAt": "2026-12-13T21:47:09.822Z",
       "commentId": 7680104782,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1206-0836cceb170c-f1d18fde5962",
