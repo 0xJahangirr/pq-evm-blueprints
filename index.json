@@ -15,13 +15,30 @@
       "title": "IV-H (EIP-8141 mempool): one balance drop of a default-code sponsor invalidates every frame transaction it sponsors, exposure rule or not (formal)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "326",
+        "initial_points": "21581",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "21907",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "3681",
+        "total_award_budgets": "223200",
+        "total_awarded": "222780",
+        "total_impact_points": "7058",
+        "total_initial_points": "215722",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "40937",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1072-4eb3778eaa7d-8c798bcd44ae.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49146921349",
-      "updatedAt": "2026-12-13T20:37:37.802Z",
+      "updatedAt": "2026-12-13T20:37:43.363Z",
       "commentId": 7678147921,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1367-82e9ed714544-8acce045bdd6",
