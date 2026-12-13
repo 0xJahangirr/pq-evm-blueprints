@@ -15,6 +15,23 @@
       "title": "A 120-byte Fusaka KoalaBear quartic inverse-witness check at exactly 515 gas",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "12444",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "12444",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "2464",
+        "total_award_budgets": "224025",
+        "total_awarded": "223605",
+        "total_impact_points": "7058",
+        "total_initial_points": "216547",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "41102",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1206-0836cceb170c-f1d18fde5962.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49160310630",
-      "updatedAt": "2026-12-13T21:55:48.467Z",
+      "updatedAt": "2026-12-13T21:55:52.805Z",
       "commentId": 7680064240,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1299-a4e676544f7a-5527aca3d3cf",
