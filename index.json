@@ -20,13 +20,30 @@
       "impactReserve": "95",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-1048-c7561bc09cc0-11e99d1a97a8",
+        "status": "provisional",
+        "budget": 95,
+        "band_points": 31,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 2,
+            "id": "pr-595-0e78a878ebea-d86adf0c753a",
+            "points": "62",
+            "reason_excerpt": "Substantive reuse beyond routine infrastructure: the downstream proof applies the earlier protocol-prefix dependency theorem after matching coinbases, transferring the result across states agreeing on the specified dependency set and across the remaining block environment, including whole-transaction rejection. The new two-coinbase argument alone compares runs on one fixed state, so replacing this dependency would require recovering a substantive noninterference result, not merely substituting a routine lemma. Exact-artifact proof-body use is independently verified.",
+            "reason_hash": "b9b0d7d2691eb03d94895476fe4fc7cf5ebdbd5437d2544acc0f9c665ed37dec"
+          }
+        ],
+        "reason": "Award two bands, totaling 62 points from the existing 95-point reserve; return the remaining 33 points to the downstream contributor. The earlier theorem supplies a distinct mathematical component, rather than merely a citation or duplicated threshold argument. Its impact supports band2, but not band3: the downstream result supplies the new weakened invariant and exact-threshold necessity argument. No additional allocation is justified. The existing 380-point upfront payout and fixed 475-point total budget remain unchanged; no recursive propagation occurs."
+      },
       "dependencies": [
         "pr-595-0e78a878ebea-d86adf0c753a"
       ],
       "report": "reports/pr-1048-c7561bc09cc0-11e99d1a97a8.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49049114232",
-      "updatedAt": "2026-12-13T02:52:26.212Z",
+      "updatedAt": "2026-12-13T02:52:30.820Z",
       "commentId": 7657324537,
       "needsResume": true
     },
