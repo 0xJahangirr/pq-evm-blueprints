@@ -1,6 +1,29 @@
 {
   "entries": [
     {
+      "id": "pr-1323-f5040c424c3a-c74611974a93",
+      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+      "chainId": 61999,
+      "repository": "MuncleUscles/pq-evm-blueprints",
+      "pr": 1323,
+      "head": "f5040c424c3ac37a9ef373f15c9effc4b73c932b",
+      "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "evidenceKind": "formal",
+      "verification": "verified",
+      "title": "EIP-8530: formal leaf-binding separation, mixed-epoch impossibility, and LE64-tagged entry encoding over pinned EthLib",
+      "status": "verifying",
+      "points": "0",
+      "impact": null,
+      "dependencies": [],
+      "report": "reports/pr-1323-f5040c424c3a-c74611974a93.json",
+      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49111096933",
+      "updatedAt": "2026-12-13T12:54:12.171Z",
+      "commentId": 7672160789,
+      "needsResume": true
+    },
+    {
       "id": "pr-1288-6bc56788b94b-5f3b125b8243",
       "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
       "chainId": 61999,
@@ -62,27 +85,6 @@
       "updatedAt": "2026-12-13T12:51:03.267Z",
       "commentId": 7671014115,
       "needsResume": false
-    },
-    {
-      "id": "pr-1323-f5040c424c3a-c74611974a93",
-      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
-      "chainId": 61999,
-      "repository": "MuncleUscles/pq-evm-blueprints",
-      "pr": 1323,
-      "head": "f5040c424c3ac37a9ef373f15c9effc4b73c932b",
-      "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
-      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
-      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
-      "title": "Submission PR #1323",
-      "status": "verifying",
-      "points": "0",
-      "impact": null,
-      "dependencies": [],
-      "report": "reports/pr-1323-f5040c424c3a-c74611974a93.json",
-      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49111075363",
-      "updatedAt": "2026-12-13T12:49:04.425Z",
-      "commentId": 7672160789,
-      "needsResume": true
     },
     {
       "id": "pr-1158-7d4e69f4cdcc-c20ad6eae673",
