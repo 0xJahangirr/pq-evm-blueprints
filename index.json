@@ -20,13 +20,30 @@
       "impactReserve": "95",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-1367-82e9ed714544-8acce045bdd6",
+        "status": "provisional",
+        "budget": 95,
+        "band_points": 31,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 2,
+            "id": "pr-620-04136f6bffbf-febcff447fc7",
+            "points": "62",
+            "reason_excerpt": "Substantive reuse beyond routine infrastructure: the downstream proof directly reuses the dependency's Good, AtRel, step_other, CallKeeps, CreateKeeps, deposit-code and gas-purchase machinery to lift immutability through messages, transactions and frame calls. These specialized invariants and preservation results would require substantial reconstruction if removed. The downstream contribution supplies the distinct opcode-position invariant and adapts the earlier lift to the weaker instruction-level exclusion. The redundant application of the earlier main theorem earns no additional credit. The",
+            "reason_hash": "2ce5c461f9ec360ee5ec1ac1a9bda18630c57a22e36bf5eb912aa9190f700737"
+          }
+        ],
+        "reason": "Award two bands, totaling 62 points from the existing 95-point reserve; return the remaining 33 points to the downstream contributor. The 380-point upfront payout remains unchanged. The verified proof-body use is supported by concrete mathematical roles, not merely imports or citation. The earlier byte-exclusion result and the downstream opcode-position extension have distinct mathematical content, with no demonstrated artificial splitting or circular attribution. Repeated uses within the same proof receive one consolidated award, without recursive propagation."
+      },
       "dependencies": [
         "pr-620-04136f6bffbf-febcff447fc7"
       ],
       "report": "reports/pr-1367-82e9ed714544-8acce045bdd6.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49129685147",
-      "updatedAt": "2026-12-13T20:28:05.202Z",
+      "updatedAt": "2026-12-13T20:28:08.962Z",
       "commentId": 7675280259,
       "needsResume": true
     },
