@@ -13,7 +13,7 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "W3C.PrfKetIndistinguishability: secret-seed PRF ket-indistinguishability in the compressed-oracle model",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [
@@ -21,7 +21,7 @@
       ],
       "report": "reports/pr-457-1023e61ddf74-481db253903c.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49111102810",
-      "updatedAt": "2026-12-13T13:03:25.067Z",
+      "updatedAt": "2026-12-13T13:03:29.687Z",
       "commentId": 7672072530,
       "needsResume": true
     },
