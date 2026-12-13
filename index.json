@@ -13,15 +13,15 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EIP-8282 builder deposit top-up: exact successor record, success iff and EIP-7732 activity preservation (EthLib@7e6e4b91)",
-      "status": "provisional",
+      "status": "expired",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1062-fb2d435b9abf-3d29906af068.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49049110240",
-      "updatedAt": "2026-12-13T03:57:39.439Z",
+      "updatedAt": "2026-12-13T03:57:43.953Z",
       "commentId": 7665257062,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1065-badaa3fe7a3a-867b40b6cc2c",
