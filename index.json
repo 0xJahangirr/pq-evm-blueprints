@@ -15,6 +15,23 @@
       "title": "IV-H (EIP-8298/7928): every new_code_hash in a block access list names bytecode held before the block or recorded at a lower index (formal)",
       "status": "credited",
       "points": "475",
+      "walletTotalPoints": {
+        "impact_points": "264",
+        "initial_points": "19661",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "19925",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "3361",
+        "total_award_budgets": "217100",
+        "total_awarded": "216680",
+        "total_impact_points": "6916",
+        "total_initial_points": "209764",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "39859",
+        "transferable": false
+      },
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-636-22ccb7896b57-63e146b1abbe.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49121504413",
-      "updatedAt": "2026-12-13T14:34:49.128Z",
+      "updatedAt": "2026-12-13T14:34:53.783Z",
       "commentId": 7673423616,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1135-8377dfad5c10-6a9ed3961382",
