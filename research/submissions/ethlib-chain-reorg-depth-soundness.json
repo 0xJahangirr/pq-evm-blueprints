@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Gloas chain reorganization depth is exact: first common ancestor path, positive non-wrapping depth",
+  "claim": "Over pinned ethereum/EthLib@7e6e4b91, theorem Contribution.chainReorg_depth_soundness (imports EthLib.Consensus.BeaconApi.ChainEvents only, no dependencies, standard axioms only) proves the soundness of the Gloas chain reorganization event at the public chainEvents entry point. In a fork-choice store where every held parent block is at a lower slot than its child, and when the before and after stores agree on held blocks, every emitted chain reorganization event names the old and new heads and their state roots; the old head is not an ancestor of the new head; the event depth is measured to the first common ancestor reached by walking parent links from the old head, with the explicit path returned and every earlier block on it not an ancestor of the new head; that ancestor is inside the new head ancestry; and the depth equals the old head slot minus the ancestor slot in both UInt64 and Nat arithmetic, hence is positive, at most the old head slot, and cannot wrap around. Event-stream consumers use reorg depth to judge how much of the old chain was displaced; this ties the reported number to a verified ancestor instead of a fuel-exhausted walk endpoint.",
+  "novelty": "Upstream EthLib proofs for ChainEvents give the head event extraction, the reorganization existence iff, reorganization optimism, dependent-root duties, and finalized checkpoint events, but no theorem about commonAncestorSlot, the ancestor reached by the reorg walk, the parent path, or the depth value. This contribution proves the walk soundness with its first-ancestor path inside the emitted Gloas reorg event theorem, including positivity and non-wrapping of the UInt64 depth. Dedupe: searched all 850 blueprints ledger records (546 credited) and 925 open research PR titles on 2026-12-14; no hit for commonAncestorSlot, chainEvents, headChanged, chain reorg, reorg depth, ChainReorgEvent, or head event.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/BeaconApi/ChainEvents.lean: commonAncestorSlot, chainEvents, ChainReorgEvent",
+      "relationship": "Pinned definitions whose reorg walk and emitted depth are proved sound here."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Proofs/BeaconApi/ChainEvents.lean: chainEvents_head, chainEvents_reorg_iff, chainEvents_reorg_optimistic, chainEvents_finalized",
+      "relationship": "Upstream event extraction and existence results; they do not state the ancestor reached, its path, or any depth law proved here."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/ForkChoice/Store.lean: Store.getAncestor, Store.isAncestor",
+      "relationship": "Pinned ancestry test used by the walk; the pending-node form is related to the new head node from Gloas in the proof."
+    }
+  ],
+  "research_direction": "Soundness theorems at public EthLib entry points where an emitted value carries a safety meaning for consumers, at the pinned commit.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/BeaconApi/ChainEvents.lean",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91, fork-choice chain events",
+        "relationship": "Pinned definitions of commonAncestorSlot, chainEvents and ChainReorgEvent.",
+        "priority_evidence": "The pinned definitions predate this work and are credited to EthLib contributors; only the machine-checked soundness statements over the pinned model are claimed.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/beacon-APIs/blob/2178c8426a92d514d179a8c5ef7e00e948da3a50/apis/eventstream/index.yaml",
+        "title": "Beacon APIs event stream specification",
+        "relationship": "Normative source for the chain reorganization event topic and fields that the pinned model emits.",
+        "priority_evidence": "The specification predates this work; no specification text is claimed, only the formal soundness of the pinned model depth computation.",
+        "authors": [
+          "ethereum/beacon-APIs contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched the full blueprints ledger (850 records via pnp list, 50 per page) and 925 open research PR titles for commonAncestorSlot, chainEvents, headChanged, chain reorg, reorg depth, ChainReorgEvent and head event with no hits; read the pinned ChainEvents definitions and upstream proofs to isolate the missing walk, path and depth soundness. Search limits: ledger claim text and PR titles only, not full PR bodies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-chain-reorg-depth-soundness.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-chain-reorg-depth-soundness.json --lean, or hosted pnp preflight on the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x115A0935BAEbf6B0F2A3B6A844A78Ce294C547D8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after dedupe search across the blueprints ledger, open PR titles and upstream proofs; stated the walk and event soundness theorem; wrote and locally compiled the Lean proof against pinned EthLib sources with warnings as errors (axioms: propext, Classical.choice, Quot.sound). AI-assisted research and proof writing."
+  },
+  "limitations": "The event clause is stated from Gloas, where a pending ancestor node stands for its block under either payload status. It assumes the store parent-slot invariant that valid block import enforces (every held parent below its child) and that the before and after stores agree on held blocks; it does not prove that fork-choice handlers maintain those invariants, that getHead selects the canonical head, or anything about the finalized checkpoint event beyond excluding it from the reorg case."
+}
