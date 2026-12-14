@@ -15,6 +15,23 @@
       "title": "Exact EthLib total active balance: success law, first-error taxonomy and increment floor of getTotalActiveBalance",
       "status": "credited",
       "points": "475",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "1250",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1250",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "250",
+        "total_award_budgets": "230825",
+        "total_awarded": "230405",
+        "total_impact_points": "7079",
+        "total_initial_points": "223326",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42441",
+        "transferable": false
+      },
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1375-377f7c36ac3b-fcb2c19f4955.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49210897942",
-      "updatedAt": "2026-12-14T04:52:19.607Z",
+      "updatedAt": "2026-12-14T04:52:24.811Z",
       "commentId": 7675564747,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1383-b69e28cc55a4-ae0d4b1887aa",
