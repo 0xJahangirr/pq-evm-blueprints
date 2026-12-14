@@ -15,13 +15,30 @@
       "title": "Exact first-failure taxonomy of EthLib Engine JWT authentication (Jwt.authenticate, EthLib@7e6e4b91)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "0",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "0",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "233725",
+        "total_awarded": "233065",
+        "total_impact_points": "7079",
+        "total_initial_points": "225986",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "42781",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1407-c735e1b20f4e-b55e63feeec0.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49233666435",
-      "updatedAt": "2026-12-14T07:18:51.170Z",
+      "updatedAt": "2026-12-14T07:18:56.316Z",
       "commentId": 7680753161,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1408-f5fd5377d687-c5a3b80eba21",
