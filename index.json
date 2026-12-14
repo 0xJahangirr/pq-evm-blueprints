@@ -15,6 +15,23 @@
       "title": "Fusaka FORS leaf and indexed authentication path in 60a + 42 gas",
       "status": "credited",
       "points": "475",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "13719",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "13719",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "2719",
+        "total_award_budgets": "233725",
+        "total_awarded": "233065",
+        "total_impact_points": "7079",
+        "total_initial_points": "225986",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "42781",
+        "transferable": false
+      },
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1186-4aa928392f36-5e1af59ddda9.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49225520651",
-      "updatedAt": "2026-12-14T06:54:21.705Z",
+      "updatedAt": "2026-12-14T06:54:25.730Z",
       "commentId": 7689649195,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1404-f0c9d99e2788-5ce5b70c2321",
