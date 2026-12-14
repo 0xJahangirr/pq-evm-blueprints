@@ -15,6 +15,23 @@
       "title": "Exact EthLib CellMask algebra: subset, count monotonicity and support (EIP-8070)",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "150",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "150",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "30",
+        "total_award_budgets": "237200",
+        "total_awarded": "236540",
+        "total_impact_points": "7079",
+        "total_initial_points": "229461",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43476",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-2142-f25f4c93497b-31a2924a0105.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49272611259",
-      "updatedAt": "2026-12-14T12:48:38.550Z",
+      "updatedAt": "2026-12-14T12:48:43.860Z",
       "commentId": 7696702695,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-2138-56fd3ae090c4-4629bc5521c3",
