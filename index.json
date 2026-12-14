@@ -15,13 +15,30 @@
       "title": "EthLib EIP-7732 builder bid limit exact: 1 ETH free forwards 1 bid but covers only value 0, 2 ETH forwards 2",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "1000",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1000",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "200",
+        "total_award_budgets": "230200",
+        "total_awarded": "229780",
+        "total_impact_points": "7079",
+        "total_initial_points": "222701",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42316",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1319-ecdd6634ebf3-5805ca7d8a50.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49203860383",
-      "updatedAt": "2026-12-14T03:30:17.669Z",
+      "updatedAt": "2026-12-14T03:30:22.654Z",
       "commentId": 7685700688,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1355-a279ba0f5e5a-52ab55989890",
