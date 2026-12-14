@@ -1,6 +1,31 @@
 {
   "entries": [
     {
+      "id": "pr-1360-184abf3a5a03-ed34df1f8a52",
+      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+      "chainId": 61999,
+      "repository": "MuncleUscles/pq-evm-blueprints",
+      "pr": 1360,
+      "head": "184abf3a5a033850bcd379237fbb4741917cfec6",
+      "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
+      "protocolCommit": "2dd32dd45db9bf08dc7a6317624b3c3494e84800",
+      "evidenceKind": "formal",
+      "verification": "verified",
+      "title": "IV-H (EIP-8298): code with no SETCODEFROM byte is immutable along every chain; EthLib BlockApart proved, EIP-2935 ring with no premise on blocks (formal)",
+      "status": "provisional",
+      "points": "0",
+      "impact": null,
+      "dependencies": [
+        "pr-620-04136f6bffbf-febcff447fc7"
+      ],
+      "report": "reports/pr-1360-184abf3a5a03-ed34df1f8a52.json",
+      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49218158573",
+      "updatedAt": "2026-12-14T05:43:36.686Z",
+      "commentId": 7687375653,
+      "needsResume": true
+    },
+    {
       "id": "pr-1392-565991251c94-780a932aeaba",
       "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
       "chainId": 61999,
@@ -75,31 +100,6 @@
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49218158573",
       "updatedAt": "2026-12-14T05:42:49.747Z",
       "commentId": 7675803169,
-      "needsResume": true
-    },
-    {
-      "id": "pr-1360-184abf3a5a03-ed34df1f8a52",
-      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
-      "chainId": 61999,
-      "repository": "MuncleUscles/pq-evm-blueprints",
-      "pr": 1360,
-      "head": "184abf3a5a033850bcd379237fbb4741917cfec6",
-      "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
-      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
-      "protocolCommit": "2dd32dd45db9bf08dc7a6317624b3c3494e84800",
-      "evidenceKind": "formal",
-      "verification": "verified",
-      "title": "IV-H (EIP-8298): code with no SETCODEFROM byte is immutable along every chain; EthLib BlockApart proved, EIP-2935 ring with no premise on blocks (formal)",
-      "status": "provisional",
-      "points": "0",
-      "impact": null,
-      "dependencies": [
-        "pr-620-04136f6bffbf-febcff447fc7"
-      ],
-      "report": "reports/pr-1360-184abf3a5a03-ed34df1f8a52.json",
-      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49218158573",
-      "updatedAt": "2026-12-14T05:37:07.999Z",
-      "commentId": 7687375653,
       "needsResume": true
     },
     {
