@@ -15,13 +15,30 @@
       "title": "formal: switchToCompoundingValidator exact normal form (success/error iff, credential byte law, conservation, idempotence)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "925",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "300",
+        "points": "925",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "125",
+        "total_award_budgets": "233250",
+        "total_awarded": "232590",
+        "total_impact_points": "7079",
+        "total_initial_points": "225511",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "42686",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1394-4881a8ea1ebe-4a3c53968066.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49218158573",
-      "updatedAt": "2026-12-14T05:50:21.887Z",
+      "updatedAt": "2026-12-14T05:50:27.281Z",
       "commentId": 7675803169,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1360-184abf3a5a03-ed34df1f8a52",
