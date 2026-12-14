@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of the EthLib CL state-transition validation gates",
+  "claim": "For EthLib at the pinned revision, ClStateTransitionGateExact.result classifies exactly the validateResult gates of the top-level consensus-layer state transition (stateTransition/applySignedBlock), for every preset, fork, config, signature checks, execution engine, state, signed block and validate flag: with validation off, checkBlockSignature and checkStateRoot both pass, applySignedBlock succeeds or fails exactly as processBlock does, and stateTransition succeeds exactly by advancing slots with processSlots and then processing the block; each gate passes exactly when validation is off or its check holds (the proposer signature verifies, respectively the block stateRoot is the SSZ hashTreeRoot of the post-block state); with validation on, checkBlockSignature fails exactly on a verifyBlockSignature error or, when it returns false, with invalidBlockSignature naming the proposer index and slot, and checkStateRoot fails exactly with wrongStateRoot carrying the block root and computed root on mismatch, or with the lifted SSZ error when the root computation fails; applySignedBlock succeeds exactly through signature gate, processBlock and state-root gate in that order, its failures are exactly the first failing of those three stages, and with validation on its failures are exactly, in order, a signature-verification error, an invalid proposer signature (reached before block processing), a processBlock error, a wrong state root, or an SSZ root error; stateTransition succeeds or fails exactly through processSlots to the block slot followed by applySignedBlock, its default validate flag is true, and with validation on it succeeds exactly when slot advancement reaches a state whose proposer signature verifies, whose block processes to the result state, and whose block stateRoot equals that state's hash tree root.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query checkStateRoot checkBlockSignature applySignedBlock stateTransition) found checkStateRoot with 0 hits across the six track research artifacts/submissions and local proofs; checkBlockSignature has 2 hits, both PQ-specific internal uses (ethlib-cl-2060-quorum-drift-pq and pq-state-transition-fork-choice-gossip-bls-free), and applySignedBlock (7) / stateTransition (14) appear in adjacent PQ, fork-choice, engine and EL block-validation results, none classifying the validateResult signature and state-root gates of the CL top-level transition for every preset and fork. This is a configured-frontier face: it characterizes the entry gate of the in-scope CL state transition itself, not a standalone helper.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Transition/StateTransition.lean EthLib/Consensus/Transition/Basic.lean EthLib/Base/Except.lean",
+      "relationship": "Defines checkBlockSignature, checkStateRoot, applySignedBlock and stateTransition (with processSlots/processBlock and the invalidBlockSignature/wrongStateRoot/ssz errors) at the pinned revision; the present result is the exact success/failure classification of their validateResult gates."
+    }
+  ],
+  "research_direction": "EthLib CL state-transition entry-gate exactness (validateResult signature/state-root gates of stateTransition)",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition",
+        "title": "EthLib consensus state-transition definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the beacon state transition and its validated signature/state-root checks at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cl-state-transition-gate-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/cl-state-transition-gate-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact CL state-transition validation-gate classification for EthLib (20 conjuncts: both gates off/on, signature and state-root success and failure iff, ordered applySignedBlock success/failure, validation-off reduction, expanded validation-on failure order, stateTransition slot-then-apply sequencing, default validate flag, and signature-gate precedence), with anti-duplicate search across track credited records and local proofs.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned gate and sequencing definitions only; it does not prove processSlots or processBlock internals, cryptographic soundness of verifyBlockSignature, SSZ hashTreeRoot correctness, or that a successful transition is valid under any external consensus specification."
+}
