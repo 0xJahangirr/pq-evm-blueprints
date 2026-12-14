@@ -15,13 +15,30 @@
       "title": "EthLib execution_optimistic defect: a Gloas optimistic store judges a pre-Gloas block by bid hashes, so the 503 gate inverts (EthLib@7e6e4b91)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "850",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "850",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "170",
+        "total_award_budgets": "231150",
+        "total_awarded": "230730",
+        "total_impact_points": "7079",
+        "total_initial_points": "223651",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42506",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1391-a76a11563c20-9f47699a4454.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49218158573",
-      "updatedAt": "2026-12-14T05:33:12.100Z",
+      "updatedAt": "2026-12-14T05:33:17.530Z",
       "commentId": 7675978175,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1388-dea20e8567de-837559dbb5b1",
