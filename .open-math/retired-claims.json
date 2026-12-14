@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "repository": "MuncleUscles/pq-evm-blueprints",
   "chainId": 61999,
   "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
@@ -25,6 +25,62 @@
       "commentId": 7683146262,
       "createdAt": "2026-12-14T00:04:53Z",
       "authorId": 335178093
+    },
+    {
+      "protocolCommit": "b999fd4d7d15d17a3cdeaf69c9498fd8b998e051",
+      "claimDigest": "bfe7474b085225156033572238bec2fa81d93107b07d8fa214c44b9ee59b3943",
+      "commentId": 7696769949,
+      "createdAt": "2026-12-14T11:12:05Z",
+      "authorId": 280396744
+    },
+    {
+      "protocolCommit": "b999fd4d7d15d17a3cdeaf69c9498fd8b998e051",
+      "claimDigest": "ab580c1e1b85890cef5a7e6a3204484eb8783fcdcb30ac7adbe36a4d8ee886fe",
+      "commentId": 7697005610,
+      "createdAt": "2026-12-14T11:19:33Z",
+      "authorId": 202157102
+    },
+    {
+      "protocolCommit": "b999fd4d7d15d17a3cdeaf69c9498fd8b998e051",
+      "claimDigest": "21d508e30dd55c13044d4b9cd9d3638f5faf38e516ea7ce2b0895e395fc13c6b",
+      "commentId": 7697025189,
+      "createdAt": "2026-12-14T11:20:14Z",
+      "authorId": 280394871
+    },
+    {
+      "protocolCommit": "b999fd4d7d15d17a3cdeaf69c9498fd8b998e051",
+      "claimDigest": "bbc7a0d53587d70a6ac1512ffd5b210d766d1aed1a7705583007da6bf90f2919",
+      "commentId": 7697657743,
+      "createdAt": "2026-12-14T11:44:49Z",
+      "authorId": 280340445
+    },
+    {
+      "protocolCommit": "b999fd4d7d15d17a3cdeaf69c9498fd8b998e051",
+      "claimDigest": "3eab5ecffd415f77dd845251c9b46dc14fc8ad8bdf37b6c4ba9c534317ef3087",
+      "commentId": 7697774598,
+      "createdAt": "2026-12-14T11:49:26Z",
+      "authorId": 335178093
+    },
+    {
+      "protocolCommit": "b999fd4d7d15d17a3cdeaf69c9498fd8b998e051",
+      "claimDigest": "95a02d0c879d636ab7c922bd7b8ed838a9a61a68640e8c47c030504fa7db91c0",
+      "commentId": 7697924228,
+      "createdAt": "2026-12-14T11:55:29Z",
+      "authorId": 280396766
+    },
+    {
+      "protocolCommit": "b999fd4d7d15d17a3cdeaf69c9498fd8b998e051",
+      "claimDigest": "5162a23481d45f9e4b19614a03bad7a338f6d7033c2a1e6d18bf9168db9d3416",
+      "commentId": 7698515470,
+      "createdAt": "2026-12-14T12:16:25Z",
+      "authorId": 335178093
+    },
+    {
+      "protocolCommit": "b999fd4d7d15d17a3cdeaf69c9498fd8b998e051",
+      "claimDigest": "ff068874031610069d9cfbeef37860c71b88a83f16d58ca7e0544cf01fb5b7f4",
+      "commentId": 7706262366,
+      "createdAt": "2026-12-14T16:34:13Z",
+      "authorId": 280399015
     }
   ]
 }
