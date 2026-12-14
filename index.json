@@ -15,6 +15,23 @@
       "title": "A 41-byte Fusaka binary Keccak Merkle path and root check at 30 + 133h + 3z gas",
       "status": "credited",
       "points": "325",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "15569",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "15569",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "3089",
+        "total_award_budgets": "238950",
+        "total_awarded": "238290",
+        "total_impact_points": "7079",
+        "total_initial_points": "231211",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43826",
+        "transferable": false
+      },
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1221-4d3d56fca243-791380e3f87d.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49345344348",
-      "updatedAt": "2026-12-14T18:12:31.881Z",
+      "updatedAt": "2026-12-14T18:12:36.844Z",
       "commentId": 7706766039,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-2448-b627c69bce3c-77a893599096",
