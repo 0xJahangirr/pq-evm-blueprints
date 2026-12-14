@@ -13,15 +13,16 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "ENR mayDisconnect is exact: fork-digest mismatch or past the earlier next-fork epoch, symmetric and epoch-monotone",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1438-aff76763669d-512212153ef3.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49353293351",
-      "updatedAt": "2026-12-14T18:21:33.750Z",
+      "updatedAt": "2026-12-14T18:21:38.007Z",
       "commentId": 7706868354,
-      "needsResume": true
+      "needsResume": true,
+      "decidedAt": "2026-12-14T18:21:38.007Z"
     },
     {
       "id": "pr-1221-4d3d56fca243-791380e3f87d",
