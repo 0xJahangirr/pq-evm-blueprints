@@ -15,13 +15,30 @@
       "title": "EthLib processLightClientStoreForceUpdate fails with slotOverflow on a store finalized at slot 2^64-1, where the Altair rule is a no-op",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "0",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "0",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "228075",
+        "total_awarded": "227655",
+        "total_impact_points": "7079",
+        "total_initial_points": "220576",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "41891",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1332-0ee5a1aa1a41-7cf1e1f27f24.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49183268739",
-      "updatedAt": "2026-12-14T01:36:59.992Z",
+      "updatedAt": "2026-12-14T01:37:05.695Z",
       "commentId": 7673382451,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1333-034fc3a6cf8e-efc1abf74e0f",
