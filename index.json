@@ -15,13 +15,30 @@
       "title": "Exact EthLib activation churn limit: cap and floor regimes and the only error of getValidatorActivationChurnLimit",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "775",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "775",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "155",
+        "total_award_budgets": "230350",
+        "total_awarded": "229930",
+        "total_impact_points": "7079",
+        "total_initial_points": "222851",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42346",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1362-6dc7ee5ee3d5-86e75fc8f51d.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49210897942",
-      "updatedAt": "2026-12-14T04:25:25.705Z",
+      "updatedAt": "2026-12-14T04:25:31.017Z",
       "commentId": 7675718916,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1366-8ce0e610f8ff-c7f8415b3cac",
