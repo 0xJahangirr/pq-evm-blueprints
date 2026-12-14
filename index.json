@@ -15,13 +15,30 @@
       "title": "EthLib DepositTree exact error law: getProof fails exactly on capacity, finalized and beyond-count",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "800",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "800",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "160",
+        "total_award_budgets": "236525",
+        "total_awarded": "235865",
+        "total_impact_points": "7079",
+        "total_initial_points": "228786",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43341",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1324-acb40f67ab99-be046ae5e340.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49253382700",
-      "updatedAt": "2026-12-14T10:25:13.524Z",
+      "updatedAt": "2026-12-14T10:25:18.955Z",
       "commentId": 7692442685,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1445-ef055136b7f8-327d7e94e715",
