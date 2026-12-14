@@ -15,13 +15,30 @@
       "title": "Complete characterisation of EthLib SSZ packBits: exact width, byte positions, bit read-back with zero padding, and truncation aliasing (EthLib@7e6e4b91)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "0",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "0",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "230350",
+        "total_awarded": "229930",
+        "total_impact_points": "7079",
+        "total_initial_points": "222851",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42346",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1339-aa4548c1fbc6-e8a9158d05bf.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49203860383",
-      "updatedAt": "2026-12-14T04:01:01.329Z",
+      "updatedAt": "2026-12-14T04:01:06.665Z",
       "commentId": 7685715726,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1358-fa62a83ab2a7-71a12bc248b9",
