@@ -13,15 +13,16 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EIP-8141 contract proof-frame isolation is false as enrolled: the omitted frame-at-index hypothesis leaves pure unprovable",
-      "status": "verifying",
+      "status": "rejected",
+      "reason": "statement or artifact already reserved credited or historical",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1322-8e946d9da782-13ff0c1d04d7.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49160310630",
-      "updatedAt": "2026-12-14T00:04:57.605Z",
+      "updatedAt": "2026-12-14T00:05:01.119Z",
       "commentId": 7675349354,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1270-bc0e94a55823-a97a1dc78120",
