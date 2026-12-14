@@ -15,13 +15,30 @@
       "title": "EIP-1559 base fee update: exact formula, monotonicity and bounds over EthLib",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "0",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "0",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "227275",
+        "total_awarded": "226855",
+        "total_impact_points": "7079",
+        "total_initial_points": "219776",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "41731",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1364-71167ca700b6-8ace26dd4778.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49164953046",
-      "updatedAt": "2026-12-14T00:46:39.224Z",
+      "updatedAt": "2026-12-14T00:46:44.759Z",
       "commentId": 7675786324,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1306-44b2fec52d3d-f2d423538c3b",
