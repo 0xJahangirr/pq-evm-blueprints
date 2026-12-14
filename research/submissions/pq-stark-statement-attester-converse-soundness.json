@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8530: exact block STARK claim provenance, pre-block vote recovery and the two-index alias boundary",
+  "claim": "Contribution.stark_statement_attester_converse proves the following over ethereum/EthLib@7e6e4b91 from PQ. (1) Success of getAttestationStatements alone recovers a successful shuffle, the ordered committee groups, getAttestingIndices = ok (sortedSet groups.flatten), and a common signing root under DOMAIN_BEACON_ATTESTER at the target epoch. Nested List.Forall₂ aligns every statement with its group and every key with its exact registry read, preserving order, multiplicity and empty rows. A (key, root) occurs in XMSSAggregateStatement.claims iff it comes from an attestationVotes index with that registry key and signing root. (2) Successful processStark supplies the actual checked array, verifier acceptance on the body's bytes, and exact flattening of the ordered per-attestation results. Its claims are precisely the union of those vote images, with key and root tied to the same source attestation. (3) For any accepted IndexedAttestation, including either side of a successful processAttesterSlashing, the checked singleton is aligned instead with the supplied indices; its claims satisfy the corresponding iff. (4) For each StarkSite of a run from Genesis with MIN_SEED_LOOKAHEAD + 2 below the history length, the actual starkCalls array has exactly the image of that block's blockVotes in the BEFORE state. No aggregate soundness, key uniqueness or hash injectivity assumption is needed. If a candidate registry position and data hash to a checked pair but are not a vote there, then either LegacyKeyCollision holds on run.legacyKeys or a different same-key vote of that very block has the same root and findMessageCollision returns a MessageCollision on the two signing traces. (5) For every key and signature, construct minimal-preset PQ inputs with two KeysAt validators sharing that key, one slot-7 attestation selecting only index 0 and indexed evidence listing only 1. Both checks agree on acceptance for EVERY SignatureChecks. A 1,620-byte AttestationProof (constructed via XMSSProver.claimSet in the proof) actually passes both under XMSSChecks.claimSet with an exact key/root/signature equality predicate. Thus claim provenance is existential; the standalone checks cannot in general identify which registry position supplied a key.",
+  "novelty": "The single-attestation set projection overlaps #534 and is not claimed by itself. That result assumes successful nonempty index extraction and compares a committee array with the indexed form built from those same indices. Here index extraction follows from statement construction, and positional alignment retains the information lost by sets. The main new step is inverting the entire accepted block call across the state change: the recovered indices are proved in range BEFORE the block via active membership, not by reversing a registry prefix. This yields a same-site vote iff and a trace-local explanation of any false attribution, with no global collision escape from the iff. The constructed example instead compares disjoint indices for identical verifier inputs and discharges both acceptance goals. #1323 studies leaf-index non-binding and a tagged encoding; #1147 studies arrival-prefix witness choices. Neither establishes this block-to-vote correspondence. The result also differs from honest construction (#1091), validator/builder upgrade aliasing (#1248) and the pre-fork evidence question (#1236).",
+  "prior_art": [
+    {
+      "reference": "EIP-8530, Attestation Proofs",
+      "relationship": "Motivates checking a block's attestation statements together and the distinction between a statement key and a validator position."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b91, Consensus/Proofs/Transition/StarkStatements.lean and DirectSafety/StarkSite.lean",
+      "relationship": "Upstream maps an attester to a statement and under soundness maps a vote to a signed root. The converse here concerns membership in actual verifier inputs, not arbitrary signatures."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#534",
+      "relationship": "Single-attestation key-set equality and indexed-form verification under additional index premises. This proof instead uses positional relations, derives the indices, inverts a whole block and recovers pre-block votes."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1323 and #1147",
+      "relationship": "Leaf binding and arrival-prefix witness selection, respectively. The present proof neither changes the entry encoding nor counts prover witnesses."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1091 and #1287",
+      "relationship": "Honest slot aggregation and proof-size frontiers. Here statement generation is inverted on arbitrary accepted bodies."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1248 and #1236",
+      "relationship": "Cross-role key aliasing and evidence dating. This separation concerns two positions of the same validator registry, without claiming upgrade reachability or a fork-date defect."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1053, #476 and #489",
+      "relationship": "Indexed validation cases and slashing outcomes. We recover the ordered key source of each accepted check, not its error precedence or the subsequent penalties."
+    }
+  ],
+  "research_direction": "EIP-8530: invert accepted block STARK statements to pre-block validator votes and delimit attribution from indexed evidence.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/StarkStatements.lean",
+        "title": "Committee groups and statement inclusion",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Uses committeesAttestersOf_of_groups, exists_statement_of_attester, subset and signing-input preservation lemmas with Accessors, Transition/Block, Transition/Operations and Base/Proofs/MapM. The layout, fold inversion and bidirectional vote projections are local proofs.",
+        "priority_evidence": "Policy v7 pin 7e6e4b91."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/DirectSafety/StarkSite.lean",
+        "title": "Direct safety and validator key transport",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The frame composition and prefix key transport adapt Run.xmssSignedIn_of_vote. Uses Settled, ActiveKept, ChainRoots and ValidatorKeysPq for pre-state indices, key shape, distinctness and legacy collision accounting.",
+        "priority_evidence": "Policy v7 pin 7e6e4b91."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Signing.lean",
+        "title": "Signing-root totality and collision search",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Uses computeSigningRoot_total, AttestationData.commitmentSized and computeSigningRoot_ne_or_findMessageCollision on the candidate and the vote recovered from the same block.",
+        "priority_evidence": "Policy v7 pin 7e6e4b91."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+        "title": "XMSS claims and aggregate prover",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies XMSSAggregateStatement.claims and the claim-set prover, checker and completeness theorem. The concrete state, body, aliased registry reads and disjoint acceptance construction are new.",
+        "priority_evidence": "Policy v7 pin 7e6e4b91."
+      }
+    ],
+    "discovery_basis": "Compared the pinned transition, direct-safety and signing proofs with existing submissions and live PRs, especially #534. Derived the converse at the block check rather than assuming independent index success or reusing another submission's proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-stark-statement-attester-converse-soundness.json",
+    "reproduce": "Run pnp check research/submissions/pq-stark-statement-attester-converse-soundness.json --lean with Policy v7 and ethereum/EthLib@7e6e4b91."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the positional and block inversions, pre-state vote correspondence, collision alternative and constructive two-index separation with AI assistance. Uses ethereum/EthLib (CC0-1.0); the frame argument follows the upstream proof identified in provenance."
+  },
+  "limitations": "Membership means a verifier input, not proof that anyone actually signed, nor a converse for arbitrary signatures. The iff forgets multiplicity; the separate layout and concatenation retain it. No uniqueness of the originating occurrence or attestation is asserted. The collision alternative is for a proposed index/data vote, not uniqueness of the domain. Indexed evidence authenticates the supplied key list in the model, not committee participation. The example exercises processStark and isValidIndexedAttestation, not full block processing or a successful slashing. Its duplicate-key state is constructed directly, not shown reachable from Genesis. The equality predicate is a test verifier for a single triple, not a real signature verification or a forgery. This is a structural theorem for the pinned transition, not a defect report."
+}
