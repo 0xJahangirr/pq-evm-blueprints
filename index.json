@@ -15,13 +15,30 @@
       "title": "EIP-6110 deposit request intake at the UNSET start-index edge: first-recorded-index scan, queue order and full-queue failure (EthLib@7e6e4b91)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "800",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "800",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "160",
+        "total_award_budgets": "237500",
+        "total_awarded": "236840",
+        "total_impact_points": "7079",
+        "total_initial_points": "229761",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43536",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1327-16ebdef6373f-8b62e6e76761.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49296353671",
-      "updatedAt": "2026-12-14T13:59:42.060Z",
+      "updatedAt": "2026-12-14T13:59:48.090Z",
       "commentId": 7695603121,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1311-7b6029579e87-b21ce76ca130",
