@@ -15,6 +15,23 @@
       "title": "EthLib EIP-3076 slashing-protection gate exact: checkBlock/checkAttestation success and first-error law (formal)",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "150",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "150",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "30",
+        "total_award_budgets": "233875",
+        "total_awarded": "233215",
+        "total_impact_points": "7079",
+        "total_initial_points": "226136",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "42811",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1419-2860a929b2f4-fb491b5845dc.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49233666435",
-      "updatedAt": "2026-12-14T08:03:53.305Z",
+      "updatedAt": "2026-12-14T08:03:58.396Z",
       "commentId": 7676367995,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1420-8d95cb25fda5-2e3e7f9b6db4",
