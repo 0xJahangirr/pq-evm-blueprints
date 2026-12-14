@@ -1,0 +1,352 @@
+{
+  "version": 4,
+  "repository": "MuncleUscles/pq-evm-blueprints",
+  "chainId": 61999,
+  "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+  "policyHash": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
+  "claims": [
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "2891937d7fcdf4b5382cc494593d4847ae1914e8dbba4483609c079639cb785d",
+      "commentId": 7664007196,
+      "createdAt": "2026-12-13T01:57:25Z",
+      "authorId": 136612079
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "5f92f83fbc50a866c2f48fac98615039ab111665f8fc41b06fb035e27dc5f4ea",
+      "commentId": 7669300462,
+      "createdAt": "2026-12-13T08:54:09Z",
+      "authorId": 30950973
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "13dc7f0a81c6902e730a340970bcefac0f50b183ae93d41202a14860e2b00de4",
+      "commentId": 7670741621,
+      "createdAt": "2026-12-13T10:41:59Z",
+      "authorId": 202032831
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "7be9ddd9ae4b3dc79e7595415689d4ca74af6cb91a53b46dc3471a3a58386b65",
+      "commentId": 7671171047,
+      "createdAt": "2026-12-13T11:14:22Z",
+      "authorId": 218822436
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "6b581775370c5570b1ddbfcdb0d45b4dbdc39f6b078636df1a3ea7a5a3b11857",
+      "commentId": 7671172216,
+      "createdAt": "2026-12-13T11:14:27Z",
+      "authorId": 218822436
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "353baf7e4681b62f6f1c9d3463310f7fe734c92e7752c2ec9cd579054aff1f90",
+      "commentId": 7672412956,
+      "createdAt": "2026-12-13T12:44:22Z",
+      "authorId": 202032831
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "353baf7e4681b62f6f1c9d3463310f7fe734c92e7752c2ec9cd579054aff1f90",
+      "commentId": 7672413996,
+      "createdAt": "2026-12-13T12:44:26Z",
+      "authorId": 202032831
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "356e272b580b35bfd67e857513d70659d4555c78c9861b200f5fc5112a54526f",
+      "commentId": 7673291212,
+      "createdAt": "2026-12-13T13:37:25Z",
+      "authorId": 202032831
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "356e272b580b35bfd67e857513d70659d4555c78c9861b200f5fc5112a54526f",
+      "commentId": 7673292387,
+      "createdAt": "2026-12-13T13:37:30Z",
+      "authorId": 202032831
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "4eb9008f1582ef60f33a3de0cffce98d0f14b186d9fd98336e4ad4646b1e1462",
+      "commentId": 7673355077,
+      "createdAt": "2026-12-13T13:41:48Z",
+      "authorId": 202032831
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "c8da22bc21aff8922e8caa52f2361de2f6efea76cd80e51acee6af9f213b1293",
+      "commentId": 7674431534,
+      "createdAt": "2026-12-13T14:50:53Z",
+      "authorId": 202032831
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "60310045941f985adcfced3d2b23d2d15d1c9d87104078daa0c71607fe98b8ac",
+      "commentId": 7674617012,
+      "createdAt": "2026-12-13T15:02:43Z",
+      "authorId": 202032831
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "d95b731abcfe6d7ff1e10dc8e08f2bdc4d7c20ec7f9d50915f5190bfcbd3e5fd",
+      "commentId": 7674756757,
+      "createdAt": "2026-12-13T15:11:43Z",
+      "authorId": 133696369
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "ec5bce0924540baad07a81d32a7d3061112e0fa4a4480de84e6f6d55ddd74a4b",
+      "commentId": 7674853234,
+      "createdAt": "2026-12-13T15:17:49Z",
+      "authorId": 202032831
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "733d70df0edb21f6068427057131a6211091b3aa76b6e1432419f89a2d9f210b",
+      "commentId": 7674935483,
+      "createdAt": "2026-12-13T15:23:06Z",
+      "authorId": 133696369
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "81afef3f40cc6e883cf0adde0f76d46c3f452b8cbd719c4f03d3be3e0089e212",
+      "commentId": 7674948390,
+      "createdAt": "2026-12-13T15:23:56Z",
+      "authorId": 133696369
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "7cf48ea83869be84d82e83817efb08ced8b758b7d8e2138e63dbd35866ba73f0",
+      "commentId": 7676692960,
+      "createdAt": "2026-12-13T17:16:27Z",
+      "authorId": 133696369
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "b6bbb5d63aedb1f342163f1cb12294dd88ebb501e001a82938a993aef050e4bf",
+      "commentId": 7678745227,
+      "createdAt": "2026-12-13T19:26:00Z",
+      "authorId": 96245004
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "cb8f0c83188c758f03fbb1f61a007ef681ababaf18dd92d47c670223974cd017",
+      "commentId": 7680697434,
+      "createdAt": "2026-12-13T21:27:49Z",
+      "authorId": 133696369
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "e5423fbaf60e661d6b66650073aaa336abc7267652643a534d4ff9b1b4f8e057",
+      "commentId": 7680745418,
+      "createdAt": "2026-12-13T21:30:58Z",
+      "authorId": 133696369
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "81087731e43410e36f80348d4c7a624d2b9d489fc4b3b79a282da353ec79d9c6",
+      "commentId": 7682050037,
+      "createdAt": "2026-12-13T22:53:09Z",
+      "authorId": 73158175
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "d8280b6c453022b4eff2722ccf8e3f6a18e11510956a02622402fe60ec0e7046",
+      "commentId": 7682344449,
+      "createdAt": "2026-12-13T23:12:19Z",
+      "authorId": 73158175
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "8384cec4c0875e215c123d0361c8b70b519ee1bbbd3e835e2cf65b04a12ee224",
+      "commentId": 7682908495,
+      "createdAt": "2026-12-13T23:50:05Z",
+      "authorId": 73158175
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "cff3b3bbc919ede8c2df336065eaa435e8fdfd01f8724c33446a7dab8a9d9816",
+      "commentId": 7682973688,
+      "createdAt": "2026-12-13T23:54:21Z",
+      "authorId": 73158175
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "405614e38be3d5151e02769eacd5a9cd8f3704b219a070a8a744b5e803119411",
+      "commentId": 7684024126,
+      "createdAt": "2026-12-14T00:54:48Z",
+      "authorId": 202032831
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "d20cc7a590327d8e222424728f30199dda49e29ca090110bb3072b58f7e49be8",
+      "commentId": 7684123537,
+      "createdAt": "2026-12-14T01:00:56Z",
+      "authorId": 202032831
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "32fd73fb4ca70119255afd2468f90d274997c9cf48add9193804afd5d1222d17",
+      "commentId": 7686798205,
+      "createdAt": "2026-12-14T03:41:12Z",
+      "authorId": 73158175
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "c73aa342807f547a2559e4dd38fbda7b0d5761cb91c935d552a6853212168314",
+      "commentId": 7686850866,
+      "createdAt": "2026-12-14T03:44:25Z",
+      "authorId": 73158175
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "63d2e01ea2a86397a2662e363973f28ace351e3b62d853641ef59937e76f026c",
+      "commentId": 7686906579,
+      "createdAt": "2026-12-14T03:47:44Z",
+      "authorId": 73158175
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "d88de5f30101e3da479348a009a34f9a9baeb03cdbee508048823962e68c4f65",
+      "commentId": 7686948421,
+      "createdAt": "2026-12-14T03:50:18Z",
+      "authorId": 73158175
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "a4e35ed4fab411c1135ec1bf0a2d1365da9919823c7477b553c6c167fb4e8cc3",
+      "commentId": 7686988730,
+      "createdAt": "2026-12-14T03:52:46Z",
+      "authorId": 73158175
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "d743b96168647e1059effe405124199042d4617b97a58f3665f9552b0e611db1",
+      "commentId": 7687609756,
+      "createdAt": "2026-12-14T04:28:55Z",
+      "authorId": 138169034
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "9b58f827e68f9bd062e081e31bdcb2faeaef6e29e35119974d012dfae5458402",
+      "commentId": 7691044641,
+      "createdAt": "2026-12-14T07:30:07Z",
+      "authorId": 209375387
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "e5d6703cff01ba486f94597515b12b2430bd51f27b2e185b3b43fb7804fc7208",
+      "commentId": 7691767469,
+      "createdAt": "2026-12-14T08:03:52Z",
+      "authorId": 280863807
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "54ad852ddfcaa007d6f789fc4685a6e0c45e6b39ea392ee71d490dc7707fd4a3",
+      "commentId": 7692258649,
+      "createdAt": "2026-12-14T08:25:11Z",
+      "authorId": 73158175
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "8715d2b6844d59d0ca46ac71c3e04a853db119a4e21a62ee652163eb6e35195a",
+      "commentId": 7692368509,
+      "createdAt": "2026-12-14T08:29:58Z",
+      "authorId": 73158175
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "cb29b6ca9a7003027913466ff262af7215b7452fa2f86ecbb1fefb2fdf2b4797",
+      "commentId": 7692871213,
+      "createdAt": "2026-12-14T08:51:15Z",
+      "authorId": 81772833
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "84050173e4d8d8274a1aa11ab44cc7cc3f3a8fb07ae63810c65d83b95180a40d",
+      "commentId": 7697356969,
+      "createdAt": "2026-12-14T11:32:47Z",
+      "authorId": 196675618
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "bfae9985d8343d2aaeddb3fb49725747f60a6fd63e8b1615ff79fd9c2cc7f219",
+      "commentId": 7699315744,
+      "createdAt": "2026-12-14T12:44:52Z",
+      "authorId": 96245004
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "8a4e470516b6810c1682375346f06bfdaafc53f9186b3b4a06a6f90dcd15936d",
+      "commentId": 7703807466,
+      "createdAt": "2026-12-14T15:15:53Z",
+      "authorId": 180000264
+    },
+    {
+      "protocolCommit": "a99d000437f7d19db9a72cf04568a7ac3b302e84",
+      "claimDigest": "7df022d847803351ffa68ae0055480add3ba7103232553b7ffefbf39224e77aa",
+      "commentId": 7704261427,
+      "createdAt": "2026-12-14T15:30:41Z",
+      "authorId": 192913874
+    },
+    {
+      "protocolCommit": "de68e36d8f49a40e3ad537e1f9d747d466de5158",
+      "claimDigest": "b4d699679db4336ab395e69a18a1baed5ca7b788c2c3de7601d5772ad9794288",
+      "commentId": 7705269836,
+      "createdAt": "2026-12-14T16:03:37Z",
+      "authorId": 335178093
+    },
+    {
+      "protocolCommit": "de68e36d8f49a40e3ad537e1f9d747d466de5158",
+      "claimDigest": "eed0ce8ba1eb6847db76f7439e2737824c4486499c01299f76b35546cbd7c9e7",
+      "commentId": 7705650606,
+      "createdAt": "2026-12-14T16:14:27Z",
+      "authorId": 282210815
+    },
+    {
+      "protocolCommit": "de68e36d8f49a40e3ad537e1f9d747d466de5158",
+      "claimDigest": "33f60739875bb5d21fd3c533b787d02a552c5721a1e21bde344230a0b3bd9c67",
+      "commentId": 7705754405,
+      "createdAt": "2026-12-14T16:17:25Z",
+      "authorId": 283517229
+    },
+    {
+      "protocolCommit": "de68e36d8f49a40e3ad537e1f9d747d466de5158",
+      "claimDigest": "c37ba5262e1e9a633c409cb261f1a820204123a548419cdec34a4f5ca3aa451f",
+      "commentId": 7705951692,
+      "createdAt": "2026-12-14T16:23:41Z",
+      "authorId": 3089763
+    },
+    {
+      "protocolCommit": "de68e36d8f49a40e3ad537e1f9d747d466de5158",
+      "claimDigest": "62daf28e6241c5dad74ad62358c952e432fa1d1e943a27c57b0632e75f371f46",
+      "commentId": 7706190604,
+      "createdAt": "2026-12-14T16:31:50Z",
+      "authorId": 280403592
+    },
+    {
+      "protocolCommit": "de68e36d8f49a40e3ad537e1f9d747d466de5158",
+      "claimDigest": "d5e7eb542d986d423b9d39c0b28ee34b0b47b88c5e106c702a4b6f8f99fff9f4",
+      "commentId": 7706693509,
+      "createdAt": "2026-12-14T16:48:28Z",
+      "authorId": 282217956
+    },
+    {
+      "protocolCommit": "de68e36d8f49a40e3ad537e1f9d747d466de5158",
+      "claimDigest": "791380e3f87deaa4a4cd46a19ce4819d7f9e7f72e274efd5436b7b650103de92",
+      "commentId": 7706766039,
+      "createdAt": "2026-12-14T16:50:56Z",
+      "authorId": 69322289
+    },
+    {
+      "protocolCommit": "de68e36d8f49a40e3ad537e1f9d747d466de5158",
+      "claimDigest": "20c24cdd91ccfbdfe6a98e540dd0a266ba9d70fe5b147bc79a9e92b36d0ed86c",
+      "commentId": 7707183049,
+      "createdAt": "2026-12-14T17:05:10Z",
+      "authorId": 283380234
+    }
+  ]
+}
