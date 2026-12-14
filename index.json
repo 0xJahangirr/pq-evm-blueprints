@@ -15,13 +15,30 @@
       "title": "KoalaBear Fp5 Frobenius exact: automorphism order 5, fixed field Fp, trace 5a0-3a3, norm lands in Fp (formal)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "0",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "0",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "238300",
+        "total_awarded": "237640",
+        "total_impact_points": "7079",
+        "total_initial_points": "230561",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43696",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2323-439ea398fc1c-0a5e80055d69.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49310221727",
-      "updatedAt": "2026-12-14T15:38:43.214Z",
+      "updatedAt": "2026-12-14T15:38:49.238Z",
       "commentId": 7702505686,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1083-57c2082eb29a-7e8f53aa5eeb",
