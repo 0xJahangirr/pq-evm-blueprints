@@ -13,15 +13,16 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact Gloas parent-payload fork-choice gate classification for EthLib (validateParentPayload)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2754-e53f14ce4345-3e908469422e.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49367971674",
-      "updatedAt": "2026-12-14T23:32:59.852Z",
+      "updatedAt": "2026-12-14T23:33:05.229Z",
       "commentId": 7710587742,
-      "needsResume": true
+      "needsResume": true,
+      "decidedAt": "2026-12-14T23:33:05.229Z"
     },
     {
       "id": "pr-2753-c9e14f2ce1b4-3caf711db2a1",
