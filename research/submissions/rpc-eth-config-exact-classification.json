@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of the EthLib eth_config API (EIP-7910)",
+  "claim": "For EthLib at the pinned revision, RpcEthConfigExact.result classifies the top-level eth_config API (EIP-7910) exactly. Without genesis context there is no schedule; configBlobsAtForks holds exactly when every blob schedule starts at genesis (block 0) or at a genesis/fork time, and a fork's activation time is known exactly when it has no post-genesis block activation. The current configuration time is 0 or a reached fork time and bounds every fork time at or before the head, so it is the last fork time reached; this needs Schedule.times sorted (merge sort plus duplicate erasure), not just unfolding. configSupported means an active fork at most Glamsterdam with no Dencun lower bound, unlike configObject, and future times are exactly the supported fork times after the head. One configuration checks, in masking order, no active fork (-32001), before Cancun (-32004), after Glamsterdam (-32004) and zero chain ID (-32603); it succeeds exactly when an active fork lies in Dencun..Glamsterdam with nonzero chain ID and every passed activation below ACTIVATION_BOUND, with the stated fork/time/chainId/forkId/precompiles/systemContracts field equations, and fails only with -32001, -32004 or -32603. The report gates on genesis context, then blob schedules, then reached fork blocks, in that order; a successful report has next and last both absent or both present; eth_config fails only with the same three codes; and the report JSON is current/next/last in order.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query ethConfig configObject configReport configSupported configFutureTimes configCurrentTime configBlobsAtForks configTimeKnown): all eight identifiers had 0 hits across the six track research artifacts/submissions and local proofs. The assigned eth_newFilter/eth_subscribe surface does not exist in EthLib (no such entry in Execution/Rpc/Methods.lean; eth_getLogs is already covered locally by rpc-get-logs-exact-classification), so this takes the adjacent uncovered top-level RPC entry eth_config. This is a top-level protocol/API entry, not a standalone helper: it pins the EIP-7910 report gates, per-configuration check order and masking, error codes, and current/future configuration times that decide the configuration report a client receives.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Execution/Rpc/Config.lean EthLib/Execution/Rpc/Errors.lean EthLib/Networking/Devp2p/ForkId.lean EthLib/Base/ChainConfig.lean",
+      "relationship": "Defines configObject, configReport, ethConfig, configSupported, configFutureTimes, configCurrentTime, configBlobsAtForks and configTimeKnown at the pinned revision; the present result is their exact classification, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib eth_config (EIP-7910) top-level API: report gates, configuration check order and masking, error codes, current/future times",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Rpc/Config.lean",
+        "title": "EthLib eth_config (EIP-7910) definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the EIP-7910 configuration object/report, ethConfig, supported/future/current times and blob/time-known gates at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rpc-eth-config-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/rpc-eth-config-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact eth_config classification for EthLib, including current-time maximality from sorted fork times, the supported/future-time characterization and its missing Dencun bound, per-configuration masking order, success iff, failure-code exhaustiveness for both configObject and eth_config, report gate order, next/last pairing and report JSON shape, with anti-duplicate search across track records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned eth_config definitions only; it does not prove activeFork's own fork selection, chainBlobSchedule values, forkId checksum values, configPrecompiles/configSystemContracts contents beyond the field equations, the per-object JSON encoding, or that a future configuration object itself succeeds (configSupported has no Dencun lower bound, so a listed future time can still fail in configObject)."
+}
