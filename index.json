@@ -15,13 +15,30 @@
       "title": "Generic precompile processMessage exact iff: run/price taxonomy over all 18 addresses",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "0",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "0",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "235450",
+        "total_awarded": "234790",
+        "total_impact_points": "7079",
+        "total_initial_points": "227711",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43126",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1383-8998fabd92e1-2a8db1fe8a92.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49252110379",
-      "updatedAt": "2026-12-14T09:19:17.942Z",
+      "updatedAt": "2026-12-14T09:19:24.171Z",
       "commentId": 7688262729,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1427-64e723d55420-2be05b7bbe45",
