@@ -15,6 +15,23 @@
       "title": "KoalaBear multilinear equality in 39 bytes of Fusaka code at exactly 117n + 23 gas",
       "status": "credited",
       "points": "225",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "14169",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "14169",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "2809",
+        "total_award_budgets": "235675",
+        "total_awarded": "235015",
+        "total_impact_points": "7079",
+        "total_initial_points": "227936",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43171",
+        "transferable": false
+      },
       "awardBudget": "225",
       "initialPaid": "180",
       "impactReserve": "45",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1179-d38b59845c53-bdc587b260e3.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49253382700",
-      "updatedAt": "2026-12-14T09:47:42.288Z",
+      "updatedAt": "2026-12-14T09:47:47.404Z",
       "commentId": 7692942680,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1434-3d527636f678-4a613f69da6c",
