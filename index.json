@@ -15,13 +15,30 @@
       "title": "EthLib DAO Fork replay identity: second EIP-779 transfer always succeeds and moves no ether (EthLib@7e6e4b91)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "0",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "0",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "233725",
+        "total_awarded": "233065",
+        "total_impact_points": "7079",
+        "total_initial_points": "225986",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "42781",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1411-b8abdb4bdf58-066e329472d7.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49233666435",
-      "updatedAt": "2026-12-14T07:40:08.562Z",
+      "updatedAt": "2026-12-14T07:40:13.337Z",
       "commentId": 7684428951,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1412-72b421fea42f-a68ff28f32f7",
