@@ -15,6 +15,23 @@
       "title": "An 11-byte Fusaka tweaked Merkle parent kernel with a conditional sibling swap at 80 or 77 gas",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "14919",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "14919",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "2959",
+        "total_award_budgets": "237350",
+        "total_awarded": "236690",
+        "total_impact_points": "7079",
+        "total_initial_points": "229611",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43506",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1174-4a597d545daa-f62b1e7f10f7.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49277972995",
-      "updatedAt": "2026-12-14T13:36:11.066Z",
+      "updatedAt": "2026-12-14T13:36:14.924Z",
       "commentId": 7697980280,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-2164-ef502bdc09c2-37d87f6b81b8",
