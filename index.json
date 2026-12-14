@@ -15,13 +15,30 @@
       "title": "EthLib BIP-39 exact frontier: valid entropy sizes, checksum/word counts, and base-2048 word-index codec with exact ambiguity residue (formal)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "0",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "0",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "227275",
+        "total_awarded": "226855",
+        "total_impact_points": "7079",
+        "total_initial_points": "219776",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "41731",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1566-fba8408ee818-47786d2c9ca7.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49166130932",
-      "updatedAt": "2026-12-14T00:55:00.911Z",
+      "updatedAt": "2026-12-14T00:55:06.871Z",
       "commentId": 7680691644,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1364-71167ca700b6-8ace26dd4778",
