@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-150 nested-call gas frontier exact: k caps deliver g iff starting gas reaches the k-fold inverse cap, sharp, with caller reserve bounds",
+  "research_direction": "IV-H EthLib execution layer: exact gas-delivery frontiers for nested EVM calls under the EIP-150 cap.",
+  "claim": "Over pinned ethereum/EthLib@7e6e4b91, for every fork from Tangerine Whistle on, Contribution.result classifies gas delivery through nested calls. One EthLib cap maxMessageCallGas sends n - n/64 onward and keeps n/64 with the caller. (1) Exact frontier at every depth: after k nested caps, a grant of at least g survives, g <= maxMessageCallGas^[k] n, exactly when the starting gas n is at least the k-fold inverse cap of g, where one inverse step is g + (g-1)/63. (2) Sharpness: that starting gas attains g, and one unit less delivers less than g unless the sharp starting gas is zero, so no smaller starting gas works at any depth. (3) Caller reserve: the total gas kept back by the k callers, n - maxMessageCallGas^[k] n, lies between k times the final grant divided by 64 and k times the starting gas divided by 64. (4) The cap chain is the identity exactly at depth zero or below 64 gas. (5) First-call form: with no value sent and extraGas + memoryCost <= gasLeft, EthLib messageCallGas gives subCall = min gas (maxMessageCallGas (gasLeft - memoryCost - extraGas)), cost = that grant + extraGas, and g <= subCall exactly when g <= gas and g + (g-1)/63 + memoryCost + extraGas <= gasLeft. Zero hypotheses beyond the fork gate in clause (5); clauses (1)-(4) hold for all k, n, g. Axioms: propext, Classical.choice, Quot.sound; dependencies [].",
+  "novelty": "Checked 2026-12-14 three ways: all 563 research submission slugs, all 1270 open and 988 closed PR titles on pq-evm-blueprints, and the 600 credited records from pnp list. No record mentions maxMessageCallGas, messageCallGas, or nested-call gas delivery. Upstream EthLib proves one-step facts only: subCall below cost, subCall at most the cap plus stipend, and cost plus memory within gasLeft. Open PR #1071 gives the fiber of one cap application and open PR #1380 prices one call; neither iterates the cap, inverts it, or bounds the reserve kept by a chain of callers. The new step is the exact depth-k delivery frontier with its sharp inverse cap and two-sided caller-reserve bounds, tied to the first-call messageCallGas grant and cost.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-150#specification",
+      "relationship": "EIP-150 defines the all-but-one-64th cap on gas passed to a callee; this record iterates and inverts that cap over the pinned EthLib definition."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Gas/Prices.lean",
+      "relationship": "Defines maxMessageCallGas n = n - n/64, used unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Gas/CallGas.lean",
+      "relationship": "Defines messageCallGas and proves one-step grant/cost comparisons; clause (5) gives its exact grant, cost, and delivery frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1071",
+      "relationship": "Open: fiber of a single maxMessageCallGas application. It does not iterate the cap, invert delivery at depth k, or bound caller reserves."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1380",
+      "relationship": "Open: exact pricing of one call at concrete values. It does not state the depth-k frontier or sharpness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1193",
+      "relationship": "Open: Hegota frame CALL depth-1024 rejection and stipend return. Different entry point; no iterated cap frontier."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched research slugs, open and closed PR titles, and credited records for call-gas terms; found only one-step cap facts upstream and single-call open PRs. Derived the one-step inverse g + (g-1)/63 and iterated it to the depth-k frontier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip150-nested-call-gas-frontier.json",
+    "reproduce": "Run pnp check research/submissions/eip150-nested-call-gas-frontier.json on the pinned Policy v7 verifier, then pnp preflight PR_NUMBER --wait. Locally: lake env lean --trust=0 on the artifact source with imports EthLib.Execution.Evm.Gas.CallGas and Mathlib.Logic.Function.Iterate exits 0; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94dB2628107d998df76B61DF3fB10b2a41B7ca35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote all Lean in the artifact: the one-step inverse-cap iff, its iteration to depth k, sharpness, caller-reserve bounds, identity classification, and the first-call messageCallGas frontier. Work done by an AI coding agent operated by the account holder, over pinned EthLib definitions used unchanged."
+  },
+  "limitations": "Gas-cap arithmetic only: clause (5) covers a call with no value sent, so no stipend term; value-bearing calls add the stipend on top of the grant. The depth-k frontier models each nested call requesting at least the surviving grant and paying no extra or memory cost beyond the cap; per-level extra costs enter through clause (5) at each level. It does not model call depth limits, stack limits, or state-gas reservoirs."
+}
