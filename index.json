@@ -15,6 +15,23 @@
       "title": "EthLib EIP-8141 JSON-RPC defects: frame sender-recovery failure breaks transaction/block/receipt/log RPCs and zeroes eth_feeHistory tips (EthLib@7e6e4b91)",
       "status": "credited",
       "points": "475",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "475",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "475",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "95",
+        "total_award_budgets": "229500",
+        "total_awarded": "229080",
+        "total_impact_points": "7079",
+        "total_initial_points": "222001",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42176",
+        "transferable": false
+      },
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1344-9d3e31bfd098-c81954ee16e1.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49196888308",
-      "updatedAt": "2026-12-14T02:54:02.787Z",
+      "updatedAt": "2026-12-14T02:54:06.762Z",
       "commentId": 7673704614,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1349-b27d3b29798a-539101a3b946",
