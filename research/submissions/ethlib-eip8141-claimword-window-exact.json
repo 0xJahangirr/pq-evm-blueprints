@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 claimWord exact window law: sharp bound, append/shift invariance, exact fiber, resolveClaim stability (EthLib@7e6e4b91)",
+  "claim": "For EthLib's EIP-8141 proof-frame claim reader claimWord at the pinned revision, one theorem proves: the word read at any offset is exactly the big-endian value of the extracted 32-byte window and is below 256^(min 32 (size - offset)), a sharp bound that also covers short and out-of-range reads; the word is zero once the offset reaches the end of the data; appending bytes past a complete window never changes the word; prefixing bytes and shifting the offset by the prefix size never changes the word; on complete windows the fiber is exact, two data buffers read the same word at an offset if and only if their extracted 32-byte windows are equal, via injectivity of the big-endian reader on equal-length byte lists; and for a proof frame with at least 64 data bytes, appending proof bytes leaves the resolved claim key and message of Frame.resolveClaim unchanged while the extracted proof has exactly size - 64 bytes. Zero self-defined constants appear in the statement; it is stated directly over EthLib types with one import and no dependencies.",
+  "novelty": "Upstream EthLib defines claimWord and Frame.resolveClaim but proves no lemma about either: its frame-transaction proofs cover the codec roundtrips and mode/flag tables only. Credited and open track work characterizes the HASCLAIM set, the resolveClaim fiber over frames, and proof-frame elision at the transaction-hash level, but nothing states the window law of the reader itself: the sharp short-read bound, zero past the end, append and prefix-shift invariance, or the exact fiber on complete windows. The fiber direction needs a new injectivity proof for the big-endian reader on equal-length lists, since EthLib only bounds it. Together these pin down exactly which bytes a proof-frame claim can depend on, so proof bytes can neither move the key or message nor alias a different complete claim window.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Execution/FrameTransactions/Types.lean",
+      "relationship": "Pinned definitions of claimWord and Frame.resolveClaim characterized here; no upstream lemma about either."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Base/ByteOrder.lean",
+      "relationship": "Big-endian reader ofBE with an upper bound lemma; injectivity on equal-length lists is proved here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1115 proof-frame claim resolution rigid fiber",
+      "relationship": "Fiber of resolveClaim over frames and signature hashes, not the claimWord window law or its append/shift invariance."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #467 EIP-8141 introspection, complete HASCLAIM set",
+      "relationship": "Which claims HASCLAIM reports; not which bytes the claim reader depends on."
+    }
+  ],
+  "research_direction": "IV-H exact EthLib EIP-8141 invariants: proof-frame claim reading, upstream-ready for EthLib frame-transaction proofs.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/FrameTransactions/Types.lean",
+        "title": "EthLib FrameTransactions.Types at 7e6e4b91",
+        "relationship": "Pinned definition of claimWord and Frame.resolveClaim characterized here.",
+        "priority_evidence": "The EthLib definitions predate this work; only the exact window characterization is claimed.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8141#proof-frames",
+        "title": "EIP-8141 proof frames",
+        "relationship": "Normative layout: proof-frame data is the 32-byte key, the 32-byte message, then the proof.",
+        "priority_evidence": "The EIP layout predates this work; the formal window law over EthLib is the contribution.",
+        "authors": [
+          "EIP-8141 authors"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched 2026-12-14: GitHub PR search in MuncleUscles/pq-evm-blueprints for claimWord, resolveClaim, HASCLAIM, FrameFlags, resolveTarget and EIP-8141 (open and merged), the research-branch submission slug list (552 records, no claimWord slug), and upstream EthLib proofs at the pinned revision (grep for claimWord in EthLib/Execution/Proofs and EthLib/Base/Proofs: no hits). Search is title/keyword based, so a differently-worded equivalent statement could in principle exist unindexed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip8141-claimword-window-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-eip8141-claimword-window-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1D01bB06984a7106d831ee33CdE294860e25a1A4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original statement and proof written for this submission with AI assistance (Muse); duplication search and local Lean checking as documented."
+  },
+  "limitations": "Characterizes claimWord and the key/message/proof split of Frame.resolveClaim only; it does not prove that any verifier accepts a claim, does not cover HASCLAIM aggregation over frames, and says nothing about frames whose data is shorter than the 64-byte claim except through the general claimWord bound and zero law. Local verification used Lean 4.36.0 --trust=0 with warnings as errors against the pinned EthLib module closure; axioms are propext, Classical.choice and Quot.sound. The hosted six-checker verification has not run yet."
+}
