@@ -15,6 +15,23 @@
       "title": "Exact SSZ Desc.minSize and Desc.maxSize classification with sharp equality conditions",
       "status": "credited",
       "points": "1200",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "1200",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1200",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "240",
+        "total_award_budgets": "235075",
+        "total_awarded": "234415",
+        "total_impact_points": "7079",
+        "total_initial_points": "227336",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43051",
+        "transferable": false
+      },
       "awardBudget": "1200",
       "initialPaid": "960",
       "impactReserve": "240",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1424-fcd61a454941-35031ee27a8e.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49242235795",
-      "updatedAt": "2026-12-14T08:37:25.345Z",
+      "updatedAt": "2026-12-14T08:37:29.976Z",
       "commentId": 7676771524,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1426-ab5c64999a41-dc287d5d56ce",
