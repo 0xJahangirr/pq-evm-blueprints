@@ -15,13 +15,30 @@
       "title": "Exact Builder API source choice and version header status classification",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "1350",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1350",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "270",
+        "total_award_budgets": "236900",
+        "total_awarded": "236240",
+        "total_impact_points": "7079",
+        "total_initial_points": "229161",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43416",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1451-6f09dcc0f06a-1d7f9756109a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49266985840",
-      "updatedAt": "2026-12-14T11:22:25.297Z",
+      "updatedAt": "2026-12-14T11:22:47.718Z",
       "commentId": 7676956612,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1452-45d0e03b9a80-c17d35d32359",
