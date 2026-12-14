@@ -15,6 +15,23 @@
       "title": "A 100-byte Fusaka KoalaBear radix-four DFT with a sharp 180-gas threshold",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "13244",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "13244",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "2624",
+        "total_award_budgets": "229025",
+        "total_awarded": "228605",
+        "total_impact_points": "7079",
+        "total_initial_points": "221526",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42081",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1195-c6518e899509-826fec7f5c2f.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49196888308",
-      "updatedAt": "2026-12-14T02:23:05.343Z",
+      "updatedAt": "2026-12-14T02:23:09.519Z",
       "commentId": 7684381399,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1325-93369d19a438-b34675dba7bf",
