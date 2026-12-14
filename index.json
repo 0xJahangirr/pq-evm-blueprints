@@ -15,13 +15,30 @@
       "title": "Fused paired-leaf incremental Merkle insertion for PqPrivacyPool8288 preserves exact root and filledSubtrees with strictly fewer Keccak-256 calls",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "0",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "0",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "228075",
+        "total_awarded": "227655",
+        "total_impact_points": "7079",
+        "total_initial_points": "220576",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "41891",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1330-63e7c839795e-ceb1febc6247.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49183268739",
-      "updatedAt": "2026-12-14T01:26:52.116Z",
+      "updatedAt": "2026-12-14T01:26:57.534Z",
       "commentId": 7671379512,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1331-2190d2b30076-b87b8e5ebc00",
