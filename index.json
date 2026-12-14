@@ -15,6 +15,23 @@
       "title": "First-failure classification for EthLib eth_getProof account proofs",
       "status": "credited",
       "points": "900",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "900",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "900",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "180",
+        "total_award_budgets": "232050",
+        "total_awarded": "231630",
+        "total_impact_points": "7079",
+        "total_initial_points": "224551",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42686",
+        "transferable": false
+      },
       "awardBudget": "900",
       "initialPaid": "720",
       "impactReserve": "180",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1392-565991251c94-780a932aeaba.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49218158573",
-      "updatedAt": "2026-12-14T05:43:20.802Z",
+      "updatedAt": "2026-12-14T05:43:25.135Z",
       "commentId": 7675780629,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1394-4881a8ea1ebe-4a3c53968066",
