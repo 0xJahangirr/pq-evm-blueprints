@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EIP-8141 frame mode shape taxonomy: proof prefix, assert suffix, per-frame claim invariants (formal)",
+  "claim": "For every frame transaction accepted by EthLib validateFrameTransaction at the pinned revision, the frame mode sequence has an exact shape: proof frames form a prefix (any earlier frame of a proof frame is proof), assert frames form a suffix (any later frame of an assert frame is assert), and every frame satisfies the static invariants: value only in sender frames; proof frames carry only the proofCommit flag, zero state gas, at least PROOF_CLAIM_LENGTH data bytes, nonzero claim key, and nonzero claim message when committing; non-proof frames never set proofCommit. This is the complete mode-shape classification of a valid EIP-8141 frame transaction, with zero extra hypotheses.",
+  "novelty": "Prior credited and open work treats proof-frame isolation, elision, hasClaim dependence, and frame gas pricing separately; none states the joint mode-sequence shape of an accepted transaction. The new step is the position-indexed extraction from validateFrames (each frame validated at its exact index with the assert-seen flag characterized as an iff over earlier frames), yielding prefix and suffix laws plus per-frame invariants in one classification over the pinned EthLib definition, rather than a parameter variant or readout combination of an existing card.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints open PR #1725 HASCLAIM depends only on proof frames",
+      "relationship": "Closest proof-frame result; it characterizes hasClaim invariance under filter/permutation/append, not the accepted mode sequence shape or assert suffix."
+    },
+    {
+      "reference": "pq-evm-blueprints open PR #1500/#1322 EIP-8141 contract proof-frame isolation",
+      "relationship": "Isolation of a single contract proof frame context; no prefix/suffix taxonomy of the whole frame list."
+    },
+    {
+      "reference": "pq-evm-blueprints open PR #2115 EIP-8141 frame base gas frontier",
+      "relationship": "Gas pricing frontier including a proof-frame token bound; no mode-shape or claim-invariant classification."
+    },
+    {
+      "reference": "EthLib Execution.Proofs.Transactions.FrameValidity validateFrameTransaction_ok at 7e6e4b91",
+      "relationship": "Upstream lemma gives counts, fee/blob bounds, gas anchors and hash; it does not extract per-frame mode, flag, claim or ordering invariants, which are proved here."
+    }
+  ],
+  "research_direction": "EIP-8141 frame transaction validity structure over pinned EthLib execution layer",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Formalized over ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c FrameValidity definitions (EIP-8141/EIP-7906 rules as cited there). Searched credited research slugs (562), open and closed research PR titles (2000), and policy milestone bricks for proof-frame, prefix, assert-suffix and mode-shape terms; closest items itemized in prior_art, none states this classification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-mode-shape-taxonomy.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/frame-mode-shape-taxonomy.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA2734255cA835Ab38Ae52894e915ACc118435236",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Position-indexed validateFrames extraction lemma, per-frame invariant extraction, prefix/suffix induction, Lean proof and local verification by the contributor agent."
+  },
+  "limitations": "Static validity only: the theorem classifies transactions accepted by validateFrameTransaction and does not prove execution semantics, gas settlement, expiry-verifier uniqueness, or atomic-batch shape. It is stated over the pinned EthLib definition; a different EthLib revision may change the rules."
+}
