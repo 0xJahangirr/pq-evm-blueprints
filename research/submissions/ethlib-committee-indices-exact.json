@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib getCommitteeIndices exact law: strict increase, set-bit count, membership, full/empty criteria, bitvector recovery",
+  "claim": "Exact characterization of getCommitteeIndices in pinned EthLib@7e6e4b91 (EthLib/Consensus/Accessors.lean), the EIP-7549 committee-bits decoding used to expand an attestation's committee_bits into committee indices. For every bitvector of length n <= 2^64: the returned indices are strictly increasing (Pairwise <); their count equals the number of set bits; an index is returned exactly when the bit at its position is set; the count equals n exactly when every bit is set; the result is empty exactly when no bit is set; and the returned list determines the bitvector (injectivity at fixed length).",
+  "novelty": "Duplicate check 2026-12-14: pnp bricks query and symbol search for getCommitteeIndices return 0 matches; no credited submission slug or claim in the research ledger characterizes it (only capacity results mention committee bits); a sweep of 600 open pq-evm-blueprints PR titles and GitHub search show no competing getCommitteeIndices characterization. Upstream EthLib proves only a membership implication inside the beacon API pool proofs; strict increase, exact set-bit count, full/empty criteria and bitvector recovery are new.",
+  "prior_art": [
+    {
+      "reference": "EthLib@7e6e4b91 EthLib/Consensus/Proofs/BeaconApi/Pool.lean mem_getCommitteeIndices_iff",
+      "relationship": "Upstream membership equivalence only; this result adds strict increase, exact count, full/empty criteria and injectivity."
+    },
+    {
+      "reference": "EIP-7549 committee_bits attestation aggregation",
+      "relationship": "Normative source of the committee-bits decoding that getCommitteeIndices implements."
+    }
+  ],
+  "research_direction": "Exact EthLib consensus accessor characterization; EIP-7549 committee-bits decoding law",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Accessors.lean",
+        "title": "EthLib Consensus Accessors",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned getCommitteeIndices definition characterized exactly.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91 (Policy v7), read at pinned commit."
+      }
+    ],
+    "discovery_basis": "Searched pq-evm-blueprints credited submission slugs and claims, 600 open PR titles, GitHub search for getCommitteeIndices, and pnp bricks by query and symbol on 2026-12-14; no prior characterization found. The contribution is the exact formal law over the pinned EthLib definition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-committee-indices-exact.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (--trust=0) against EthLib.Consensus.Accessors from EthLib@7e6e4b91; Contribution.result checks with axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe0c9fE1885867762E2B6DEdba9Da634B27e45F8c",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target, ran duplicate checks, and wrote the Lean proof and submission metadata."
+  },
+  "limitations": "Characterizes getCommitteeIndices for bitvectors of length at most 2^64 only; does not characterize committeeAttesters, aggregation, or the attestation processing that consumes the indices."
+}
