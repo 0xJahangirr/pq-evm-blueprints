@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7934 block RLP size cap is the first block check from Fusaka: exact 8 MiB threshold, oversize masks missing parent, concrete witness",
+  "claim": "Proves eip7934_block_rlp_size_first_check_exact over EthLib@7e6e4b91. MAX_RLP_BLOCK_SIZE is exactly 8388608 = 2^23 bytes (the EIP-7934 10 MiB limit less the 2 MiB margin). Before Fusaka validateBlockSize always passes, whatever the encoding. From Fusaka it passes exactly when the encoded block is at or below the cap, fails above the cap with blockTooLarge carrying the exact encoded size, and surfaces an encoding failure as the encoding error. In checkBlock the transaction-encoding step and then the size check run before the parent, header, DAO-extra-data and ommer checks: a body-encoding error masks every later error at any fork; an oversize Fusaka block masks every later error, including a missing parent, for every chain configuration, seal flag and recent chain; and a block at or below the cap, or any pre-Fusaka block, with no recent parent fails next with exactly noParent, so the threshold is sharp at equality. The oversize region is nonempty: a concrete Fusaka block whose header extra data alone is one byte over the cap fails checkBlock with blockTooLarge n for some n above the cap, for every configuration, seal flag and recent chain.",
+  "novelty": "Closest credited work is the creation code size cap record ethlib-creation-code-size-cap-exact, the exact 24576/65536 frontier for depositing one contract's code. This result lifts the size-cap frontier one level, from contract code to the whole block: the EIP-7934 Fusaka cap on the RLP encoding of the entire block, composed with its position as the first check in checkBlock. The new step is the precedence composition with a concrete witness: oversize (and, at any fork, transaction-encoding failure) masks the missing-parent, header, DAO and ommer errors, equality at 8388608 bytes passes the size stage and reaches exactly noParent, and a constructed block with extra data one byte over the cap realizes the oversize error unconditionally. No credited or in-flight record states this: searches for 7934, blockTooLarge, validateBlockSize and MAX_RLP_BLOCK_SIZE return no PRs, the two checkBlock hits are EIP-3076 slashing-protection records, and the research tree has no block-size record.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research record ethlib-creation-code-size-cap-exact (merged)",
+      "relationship": "Exact 24576/65536 creation code deposit size frontier for one contract. It does not cover the EIP-7934 cap on the RLP encoding of a whole block, block validation order, or oversize masking of later block errors."
+    },
+    {
+      "reference": "EthLib.Execution.Proofs.Blocks.Validate",
+      "relationship": "Library lemma validateBlockSize_eq_ok_iff gives only the ok characterization (pre-Fusaka or encoding fits); it does not give the exact error taxonomy above the cap, the checkBlock first-check precedence, the sharp equality-to-noParent step, or a concrete oversize witness. length_transactions_le_of_checkBlock bounds the transaction count of an accepted block, the converse direction."
+    },
+    {
+      "reference": "EthLib.Execution.Blocks.Transition",
+      "relationship": "Defines bodyItems and checkBlock with the size check first; no library lemma states the masking/precedence law proved here."
+    }
+  ],
+  "research_direction": "Execution-layer block validation: EIP-7934 Fusaka RLP block size cap as first check with exact threshold.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Lean formalization of Ethereum execution and consensus",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "The proof is developed against the pinned EthLib library definitions.",
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7934",
+        "title": "EIP-7934: RLP Execution Block Size Limit",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Normative source for the Fusaka cap: a block whose RLP encoding exceeds MAX_RLP_BLOCK_SIZE = 10485760 - 2097152 bytes is invalid.",
+        "priority_evidence": "Specification: MAX_RLP_BLOCK_SIZE and the block validity rule from Fusaka."
+      }
+    ],
+    "discovery_basis": "Checked the research branch submission records (no block-size record exists) and open/merged PRs for 7934, blockTooLarge, validateBlockSize, MAX_RLP_BLOCK_SIZE and checkBlock before proving; no credited or in-flight duplicate was found. The proof was written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip7934-block-rlp-size-first-check.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-eip7934-block-rlp-size-first-check.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the complete Lean proof: exact size-check taxonomy at the 8388608-byte threshold, checkBlock first-check precedence and masking, sharp equality step to noParent, a crude RLP item-encoding size bound by induction, and a concrete oversize Fusaka witness block whose extra data exceeds the cap, with its encoding existence and size lower bound."
+  },
+  "limitations": "About the EthLib validateBlockSize and checkBlock functions only: it does not run the block body, does not characterize header validity beyond the masking order, and the concrete witness is an abstract EthLib block value, not a mainnet block."
+}
