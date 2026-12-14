@@ -15,6 +15,23 @@
       "title": "A 41-byte Fusaka KoalaBear^4 add/sub butterfly with an exact 160-gas threshold",
       "status": "credited",
       "points": "325",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "13094",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "13094",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "2594",
+        "total_award_budgets": "228075",
+        "total_awarded": "227655",
+        "total_impact_points": "7079",
+        "total_initial_points": "220576",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "41891",
+        "transferable": false
+      },
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1197-dd20638ea7c8-c10eb6de542d.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49183268739",
-      "updatedAt": "2026-12-14T01:21:23.862Z",
+      "updatedAt": "2026-12-14T01:21:28.716Z",
       "commentId": 7683545453,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1330-63e7c839795e-ceb1febc6247",
