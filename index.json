@@ -15,6 +15,23 @@
       "title": "EthLib Gloas builder payments are never charged twice: slots never raise a builder's account, a block raises it by at most its own bid",
       "status": "credited",
       "points": "475",
+      "walletTotalPoints": {
+        "impact_points": "61",
+        "initial_points": "8605",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "8666",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "1585",
+        "total_award_budgets": "227750",
+        "total_awarded": "227330",
+        "total_impact_points": "7079",
+        "total_initial_points": "220251",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "41826",
+        "transferable": false
+      },
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1326-d34a086d44a2-fb51835f8a98.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49183268739",
-      "updatedAt": "2026-12-14T01:14:23.064Z",
+      "updatedAt": "2026-12-14T01:14:29.136Z",
       "commentId": 7673826638,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1327-22b2d0cb5e29-771e3f94e136",
