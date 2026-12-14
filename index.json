@@ -15,6 +15,23 @@
       "title": "Flat WOTS+C leaf compression: exact Fusaka 0x20 dispatch, digest and expansion threshold",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "14769",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "14769",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "2929",
+        "total_award_budgets": "237050",
+        "total_awarded": "236390",
+        "total_impact_points": "7079",
+        "total_initial_points": "229311",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43446",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1175-204afb0d99db-e0016a6853da.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49271118244",
-      "updatedAt": "2026-12-14T12:01:16.201Z",
+      "updatedAt": "2026-12-14T12:01:21.649Z",
       "commentId": 7696425131,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1460-31439387cdf9-3cb2db2e2d45",
