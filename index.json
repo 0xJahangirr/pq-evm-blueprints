@@ -15,6 +15,23 @@
       "title": "PQ registration selection fiber exact: shadowed registrations invisible, selected-key aliasing iff (EthLib@7e6e4b91)",
       "status": "credited",
       "points": "475",
+      "walletTotalPoints": {
+        "impact_points": "42",
+        "initial_points": "1960",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "2002",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "380",
+        "total_award_budgets": "228550",
+        "total_awarded": "228130",
+        "total_impact_points": "7079",
+        "total_initial_points": "221051",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "41986",
+        "transferable": false
+      },
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1333-034fc3a6cf8e-efc1abf74e0f.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49183268739",
-      "updatedAt": "2026-12-14T01:47:14.906Z",
+      "updatedAt": "2026-12-14T01:47:19.630Z",
       "commentId": 7677099463,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1336-066597e784fb-d1ddd5f9c010",
