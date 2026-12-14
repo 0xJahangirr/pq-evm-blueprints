@@ -15,15 +15,32 @@
       "title": "Keccak-f[1600] frontier kernel of pq-ratchets PR 615 (22,253 B) in EthLib runFrame: halts after exactly 21,460 gas with 800 bytes out",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "150",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "150",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "30",
+        "total_award_budgets": "230825",
+        "total_awarded": "230405",
+        "total_impact_points": "7079",
+        "total_initial_points": "223326",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42441",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [
         "pr-214-20e57052bed2-8cef7b3043cb"
       ],
       "report": "reports/pr-1381-9c351fcd436b-bb4ce5b127bb.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49210897942",
-      "updatedAt": "2026-12-14T04:53:58.808Z",
+      "updatedAt": "2026-12-14T04:54:04.533Z",
       "commentId": 7675853933,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1375-377f7c36ac3b-fcb2c19f4955",
