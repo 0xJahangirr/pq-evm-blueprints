@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact DAO Fork block-transition classification for EthLib",
+  "claim": "For EthLib at the pinned revision, DaoForkTransitionExact.result classifies the DAO Fork rules of the EL block transition exactly for every chain configuration, fork, block number, start state and header: daoForkBlock is some n exactly when the first (.daoFork, .block n) entry occurs in the configuration activations with no earlier DAO block entry, and none exactly when no such entry occurs, so a DAO time activation does not count; daoExtraDataValid is false exactly before Paris inside the ten blocks from the configured DAO block with extra data other than DAO_EXTRA_DATA, and true exactly otherwise; daoTransfer succeeds exactly either off its gate (Paris onward or a block other than the configured DAO block) returning the start state, or on its gate through a successful applyDaoFork on the block state incorporated back into the block; daoTransfer fails exactly on its gate with the applyDaoFork error wrapped as a state error; applyDaoFork keeps every nonce and code hash and its only possible error is balanceOverflow DAO_RECOVERY, so every daoTransfer error is exactly that wrapped overflow.",
+  "novelty": "Anti-duplicate search (novelty_index.py query DaoFork daoFork isDaoFork daoForkBlock applyDaoFork daoExtraDataValid DAO_ACCOUNTS DAO_RECOVERY daoTransfer applyDaoFork_nonce_codeHash wrongDaoExtraData) across the six track research artifacts and submissions and local proofs on 2026-12-14 found: DaoFork/isDaoFork/wrongDaoExtraData/applyDaoFork_nonce_codeHash 0 hits; daoFork/daoForkBlock/applyDaoFork/daoExtraDataValid/DAO_ACCOUNTS/DAO_RECOVERY 1 hit each, all the local block-rewards-ommers-exact-classification, which covers only mainnet constants, the applyDaoFork balance spec and success condition, and mainnet/Paris extra-data cases, disjoint from this general-configuration first-entry, extra-data window, daoTransfer gate, nonce/code-hash and sole-error classification; daoTransfer 1 hit in pq-evm-blueprints mixed-block-receipt-supply, a supply result.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Execution/Blocks/DaoFork.lean and EthLib/Execution/Blocks/Transition.lean",
+      "relationship": "Defines daoForkBlock, daoExtraDataValid, applyDaoFork and daoTransfer at the pinned revision; the present result is their exact general-configuration classification."
+    }
+  ],
+  "research_direction": "EthLib DAO Fork EL block transition exactness",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Blocks",
+        "title": "EthLib DAO Fork block transition definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the DAO Fork extra-data rule, balance migration and daoTransfer gate in the EL block transition at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/dao-fork-transition-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/dao-fork-transition-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact DAO Fork block-transition classification for EthLib, with anti-duplicate search across track credited records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned daoForkBlock, daoExtraDataValid, applyDaoFork error/nonce/code-hash and daoTransfer gate definitions only; it does not reprove the applyDaoFork balance migration or success condition, nor EIP-779 conformance of any external implementation."
+}
