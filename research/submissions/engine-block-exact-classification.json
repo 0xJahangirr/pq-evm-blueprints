@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib engine block conversion",
+  "claim": "For EthLib at the pinned revision, EngineBlockExact.result classifies the EthLib.Engine.Block surface exactly: decodeTransactions sends the empty list to the empty list, fails on a cons whose head does not decode at the fork with invalidTransaction at that head's index carrying the decode error, every successful decode re-encodes transaction-wise to the original bytes with each transaction's fork at most the payload fork, and conversely transactions of the fork's kinds whose encodings are the given bytes decode back to those transactions; a successful ExecutionPayload.toHeader is exactly the header whose parentHash, stateRoot, receiptRoot, bloom, extraData and prevRandao are the payload's parentHash, stateRoot, receiptsRoot, logsBloom, extraData and prevRandao, whose ommersHash is EMPTY_OMMER_HASH, coinbase is the feeRecipient, transactionsRoot is the given root, difficulty is 0, number, gasLimit and gasUsed are the payload's 64-bit values as naturals, timestamp is the 256-bit embedding of the payload timestamp, nonce is eight zero bytes, baseFeePerGas is constantly the payload base fee as a natural, blobGasUsed and excessBlobGas are the payload's, parentBeaconBlockRoot, blockAccessListHash and slotNumber are the given beacon root, access-list hash and slot, requestsHash is the requests hash of the given request lists, and whose withdrawalsRoot is some wr with withdrawalsRoot of the payload withdrawals succeeding to wr at every Shapella proof, while a failing toHeader fails only with noEncoding; blockAccessListHashOf succeeds exactly on bytes that RLP-decode to a BlockAccessList, giving the Keccak-256 hash of the bytes, and fails exactly on bytes that decode to no BlockAccessList, with invalidBlockAccessList; a successful toBlockUnchecked has no ommers, the payload's withdrawals, transactions re-encoding to the payload transaction bytes, header transactionsRoot the indexed root of those bytes, and at every Glamsterdam proof an access list that RLP-decodes to a BlockAccessList whose header hash is the Keccak-256 of its bytes; checkBlockHash succeeds with unit exactly when the header hash succeeds to the payload blockHash, a header hash error becomes noEncoding, and a header hash different from the blockHash becomes wrongBlockHash of the blockHash and the computed hash; a successful toBlock has header hash the payload blockHash, ommersHash EMPTY_OMMER_HASH, difficulty 0 and eight-zero-byte nonce, is sent back to the payload by ofBlock from Paris on, and from Glamsterdam its access list RLP-decodes to a BlockAccessList with header hash the Keccak-256 of its bytes; a successful ofBlock has parentHash, feeRecipient and extraData from the header's parentHash, coinbase and extraData, the block's withdrawals, header hash succeeding to its blockHash, and block transactions re-encoding to its transaction bytes; and a block of payload shape (no ommers, EMPTY_",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query decodeTransactions toHeader blockAccessListHashOf toBlockUnchecked checkBlockHash toBlock ofBlock ExecutionPayload) across the six track research artifacts and submissions and local proofs found 0 hits for toHeader, blockAccessListHashOf, toBlockUnchecked, checkBlockHash and toBlock, 1 local hit for decodeTransactions (execution-payload-building-exact-classification, where decoding is a step hypothesis of payload building) and only generic name collisions for ofBlock; qualified queries found 0 hits for ExecutionPayload.ofBlock, ExecutionPayload.checkBlockHash, toBlock_shape, ofBlock_toBlock, toBlock_ofBlock, blockAccessListHashOf_eq_ok_iff, encode_of_decodeTransactions and decodeTransactions_of_encode, and 1 hit each for ExecutionPayload.toBlock and ExecutionPayload.toHeader in pq-evm-blueprints eip7685-engine-request-correspondence, an EIP-7685 request correspondence result, not this Block.lean classification. Adjacent local results are disjoint: block-encoding-exact-classification covers the RLP item shape and field decoding of blocks and headers, execution-payload-building-exact-classification covers buildPayload and the built header, and the engine-* results cover forkchoice transitions, JWT auth, newPayload/getPayload method handling (using toBlock only as a hypothesis), the node chain view, payload bodies and capabilities, prepare-payload and transition configuration, none of which classifies decodeTransactions, toHeader, blockAccessListHashOf, toBlockUnchecked, checkBlockHash, toBlock and ofBlock themselves.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Engine/Block.lean",
+      "relationship": "Defines decodeTransactions and ExecutionPayload.toHeader, blockAccessListHashOf, toBlockUnchecked, checkBlockHash, toBlock and ofBlock at the pinned revision; the present result is their exact classification."
+    }
+  ],
+  "research_direction": "EthLib engine block conversion exactness",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Engine",
+        "title": "EthLib engine block definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines EthLib.Engine.Block payload-to-block and block-to-payload conversion at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/engine-block-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/engine-block-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact engine block conversion classification for EthLib, with anti-duplicate search across track credited records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned Block.lean definitions, their exact success and error shapes and the two round trips only; it does not prove state-transition validity of the resulting block, blob versioned-hash checking, or conformance of any external Engine API implementation."
+}
