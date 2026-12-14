@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "repository": "MuncleUscles/pq-evm-blueprints",
+  "chainId": 61999,
+  "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+  "policyHash": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
+  "claims": [
+    {
+      "protocolCommit": "de3db17b1a7c90a209b51c4c22e8d7189bc479c6",
+      "claimDigest": "556bea7f0f05de5b2a4eaa9efbda87d69ce68731e291d53a03d61a4cb8afc21b",
+      "commentId": 7681044206,
+      "createdAt": "2026-12-13T21:50:10Z",
+      "authorId": 323867652
+    },
+    {
+      "protocolCommit": "de3db17b1a7c90a209b51c4c22e8d7189bc479c6",
+      "claimDigest": "0e7502c73dbdb48b3732b303dab22d608ac4790789a2fc45cc2151460c538c82",
+      "commentId": 7681771153,
+      "createdAt": "2026-12-13T22:35:03Z",
+      "authorId": 192376748
+    },
+    {
+      "protocolCommit": "de3db17b1a7c90a209b51c4c22e8d7189bc479c6",
+      "claimDigest": "03c1baf92db6aa1b510e29ec2a3528579dc6b37f76be65b5beba5c8b2e64fe4e",
+      "commentId": 7683146262,
+      "createdAt": "2026-12-14T00:04:53Z",
+      "authorId": 335178093
+    }
+  ]
+}
