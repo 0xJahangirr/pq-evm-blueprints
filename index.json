@@ -15,6 +15,23 @@
       "title": "All-mode witness-substitution execution invariance for frame transactions",
       "status": "credited",
       "points": "475",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "800",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "800",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "160",
+        "total_award_budgets": "238300",
+        "total_awarded": "237640",
+        "total_impact_points": "7079",
+        "total_initial_points": "230561",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43696",
+        "transferable": false
+      },
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1083-57c2082eb29a-7e8f53aa5eeb.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49310212629",
-      "updatedAt": "2026-12-14T15:19:18.385Z",
+      "updatedAt": "2026-12-14T15:19:25.314Z",
       "commentId": 7701899291,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1331-5aa96a606d60-fb19d019dd57",
