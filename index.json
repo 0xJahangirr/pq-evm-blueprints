@@ -15,6 +15,23 @@
       "title": "engine_getBlobs hash-binding absence exact: answers depend only on pool lookup, misfiled pool serves same blob for distinct hashes V1-V4 (EthLib@7e6e4b91)",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "42",
+        "initial_points": "2110",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "2152",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "410",
+        "total_award_budgets": "230350",
+        "total_awarded": "229930",
+        "total_impact_points": "7079",
+        "total_initial_points": "222851",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42346",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1356-88292c17804b-af7ce5e9c53b.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49203860383",
-      "updatedAt": "2026-12-14T03:43:49.316Z",
+      "updatedAt": "2026-12-14T03:43:53.274Z",
       "commentId": 7677056076,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1187-1c8204d210b9-01368f5e5dc5",
