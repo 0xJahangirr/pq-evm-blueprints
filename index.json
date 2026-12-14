@@ -15,13 +15,30 @@
       "title": "Exact fibre, bound and digit recovery taxonomy for EthLib ofHexDigits",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "150",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "150",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "30",
+        "total_award_budgets": "231150",
+        "total_awarded": "230730",
+        "total_impact_points": "7079",
+        "total_initial_points": "223651",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42506",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1384-8031383c6d35-a5a3dc88adea.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49218158573",
-      "updatedAt": "2026-12-14T05:17:51.985Z",
+      "updatedAt": "2026-12-14T05:17:57.699Z",
       "commentId": 7675663547,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1385-9b92184c8663-133ca4eea57e",
