@@ -15,6 +15,23 @@
       "title": "EthLib creation deposit: exact 24576/65536 code-size frontier and Glamsterdam charge",
       "status": "credited",
       "points": "225",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "1500",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1500",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "300",
+        "total_award_budgets": "230200",
+        "total_awarded": "229780",
+        "total_impact_points": "7079",
+        "total_initial_points": "222701",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42316",
+        "transferable": false
+      },
       "awardBudget": "225",
       "initialPaid": "180",
       "impactReserve": "45",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1297-e5ce1a39e9b2-b3472261515e.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49203860383",
-      "updatedAt": "2026-12-14T03:19:23.249Z",
+      "updatedAt": "2026-12-14T03:19:27.895Z",
       "commentId": 7685425134,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1347-b67dd1ce475f-f48ac6ffce1a",
