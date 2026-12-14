@@ -1,0 +1,91 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib#2060: the fork-choice quorum drift theorem QuorumDriftWithin at PQ for any signature checks, so for stores that execute leanXMSS-signed blocks",
+  "claim": "One Lean 4.36.0 theorem over ethereum/EthLib at the commit this track pins (7e6e4b91), with no definition of its own in the statement. EthLib2060_PqQuorumDriftWithin.Execution.quorumDriftWithin_pq is upstream's Execution.quorumDriftWithin (EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/QuorumDrift.lean L782-846) for an execution of honestForkChoice config checks with any signature checks, in place of BLS checks (.bls), and at PQ (pq : .pq <= fork) in place of altair and early : fork < .pq (L808). Its conclusion is upstream's QuorumDriftWithin horizon limit (QuorumReserve.lean L1024-1051): for every fast-confirmation call of an honest store up to the time bound and every counting state on an honest store's chain that reads the call's target, in the target's epoch or the next and within the horizon, the stake of the call's voters (active at the call, unslashed at the counting state) drifts by at most quorumReserve, or two honest stores collide on a root. So at PQ the rule's quorum reserve covers the drift on a chain whose blocks are checked with leanXMSS.\n\nHypotheses, all upstream's: the anchor store, every honest store starting from it, the anchor block at the anchor state's slot, positive slot duration and SLOTS_PER_EPOCH, a genesis and a run from it to the anchor state with the same checks, AnchorRegistryRoom from Gloas, HonestStoreEpochsBounded, MAX_SEED_LOOKAHEAD >= 1, IncrementWithinUpwardBand, MIN_VALIDATOR_WITHDRAWABILITY_DELAY >= 1, CapOrder and ActivationWithinMaxEffective. Upstream's forkWindow is dropped: no fork follows PQ (Config.nextFork .pq = none), so it holds.",
+  "novelty": "New:\n1. QuorumDriftWithin, the fork-choice quorum drift theorem of fast confirmation (EthLib#2060), at PQ for any signature checks. The milestone record #389 proves it at PQ for BLS checks only, under which no signed block applies and stores advance by slots; its limitations: 'Does not address non-.bls signature schemes (e.g. XMSS block execution)'. This theorem covers them.\n2. Upstream needs BLS checks because the rule pulls the head state up with them (ForkChoice/FastConfirmation.lean L209). From PQ that pull-up equals the pull-up with the stores' own checks (by #548's processSlots_eq), so upstream's runs of a call (call_lookahead_run, call_runs, runs_of_call) hold at PQ for any checks; they are restated here, public, for later bundles such as fast-confirmation safety at PQ.\n3. Observed: upstream's forkWindow hypothesis is vacuous at PQ and is dropped.\n\nReused: the bound for any checks at PQ from our credited #1143 and the lemma processSlots_eq of #548 (misaka-eth), both by dependency; upstream's statement and its proofs of the three run lemmas (L398-621), repeated with checks generalized and one rewrite added; upstream's hysteresis_of_run_slot and the three private lemmas that lead to it (EffectiveKept.lean L724-744, QuorumDrift.lean L43-124 and L335-376), repeated over the cap lemmas runCapped and advanceSlot_capped of #1143 (from our #976), since upstream's Run.effectiveBalance_capped exceeds one kernel's memory; upstream's other private helpers used by name, not copied.",
+  "limitations": "The theorem is for fork = .pq. Before PQ it covers nothing new: upstream's theorem needs BLS checks there, and with other checks the pull-up's slot processing can differ from the chain's at the deposit signature checks of an epoch transition. As in upstream, the anchor state and every store stay in one fork, so an execution anchored before the upgrade to PQ is not covered. The checks are an argument of EthLib's executable model; nothing is said about the security of leanXMSS. The safety theorem of fast confirmation (confirmedRoot_covers), which uses this theorem, is not lifted to PQ here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/QuorumDrift.lean",
+      "relationship": "Upstream's Execution.quorumDriftWithin L782-846 (BLS checks, early at L808, the bound at L843) and the run lemmas L398-621, repeated with any checks; L43-124 and L335-376 repeated over a kernel-checkable cap lemma; its other private helpers are used by name."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/ForkChoice/FastConfirmation.lean",
+      "relationship": "Store.getPulledUpHeadState L201-211, which processes the head state's slots with BLS checks (L209), read unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/QuorumReserve.lean",
+      "relationship": "QuorumDriftWithin L1024-1051, the conclusion, read unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/389",
+      "relationship": "Credited milestone (playfaculty): quorumDriftWithin_pq for BLS checks only, where no signed block applies at PQ; its limitations leave other signature schemes open, which this theorem covers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1143",
+      "relationship": "Credited (ours): the quorum drift bound quorumDrift_le_quorumReserve at PQ for any checks; a dependency. Its limitations say it does not lift QuorumDriftWithin, which this bundle does."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/548",
+      "relationship": "Credited (misaka-eth): from PQ the BLS checks decide no transition, fork choice step or gossip outcome; its lemma processSlots_eq (any two checks) is a dependency."
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "pr-1143-dcbc364d03cd-a621b37e84be",
+      "use": "EthLib2060_PqQuorumDrift.quorumDrift_le_quorumReserve_pq, the quorum drift bound at PQ for any signature checks, closes the main proof where upstream calls quorumDrift_le_quorumReserve (QuorumDrift.lean L843); its runCapped and advanceSlot_capped give the effective-balance cap in hysteresisRunSlot.",
+      "importance": "The bound itself; this bundle supplies the runs of a call with the stores' own checks that it takes as hypotheses."
+    },
+    {
+      "id": "pr-548-7f903e23eb56-985be1dfe03c",
+      "use": "BlsFree.processSlots_eq: from PQ, processSlots with any two signature checks is the same function. It turns the rule's pull-up with BLS checks into a pull-up with the stores' checks (processSlots_bls).",
+      "importance": "The one step that ties the rule's BLS pull-up to a chain checked with other checks."
+    }
+  ],
+  "research_direction": "EthLib#2060 fast confirmation at PQ: the quorum drift theorem for chains whose blocks are checked with leanXMSS",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/QuorumDrift.lean",
+        "title": "ethereum/EthLib QuorumDrift.lean at 7e6e4b91",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem Execution.quorumDriftWithin and its run lemmas: statement and proofs repeated with the checks generalized.",
+        "priority_evidence": "Committed upstream at 7e6e4b91; read 2026-12-14."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/548",
+        "title": "Credited: from PQ no BLS check decides the beacon state transition (misaka-eth)",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "The lemma processSlots_eq, used by dependency.",
+        "priority_evidence": "Merged on the research branch; bundle hash 8a7cac998a9136c20ae41d1ee4e7700d9d6d5a27ca6218a11fe6a90fd55aeaf5."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1143",
+        "title": "Credited: the quorum drift bound at PQ for any signature checks",
+        "authors": [
+          "pyggie"
+        ],
+        "relationship": "The bound, used by dependency.",
+        "priority_evidence": "Merged on the research branch; bundle hash eddfbe7f0e8d67d4eb4daf7ea543cb0bbf085a2d9e9c0009ae38d6fd1c4710bb."
+      }
+    ],
+    "discovery_basis": "The limitations of the credited milestone record #389 (BLS checks only at PQ) and of our #1143 (QuorumDriftWithin not lifted), and the BLS pull-up of getPulledUpHeadState."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib2060-pq-quorum-drift-within-any-checks.json",
+    "reproduce": "Run pnp check research/submissions/ethlib2060-pq-quorum-drift-within-any-checks.json --lean (Policy v7, EthLib@7e6e4b91). The verifier compiles each dependency under its own imports and the bundle as its own module. The axioms of EthLib2060_PqQuorumDriftWithin.Execution.quorumDriftWithin_pq are propext, Classical.choice and Quot.sound."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "contributions": "The design (the pull-up with BLS checks agrees with the stores' checks from PQ, so upstream's runs hold for any checks), the restated run lemmas and main proof, the dependency layout, and the submission. The statement and most of the proof are upstream's (EthLib contributors); processSlots_eq is #548's (misaka-eth).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
