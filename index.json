@@ -13,15 +13,16 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Complete normal form of EthLib SSZ verifyMerkleMultiproof/calculateMultiMerkleRoot: ok-true, ok-false, and first-error precedence (EthLib@7e6e4b91)",
-      "status": "verifying",
+      "status": "rejected",
+      "reason": "one active contribution per GitHub account; finish or expire the existing claim",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1331-2190d2b30076-b87b8e5ebc00.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49183268739",
-      "updatedAt": "2026-12-14T01:25:08.471Z",
+      "updatedAt": "2026-12-14T01:25:12.258Z",
       "commentId": 7673016646,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1197-dd20638ea7c8-c10eb6de542d",
