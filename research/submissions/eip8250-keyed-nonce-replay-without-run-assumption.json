@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-H (EIP-8250): keyed-nonce replay protection along any chain with no premise on what blocks run; EthLib BlockApart proved for NONCE_MANAGER (formal)",
+  "claim": "Theorem `KeyedFree.replay_protection_without_run_assumption` (one dependency, #1314; its statement uses only EthLib definitions) over ethereum/EthLib@7e6e4b91 (pq). Hypotheses. `blocks` is a list of blocks with their forks and `chains` the chains that they lead through: chains[0] = chain, chains[blocks.length] = last, and block i passes stateTransition on chains[i] at a fork from Cancun on, with chains[i+1] = chains[i].addBlock block post. In `chain` NONCE_MANAGER holds the code 0x60006000fd (EthLib HoldsCode), as EIP-8250 requires at activation. `unique`: no other byte string has the Keccak-256 hash of these five bytes. Nothing is assumed about what the blocks run, and nothing about the slots of the manager. Conclusions. (0) EthLib's side condition BlockApart NONCE_MANAGER 0x60006000fd holds for every block of the run: no system call, no regular transaction and no frame of a frame transaction outputs or sets a colliding code, and from Hegota no run leaves a pending code hash of SETCODEFROM at the manager. In #1314, and in every chain theorem of EthLib's contract storage invariants, this is a hypothesis. (1)-(6) The six facts of #1314 as they stand, now free of that hypothesis: the manager keeps its code and no word goes down; every word is the first word or the word written by a keyed frame transaction of the run on that slot; a selected slot stays at or above the written word; of two keyed frame transactions on one slot the later has the strictly higher sequence and is not single-use; a single-use transaction shares no slot with any other; no keyed frame transaction sits at two positions. (7) Exact storage, untouched slots: a slot that no keyed frame transaction of the run selects holds at the end the word it held at the start. (8) Exact storage, selected slots: if no keyed frame transaction on the slot of (tx, key) comes after tx at position (i,j), the word at the end is exactly min(tx.nonceSeq + 1, 2^64 - 1). So the final storage of the manager is a function of the run. Proof. The invariant J (the manager holds its code and pendingCode[NONCE_MANAGER] = none) is carried through processMessage and processCreateMessage by a new induction (j_processMessage_induction): a frame at another account cannot set the entry of the manager, since SETCODEFROM writes at the account that runs, and a frame at the manager runs its code, which only reverts (#1314, runFrame_managerCode). Then J goes through the first frame, the frame loop (EthLib's FrameSteps), the block body (FoldVisits) and the list of chains. (7) and (8) follow from (2)-(4) and the inclusion check. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "EthLib proves its contract storage invariants along a chain (BlockChain.Reaches.goodAt, ring_of_reaches for EIP-2935) under the premise BlockApart for every block, and proves that premise for no contract. #620 (merged, 475 points) proves the pending-code part, RunKeepsPending, for every code with no 0xa7 byte at the level of one message, one regular transaction and one frame call, from a state whose stored codes all have their hashes, and it keeps the collision premises (CallAll, TransactionAll). Its limitation (3) says: \"Block level: BlockApart is not restated ... carrying hash consistency through a whole block is not done\". #1314 (ours) proves keyed-nonce replay protection under BlockApart and lists it as its limitation (1). New here: BlockApart itself for the nonce manager, for every block of every chain run, with no premise on the run at all: the collision parts are discharged by one Keccak fact at one point, with no hash-consistency premise on the state; the pending part is carried through system calls, regular transactions, the whole frame loop of EIP-8141 and the block body. With it the replay theorem of #1314 holds with no assumption on what blocks run, and the storage of the manager after a run is exact (7, 8), which #1314 lists as not stated (its limitation 7). The message-level fact for the manager is also an instance of what #620 shows for 0xa7-free codes, under other premises; we do not use #620 and do not claim that level as new. #1360 (ours, open) proves BlockApart for every 0xa7-free code with #620 as dependency, from a state with hash-consistent codes; this record needs no such premise for the manager, and the replay facts and the exact storage are only here. Others: #1069, #1123 (open), #932 (rejected) are local code facts; #597 (merged) covers account-nonce frame transactions. Checked on 2026-12-14 at 04:25 UTC against research@e4381b7, the evidence index (952 entries) and the heads of all 1817 pull requests up to #1827.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1314",
+      "relationship": "Ours, the dependency. Keyed-nonce replay protection along a chain under BlockApart for every block. Its selected theorem is applied once, and its inert-code lemma (the manager code only reverts, for every gas meter), its block lemma good_stateTransition and its facts on the inclusion check are used. This record removes its limitation (1) and adds the exact storage that its limitation (7) leaves out."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/620",
+      "relationship": "Merged, 475 points, by another contributor. RunKeepsPending for every code with no 0xa7 byte, for one message, one regular transaction and one frame call, with a hash-consistency premise on the start state and the collision premises kept. Block level is its stated limitation (3). Not a dependency and no declaration of it is used: for the manager the code never runs an instruction that writes, so our induction is shorter and needs no premise on stored codes. This record does for one contract what #620 leaves open: the block and the chain."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/StorageInvariant.lean",
+      "relationship": "Defines BodyApart, BlockApart and the chain theorem BlockChain.Reaches.goodAt that assumes them. Conclusion (0) proves BlockApart. Its definitions FoldVisits, FramesVisit, SystemCallApart and its lemma foldlM_ok_invariant_of_mem are used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameStorageInvariant.lean",
+      "relationship": "Defines FrameCallApart, FrameTransactionApart and FrameSteps, a state predicate carried through the frame loop. We instantiate FrameSteps with J (jSteps) and use FrameSteps.runFrames; the premise RunKeepsPending that this file assumes is proved for the manager."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Call/StepRules.lean",
+      "relationship": "The step rules of the interpreter (StepRules, stepRules_keepsAt, the rule setPendingCode at the account that runs) and processMessage_frame_byKind. Our induction j_runFrame and j_processMessage_induction is built on them, in the shape of EthLib's goodAt_runFrame."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/247fb3ff622b0f7b652bdfcb8d58d20170b51e89/EIPS/eip-8250.md",
+      "relationship": "The specification. It fixes NONCE_MANAGER_CODE = 0x60006000fd and states that only the protocol writes keyed-nonce slots. With this record the claim holds over EthLib for every chain run from a state with that code, with no side condition on blocks."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1360, #1818, #1069, #1123 (open), #932 (rejected), #597, #448, #141 (merged)",
+      "relationship": "#1360 (ours): BlockApart and immutability along chains for every 0xa7-free code, with #620 as dependency and a hash-consistency premise on the start state; neither record uses the other. #1069: a held code hash is fixed while one top-level frame runs; frame transactions and system calls are not restated. #1123, #932: local SETCODEFROM facts. #597: replay protection for account-nonce frame transactions. #448, #141: account retirement, a different property. #1818: the manager is not a system contract, so the SETCODEFROM halt does not guard it; conclusion (1) shows its code is kept anyway. Except #1360, none proves BlockApart or a chain-level fact about a fixed code. Not used."
+    }
+  ],
+  "research_direction": "IV-H / EthLib#5604: EIP-8250 keyed nonces, chain-level replay protection free of run premises; EthLib BlockApart.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1314",
+        "title": "IV-H (EIP-8250): with NONCE_MANAGER code 0x60006000fd no keyed frame transaction runs twice in a chain; only the protocol writes its slots (formal)",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Our own earlier record and the dependency. Its limitation (1) names the premise BlockApart that this record proves, and its limitation (7) the exact last-writer statement that this record adds.",
+        "priority_evidence": "Credited on 2026-12-13 (1,200 points); record id pr-1314-970106c8c2dd-30399324f434."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/620",
+        "title": "IV-H (EIP-8298): code with no SETCODEFROM byte is immutable, discharging the pending-code premise of EthLib's contract storage invariant (formal)",
+        "authors": [
+          "wallet 0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2"
+        ],
+        "relationship": "Earlier and more general at the message level: RunKeepsPending for every 0xa7-free code, under premises on stored codes and collisions. We found it after our proof was complete, in the novelty check. It is credited here for the idea that the pending-code premise can be proved; its block-level limitation (3) is what conclusion (0) settles for the nonce manager. No declaration of it is used.",
+        "priority_evidence": "Merged into research before this record; accepted record id pr-620-04136f6bffbf-febcff447fc7 (475 points)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/247fb3ff622b0f7b652bdfcb8d58d20170b51e89/EIPS/eip-8250.md",
+        "title": "EIP-8250: Keyed Nonces for Frame Transactions",
+        "authors": [
+          "Thomas Thiery",
+          "Toni Wahrstaetter",
+          "lightclient",
+          "Vitalik Buterin"
+        ],
+        "relationship": "The specification whose activation code is the hypothesis and whose claim that only the protocol writes keyed-nonce slots is proved here without side conditions on blocks. The EIP gives no proof.",
+        "priority_evidence": "EIP draft created 2026-04-16; the commit 247fb3ff is the one that EthLib@7e6e4b91 cites in KeyedNonces.lean."
+      }
+    ],
+    "discovery_basis": "Our record #1314 assumes BlockApart, as EthLib does. Reading EthLib we saw that a pending code hash is written only by SETCODEFROM at the account that runs (rule setPendingCode of StepRules), and that the manager code never reaches it. We proved J through every call and creation, then EthLib's Apart premises from J, the frame loop, the block body, the list of chains, and the exact storage from #1314. The novelty check after the proof found #620, which is credited above. Search limits: EthLib at the pin 7e6e4b91 only; pq-evm-blueprints research@e4381b7 (all merged records searched for BlockApart, RunKeepsPending, TransactionApart, FrameCallApart, goodAt), its evidence index (952 entries) and the heads of all 1817 pull requests up to #1827 on 2026-12-14 at 04:25 UTC, searched for BlockApart, RunKeepsPending, pendingCode, SETCODEFROM, NONCE_MANAGER, keyed nonce and 8250. Nothing outside these two repositories and the EIP text was searched."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8250-keyed-nonce-replay-without-run-assumption.json",
+    "reproduce": "pnp check research/submissions/eip8250-keyed-nonce-replay-without-run-assumption.json --lean on the pinned Policy v7 verifier. Selected theorem: KeyedFree.replay_protection_without_run_assumption; dependency pr-1314-970106c8c2dd-30399324f434. The source is about 870 lines, with no kernel computation of its own. A local run of scripts/verify_full_lean.py with the dependency manifest (protocol a99d0004, image open-math-full-lean-v7@sha256:ba418ed1) passes all six checkers in about 377 s of the 2,400 s budget; the rendered statement is 29,486 bytes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1314-970106c8c2dd-30399324f434",
+      "use": "The proof applies its selected theorem KeyedReplay.keyed_nonce_replay_protection once, after proving its run hypothesis BlockApart for every block; conclusions (1)-(6) are its conclusions. Its lemmas runFrame_managerCode (the manager code only reverts), good_stateTransition, KeyedRun.asked_ge and consumedWord_toNat_min are used in the new proofs.",
+      "importance": "Essential. Without it the six replay facts and the inert-code lemma would have to be proved again (about 1,970 lines). What is new here does not repeat it: the proof of BlockApart and the exact storage (7, 8)."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Written and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, the contributor of record. Ours: the statement; the invariant J and its induction through the interpreter; the derivation of EthLib's premises CallApart, TransactionApart, SystemCallApart, FrameTransactionApart, BodyApart and BlockApart from it; the frame-prefix lemma; the chain induction; the exact-storage corollaries. EthLib's (ethereum/EthLib@7e6e4b91, CC0-1.0): every definition of the model, the step rules, FrameSteps, FoldVisits and the KeepsAt framework, and the proof goodAt_runFrame whose shape j_runFrame follows. #620 (another contributor): priority for proving the pending-code premise at the message level; none of its text is used."
+  },
+  "limitations": "(1) One contract. BlockApart is proved for NONCE_MANAGER with the code 0x60006000fd only, whose run never writes. For other codes with no 0xa7 byte see #1360 (ours, open), which needs a hash-consistency premise on the start state. (2) `unique` is an assumption on Keccak-256 at one point: no second preimage of the hash of the five bytes. It is an instance of collision resistance and is not proved. EthLib's BlockApart asked instead that no block outputs or sets such a code; that premise on runs is gone, the premise on the hash function is new. (3) HoldsCode is a hypothesis on the first state: the deployment of the manager is not modelled. (4) Blocks from Cancun on only; before it SELFDESTRUCT can remove the code. (5) Safety only: nothing says that a transaction can be included. (6) Every statement is about the physical slot nonceSlot sender key; no injectivity of the slot derivation is claimed or needed. (7) Part (8) asks that the transaction is the last on its slot, as a hypothesis over positions; the theorem does not compute the last writer. (8) Account-nonce frame transactions and regular transactions are not covered here (#597, EthLib Replay.lean). (9) The run is an explicit list of chains, as in #1314. The result is over EthLib's model at the pin 7e6e4b91, not a client; EthLib's later pq head replaced SETCODEFROM by SETSELFDELEGATE."
+}
