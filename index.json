@@ -15,13 +15,30 @@
       "title": "EIP-2124 fork-id validation conflates block and timestamp by magnitude: identical peer rejected, ahead peer accepted for any next (formal)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "3550",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "3550",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "710",
+        "total_award_budgets": "230350",
+        "total_awarded": "229930",
+        "total_impact_points": "7079",
+        "total_initial_points": "222851",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42346",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1359-60fa0247629c-2ac9a22d84bc.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49203860383",
-      "updatedAt": "2026-12-14T04:02:25.638Z",
+      "updatedAt": "2026-12-14T04:02:30.613Z",
       "commentId": 7679126429,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1339-aa4548c1fbc6-e8a9158d05bf",
