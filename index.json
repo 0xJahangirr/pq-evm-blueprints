@@ -15,6 +15,23 @@
       "title": "Exact EthLib committee attesters: success law, bit-out-of-range taxonomy and seat characterization of committeeAttesters",
       "status": "credited",
       "points": "325",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "1575",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1575",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "315",
+        "total_award_budgets": "231150",
+        "total_awarded": "230730",
+        "total_impact_points": "7079",
+        "total_initial_points": "223651",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42506",
+        "transferable": false
+      },
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1379-574137274425-40ec68f2d60b.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49210897942",
-      "updatedAt": "2026-12-14T05:06:02.524Z",
+      "updatedAt": "2026-12-14T05:06:06.781Z",
       "commentId": 7676190435,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1305-6c3c1d053c4f-f0730b8050d0",
