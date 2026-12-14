@@ -1,0 +1,1 @@
+{"version":1,"records":[{"id":"pr-1446-578af1480df0-3d938ec64c71","statement_hash":"870d3377f475c829c30eab9281fd1e1eb98358721a1a4d4765a50f7926d321f8","declarations":["EthLib.Consensus.ParticipationFlags","EthLib.Consensus.addFlag","EthLib.Consensus.flagBit","EthLib.Consensus.hasFlag"],"probe":"available","truncated":false}]}
