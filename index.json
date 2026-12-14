@@ -15,6 +15,23 @@
       "title": "EthLib tx signature admission exact: EIP-155 v injective, sharp 2^64 chain bound, EIP-2 low-s twin unique, chain/recover gates, all forks/types, 0 hypotheses",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "2625",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "2625",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "525",
+        "total_award_budgets": "236675",
+        "total_awarded": "236015",
+        "total_impact_points": "7079",
+        "total_initial_points": "228936",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43371",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1447-404938f05dbb-4e035c844a3b.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49253382700",
-      "updatedAt": "2026-12-14T10:36:43.285Z",
+      "updatedAt": "2026-12-14T10:36:47.837Z",
       "commentId": 7676996665,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1450-d43e85fb5597-593223d1230d",
