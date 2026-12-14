@@ -15,13 +15,30 @@
       "title": "EthLib checkHeaders first-error precedence exact: tooMany before wrongStart before wrongNumber and notChained (EthLib@7e6e4b91)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "0",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "0",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "229025",
+        "total_awarded": "228605",
+        "total_impact_points": "7079",
+        "total_initial_points": "221526",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42081",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1343-072483705e1c-39ddf099d57b.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49196888308",
-      "updatedAt": "2026-12-14T02:44:27.947Z",
+      "updatedAt": "2026-12-14T02:44:32.999Z",
       "commentId": 7675188782,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1344-9d3e31bfd098-c81954ee16e1",
