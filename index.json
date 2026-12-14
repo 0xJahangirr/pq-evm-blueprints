@@ -13,15 +13,16 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib componentDelta overflow frontier exact: matched reward fails iff numerator reaches 2^64",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1528-e8fb83e24dbe-e47467b8e752.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49359350574",
-      "updatedAt": "2026-12-14T18:57:59.754Z",
+      "updatedAt": "2026-12-14T18:58:04.759Z",
       "commentId": 7683974594,
-      "needsResume": true
+      "needsResume": true,
+      "decidedAt": "2026-12-14T18:58:04.759Z"
     },
     {
       "id": "pr-1538-7c4033469534-3b5de4fb8bf6",
