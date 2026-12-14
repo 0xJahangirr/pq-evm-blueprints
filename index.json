@@ -15,6 +15,23 @@
       "title": "LEANSTARK (0x11): a 40-byte Fusaka Poseidon2 light MDS block at exactly 137 gas",
       "status": "credited",
       "points": "325",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "12769",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "12769",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "2529",
+        "total_award_budgets": "227050",
+        "total_awarded": "226630",
+        "total_impact_points": "7079",
+        "total_initial_points": "219551",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "41686",
+        "transferable": false
+      },
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1198-d653429be8c2-12cde47856b5.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49161884659",
-      "updatedAt": "2026-12-14T00:26:32.178Z",
+      "updatedAt": "2026-12-14T00:26:36.463Z",
       "commentId": 7682771528,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1321-e891309c7d99-52bedfe2b230",
