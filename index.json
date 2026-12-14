@@ -13,15 +13,16 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact call-tracer frame and receipt law for an EthLib call transaction (EthLib@7e6e4b91)",
-      "status": "verifying",
+      "status": "rejected",
+      "reason": "statement or artifact already reserved credited or historical",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1305-f322ab582019-5e68492354ab.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49242235795",
-      "updatedAt": "2026-12-14T08:28:55.902Z",
+      "updatedAt": "2026-12-14T08:28:59.825Z",
       "commentId": 7692066362,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1424-fcd61a454941-35031ee27a8e",
