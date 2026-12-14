@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Beacon API pool filters change meaning at fork boundaries: Electra committee bits empty out of range, payload pool is a 400 before Gloas",
+  "claim": "Proves pool_attestation_filter_fork_boundary_exact over EthLib@7e6e4b91: the Beacon API attestations pool committee filter changes meaning exactly at Electra. Before Electra an attestation is listed under a committee filter exactly when it is in the pool, its data slot matches any slot filter, and the filter equals the one committee index of its data, whatever its size. From Electra it is listed exactly when it is in the pool, the slot matches, and the committee bit at the filter index is set, which requires the index to be below maxCommitteesPerSlot for the preset and fork; a committee index at or past that bound therefore makes the filtered answer exactly the empty list for every pool and slot filter, with no error. With no filters the answer is the whole pool, and filtering always keeps pool order with length non-increasing. The payload attestations pool is gated differently: before Gloas its response is exactly the code-400 before-fork error for payload attestations at glamsterdam, for every pool and slot filter, while its selection is exactly the pool entries at the filtered slot and the whole pool when no slot filter is given.",
+  "novelty": "Closest credited work is PR #1344, the EIP-8141 JSON-RPC defect classification, which is about execution-layer RPC responses, and PR #1149, the exact Gloas bid-selection law. No credited or in-flight record states a Beacon API pool law: searches for selectPoolAttestations, poolAttestations, poolPayloadAttestations and attestationCommittees return no PRs, the one committeeBits hit (PR #337, closed unmerged) states a different law, and the research tree has no pool record; the queued duties result covers a different endpoint and law. The new step is the fork-boundary composition: pre-Electra single-index matching against Electra committee-bit semantics with the sharp edge that an out-of-range committee index silently empties the answer instead of erroring, composed with the payload attestations pool's pre-Gloas code-400 gate and exact slot selection.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1344 (merged)",
+      "relationship": "EIP-8141 JSON-RPC defects: exact API error classification on the execution layer. It does not cover Beacon API pool endpoints, committee filters, or fork-boundary filter semantics."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1149 (merged)",
+      "relationship": "Exact Gloas bid-selection law for block production. It does not characterize the attestations or payload attestations pool answers or their filters."
+    },
+    {
+      "reference": "EthLib.Consensus.Proofs.BeaconApi.Pool",
+      "relationship": "Library lemmas give pool membership, the Electra committee-bit form, sublist and no-filter identities, and the pre-Gloas payload error separately; they do not compose them into the fork-boundary law with out-of-range committee emptiness."
+    }
+  ],
+  "research_direction": "Beacon API operations pool: fork-boundary semantics of the attestations committee filter and the payload attestations gate.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Lean formalization of Ethereum execution and consensus",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "The proof is developed against the pinned EthLib library definitions.",
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7."
+      },
+      {
+        "reference": "https://github.com/ethereum/beacon-APIs/blob/2178c8426a92d514d179a8c5ef7e00e948da3a50/apis/beacon/pool/attestations.v2.yaml",
+        "title": "Beacon API pool attestations endpoint",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Normative source for the attestations pool endpoint and its slot and committee index filters.",
+        "priority_evidence": "Attestations pool endpoint: slot and committee index filters."
+      },
+      {
+        "reference": "https://github.com/ethereum/beacon-APIs/blob/2178c8426a92d514d179a8c5ef7e00e948da3a50/apis/beacon/pool/payload_attestations.yaml",
+        "title": "Beacon API pool payload attestations endpoint",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Normative source for the payload attestations pool endpoint, available from Gloas, with its slot filter.",
+        "priority_evidence": "Payload attestations pool endpoint: slot filter from Gloas."
+      }
+    ],
+    "discovery_basis": "Checked the research branch submission records (no pool record exists among 1,099 paths) and open/merged PRs for selectPoolAttestations, poolAttestations, poolPayloadAttestations, attestationCommittees and committeeBits before proving; no credited or in-flight duplicate was found. The proof was written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-beacon-api-pool-filter-fork-boundary.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-beacon-api-pool-filter-fork-boundary.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the complete Lean proof: pre-Electra single-index committee matching, Electra committee-bit matching, out-of-range committee emptiness for every pool and slot filter, no-filter identity, pool-order and length bounds, and the payload attestations pre-Gloas code-400 gate with exact slot selection."
+  },
+  "limitations": "About the EthLib pool selection and response functions only: it does not construct a concrete attestation or payload attestation, does not model which objects a node keeps in its pool, HTTP transport, or JSON encoding of the answers."
+}
