@@ -13,15 +13,16 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib#5604 EL-A2: frameTransactionHash is injective up to Keccak-256 collision",
-      "status": "verifying",
+      "status": "rejected",
+      "reason": "statement or artifact already reserved credited or historical",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1386-922a6d9989f7-a7d5b511cd25.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49314600671",
-      "updatedAt": "2026-12-14T16:14:02.100Z",
+      "updatedAt": "2026-12-14T16:14:05.723Z",
       "commentId": 7686983857,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1366-da5eda402f26-b09af13ffba8",
