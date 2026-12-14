@@ -15,6 +15,23 @@
       "title": "Exact gossip clock classification: isWithinSlotRange, isPastSlot, isWithinEpoch, isCurrentOrPreviousEpoch",
       "status": "credited",
       "points": "150",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "1350",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1350",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "270",
+        "total_award_budgets": "235825",
+        "total_awarded": "235165",
+        "total_impact_points": "7079",
+        "total_initial_points": "228086",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43201",
+        "transferable": false
+      },
       "awardBudget": "150",
       "initialPaid": "120",
       "impactReserve": "30",
@@ -33,9 +50,9 @@
       "dependencies": [],
       "report": "reports/pr-1437-7c06bfae7b58-e31990cb4729.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49253382700",
-      "updatedAt": "2026-12-14T10:07:40.171Z",
+      "updatedAt": "2026-12-14T10:07:44.953Z",
       "commentId": 7676837448,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1440-63ff608f8c19-fad796c45587",
