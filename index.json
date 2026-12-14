@@ -15,13 +15,30 @@
       "title": "A 21-byte Fusaka packer for the exact leanSPHINCS ADRS at 45 gas",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "13244",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "13244",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "2624",
+        "total_award_budgets": "229975",
+        "total_awarded": "229555",
+        "total_impact_points": "7079",
+        "total_initial_points": "222476",
+        "total_note_points": "12000",
+        "total_reserved_points": "420",
+        "total_returned_points": "42271",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1191-bb6d67260e58-3c48952b6905.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49196888308",
-      "updatedAt": "2026-12-14T03:03:54.855Z",
+      "updatedAt": "2026-12-14T03:04:00.650Z",
       "commentId": 7685406171,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1349-b27d3b29798a-539101a3b946",
