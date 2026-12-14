@@ -15,13 +15,30 @@
       "title": "EthLib blob network form: exact first-failure law of the blob check and the network entry (EIP-4844/7594/8141)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "1650",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1650",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "330",
+        "total_award_budgets": "237500",
+        "total_awarded": "236840",
+        "total_impact_points": "7079",
+        "total_initial_points": "229761",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43536",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1377-0833235cb2c1-464da60b4e81.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49296353671",
-      "updatedAt": "2026-12-14T14:12:24.269Z",
+      "updatedAt": "2026-12-14T14:12:30.521Z",
       "commentId": 7695741320,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-1471-a232e1e794fb-48f48d12c792",
