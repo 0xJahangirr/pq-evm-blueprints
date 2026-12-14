@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact epoch-boundary slot-advance classification for EthLib",
+  "claim": "For EthLib at the pinned revision, EpochBoundarySlotAdvanceExact.result classifies exactly when the CL epoch transition fires inside slot advance, the top-level gate for the registry, slashings, effective-balance, participation and other epoch steps: epochIfLast runs processEpoch exactly when the next slot is an epoch boundary ((next mod SLOTS_PER_EPOCH) = 0) and is the identity .ok state otherwise, with success and error iff characterizations; processEpoch dispatches to processEpochAltair from Altair on; advanceSlot fails exactly in the fixed first-failure order checked slot increment (accessor arith error), then processSlot caching, then epochIfLast, and succeeds exactly by caching the slot, running the epoch step only at a boundary, and only then setting slot to the checked next slot (off-boundary it is the cached state with slot replaced; on-boundary it is processEpoch of the cached state mapped by that slot replacement); advanceSlots is the identity at zero, recurses through one advanceSlot, equals advanceSlot at one, and splits over added counts as bind composition.",
+  "novelty": "Anti-duplicate search (novelty_index.py query epochIfLast advanceSlot advanceSlots processEpoch processEpochAltair processSlot) on 2026-12-14: epochIfLast 1 hit (pq-state-transition-fork-choice-gossip-bls-free, incidental mention), advanceSlots 3 and processSlot 5 (pq invariant artifacts), advanceSlot 17, processEpoch 13 and processEpochAltair 5 (pq invariant mentions plus local epoch-historical-update naming the dispatch). Adjacent local records are disjoint: cl-cross-fork-transition treats advanceSlot as a black box inside cross-fork advance, cl-state-transition-gate covers processSlots/stateTransition gating, and epoch-participation-inactivity, epoch-justification, epoch-historical-update, rewards-penalties-epoch and validator-set-update classify individual epoch steps, not this boundary gate, first-failure order and slot-increment timing.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Transition/StateTransition.lean",
+      "relationship": "Defines processSlot, processEpochAltair, processEpoch, epochIfLast, advanceSlot and advanceSlots at the pinned revision; the present result is the exact classification of the epoch-boundary gate and slot advance composition."
+    }
+  ],
+  "research_direction": "EthLib CL epoch-boundary slot-advance exactness",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition",
+        "title": "EthLib CL state transition definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the beacon state transition slot/epoch advance entries at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/epoch-boundary-slot-advance-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/epoch-boundary-slot-advance-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact epoch-boundary slot-advance classification for EthLib (14 conjuncts: boundary gate on/off, gate success/error iff, Altair dispatch, advanceSlot first-failure error iff and success iff with slot value, off/on-boundary compositions, advanceSlots zero/successor/one/count-split), with anti-duplicate search across track credited records and local proofs.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned EthLib epochIfLast/advanceSlot/advanceSlots/processEpoch dispatch definitions only; it does not prove the internal correctness of processSlot caching or of any individual epoch step (registry, slashings, effective balances, rewards), nor Phase-0 processEpoch step order."
+}
