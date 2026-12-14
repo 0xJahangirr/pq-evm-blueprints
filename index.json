@@ -15,13 +15,30 @@
       "title": "EIP-145 SHL/SHR composition frontier exact: capped-addition composition, round-trip truncation fibers, saturation at 256",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "0",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "0",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "0",
+        "total_award_budgets": "238625",
+        "total_awarded": "237965",
+        "total_impact_points": "7079",
+        "total_initial_points": "230886",
+        "total_note_points": "12000",
+        "total_reserved_points": "660",
+        "total_returned_points": "43761",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2539-89dc102e4238-a7c62bd850b1.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49341211196",
-      "updatedAt": "2026-12-14T17:23:46.091Z",
+      "updatedAt": "2026-12-14T17:23:51.721Z",
       "commentId": 7706917417,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-2561-8c8a66f8faa2-9a835ba5753b",
