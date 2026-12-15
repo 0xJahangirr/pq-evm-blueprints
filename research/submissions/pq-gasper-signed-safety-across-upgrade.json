@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "PQ Gasper cryptographically-signed accountable safety across upgradeToPq: index-native BLS/leanXMSS/STARK reduction and key-binding separation",
+  "research_direction": "IV-G (EthLib#5566, PQ Gasper): cryptographically-signed accountable safety (BLS, leanXMSS, and STARK proofs) across upgradeToPq.",
+  "claim": "Theorem `PqGasperSignedSafety.ethlib_cl_pq_gasper_signed_safety_across_upgrade` (self_defs = 0, dependencies = [], standard axioms) over `ethereum/EthLib@7e6e4b91` lifts `DirectSafety/SignedSafety.lean` and `IndexSafety.lean` natively onto `ValidatorIndex` across arbitrary forks—including pre-`.pq` splits crossing `upgradeToPq`—without `PqInSharedPrefix`, `PqUncrossed`, `PqSettledFrom`, or `LegacyKeyCollision` as hypotheses. For all `preset`, `config`, `checks`, runs `shared` (`g→x`), `left` (`x→a`), `right` (`x→b`) (`lrun = shared.append left`, `rrun = shared.append right`), `parameters`, `genesis`, `signed`, `xmssSigned`, it proves:\n(0) Zero index drift (`drift s = 0`) under stable active indices (`unslashedIndices s = filt s ux`, `recent s ⊆ active s`, matching `indexWeight`), reducing the bounds below to `stake ux ≤ 3 * stake signedConflictIdx`.\n(1) Cross-PQ vote & equivocation reduction: under the five upstream soundness premises on `lrun ∪ rrun` (`AggregateSoundOn`/`VerifySoundOn` on `aggregateCalls`/`verifyCalls`; `xmss.AggregateSoundOn`/`xmss.VerifySoundOn` on `starkCalls`, `xmssAggregateCalls`, `xmssVerifyCalls`), (1a) every `(i, d) ∈ lrun.votes` yields `(f, r)` with BLS `SignedIn` under `preKey true i` (`keyAt a.state i` if `a.fork < .pq`, else `lrun.legacyKeys.getD i.toNat default`) or STARK `XmssSignedIn` under `v.xmssPubkey` at `a.state` (`.pq ≤ a.fork`); (1b) `accountableIndices shared left right ⊆ signedConflictIdx ∨ SigningEvidence lrun rrun` (`signedConflictIdx` filters `ux` by `r₁ ≠ r₂` signed slashable votes or same-slot headers `h₁ ≠ h₂` with common `br`/`f`).\n(2) Cross-PQ signed safety & HashEvidence-free same-epoch uniqueness: under those five premises and active stake `> 1.5 * EFFECTIVE_BALANCE_INCREMENT` at every `EpochCall` with epoch `≤ j.epoch + 1`, (2a) conflicting finalized `f` on `a` and justified/finalized `j` on `b` (`f.epoch ≤ j.epoch`) yield `SigningEvidence`, `HashEvidence`, or quorums `one`, `two` in `[f.epoch, j.epoch]` whose common voters hold cross-branch signed slashable pairs (`r₁ ≠ r₂`) with `stake ux ≤ 3 * stake signedConflictIdx + drift one.cached + drift two.cached`; (2b) same-epoch justified `j` on `a`, `k` on `b` (`x.state.slot ≤ j.epoch * SLOTS_PER_EPOCH`) yield `j = k`, `SigningEvidence` (no `HashEvidence`/`LegacyKeyCollision`), or same-epoch quorums with cross-branch signed slashable pairs and that bound.\n(3) Key-binding bridge & pre-PQ blindness: (3a) if `.pq ≤ a.fork`, `∃ pre post, upgradeToPq config pre = .ok post` binding every `i` via `PqMigrated`, `preKey true i = vPre.pubkey`, `va.xmssPubkey = vPost.xmssPubkey`, and every `i` at `x` has `preKey true i = preKey false i` (`= vx.pubkey` if `x.fork < .pq`); (3b) at every pre-`.pq` `x`, if `∃ m₀, ∀ k m, signed k m → m = m₀`, upstream `signedConflictKeys = ∅ ∧ signedConflictIndices = ∅`, with a concrete witness (`isLegacyPubkey blsKey.bytes = true`, `requestPubkey xmssKey ≠ blsKey`).",
+  "novelty": "In pinned `ethereum/EthLib@7e6e4b91`, all six named top-level PQ-fork cryptographically-signed safety theorems (`DirectSafety/SignedSafety.lean`: `signedConflict_of_accountable`, `accountableKeys_subset_signedConflictKeys`, `accountable_safety_signed`, `accountable_safety_signed_third`; `DirectSafety/IndexSafety.lean`: `accountable_safety_signed_indices`, `accountable_safety_signed_third_indices`) require `upgraded : .pq ≤ a.fork ∨ .pq ≤ b.fork → PqInSharedPrefix x`, retain `LegacyKeyCollision shared.legacyKeys`, and key `VoteSignedIn` / `SignedConflict` at `x` by `BLSPubkey` (whose `.pq ≤ x.fork` leanXMSS branch is identically false whenever `x.fork < .pq`), while upstream `_of_lt_pq` variants restrict strictly to `a.fork < .pq ∧ b.fork < .pq` (BLS only). Prior work in this track (`#2758` observed direct safety; open sibling `#3194` a-priori weak-subjectivity safety) proved cross-PQ safety on `ValidatorIndex` under abstract `SignatureChecks` while explicitly disclaiming cryptographic signature soundness (`BLS`/`leanXMSS`/`STARK`). Here the quantitative `1/3` stake-drift bound is inherited from `#2758` (since `accountableIndices ⊆ signedConflictIdx` makes the RHS `≥` `#2758`'s); the new contribution is the cryptographic signed-conflict identification and five call-set soundness reductions (`aggregateCalls`, `verifyCalls`, `starkCalls`, `xmssAggregateCalls`, `xmssVerifyCalls`) across `upgradeToPq`—internally extracting `validatorKeys pre = run.legacyKeys` and exposing per-index `PqMigrated` / `preKey` / `xmssPubkey` continuity—without `PqInSharedPrefix`, `PqUncrossed`, `PqSettledFrom`, or `LegacyKeyCollision` as hypotheses, together with a pre-`.pq` definitional-blindness lemma (under `atMostOne` BLS messages) and witness against upstream `BLSPubkey`-keyed `signedConflictKeys` / `signedConflictIndices`.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/DirectSafety/SignedSafety.lean",
+      "relationship": "Upstream `SignedSafety.lean` defines `voteSignings`, `SigningEvidence`, `VoteSignedIn`, `SignedConflict`, and `signedConflictKeys`, proving PQ-fork signed safety (`accountable_safety_signed`, `accountable_safety_signed_third`) only under `upgraded : .pq ≤ a.fork ∨ .pq ≤ b.fork → PqInSharedPrefix x` with `LegacyKeyCollision` (and `_of_lt_pq` variants for `fork < .pq` only). We lift these theorems natively onto `ValidatorIndex` across `upgradeToPq` without `PqInSharedPrefix` or `LegacyKeyCollision`."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/DirectSafety/IndexSafety.lean",
+      "relationship": "Upstream `IndexSafety.lean` defines `signedConflictIndices` via `keyAt x.state i.toNat` and transfers `SignedSafety` bounds to `ValidatorIndex` only under `PqInSharedPrefix x` and `LegacyKeyCollision` (plus `_of_lt_pq` for `fork < .pq` only); Part (3b) proves upstream `signedConflictIndices` is empty at every pre-`.pq` `x` when BLS `signed` accepts at most one message, while Parts (1)–(2) lift signed safety natively onto `ValidatorIndex`."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/DirectSafety/StarkSite.lean",
+      "relationship": "Supplies `starkCalls`, `starkSignings`, `Validator.xmssPubkey_eq_of_keysAt`, and `Run.xmssSignedIn_of_vote` for post-PQ STARK block attestation proofs, alongside `DirectSafety/Signatures.lean` (`aggregateCalls`, `verifyCalls`, `xmssAggregateCalls`, `xmssVerifyCalls`, `SignedIn`, `XmssSignedIn`, `AttestationCheck.signedIn`, `AttestationCheck.xmssSignedIn`, `HeaderCheck.signedIn`)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/DirectSafety/SignedForgery.lean",
+      "relationship": "Upstream `SignedForgery.lean` and `SignedAggregateForgery.lean` reduce failures of `SignatureChecks.bls.VerifySoundOn` (on `verifyCalls`) and `SignatureChecks.bls.AggregateSoundOn` (on `aggregateCalls`) across two runs to co-CDH in the ROM; our theorem uses the exact same five soundness predicates on `lrun ∪ rrun` so those reductions compose directly."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/DirectSafety/Drift.lean",
+      "relationship": "Upstream `Drift.lean` (`derivedDrift`, `derivedDrift_eq_zero_of_stableKeys`, `call_after_reference`) and `Transition/UpgradePq.lean` (`upgradeToPq_validator`, `PqMigrated`, `validatorPqData`, `getValidatorPqRegistrations`) plus `Transition/ValidatorKeysPq.lean` (`Run.legacyKeys`, `validatorPqData_getElem?_eq_some`) underpin our index-drift collapse and `upgradeToPq` key-identity bridge."
+    },
+    {
+      "reference": "research/submissions/pq-gasper-accountable-safety-across-upgrade.json",
+      "relationship": "Credited (#2758) index-native cross-PQ direct accountable safety for on-chain accepted votes `Run.votes` and `SlashingEvidenceAt` under abstract `SignatureChecks`, explicitly disclaiming cryptographic signature soundness (`BLS`/`leanXMSS`/`STARK`) in limitation (2); this self-contained submission (`dependencies = []`) lifts the full cryptographic `SignedSafety` stack across `upgradeToPq` onto `ValidatorIndex`."
+    },
+    {
+      "reference": "https://arxiv.org/abs/2003.03052v3",
+      "relationship": "Gasper (Buterin et al.) and Casper FFG (arXiv:1710.09437, Buterin & Griffith): foundational double-vote / surround-vote slashing rules and dynamic validator-set accountable safety."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3194",
+      "relationship": "Open sibling submission (`pq-gasper-apriori-safety-across-upgrade.json`) proving a-priori churn-envelope and EIP-8061 weak-subjectivity safety on `ValidatorIndex` under abstract `SignatureChecks`; orthogonal to this theorem's cryptographic signed-conflict identification and five call-set soundness reductions."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib (pq branch at 7e6e4b91)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned formal library supplying all consensus definitions, state transitions, signature call sets, upstream `SignedSafety`/`IndexSafety`/`StarkSite` theorems, and imported transition lemmas.",
+        "priority_evidence": "Upstream definitions and `PqInSharedPrefix`-gated theorems predate this work; only the cross-PQ `ValidatorIndex` cryptographic signed-conflict reduction, key-binding bridge, and pre-PQ blindness witness are claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ],
+        "relationship": "Specifies the Heze-to-PQ key migration from BLS to leanXMSS and STARK-aggregated attestations modeled by EthLib `upgradeToPq`.",
+        "priority_evidence": "Specification predates this work; only the machine-checked cross-PQ signed accountable safety theorem is claimed."
+      }
+    ],
+    "discovery_basis": "Audited `ethereum/EthLib@7e6e4b91` `Consensus/Proofs/DirectSafety/` (`SignedSafety.lean`, `SignedForgery.lean`, `SignedAggregateForgery.lean`, `StarkSite.lean`, `Signatures.lean`, `IndexSafety.lean`, `Indices.lean`, `Evidence.lean`, `Attestations.lean`, `Drift.lean`, `Settled.lean`), `Transition/` (`UpgradePq.lean`, `ValidatorKeysPq.lean`, `ValidatorKeys.lean`, `SlashedFlags.lean`, `AttestationAccepted.lean`), and merged `#2758` (`pq-gasper-accountable-safety-across-upgrade.json`); observed that `Run.legacyKeys` recovers the exact pre-`upgradeToPq` BLS key registry `validatorKeys pre` while `PqInSharedPrefix.xmssPubkey_eq` and `Validator.xmssPubkey_eq_of_keysAt` track post-PQ `XMSSPubkey`s by `ValidatorIndex` without `PubkeysDistinct` or `LegacyKeyCollision`, and constructed the full cross-PQ cryptographically-signed accountable safety proof and separation witness."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-gasper-signed-safety-across-upgrade.json",
+    "reproduce": "Run the pinned Policy v7 full-Lean verifier (`pnp check research/submissions/pq-gasper-signed-safety-across-upgrade.json --lean`) and `pnp export-ethlib research/submissions/pq-gasper-signed-safety-across-upgrade.json` against `ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b` (`ethereum/EthLib@7e6e4b91`), selecting `PqGasperSignedSafety.ethlib_cl_pq_gasper_signed_safety_across_upgrade` with `dependencies = []`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and machine-checked the index-native cross-PQ cryptographically-signed Gasper accountable safety reduction (BLS, leanXMSS, and STARK proofs across `upgradeToPq`), HashEvidence-free same-epoch signed justified uniqueness, `upgradeToPq` key-identity bridge, and pre-PQ upstream definitional-blindness witness over pinned `ethereum/EthLib@7e6e4b91` with AI assistance. All consensus and cryptographic definitions and imported lemmas are from `ethereum/EthLib@7e6e4b91`."
+  },
+  "limitations": "(1) Like upstream `SignedSafety.lean`, Parts (1)–(2) take the five concrete call-set soundness predicates (`AggregateSoundOn`/`VerifySoundOn` on `aggregateCalls`/`verifyCalls`; `xmss.AggregateSoundOn`/`xmss.VerifySoundOn` on `starkCalls`, `xmssAggregateCalls`, `xmssVerifyCalls`) as premises; upstream reduces the two BLS premises to co-CDH in the ROM, while concrete reductions for the three post-PQ leanXMSS/STARK premises remain open. (2) When runs diverge before `.pq` and both cross `upgradeToPq`, index `i` may register distinct `XMSSPubkey`s across branches, so `signedConflictIdx` links branch-A and branch-B signatures via `ValidatorIndex` `i` (backed by Part (3a) and its private `getValidatorPqRegistrations` bridge); slashing inclusion in one post-PQ block is outside scope, as upstream. (3) The quantitative `1/3` stake-drift bound is inherited from `#2758` (`accountableIndices ⊆ signedConflictIdx` makes the RHS `≥` `#2758`'s); Part (2a) retains `HashEvidence`/`SigningEvidence` while Part (2b) drops `HashEvidence` and exposes `isSlashableAttestationData` pairs (`r₁ ≠ r₂`, proved internally from same-target-epoch double votes) without tying `d₁, d₂` to `lrun.votes`/`rrun.votes` in the statement. (4) Part (3b) characterizes definitional blindness at pre-`.pq` `x` under `∃ m₀, ∀ k m, signed k m → m = m₀`, witnessed by singleton `sBls`/`sXmss` predicates rather than a full run-level attack."
+}
