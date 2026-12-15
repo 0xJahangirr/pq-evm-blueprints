@@ -20,13 +20,30 @@
       "impactReserve": "45",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-662-80c01ed67173-df392c8ab258",
+        "status": "provisional",
+        "budget": 45,
+        "band_points": 15,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 1,
+            "id": "pr-214-20e57052bed2-8cef7b3043cb",
+            "points": "15",
+            "reason_excerpt": "Useful but replaceable formal infrastructure. The downstream proof uses runE_frame to lift its abstract execution to EthLib runFrame, and adv_of with dec1/decP/decD/decS to justify individual execution steps. This is substantive proof reuse rather than a citation or import alone. However, the bounded dependency evidence establishes an execution-to-runFrame bridge, not the downstream kernel-specific interpreter extensions, branch analysis or exact-gas computation. Modest infrastructure credit is supported; stronger impact credit is not.",
+            "reason_hash": "f6af7d1be5e7b315bf4dceec88934cc3025c3bd44c4beed1ed73f5610b276101"
+          }
+        ],
+        "reason": "Allocate one band, paying 15 points from the existing 45-point reserve. The verified use supplies a genuine semantic bridge, but the evidence does not establish unusually strong or nonroutine mathematical leverage warranting additional bands. No separate awards are made for overlapping helper lemmas or inherited infrastructure. The remaining 30 points return to the downstream contributor; the upfront payout and fixed total budget remain unchanged, with no recursive propagation."
+      },
       "dependencies": [
         "pr-214-20e57052bed2-8cef7b3043cb"
       ],
       "report": "reports/pr-662-80c01ed67173-df392c8ab258.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49499439931",
-      "updatedAt": "2026-12-15T12:44:16.640Z",
+      "updatedAt": "2026-12-15T12:44:22.239Z",
       "commentId": 7734759992,
       "githubAuthorId": 19184636,
       "prCreatedAt": "2026-12-10T20:58:53Z",
