@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "ETHDILITHIUM inverse NTT frontier of pq-ratchets PR 673 (2,385 B) in EthLib runFrame: FIPS 204 Alg. 42 + 256^-1 on all lanes in 33,087 gas; reverts 46/17,087",
+  "claim": "Selected theorem `DilNttInvPr673.nttInv_runFrame`, over EthLib@7e6e4b91 at Fusaka with EthLib's Nat gas meter, stated on EthLib's own frame: no custom structure, executor relation or wrapper appears in its type. The code is the literal 2,385-byte runtime of pq-ratchets PR 673 (`r-dilinv-202612132027`, merged 2026-12-13, the live frontier of target ethdilithium-nttinv256-evm), given as `EthLib.Execution.Evm.Logic.NatCode.ofNat N 2385`: the ETHDILITHIUM ML-DSA inverse NTT, n = 256, q = 8380417, on upstream's 32-word compact layout. For every call data d (size < 2^256) and every frame e : Evm .fusaka Nat with e.code that literal, e.validJumpDestinations = validJumpDestinations e.code, e.message.data = d, e.pc = 0, e.stack.val = [], e.memory = .empty, e.running = true and e.gas <= B, runFrame (step .fusaka) (step_decreases .fusaka) B r e: (1) if d has fewer than 1,028 bytes or a selector other than 0xd477f5cb and e.gas >= 46, ends reverted with empty output after exactly 46 gas; (2) otherwise, if some input lane is >= q (lane i = bits [32 (i mod 8), 32 (i mod 8) + 32) of argument word i / 8) and e.gas >= 17,087, ends reverted with empty output after exactly 17,087 gas; (3) otherwise, if e.gas >= 33,087, returns after exactly 33,087 gas the 1,024 big-endian bytes (U256.toBeBytes) of the 32 words sum_l w[8k + l] 2^(32 l) of w = nttInv(lanes d), where nttInv is the eight layers of FIPS 204 Algorithm 42 (len = 2^k; zetas[m] = 1753^brv8(m) mod q with Algorithm 42's m = 256/2^k - 1 - block; w[j] + w[j + len] and zetas[m] (w[j + len] - w[j]) on representatives in [0, q)) followed by the multiplication by f = 256^-1 mod q = 8347681. So every accepted input costs exactly the ratchet score, the accepted inputs are exactly those with all lanes < q, and the returned bytes are the inverse NTT.",
+  "novelty": "First record of any kind on PR 673 (merged 2026-12-13 23:04Z), the new frontier of ethdilithium-nttinv256-evm, and its first functional EthLib refinement. PR 673 is not PR 311 re-scheduled: it packs each ingress pair as W = (a + b) B + z ((a + (q - b)) mod q) with the q-multiple basis B = 2^138 + 1,900,478 (B = 0 mod q), keeps both channels in one word through seven layers of plain integer arithmetic, adds one q-multiple offset C = 2^138 f(118) + f(138) per column on the read at column + 0x700 (it reaches the four terminal frames with eight positive multipliers), uses the signed representative of 0x79dc5d, projects the sum channel with SHR 138 and the difference channel with MOD/MULMOD of the whole word, and compacts the packed output with overlapping MCOPYs before an unaligned RETURN. New in the proof, beyond our PR 311 record #1122: the q-multiple-basis lane rule (constants and multipliers >= 2^138 split at bit 138, so W is the lanes D + 1,900,478 H below bit 138 and H from bit 138; MOD/MULMOD by q read D because B = 0 mod q, and SHR 138 reads H because the low lane's checked interval stays in [0, 2^138) once the offset is added, so the soundness of this packing is checked lane by lane rather than assumed from the comment's bound analysis), and three new executor steps proved against EthLib: MLOAD that grows memory (mloadG), MCOPY of 64 bytes into an unaligned range from an aligned or unaligned, overlapping source (mcopyG via write_app, EIP-5656) and RETURN from an unaligned offset (retU via read_unN). The 9,724-instruction accept run is decided in 9 segments; every output lane is checked to be exactly 8347681 * R 8 j mod q. Search of pq-evm-blueprints PRs (all states) for 673, 33,087, nttinv and inverse NTT: no record on PR 673; #1122 (ours) and PowerVANO's gas-only #803 are on the older PR 311 rung, a different program.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-ratchets#673, r-dilinv-202612132027 (banse; extends Lord-Bogdanoff's PR 311, MIT)",
+      "relationship": "The object of the proof: its 2,385-byte runtime is the literal code of the frame in the statement, the live frontier of ethdilithium-nttinv256-evm. It was accepted on pq-ratchets by the evm-equivalence-v1 checker outside Lean."
+    },
+    {
+      "reference": "ZKNoxHQ/ETHDILITHIUM src/ZKNOX_NTT_dilithium.sol nttInv (+ expand, compact); FIPS 204 Algorithm 42 and Appendix B",
+      "relationship": "The specification the theorem restates: the inverse NTT with zetas 1753^brv8(m) mod q and the final 256^-1 scaling over upstream's compact layout (eight 32-bit lanes per word, lane 0 in the low bits)."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1122 (credited, this account), ETHDILITHIUM inverse NTT frontier of PR 311",
+      "relationship": "Same specification and statement shape on the previous rung (PR 311, 35,999 gas, 2^136 signed-lane packing). Its executor, lane interpreter, Gentleman-Sande lift, guard (C1_iff, C2_iff) and segment plumbing are reused as source; PR 673's code is new and needs the q-multiple-basis lane rule (138-bit split of constants and multipliers), MLOAD growth, overlapping unaligned MCOPY and unaligned RETURN, which #1122 does not have."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#803 (PowerVANO, credited), PR 311 in EthLib runFrame",
+      "relationship": "Gas-only record of the previous rung's bytecode (exact gas, halting mode, output length). Not used; a different program from PR 673."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#604 and #1077 (credited, this account)",
+      "relationship": "The inverse NTT of the older 75,298-gas rung (PR 245) and the forward NTT frontier (PR 310): sources of the call-data window and of the lane abstract interpreter this proof extends."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#381 (pr-381-4ce1e3a93b76-10776e5d029d), using-system",
+      "relationship": "Dependency. Its selected revert_runFrame (SpxU.result.2.2) ends both reject paths in runFrame."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#198 and #214 (pr-198-5c038792450e-5d826af51e0a, pr-214-20e57052bed2-8cef7b3043cb), acastellana",
+      "relationship": "Used through #381, inside the proof only: Pg, St, RW, Lead, runE, adv_of, the decoders and step lemmas. ystep_sound and yrun_sound follow sstep_sound and srun_sound case for case; fresh_RW turns the raw EthLib frame of the statement into RW at the start state. None of these names is in the statement."
+    }
+  ],
+  "research_direction": "II-A / W3B.VerifierBytecodeRefinement: EthLib-level refinement of deployed post-quantum signature kernels (ML-DSA inverse NTT) on the EVM.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/673",
+        "title": "ETHDILITHIUM inverse NTT in 33,087 gas with q-multiple packing and one offset per column",
+        "authors": [
+          "banse"
+        ],
+        "relationship": "The deployed runtime whose execution is formalized.",
+        "priority_evidence": "Merged on pq-ratchets (research, merge abb22b45, 2026-12-13 23:04Z) for target ethdilithium-nttinv256-evm; live frontier at 33,087 gas."
+      }
+    ],
+    "discovery_basis": "Searched pq-evm-blueprints PRs (all states, 2026-12-14) for 673, 33,087, nttinv and inverse NTT: no record on PR 673. A Python mirror of the Lean executor (gen/sim5.py, extended with MLOAD growth and overlapping unaligned MCOPY) reproduced 33,087 / 17,087 / 46 gas and matched the FIPS 204 reference on random and boundary inputs; the Lean-exact mirror of alpha (gen/mirror.py) with constants and multipliers split at 2^138 gives every output lane the form 8347681 * R 8 j. gen/gen_segs2.py and gen/gen_lean2.py produce the cuts (pc 1781), the lane-form table and the segment theorems."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethdilithium-nttinv256-pr673-evm-runframe.json",
+    "reproduce": "pnp check research/submissions/ethdilithium-nttinv256-pr673-evm-runframe.json --lean (Policy v7, 6 checkers). Root over pr-381 (pr-214, pr-198 below). The accept run is decided in 9 segments (seg0 5,068 instructions, seg1..seg7 574, segF 638) and the reject runs (15 and 5,047 instructions) likewise; the root elaborates in about 70 s (set_option Elab.async false)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+      "use": "reject1 and reject2 apply the selected theorem SpxU.result.2.2 (revert_runFrame) to the Lead from pc 0 to the REVERT; the executor's step lemmas and run plumbing come from pr-198/pr-214 in its closure. Proof only: the statement does not mention it.",
+      "importance": "It is the credited REVERT step for this executor family; without it the rejecting paths have no runFrame statement, and its closure supplies the Lead/RW/runE machinery the symbolic runs produce."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent extended this account's PR 311 proof to PR 673: the 138-bit lane split for the q-multiple basis, the MLOAD-growth, overlapping unaligned MCOPY and unaligned RETURN steps with their EthLib proofs (mloadG, write_app, mcopyG, read_unN, retU, ret_runFrameU), the guard tree of the new code, the Lean-exact Python mirrors, cut and table generators, and the runFrame theorem, and ran the Policy v7 checks locally. The step lemmas and run plumbing are acastellana's (PR 198, 214); the REVERT step is PR 381's; push0L, retN and ret_runFrame are adapted from PR 441 with attribution; window, C1_iff and canon8W are reused from our PR 598."
+  },
+  "limitations": "(1) runFrame level: a fresh Fusaka frame (pc 0, empty stack and memory, running, the jump table of its code) with EthLib's Nat gas meter, not processMessage under every honest meter or fork. (2) Gas hypotheses: e.gas >= 46, 17,087 or 33,087 on the three paths; out-of-gas frames are not described. (3) The inverse NTT is stated on natural representatives in [0, q) (Algorithm 42 with zetas[m] (b + (q - a mod q)) mod q for -zetas[m] (a - b)), not over a ZMod q type. (4) Fixed bytecode: PR 673's rung only, not later rungs of the target. (5) Revert payloads are empty and only success and revert are distinguished; call data beyond 1,028 bytes is ignored, as by the program."
+}
