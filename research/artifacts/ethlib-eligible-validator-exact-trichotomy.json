@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Consensus.Transition.EpochRewards"
+  ],
+  "source": "namespace Contribution\n\nopen EthLib.Consensus EthLib.Base EthLib.Base.Uint64\n\n/-- Epoch-reward eligibility is an exact trichotomy: a validator active in\nthe previous epoch is eligible; an inactive slashed validator is eligible\nexactly while the checked successor epoch is below its withdrawable epoch,\nwith the successor computation overflowing exactly at `previousEpoch =\n2^64 - 1`; an inactive unslashed validator is never eligible.  In\nparticular the overflow error is reachable only through the inactive\nslashed branch: active and inactive-unslashed validators cannot error at\nany previous epoch. -/\ntheorem isEligibleValidator_exact (previousEpoch : Epoch) (validator : Validator) :\n    isEligibleValidator previousEpoch validator =\n      if isActiveValidator validator previousEpoch then Except.ok true\n      else if validator.slashed then\n        if previousEpoch.toNat + 1 < 2 ^ 64 then\n          Except.ok (previousEpoch + 1 < validator.withdrawableEpoch)\n        else Except.error (.accessor (.arith .overflow))\n      else Except.ok false := by\n  by_cases hactive : isActiveValidator validator previousEpoch\n  · simp [isEligibleValidator, hactive]\n    rfl\n  · by_cases hslashed : validator.slashed\n    · by_cases hfit : previousEpoch.toNat + 1 < 2 ^ 64\n      · simp [isEligibleValidator, hactive, hslashed, liftAccessor, liftArith,\n          addChecked, hfit, Except.mapError]\n        rfl\n      · simp [isEligibleValidator, hactive, hslashed, liftAccessor, liftArith,\n          addChecked, hfit, Except.mapError]\n        rfl\n    · simp [isEligibleValidator, hactive, hslashed]\n      rfl\n\nend Contribution\n",
+  "theorem": "Contribution.isEligibleValidator_exact",
+  "dependencies": []
+}
