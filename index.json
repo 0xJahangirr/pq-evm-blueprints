@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact libp2p TCP upgrade classification for EthLib",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1904-25fb1859a06b-22da29c986db.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49598774391",
-      "updatedAt": "2026-12-15T20:50:54.394Z",
+      "updatedAt": "2026-12-15T20:50:58.819Z",
       "commentId": 7701956008,
       "githubAuthorId": 279844748,
       "prCreatedAt": "2026-12-14T06:44:39Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-15T20:50:58.819Z"
     },
     {
       "id": "pr-3051-bf5463c92e6a-cfb6d6e752c7",
