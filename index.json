@@ -13,19 +13,25 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "IV-H (EIP-8250): keyed-nonce replay protection along any chain with no premise on what blocks run; EthLib BlockApart proved for NONCE_MANAGER (formal)",
-      "status": "provisional",
-      "points": "0",
+      "status": "credited",
+      "points": "380",
+      "awardBudget": "475",
+      "initialPaid": "380",
+      "impactReserve": "95",
+      "reserveReturned": "0",
+      "reserveSettled": false,
       "impact": null,
       "dependencies": [
         "pr-1314-970106c8c2dd-30399324f434"
       ],
       "report": "reports/pr-1830-5d99ccf28e93-6ee472d40567.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49597827215",
-      "updatedAt": "2026-12-15T19:45:44.184Z",
+      "updatedAt": "2026-12-15T19:45:49.928Z",
       "commentId": 7735841471,
       "githubAuthorId": 348353396,
       "prCreatedAt": "2026-12-14T04:21:22Z",
-      "needsResume": true
+      "needsResume": true,
+      "decidedAt": "2026-12-15T19:45:49.928Z"
     },
     {
       "id": "pr-1844-bd064ebf0c71-f7948a06d090",
