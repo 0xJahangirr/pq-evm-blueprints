@@ -13,17 +13,20 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EIP-8141 frameTransactionHash injectivity up to Keccak-256 collision (EL-A2)",
-      "status": "verifying",
+      "status": "rejected",
+      "reason": "statement or artifact already reserved credited or historical",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1711-cddb76d346f2-e54eaea3c0a2.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49536416926",
-      "updatedAt": "2026-12-15T13:53:39.700Z",
+      "updatedAt": "2026-12-15T13:53:43.183Z",
       "commentId": 7685553868,
       "githubAuthorId": 280220303,
       "prCreatedAt": "2026-12-14T02:26:55Z",
-      "needsResume": true
+      "failureKind": "state",
+      "needsResume": false,
+      "decidedAt": "2026-12-15T13:53:43.183Z"
     },
     {
       "id": "pr-1714-448533bd5044-e96067e01cf5",
