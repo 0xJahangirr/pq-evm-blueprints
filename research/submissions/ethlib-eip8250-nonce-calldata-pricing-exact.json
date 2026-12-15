@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8250 priced nonce calldata is exact: single-use sequence is signed but not priced",
+  "claim": "Proves nonceCalldata_pricing_exact over EthLib@7e6e4b91: for every frame transaction, the priced nonce calldata succeeds with exactly the RLP encoding of the nonce keys when the transaction selects keys with the single-use sequence MAX_NONCE_SEQ (the sequence is signed but not priced), and with exactly the keys encoding followed by the sequence encoding in every other case. Failure is also exact: an error comes only from the keys encoding, or, outside the single-use case, from the sequence encoding. Intrinsic-gas pricing therefore charges for the sequence bytes exactly when they are not the single-use marker.",
+  "novelty": "Credited EIP-8250 results cover keyed-nonce replay protection, the nonce-keys specification and exact key validation, but none characterizes which nonce bytes the intrinsic gas prices. This lemma isolates the pricing boundary, including the single-use discount and the exact error sources, for reuse by intrinsic-gas accounting arguments.",
+  "prior_art": [
+    {
+      "reference": "research/submissions/eip8250-keyed-nonces-spec.json",
+      "relationship": "Credited specification of keyed nonce slots, checking and consumption; it does not characterize the priced calldata bytes proved here."
+    },
+    {
+      "reference": "research/submissions/eip8250-validate-nonce-keys-exact.json",
+      "relationship": "Credited exact validation of the nonce key list; it does not address intrinsic-gas pricing of the nonce fields."
+    }
+  ],
+  "research_direction": "EIP-8250 keyed nonces: intrinsic-gas pricing of the nonce fields.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Lean formalization of Ethereum execution and consensus",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "The proof is developed against the pinned EthLib library definitions.",
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8250",
+        "title": "EIP-8250 keyed nonce sequences for frame transactions",
+        "authors": [
+          "Ethereum EIP authors"
+        ],
+        "relationship": "Normative source for the nonce fields and their pricing in the transaction payload.",
+        "priority_evidence": "EIP-8250 transaction payload: the single-use sequence with keys is signed but not priced."
+      }
+    ],
+    "discovery_basis": "Checked the research branch submission records and open/merged PRs for this statement before proving; no credited or in-flight duplicate was found. The proof was written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip8250-nonce-calldata-pricing-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-eip8250-nonce-calldata-pricing-exact.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the complete Lean proof: case analysis on the single-use condition and on both RLP encodings, exact success characterization in both directions, and exact error sources."
+  },
+  "limitations": "About the priced bytes only: it does not price the tokens, does not bound encoding sizes, and says nothing about nonce checking or consumption in state."
+}
