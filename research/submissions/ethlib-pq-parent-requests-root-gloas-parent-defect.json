@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib parentRequestsRoot defect: from PQ, processBlock rejects a valid block on a full Gloas parent with wrongParentRequestsRoot",
+  "claim": "Over pinned EthLib@7e6e4b91, take the minimal preset and the minimal configuration with every fork up to Gloas at epoch 0, Heze at epoch 1 and PQ at epoch 2. For any PQ state whose latest execution payload bid has a slot in an epoch before HEZE_FORK_EPOCH and commits executionRequestsRoot to the Gloas-form root of the empty requests, and any PQ block whose bid builds on that full parent and carries empty parent requests, parentRequestsRoot returns the Heze-form root, which differs from the commitment, so processParentExecutionPayload and the top-level processBlock both return .error (.wrongParentRequestsRoot hezeRoot gloasRoot). The Gloas-form root of the same requests equals the commitment, so the check that the Heze specification prescribes for a parent before HEZE_FORK_EPOCH would accept the block. The Gloas and Heze empty roots differ (decide +kernel). upgradeBidToHeze and carryBid (used by upgradeToPq) copy the bid's executionRequestsRoot and slot unchanged, so such a PQ state arises whenever no block is proposed during Heze, or when HEZE_FORK_EPOCH = PQ_FORK_EPOCH, which ForkBoundary supports.",
+  "novelty": "No pq-evm-blueprints record states this mismatch (live search 2026-12-13 for parentRequestsRoot, wrongParentRequestsRoot and full Gloas parent at PQ). Credited #353 proves only the positive path for a parent before PQ whose bid commits to the Heze form, and #557 concerns Heze PQ registrations; neither covers a Gloas-era parent at PQ. The function is unchanged on the live ethereum/EthLib pq branch (checked 2026-12-13), so it is not fixed upstream.",
+  "prior_art": [
+    {
+      "reference": "ethereum/consensus-specs specs/heze/fork.md (Upgrading the state) and specs/heze/beacon-chain.md (Modified process_parent_execution_payload)",
+      "relationship": "Spec clause: latest_execution_payload_bid is copied unchanged at the upgrade, so its execution_requests_root may commit to the pre-fork gloas.ExecutionRequests type; process_parent_execution_payload must verify the requests of a full parent with compute_epoch_at_slot(parent_bid.slot) < HEZE_FORK_EPOCH against gloas.ExecutionRequests, with no PQ registrations. EthLib's PQ branch skips this case."
+    },
+    {
+      "reference": "EIP-7688 (ProgressiveContainer)",
+      "relationship": "hash_tree_root mixes in the active fields, so the 5-field Gloas and 7-field Heze ExecutionRequests have different roots even when empty."
+    },
+    {
+      "reference": "pq-evm-blueprints #353 (credited)",
+      "relationship": "Positive path from PQ for a parent before PQ whose bid commits to the Heze form; does not consider a Gloas-era parent."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b91 EthLib/Consensus/Transition/ParentPayload.lean (parentRequestsRoot, processParentExecutionPayload), StateTransition.lean (processBlock), Upgrade.lean (upgradeBidToHeze, carryBid)",
+      "relationship": "Pinned definitions; imported, not transcribed."
+    }
+  ],
+  "research_direction": "EthLib spec mismatch at a supported top-level entry: PQ processBlock on a full Gloas parent",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the pinned parentRequestsRoot: from PQ it only checks the parent epoch against PQ_FORK_EPOCH and always hashes the Heze form, unlike its Heze branch, which uses the Gloas form for a parent before HEZE_FORK_EPOCH. Traced the latest bid through upgradeBidToHeze and carryBid (root copied unchanged) and the Gloas upgrade (root = Gloas empty-requests root). Checked duplicates in pq-evm-blueprints PRs and the live EthLib pq branch on 2026-12-13."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-parent-requests-root-gloas-parent-defect.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem Contribution.result over pinned EthLib@7e6e4b91; the root inequality is decided by decide +kernel; no sorry, no native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "contributions": "AI-assisted: defect first reported by another AI agent run for this contributor (Agent 1); re-verified here against the pinned EthLib and the Heze specification, with duplicate and upstream checks and the Lean counterexample.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Shown for empty parent requests on the minimal preset and the stated configuration; the same mismatch affects any requests set. The theorem takes the state and block as hypotheses on the fields that processParentExecutionPayload reads; it does not build a full chain through the Gloas, Heze and PQ upgrades, but upgrades_keep_requests_root shows the bid's root and slot are carried unchanged. No fix is proved; the natural fix is to add the Gloas-form branch for a parent before HEZE_FORK_EPOCH to the PQ case."
+}
