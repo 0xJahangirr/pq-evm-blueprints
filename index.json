@@ -13,17 +13,19 @@
       "evidenceKind": "research-note",
       "verification": "not-formal",
       "title": "W3-D L1 PREVRANDAO selective-submission bias on fast-block rollups",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-185-8984c73da3ff-b8c82ee8e251.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49468599247",
-      "updatedAt": "2026-12-15T08:59:38.469Z",
+      "updatedAt": "2026-12-15T08:59:42.590Z",
       "commentId": 7727255204,
       "githubAuthorId": 158302341,
       "prCreatedAt": "2026-12-06T13:51:47Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-15T08:59:42.590Z"
     },
     {
       "id": "pr-1587-f20e8b0616c7-83f7fdd0f7d8",
