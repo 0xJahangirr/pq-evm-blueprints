@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib gossip light-client update validation",
+  "claim": "For EthLib at the pinned revision, GossipLightClientValidationExact.result classifies the gossip light-client finality/optimistic update validation entry exactly (frontier: validateFinalityUpdate/validateOptimisticUpdate and their full-node/light-client variants in EthLib/Consensus/Gossip/LightClient.lean, the gossip gate deciding whether a light-client update propagates and is recorded, connecting CL finality with sync-committee supermajority). hasSupermajority is exactly participants*3 > SYNC_COMMITTEE_SIZE*2, and a finality update is newer than a prior one exactly when its finalized slot is later, or equal with a supermajority the prior lacked. For both topics, in gate order: not newer than every forwarded update of the topic ignores with the stated reason; newer but sync messages of the signature slot not yet due ignores with the stated early reason; and acceptance holds iff the newer-than check passes and isSyncMessageDue returns true. A full node, after base acceptance, returns exactly ignoreUnless of equality with the finality/optimistic update derived from its latest local update. A base arithmetic error propagates unchanged to both the full-node and light-client variants. At a light client, after base acceptance and the clock slot, a store processing error rejects as invalid; on store success the finality variant is exactly ignoreUnless of the finalized header slot advancing, and the optimistic variant is exactly ignoreUnless of repeating the latest forwarded finality update's optimistic part or advancing the optimistic header slot. Recording a forwarded update conses it onto its topic list.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query validateFinalityUpdate validateOptimisticUpdate gossip-lightclient-validation-exact-classification LightClientValidation): all four terms had 0 hits across the six track research artifacts/submissions and local proofs. Adjacent beacon-lightclient-api and sync-committee records cover the Beacon API light-client endpoints and sync committee containers, disjoint from this gossip validation entry with its newer-than, due, local-equality and store-advance gates.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Gossip/LightClient.lean",
+      "relationship": "Defines SyncAggregate.hasSupermajority, LightClientForwarded, isNewerThan, isSyncMessageDue, validateFinalityUpdate/validateOptimisticUpdate, their AtFullNode/AtLightClient variants and recordFinalityUpdate/recordOptimisticUpdate at the pinned revision; the present result is their exact classification, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib CL gossip light-client validation top-level entry: finality/optimistic newer-than and sync-message due gates, full-node local equality, light-client s...",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Gossip/LightClient.lean",
+        "title": "EthLib gossip light-client validation definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the finality/optimistic gossip validation entry and its gates at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gossip-lightclient-validation-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/gossip-lightclient-validation-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact gossip light-client validation classification for EthLib, including the strict two-thirds supermajority equation, the finalized-slot/supermajority newer-than equation, ordered newer-than and sync-message-due ignore gates with accept iff for both finality and optimistic topics, full-node ignoreUnless local-update equality for both topics, base arithmetic-error propagation to both node kinds, light-client store-error rejection and finalized-advance / repeat-or-optimistic-advance ignoreUnless gates, and forwarded-record cons equations, with anti-duplicate search across track records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned gossip validation definitions at the stated branches only; isSyncMessageDue is classified by its outcome in the newer-than/due gates and accept iff, not by its internal future-slot, slot-start, due-time and disparity arithmetic; base ignore outcomes are not separately propagated to the full-node/light-client variants (base arithmetic errors are); clock-slot errors after base acceptance, the unchanged other-topic list in record equations, and toOptimisticUpdate field equations are not separately stated; store processing itself is classified by its error/success outcome, not expanded."
+}
