@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib PBKDF2 exact frontier: four-error precedence, prefix stability, block-index cap, zero-iteration block defect (formal)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1672-1399ef7404bd-e5d6703cff01.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49495362044",
-      "updatedAt": "2026-12-15T11:32:46.583Z",
+      "updatedAt": "2026-12-15T11:32:51.605Z",
       "commentId": 7691767469,
       "githubAuthorId": 280863807,
       "prCreatedAt": "2026-12-14T01:27:29Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-15T11:32:51.605Z"
     },
     {
       "id": "pr-1669-6c92f0d3b495-196c7847fa02",
