@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "WHIR KoalaBear^5 fold frontier of pq-ratchets PR 249 (3,151 B) in EthLib runFrame: the 192 returned bytes are the reference fold in 3,899 gas; reverts 606",
+  "claim": "Selected theorem `Whir249.fold_runFrame`, over EthLib@7e6e4b91 at Fusaka with EthLib's Nat gas meter, stated on EthLib's own frame: no custom structure, executor relation or wrapper appears in its type. The code is the literal 3,151-byte runtime of pq-ratchets PR 249 (`whir-pcs-fold-dual-channel-3899`, the live frontier of target whir-pcs-fold-evm), given as `EthLib.Execution.Evm.Logic.NatCode.ofNat N 3151`: fold(bytes32 transcript, bytes32 root, uint256[5][8] evals), one WHIR folding round over KoalaBear^5 = F_p[X]/(X^5 + X^2 - 1), p = 2^31 - 2^24 + 1. For every call data d (size < 2^256) and every frame e : Evm .fusaka Nat with e.code that literal, e.validJumpDestinations = validJumpDestinations e.code, e.message.data = d, e.pc = 0, e.stack.val = [], e.memory = .empty, e.running = true and e.gas <= B, runFrame (step .fusaka) (step_decreases .fusaka) B r e: (1) if d is not accepted (fewer than 1,348 bytes, selector other than 0xc9bd4263, or some ABI word 2 + i, i < 40, >= p) and e.gas >= 606, it ends reverted with empty output after exactly 606 gas; (2) if d is accepted and e.gas >= 3,899, it returns after exactly 3,899 gas the six big-endian words (keccak256(st3 || f0..f4), f0, ..., f4). Here st0 = keccak256(transcript || root), st(r+1) = keccak256(st r || r); the challenge of round r has limb k = bits [48k, 48k+48) of st(r+1) mod p; foldZ is the 8 -> 4 -> 2 -> 1 fold u + a (v - u) of the eight evaluations in Z[X]/(X^5 + X^2 - 1) (kbMul = schoolbook product reduced by X^5 = 1 - X^2); f_k = foldZ_k mod p. This is exactly the target's Reference.sol output (its interleaved mod-p arithmetic is the image of the Z computation under reduction mod p). So every accepted input costs exactly the ratchet score, the accepted inputs are exactly the canonical ones, and all 192 returned bytes are the reference fold and transcript digest.",
+  "novelty": "First functional EthLib refinement of PR 249 and of the whir-pcs-fold-evm target. Lord-Bogdanoff's credited #569 runs the same bytecode but proves gas and dispatch only and states that it does not assert that the six returned words implement the field arithmetic; this record proves all six. PR 249 packs two branches into one word W = L + R H with R = 0x6f7e82 * 2^104 (R = -1 mod p, 2^105 | R), runs both inner folds on signed packed words with intentional 2^256 wrap and no reduction, adds the bias (1 + R) Q (Q = 0 mod p) and recovers L + Q = W & (2^105 - 1) and L - H = W mod p, then interpolates with unreduced 48-bit chunks (alpha - 1 as chunk + p - 1). The proof adds GT, PC and six-word KECCAK256 to PASdeco's executor, proves the split exactly (splitA, splitB) from the bounds |g| < 2^101 < Q, and identifies the folded limbs with the reference fold mod p in Fin p (fin_spec). Our #546 and PASdeco's #677 are the sibling target whir-johnson128-coset8-evm (PR 234 / PR 292: 32-bit limbs packed per word, sumcheck ok flag, 2^128 lanes); this program, its encoding (40 ABI limbs, PC-addressed canonicity checks, 2^105 split) and its statement (concrete reference fold, not a ring characterisation) are new. Search of pq-evm-blueprints PRs (all states, 2026-12-14 01:10Z) for PR 249, 3,899, whir-pcs-fold and WHIR fold: only #569/#567 run PR 249.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-ratchets#249, whir-pcs-fold-dual-channel-3899 (Lord-Bogdanoff)",
+      "relationship": "The object of the proof: its MIT-licensed 3,151-byte runtime is the literal code of the frame in the statement, the live frontier of whir-pcs-fold-evm, accepted on pq-ratchets by evm-equivalence-v1 outside Lean."
+    },
+    {
+      "reference": "MuncleUscles/pq-ratchets baselines/whir-pcs-fold-evm Reference.sol (WhirFoldReference.fold)",
+      "relationship": "The specification the theorem restates: Fiat-Shamir state and 48-bit challenge chunks mod p, pairwise fold u + alpha (v - u) with the X^5 = 1 - X^2 product, final absorb; the statement computes the same fold over Z and reduces mod p once."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#569 (Lord-Bogdanoff, credited), PR 249 exact frame gas and dispatch",
+      "relationship": "Same bytecode, gas and dispatch only (output size 192, no values). Not used except for its PC step lemma pcL; ours adds the six output words and keeps the exact gas and the acceptance predicate."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#677 (PASdeco, credited) and #546 (credited, this account), WHIR foldCoset8 runFrame of PR 292 / PR 234",
+      "relationship": "Sibling target whir-johnson128-coset8-evm. #677's executor (unaligned MLOAD/MSTORE, CALLDATACOPY, chunk and bias lemmas) is the base of this proof's executor, extended here with GT, PC and KECCAK256 of six words; the per-word identification method (casts folded, grind over Int) follows #546/#677."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#381 (pr-381-4ce1e3a93b76-10776e5d029d), using-system",
+      "relationship": "Dependency. Its selected revert_runFrame (SpxU.result.2.2) ends the reject path in runFrame."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#198 and #214 (pr-198-5c038792450e-5d826af51e0a, pr-214-20e57052bed2-8cef7b3043cb), acastellana",
+      "relationship": "Used through #381, inside the proof only: Pg, St, RW, Lead, runE, adv_of, the decoders and step lemmas. fresh_RW turns the raw EthLib frame of the statement into RW at the start state. None of these names is in the statement."
+    }
+  ],
+  "research_direction": "II-A / W3B.VerifierBytecodeRefinement: EthLib-level refinement of deployed post-quantum proof-system kernels (WHIR fold over KoalaBear^5) on the EVM.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/249",
+        "title": "whir-pcs-fold-evm: 3,899 gas via signed dual-channel L+R*H packing and zero-spill scheduling",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "The deployed runtime whose execution is formalized.",
+        "priority_evidence": "Merged on pq-ratchets (research) for target whir-pcs-fold-evm; live frontier at 3,899 gas."
+      }
+    ],
+    "discovery_basis": "Searched pq-evm-blueprints PRs (all states) for PR 249, 3,899, whir-pcs-fold and WHIR fold: only #569/#567 (gas and dispatch) run PR 249. A concrete Python EVM (gen/evm.py) matched a port of Reference.sol on 200 random accepted inputs (3,899 gas; rejects 606); a Python mirror of the Lean executor (gen/sim.py) reproduced the run, and every stack word at the six cuts matched the integer model (r0I, gI, g1 + Q, (g1 - g0) mod p, the final row) exactly, which fixed the statement before any Lean was written."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-pcs-fold-pr249-evm-runframe.json",
+    "reproduce": "pnp check research/submissions/whir-pcs-fold-pr249-evm-runframe.json --lean (Policy v7, 6 checkers). Root over pr-381 (pr-214, pr-198 below). The accept run is decided in 7 segments (212, 50, 229, 234, 182, 44, 178 instructions) and the reject run in one (215); the root elaborates in about 20 s (set_option Elab.async false); local real-docker verify_open 264 s; formal_statement 29,319 B."
+  },
+  "dependencies": [
+    {
+      "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+      "use": "rejectW applies the selected theorem SpxU.result.2.2 (revert_runFrame) to the Lead from pc 0 to the REVERT; the executor's step lemmas and run plumbing come from pr-198/pr-214 in its closure. Proof only: the statement does not mention it.",
+      "importance": "It is the credited REVERT step for this executor family; without it the rejecting path has no runFrame statement, and its closure supplies the Lead/RW/runE machinery the symbolic runs produce."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent wrote the concrete Python EVM and the Reference.sol port, the Lean-exact symbolic mirror and cut generator, the integer model of the dual-channel kernel and its bounds, the exact bias split (splitA, splitB), the Fin p identification of the final row with the reference fold, the GT/PC/six-word KECCAK256 executor cases and their soundness, the generated per-word lemmas, the guard proof and the runFrame theorem, and ran the Policy v7 checks locally. The executor and its soundness proof are PASdeco's (PR 677) over acastellana's PR 198/214; pcL is Lord-Bogdanoff's (PR 569); the REVERT step is PR 381's."
+  },
+  "limitations": "(1) runFrame level: a fresh Fusaka frame (pc 0, empty stack and memory, running, the jump table of its code) with EthLib's Nat gas meter, not processMessage under every honest meter or fork. (2) Gas hypotheses: e.gas >= 606 or 3,899; out-of-gas frames are not described. (3) The returning branch states output and gas; it does not restate the frame's error field. (4) The reference is stated as the fold over Z[X]/(X^5 + X^2 - 1) reduced mod p once, which equals Reference.sol's step-by-step mod-p arithmetic; the Solidity text itself is not formalized. keccak256 is EthLib's. (5) Fixed bytecode: PR 249's rung only. Revert payloads are empty; call data beyond 1,348 bytes is ignored, as by the program."
+}
