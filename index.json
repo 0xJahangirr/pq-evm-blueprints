@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact overflow threshold for EthLib computeVrfNode",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1104-224158c213a8-5eb480047851.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49469368152",
-      "updatedAt": "2026-12-15T09:38:23.880Z",
+      "updatedAt": "2026-12-15T09:38:28.680Z",
       "commentId": 7726480264,
       "githubAuthorId": 218822436,
       "prCreatedAt": "2026-12-12T21:36:52Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-15T09:38:28.680Z"
     },
     {
       "id": "pr-1075-030819cfed12-00e1cd6ebecb",
