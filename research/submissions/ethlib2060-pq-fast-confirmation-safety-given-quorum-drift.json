@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib#2060: the safety theorem of fast confirmation, confirmedRoot_covers, at PQ for any signature checks, given the quorum drift bound",
+  "claim": "One Lean 4.36.0 theorem over ethereum/EthLib at the commit this track pins (7e6e4b91), with no definition of its own in the statement and no dependency. EthLib2060_PqFastConfirmationSafety.Execution.confirmedRoot_covers_pq is upstream's main safety theorem of fast confirmation (EthLib#2060), Execution.confirmedRoot_covers (EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/ConfirmedCallStep.lean L1233-1392), for an execution of honestForkChoice config checks with any signature checks in place of BLS checks (bls : checks = .bls, L1246), at PQ (pq : .pq <= fork) in place of early : fork < .pq (L1317). Its conclusion is upstream's: after consecutive calls of the rule by one honest validator at consecutive slots, every up-to-date honest head from the slot after the last call to the time bound descends from the last call's confirmed root (HonestHeadsCover), or two honest stores collide on a root, or one of four kinds of accountable-safety evidence holds (historical direct-safety, cross-store direct-safety, cross-store justified, held-state finality).\n\nHypotheses: upstream's, with these changes. (1) quorum : QuorumDriftWithin horizon limit, the quorum drift bound of every call, is assumed; upstream derives it from Altair on with BLS checks and early (L950-961) and assumes it before Altair (beforeAltair, L1315). Our open PR #1969, claimed, proves it at PQ for any checks. (2) Upstream derives from early that no two different keys of the run to the anchor derive one legacy leanXMSS key (L1186); here that is the hypothesis keys : not LegacyKeyCollision pre.legacyKeys, as in upstream's accountable safety theorems (DirectSafety/Safety.lean), where it stands for a Keccak-256 collision. (3) beforeAltair, pinOrGuard (Electra to Gloas) and forkWindow are dropped: they hold at PQ (Config.nextFork .pq = none); pinned loses its premise that the fork is outside Electra to Gloas, true at PQ. (4) MIN_VALIDATOR_WITHDRAWABILITY_DELAY >= 1, CapOrder and ActivationWithinMaxEffective are dropped: only the quorum drift step read them.",
+  "novelty": "New:\n1. The safety theorem of fast confirmation at PQ for any signature checks, so for chains whose blocks are checked with leanXMSS. No credited record states confirmedRoot_covers or its call invariant at PQ; the milestone record #389, our credited #1143 and our open PR #1969 stop at the quorum drift.\n2. Upstream's call-step context StepCtx (ConfirmedCalls.lean L1329-1377) carries a field bls : checks = .bls that no consumer reads. It and the 15 declarations that take it or build on it are restated without the field, public, for later bundles.\n3. The keys argument: upstream uses early only for the legacy-key fact and the quorum drift, and BLS checks only for the quorum drift and the Electra-to-Gloas pin. So at PQ the legacy-key fact enters as upstream's own accountable-safety hypothesis, and the pin and fork-window branches are vacuous.\n\nThe quorum hypothesis is exactly the conclusion of #1969's theorem; the two cannot be one bundle because together they export 407 MB and 7.37 million proof nodes, over the verifier's caps of 384 MiB and 6 million nodes (measured locally).\n\nReused: the statements and proofs of the 16 declarations (ConfirmedCalls.lean L1329-1797 and L1883-2227, ConfirmedCallStep.lean L288-532 and L758-1392), repeated by line range with the field removed and the quorum drift and the vacuous branches taken out; upstream's other lemmas, private ones used by name, not copied.",
+  "limitations": "The quorum drift bound is a hypothesis, not a dependency. Our open PR #1969 proves it at PQ for any checks under hypotheses this theorem has, plus the three preset and configuration facts of change (4). The theorem is for fork = .pq; as in upstream the anchor and every store stay in one fork, so an execution anchored before the upgrade is not covered. The keys hypothesis and upstream's other assumptions on the run (synchrony, Byzantine stake under two thirds in vote-counting states, the pinned justification, stake floors) are not discharged. The credited #2758 and #3225 prove Gasper's accountable safety across the upgrade to PQ without the legacy-key hypothesis, by counting validator indices; they do not treat fast confirmation, and their method is not applied here to the keys hypothesis or to the accountable-safety evidence in the conclusion. Nothing is said about the security of leanXMSS. The bundle is about 104 KB, so the jury sees a summary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/ConfirmedCallStep.lean",
+      "relationship": "Upstream's Execution.confirmedRoot_covers L1233-1392 (BLS checks L1246, early L1317), callInvariant_of_run L1059-1231 and the call step L839-1028 with its helpers L288-532 and L758-832, repeated for any checks at PQ; its private helpers are used by name."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/ConfirmedCalls.lean",
+      "relationship": "StepCtx L1329-1377 (the unread field bls at L1337) and the walk lemmas L1379-1797 and L1883-2227, repeated without the field; CallInvariant, Bad and Good read unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/QuorumReserve.lean",
+      "relationship": "QuorumDriftWithin, the hypothesis quorum, read unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1969",
+      "relationship": "Our open PR, claimed: QuorumDriftWithin at PQ for any signature checks, which discharges the hypothesis quorum; its limitations leave the safety theorem open."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/389",
+      "relationship": "Credited milestone (playfaculty): QuorumDriftWithin at PQ for BLS checks only; it does not state the safety theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1143",
+      "relationship": "Credited (ours): the quorum drift bound at PQ for any checks, under #1969; not used here."
+    }
+  ],
+  "dependencies": [],
+  "research_direction": "EthLib#2060 fast confirmation at PQ: the rule's safety theorem for chains whose blocks are checked with leanXMSS",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/ConfirmedCallStep.lean",
+        "title": "ethereum/EthLib ConfirmedCallStep.lean at 7e6e4b91",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem Execution.confirmedRoot_covers and its call step: statements and proofs repeated for any checks at PQ.",
+        "priority_evidence": "Committed upstream at 7e6e4b91; read 2026-12-14."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/ConfirmedCalls.lean",
+        "title": "ethereum/EthLib ConfirmedCalls.lean at 7e6e4b91",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "StepCtx and the walk lemmas: repeated without the BLS field.",
+        "priority_evidence": "Committed upstream at 7e6e4b91; read 2026-12-14."
+      }
+    ],
+    "discovery_basis": "The limitations of the milestone record #389 and of our #1143 and #1969, and the unread field bls of upstream's StepCtx."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib2060-pq-fast-confirmation-safety-given-quorum-drift.json",
+    "reproduce": "Run pnp check research/submissions/ethlib2060-pq-fast-confirmation-safety-given-quorum-drift.json --lean (Policy v7, EthLib@7e6e4b91). The axioms of EthLib2060_PqFastConfirmationSafety.Execution.confirmedRoot_covers_pq are propext, Classical.choice and Quot.sound."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "contributions": "The design (the call step does not read its BLS field, and at PQ the keys fact and the quorum drift are the only uses of early), the generated restatement and its changes, and the submission. The statement and most of the proof are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
