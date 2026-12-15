@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EIP-7702 delegation resolution classification for EthLib calls",
+  "claim": "For EthLib at the pinned revision, DelegationResolutionExact.result classifies accessDelegation, the execution-layer resolution of the code a call runs once it follows an EIP-7702 delegation, exactly for every fork, gas meter, frame, address and known price: success is exactly the own-code case, where no delegate is selected and the callee is the address with its account code, not delegated, at zero access cost in the unchanged frame, or the delegated case, where the selected delegate is accessed, the known price plus the cold-or-warm account access price passes checkGas, the delegate read is recorded, the delegate code is read from that recorded frame, and the callee is the delegate with that code, delegated, at that access price; failure is exactly the account code read failing, or, with a delegate selected, the known-price check or then the delegate code read failing, in that order; before Pectra, at a protocol verifier, or when the account code is no delegation indicator, resolution runs the account code itself in the unchanged frame; every successful delegated resolution has a valid delegation indicator from Pectra away from protocol verifiers, a positive access price, cold exactly when the delegate was not yet accessed, the delegate accessed afterwards, and is one level only, so even when the delegate code is itself an indicator the callee stays the delegate with that code; and every failure is a state error or, from Glamsterdam, out of gas.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py) across the six track research artifacts and submissions and local proofs: delegationIndicator 7 hits, isValidDelegation 28, delegatedAddress 14, SetCodeFrom 1, bindDelegation 4, accessDelegation 7, DelegationResolutionExact 0. The hits are adjacent disjoint surfaces: eip7702-delegation-indicator-exact-code and ethlib-eip7702-delegation-exclusion-spec cover the indicator encoding/exclusion, local eip7702-authorization-gate-exact covers the authorization gate, the eip8298 setcodefrom records cover SETCODEFROM adoption/retirement, and the frame/paymaster records mention accessDelegation only incidentally. None classifies accessDelegation call-code resolution itself; this result is that exact success/failure classification.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Execution/Evm/Call/Instructions.lean EthLib/Execution/Evm/Delegation.lean EthLib/Execution/Evm/Instructions/AccountData.lean EthLib/Execution/Evm/Step.lean EthLib/Execution/Evm/ProtocolVerifiers.lean",
+      "relationship": "Defines Callee, bindDelegation and accessDelegation, the delegation indicator and delegatedAddress, accountCode and accessAddress, checkGas and recordAccountRead, and isProtocolVerifier at the pinned revision; the present result is the exact classification of that resolution."
+    }
+  ],
+  "research_direction": "EthLib EIP-7702 delegation resolution exactness",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Call",
+        "title": "EthLib call delegation resolution definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines bindDelegation/accessDelegation and Callee at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7702-delegation-resolution-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/eip7702-delegation-resolution-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact success/failure classification of EIP-7702 delegation resolution for EthLib calls, including the Pectra/protocol-verifier gate, one-level-only delegation, cold characterization and the state/out-of-gas error taxonomy, with anti-duplicate search across track credited records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned accessDelegation definition only; it does not prove the delegation indicator encoding, authorization validity or nonce handling, SETCODEFROM, the later call gas charge or message execution, or conformance of any external client."
+}
