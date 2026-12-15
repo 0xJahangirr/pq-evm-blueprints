@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "A replayed BLS-to-execution credential change fails exactly with notBlsCredentials: EthLib processBlsToExecutionChange, every fork incl. PQ (EthLib@7e6e4b91)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-655-e03206390c5a-d9485cd05ae0.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49495378961",
-      "updatedAt": "2026-12-15T12:19:46.670Z",
+      "updatedAt": "2026-12-15T12:19:51.838Z",
       "commentId": 7734071343,
       "githubAuthorId": 19184636,
       "prCreatedAt": "2026-12-10T18:51:48Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-15T12:19:51.838Z"
     },
     {
       "id": "pr-1706-fa0d9f5ea68b-f50a130c5c3f",
