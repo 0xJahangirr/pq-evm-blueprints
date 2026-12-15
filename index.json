@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib SeenCache composition algebra: two-horizon collapse, insert-expire commutation, TTL resurrection",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1521-d8614757de31-9c1e34f270fd.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49477303713",
-      "updatedAt": "2026-12-15T10:29:12.052Z",
+      "updatedAt": "2026-12-15T10:29:17.147Z",
       "commentId": 7720011060,
       "githubAuthorId": 156280429,
       "prCreatedAt": "2026-12-13T18:59:00Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-15T10:29:17.147Z"
     },
     {
       "id": "pr-2356-7387dec81b20-12c290dc0fad",
