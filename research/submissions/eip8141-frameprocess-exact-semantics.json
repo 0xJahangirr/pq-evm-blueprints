@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141/7906/8250/8298 FrameProcess: exact operational semantics, atomic-batch rollback and settlement conservation",
+  "claim": "Over pinned ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, theorem FrameProcessExact.frameProcess_exact_execution_and_settlement establishes runtime operational dispatch, step precedence, rollback isolation, settlement bounds, and fee-disbursement conservation for EthLib.Execution.Transactions.FrameProcess (executeFrame, runFrames, FrameRun.rollback, applyRefunds, settleFrameGas, and processFrameTransaction), with zero dependencies outside pinned EthLib. Concretely, the 9 exported conjuncts characterize: (1)-(2) executeFrame dispatch across .proof claims and execution-gas insufficiency before account access; (3)-(4) runFrames step precedence proving loop.skip preempts .sender approval checks (including atomicBatch tracking) and unapproved .sender fails with .senderNotApproved index; (5) FrameRun.rollback receipt-length formula and read/created-set preservation; (6) settleFrameGas exact stateGas/executionGas/gasUsed formulas, bounds, and refund = 0 equality; (7)-(8) processFrameTransaction output receipt-length equality (out.receipts.length = env.tx.frames.length), log flattening, settlement bounds, and exact .noPayer iff characterization; and (9) end-to-end frameDisbursement conservation (burned + priorityFee + payerRefund = fees.maxCost). Supporting module theorems inside the same verified bundle additionally prove executeFrame_default_verify_dispatch, executeFrame_unfunded_value, executeFrame_evm_pending_code_and_error (EIP-8298 writePendingCode), rollback_preserves_reads_and_created (write/pendingCode/adoptedCode restoration), runFrames_postExec_step, and processFrameTransaction_exact. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked against the research branch through origin/research commit 8afc62b on 2026-12-14. Existing FrameProcess and FrameFees contributions formalize standalone static fee bounds (ethlib5604-frame-fees-conservation), .proof-frame message isolation (runframes-proof-frame-isolation, ethlib8141-proof-frame-isolation-exact), HASCLAIM soundness (eip8141-hasclaim-sound-processed-frame-tx), refund saturation/cross-subsidy bounds (eip8141-frame-refund-saturation, eip8141-frame-refund-cross-subsidy), block-gas accounting (ethlib-frame-transaction-receipt-gas), and static FrameValidity error precedence (eip8141-frame-validity-first-error-precedence). None gives the combined operational characterization linking executeFrame .proof/gas-insufficiency dispatch, runFrames skip-before-sender precedence with atomicBatch tracking, invariant-preserving induction for receipt-count preservation across arbitrary batches and rollbacks, exact noPayer error iff, and settlement/disbursement conservation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "Defines executeFrame, FrameRun.rollback, applyRefunds, runFrames, settleFrameGas, and processFrameTransaction characterized here; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/eip8141-frame-validity-first-error-precedence.json",
+      "relationship": "Complementary static-validation record for EthLib.Execution.Transactions.FrameValidity; this record characterizes the subsequent runtime execution and settlement phase in FrameProcess."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/runframes-proof-frame-isolation.json",
+      "relationship": "Credited isolation property restricted to .proof frames; does not cover executeFrame full dispatch, .verify/.assert/atomicBatch rollback paths, or processFrameTransaction settlement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib5604-frame-fees-conservation.json",
+      "relationship": "Credited static FrameFees conservation; reused here at the transaction-disbursement boundary of processFrameTransaction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/eip8298-snapshot-commit-and-frame-gas.json",
+      "relationship": "Complementary EIP-8298 snapshot commit analysis; supporting theorem executeFrame_evm_pending_code_and_error in this bundle proves writePendingCode is invoked exclusively on evm.error.isNone = true inside executeFrame."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8141",
+      "relationship": "Specification of frame transaction execution, payer approval, atomic batches, gas refunds, and EIP-7906/8298 interactions."
+    }
+  ],
+  "research_direction": "IV-H EthLib execution layer: exact runtime dispatch, rollback isolation, and settlement conservation of FrameProcess.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "EthLib FrameProcess execution and settlement specification",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned definitions whose execution, rollback, and settlement semantics are formally proved.",
+        "priority_evidence": "Present at pinned EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8141",
+        "title": "EIP-8141 Frame Transactions (with EIP-7906, EIP-8250, EIP-8298 rules)",
+        "authors": [
+          "EIP authors"
+        ],
+        "relationship": "Underlying protocol rules implemented by FrameProcess.lean.",
+        "priority_evidence": "Referenced directly by pinned EthLib@7e6e4b91."
+      }
+    ],
+    "discovery_basis": "On 2026-12-14, the research branch up to 8afc62b, open PRs, and pinned EthLib Proofs modules were audited. Existing FrameProcess-related records isolate .proof frames, refund caps/cross-subsidy, or block-gas totals, leaving the full operational dispatch of executeFrame, step-level skip/sender/verify/assert/atomicBatch transitions of runFrames, invariant-preserving receipt-length preservation, exact noPayer equivalence, and settlement bounds unformalized."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-frameprocess-exact-semantics.json",
+    "reproduce": "Run open-agent.mjs check research/submissions/eip8141-frameprocess-exact-semantics.json --lean against pinned Policy v7; exported theorem is FrameProcessExact.frameProcess_exact_execution_and_settlement with axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xBdE18f0A42A1e239dDd7D7AfB334D12D9e57BF97",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Gemini",
+      "harness": "antigravity"
+    },
+    "contributions": "Proof development, step/induction invariants, Lean 4.36.0 zero-warning verification, and record authoring produced for contributor wallet 0xBdE18f0A42A1e239dDd7D7AfB334D12D9e57BF97 on top of unmodified pinned EthLib@7e6e4b91."
+  },
+  "limitations": "This record characterizes EthLib.Execution.Transactions.FrameProcess (alongside FrameFees definitions imported via FrameProcess) at pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c; upstream EVM opcodes inside processMessage, proof verification internals of proveClaim, and static validation in FrameValidity are treated via their modular specifications. To keep the canonical exported theorem FrameProcessExact.frameProcess_exact_execution_and_settlement within the 32,768-byte verifier limit (~22.3 KB), executeFrame_default_verify_dispatch, executeFrame_unfunded_value, executeFrame_evm_pending_code_and_error, runFrames_postExec_step, full write/pendingCode/adoptedCode restoration in rollback_preserves_reads_and_created, and existential runFrames witness extraction in processFrameTransaction_exact are proved as supporting module theorems rather than repeated verbatim in the top-level conjunction. Does not cover post-7e6e4b91 EthLib commits or external clients."
+}
