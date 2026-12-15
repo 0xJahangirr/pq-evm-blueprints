@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EIP-8141 frame gas limit sums: exact algebra and the 2^64 validation bound",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1735-be28ab4fead7-1d241f1af115.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49536607628",
-      "updatedAt": "2026-12-15T15:31:57.592Z",
+      "updatedAt": "2026-12-15T15:32:02.504Z",
       "commentId": 7685830820,
       "githubAuthorId": 280220303,
       "prCreatedAt": "2026-12-14T02:42:29Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-15T15:32:02.504Z"
     },
     {
       "id": "pr-3051-bf5463c92e6a-cfb6d6e752c7",
