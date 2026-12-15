@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib beacon committee: first-error order, committee value and slot/index aliasing of getBeaconCommittee",
+  "claim": "Theorem `BeaconCommitteeExact.result` (imports EthLib.Consensus.Proofs.Accessors; no dependencies; no definitions of this bundle in its statement) over ethereum/EthLib@7e6e4b91 (pq), for every preset, fork, config, state, slot and committee index. Let E be the epoch of the slot, A the active indices of E, n = |A|, c the committee count per slot of E, P = SLOTS_PER_EPOCH, p = (slot mod P) * c + index and k = c * P, all in natural numbers. (1) A failure of the attester seed of E is returned unchanged and masks every later check. (2) With a seed, getBeaconCommittee fails first, in this order: by arith overflow when an active registry position is 2^64 or more; by arith overflow when n = 2^64 or more; by shuffle countTooLarge n when n > 2^40; by arith overflow when p or k is 2^64 or more; by shuffle noCommittee p when k = 0 (P = 0, or a zero test-network count); by shuffle overflow (n, p) when p + 1 or n * (p + 1) reaches 2^64; by shuffle indexOutOfRange (max(floor(n p / k), n), n) when the span floor(n p / k) .. floor(n (p+1) / k) is nonempty and ends past n. Otherwise it succeeds, and the committee is exactly the entries of A at the shuffled positions floor(n p / k) + j, j < floor(n (p+1) / k) - floor(n p / k), of EthLib's shuffledPositions for the seed and n. No other error can arise. (3) The result depends on slot and index only through E and p: any slot' and index' with the same epoch and the same p give the same result, error included. So an index at or past the committee count is not rejected: it returns the committee at position p of the epoch, which belongs to a later slot. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Credited Blueprints records use getBeaconCommittee only under hypotheses or sufficient conditions: #545 (pq-attestation-capacity-32768) assumes the committees of a slot compute (mapM of getBeaconCommittee is ok), #624 (aggregator-prefix-pq), #610 (aggregation-window-pq) and #773 (pq-upgrade-to-pq-succeeds) obtain success from EthLib's getBeaconCommittee_exists-style bounds (valid committee counts, registry at most 2^40, index below the count). None states when it fails, with which error, or in which order. EthLib@7e6e4b91 proves only those sufficient conditions (getBeaconCommittee_exists, beaconCommitteeOf_ok, attesterShuffle_ok) and the definitional getBeaconCommittee_eq. The new content is the unconditional first-error order over all seven failure points with exact payloads, the committee value for every success, and the aliasing law showing that the accessor accepts any index whose position fits the epoch. Open PRs searched ('getBeaconCommittee', 'beacon committee', 'attesterShuffle', 'committee first-error', 'shuffledCommittee', 'beaconCommitteeOf'): #1498 classifies getSeed itself, which this result treats as an opaque propagated error; #1604 and #1975 cover the Beacon API committees endpoint, where any committee failure collapses to one 500 response; #1621 the PQ attester groups. None characterizes getBeaconCommittee.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Accessors.lean",
+      "relationship": "Definitions of getBeaconCommittee, attesterShuffle, beaconCommitteeOf, getSeed and getActiveValidatorIndicesChecked, the functions characterized here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Accessors.lean",
+      "relationship": "getBeaconCommittee_exists, beaconCommitteeOf_ok and attesterShuffle_ok give sufficient success conditions only; getActiveValidatorIndicesChecked_eq_ok_iff and _eq_error are used for the first failure point."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Shuffle.lean",
+      "relationship": "computeShuffledPermutation, shuffledPositions and shuffledCommittee, whose countTooLarge, noCommittee, overflow and indexOutOfRange checks are placed in the order."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/545",
+      "relationship": "Credited slot-capacity result that assumes the committees of a slot compute; this result states exactly when each of them does."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/624",
+      "relationship": "Credited aggregation-committee prefix result that derives getBeaconCommittee success from sufficient bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1498",
+      "relationship": "Open PR classifying getSeed; complementary, since this result propagates any seed error unchanged without classifying it."
+    }
+  ],
+  "research_direction": "Exact success, error and regime taxonomies for EthLib consensus accessors",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "title": "EthLib consensus accessors (pinned fork)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Accessors.lean",
+        "relationship": "getBeaconCommittee and the accessors it calls, the definitions this result is stated over.",
+        "priority_evidence": "Track-pinned EthLib at 7e6e4b91 (CC0-1.0); definition file read for this submission."
+      },
+      {
+        "title": "EthLib accessor proofs (pinned fork)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Accessors.lean",
+        "relationship": "Sufficient success conditions for getBeaconCommittee, which leave its error order, payloads and value unstated.",
+        "priority_evidence": "Track-pinned EthLib at 7e6e4b91 (CC0-1.0); proof file read for this submission."
+      },
+      {
+        "title": "EthLib shuffle (pinned fork)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Shuffle.lean",
+        "relationship": "The shuffle and committee-cut checks whose errors appear in the first-error order.",
+        "priority_evidence": "Track-pinned EthLib at 7e6e4b91 (CC0-1.0); definition file read for this submission."
+      }
+    ],
+    "discovery_basis": "Searched all 549 credited submissions and artifacts on research for getBeaconCommittee (5 records, all hypotheses or sufficient conditions) and open PRs with five phrasings; read the definitions and every getBeaconCommittee lemma in the pinned EthLib. Search limited to the six track repositories and EthLib@7e6e4b91."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-committee-exact.json",
+    "reproduce": "pnp check research/submissions/beacon-committee-exact.json --lean (Policy v7). Local: scripts/verify_full_lean.py at a99d0004 with the ba418ed1 image passes (production_verified, axioms propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent stated and proved the first-error order, value and aliasing law and machine-checked the bundle with the official verifier. EthLib definitions and lemmas come unchanged from ethereum/EthLib@7e6e4b91 (CC0-1.0)."
+  },
+  "limitations": "(1) Seed failures are propagated as they are, not classified; their taxonomy is the subject of open #1498. (2) The committee value is stated through EthLib's shuffledPositions; no claim that the shuffle is a permutation, about committee sizes, or about which validators land in which committee. (3) The conditions are stated for arbitrary presets and configs, including degenerate ones (P = 0, zero test-network counts, 2^64 active validators) that a live network does not use; they are characterized rather than assumed away. (4) The aliasing law matches the specification, where the caller (attestation processing) checks the index against the committee count; it is not a defect claim. (5) No claim about getCommitteeCountPerSlot's value or about later EthLib revisions."
+}
