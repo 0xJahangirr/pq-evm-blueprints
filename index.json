@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib SSZ offset-table deserialize exact: offsetSpans law through list/vector/struct slicing gates (formal)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1796-7e685789385e-63d2e01ea2a8.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49597827215",
-      "updatedAt": "2026-12-15T19:12:47.039Z",
+      "updatedAt": "2026-12-15T19:12:51.501Z",
       "commentId": 7686906579,
       "githubAuthorId": 73158175,
       "prCreatedAt": "2026-12-14T03:41:18Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-15T19:12:51.501Z"
     },
     {
       "id": "pr-1804-09607c2c8157-0e3ca82146b3",
