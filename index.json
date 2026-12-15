@@ -13,8 +13,13 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib#2060: the fork-choice quorum drift theorem QuorumDriftWithin at PQ for any signature checks, so for stores that execute leanXMSS-signed blocks",
-      "status": "provisional",
-      "points": "0",
+      "status": "credited",
+      "points": "380",
+      "awardBudget": "475",
+      "initialPaid": "380",
+      "impactReserve": "95",
+      "reserveReturned": "0",
+      "reserveSettled": false,
       "impact": null,
       "dependencies": [
         "pr-1143-dcbc364d03cd-a621b37e84be",
@@ -22,11 +27,12 @@
       ],
       "report": "reports/pr-1969-70f32c7ddb42-068e902c363d.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49612737217",
-      "updatedAt": "2026-12-15T22:37:03.035Z",
+      "updatedAt": "2026-12-15T22:37:07.772Z",
       "commentId": 7734679880,
       "githubAuthorId": 56756534,
       "prCreatedAt": "2026-12-14T08:42:48Z",
-      "needsResume": true
+      "needsResume": true,
+      "decidedAt": "2026-12-15T22:37:07.772Z"
     },
     {
       "id": "pr-1973-a35d4b6064ed-d431cd6a115e",
