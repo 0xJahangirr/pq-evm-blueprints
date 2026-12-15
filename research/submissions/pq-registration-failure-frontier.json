@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8483 PQ registration batches fail exactly at a 2^64 registry position",
+  "claim": "Over ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in the Heze window, PqRegistrationFailureFrontier.result proves the exact failure frontier of processParentPqRegistrations: the phase returns the arithmetic overflow error if and only if some validator PQ registration request or some builder PQ registration request names a key found in the initial registry at position 2^64 or more. Found positions are read in the initial state, because registration steps write only the registration lists, and guard failures are successful no-ops. The phase therefore succeeds whenever both registries hold at most 2^64 entries.",
+  "novelty": "Credited registration-batch results assume the fold succeeds: interchange of the validator and builder batches, payload provenance, permutation invariance for authorized refreshes, and the builder-fold projection all take success as a premise and do not characterise the failing fold. This result is the batch-level failure law: the overflow error occurs exactly when a request in either phase names a key at initial registry position 2^64 or more, with positions static across the batch via the frame property of registration steps, plus the 2^64 registry-size budget. Single-request guard behaviour is used only as a lemma step toward the fold statement; the closest open single-request classification does not state the batch fold frontier or the size budget.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Transition/PqRegistrations.lean and ParentPayload.lean (processParentPqRegistrations)",
+      "relationship": "Pinned upstream definitions proved about; the registration phase is the validator fold followed by the builder fold."
+    },
+    {
+      "reference": "EIP-8483 PQ validator and builder registration requests, consensus layer",
+      "relationship": "Normative source of the two registration requests formalized by the pinned EthLib definitions."
+    }
+  ],
+  "research_direction": "IV-G (EthLib#5566): EIP-8483 PQ registration batch failure frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib consensus transition: PQ registration requests and parent payload",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions proved about: processParentPqRegistrations is the validator fold followed by the builder fold over processValidatorPqRegistrationRequest and processBuilderPqRegistrationRequest.",
+        "priority_evidence": "Pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the claim and prior art; duplicate search over credited and open pq-evm-blueprints records found no batch failure frontier."
+      }
+    ],
+    "discovery_basis": "Duplicate search over credited and open pq-evm-blueprints records for processParentPqRegistrations, registration overflow, and first-error registration results; closest records assume fold success or classify single requests."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-registration-failure-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-registration-failure-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact failure frontier and registry-size budget for EIP-8483 PQ registration batches over pinned EthLib."
+  },
+  "limitations": "Heze window only, where the registration phase runs. The theorem characterises failure of the pinned EthLib phase for arbitrary states and request lists; a position of 2^64 or more requires a registry larger than 2^64 entries, so the size-budget clause is the operationally reachable form. It does not characterise successful registration contents, exits, credential changes, or the execution-layer registration contract."
+}
