@@ -13,15 +13,16 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact FCR justification-prediction branches for EthLib",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2989-42e51c5dd664-6dc070a39ff0.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49416107226",
-      "updatedAt": "2026-12-15T08:01:24.375Z",
+      "updatedAt": "2026-12-15T08:01:29.125Z",
       "commentId": 7716956010,
-      "needsResume": true
+      "needsResume": true,
+      "decidedAt": "2026-12-15T08:01:29.125Z"
     },
     {
       "id": "pr-1662-bf2163e5e8fb-98ca8174c348",
