@@ -13,15 +13,16 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact classification of EthLib eth_simulateV1 storage-slot object reader storageSlots",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2922-f94ab8fd4d4f-6806c11080cd.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49405084035",
-      "updatedAt": "2026-12-15T06:31:46.067Z",
+      "updatedAt": "2026-12-15T06:31:50.606Z",
       "commentId": 7715517781,
-      "needsResume": true
+      "needsResume": true,
+      "decidedAt": "2026-12-15T06:31:50.606Z"
     },
     {
       "id": "pr-2921-eab699e507ad-fbabf293f4cf",
