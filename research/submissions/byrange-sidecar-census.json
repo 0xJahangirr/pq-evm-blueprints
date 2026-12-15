@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "PeerDAS by-range census: each served block carries each distinct requested column exactly once",
+  "claim": "Over EthLib's req/resp validity model (EthLib.Consensus.Proofs.ReqResp.Validity at pin 7e6e4b91), the exact counting law of a valid data-column-sidecars-by-range response, which upstream does not prove. If isValidDataColumnSidecarsByRangeResponse holds, then (1) every served slot group has length exactly the number of distinct requested columns, its index list is a permutation of the deduplicated request (so duplicate requested columns collapse and no column is served twice for one block), and all its sidecars share one slot and one block root; (2) the whole response length is exactly (#served blocks) * (#distinct requested columns); (3) three barriers force the empty response: no requested columns, a requested column at or above NUMBER_OF_COLUMNS, or a zero slot count. The proof is a two-way counting argument: pairwise ordering plus same-slot grouping makes indices injective within a block, validity bounds them inside the request, and the completeness rule surjects them onto it.",
+  "novelty": "First cardinality result for the by-range response check in this track: no open or merged track PR mentions isValidDataColumnSidecarsByRangeResponse, groupBySlot, ResponseSidecar or DataColumnSidecarsByRange (searched 2026-12-14, zero hits each). Upstream EthLib proves only the validity iff, pairwise ordering, and that each served block contains each requested column at least once (exists_column_of_isValidDataColumnSidecarsByRangeResponse); it never proves at-most-once, the permutation census, the exact total length, duplicate-column collapse, or the empty-response barriers. The new content is the injection/surjection counting closure, not a converse of an upstream lemma. Distinct from open #1334 (by-root duplicate-coverage defect: the by-root check, opposite direction) and merged #1321 (blob/column sidecar construction mismatch errors): this is the by-range serving census. Distinct from our credited #814 (EIP-8141 TXPARAM), #946 (EIP-8530 deposit-key erasure), #1149 (Gloas bid selection) and #1308 (partial-column group-ID codec): different module, mechanism and statement; territory (4) PeerDAS data availability.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/ReqResp/Validity.lean",
+      "relationship": "Defines ResponseSidecar, groupBySlot and isValidDataColumnSidecarsByRangeResponse; imported via the proofs module, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ReqResp/Validity.lean",
+      "relationship": "Upstream proves the validity iff, pairwise ordering and exists_column completeness (at least once). It does not prove the exact census claimed here. Imported and reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1334",
+      "relationship": "Open neighbouring PR: by-root validity admits duplicate copies masking omissions. Different check (by-root, not by-range) and opposite direction (defect vs exact census)."
+    }
+  ],
+  "research_direction": "PeerDAS data availability: exact served-block census for req/resp data-column sidecars by range over EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ReqResp/Validity.lean",
+        "title": "EthLib Consensus.Proofs.ReqResp.Validity",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned validity model and upstream iff/pairwise/completeness lemmas; imported, not copied. The census is the new formalization.",
+        "priority_evidence": "Module present at EthLib pin 7e6e4b91, the track's pinned EthLib revision."
+      }
+    ],
+    "discovery_basis": "Scouted 2026-12-14 across all six ethpq tracks after a jury rejection of routine API-normalisation work: zero open/merged blueprints PRs mention the by-range validity function; upstream proves completeness at-least-once but no cardinality, leaving the exact census and its counting obstacle unformalized."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/byrange-sidecar-census.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/byrange-sidecar-census.json --lean, or pnp preflight on the PR. Locally kernel-checked with Lean 4.36.0 (--trust=0) against EthLib pin 7e6e4b91; #print axioms ByRangeCensus.result = [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfe46DAC4645dBd297474A2E2ceAb2ae09c956911",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Own and new: the ByRangeCensus.result statement and proof (per-block permutation census, exact total length, empty-response barriers), the novelty search and this record. Reused from EthLib (imported, not copied): the validity definitions and upstream iff/pairwise lemmas. An AI agent session did the work for the contributor under their standing instruction to complete ethpq runs."
+  },
+  "limitations": "Characterizes EthLib's pinned model of the by-range response check; it does not prove the model matches any client implementation, does not cover the by-root check (open #1334), sidecar construction (#1321), KZG proof validity, or sampling acceptance."
+}
