@@ -13,17 +13,20 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EIP-8141/8288 proof-frame elision bridge: uncommitted witness substitution preserves signature hash, claim resolution, and anchored tx-hash binding",
-      "status": "verifying",
+      "status": "rejected",
+      "reason": "statement or artifact already reserved credited or historical",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1707-d257bed9bc8d-e211395624dc.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49495598076",
-      "updatedAt": "2026-12-15T12:25:44.989Z",
+      "updatedAt": "2026-12-15T12:25:48.631Z",
       "commentId": 7685490991,
       "githubAuthorId": 322332735,
       "prCreatedAt": "2026-12-14T02:20:22Z",
-      "needsResume": true
+      "failureKind": "state",
+      "needsResume": false,
+      "decidedAt": "2026-12-15T12:25:48.631Z"
     },
     {
       "id": "pr-655-e03206390c5a-d9485cd05ae0",
