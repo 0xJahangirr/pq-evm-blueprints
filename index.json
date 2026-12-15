@@ -20,13 +20,30 @@
       "impactReserve": "45",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-1669-6c92f0d3b495-196c7847fa02",
+        "status": "provisional",
+        "budget": 45,
+        "band_points": 15,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 1,
+            "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+            "points": "15",
+            "reason_excerpt": "Verified proof-body reuse is substantive: reject1 and reject2 apply this record's selected revert_runFrame component to convert execution Leads into EthLib runFrame conclusions for both rejection paths, supporting the exact 46- and 17,087-gas revert claims. This is useful but replaceable executor infrastructure formalizing known REVERT semantics, not a discovery or the source of the inverse-NTT refinement. The two applications count as one reused contribution; inherited executor machinery is not separately credited.",
+            "reason_hash": "56b09f6c8c230200c05872a00555768c7bdd53d5b1d3718e0c555a06be4804b5"
+          }
+        ],
+        "reason": "Award one band, paying 15 points from the existing 45-point reserve. The demonstrated rejection-path use supports modest infrastructure impact, but not a higher band for the downstream result's new packing arguments or successful inverse-NTT execution. No additional award is justified by imports, inherited dependencies, or duplicate applications. The remaining 30 points return to the downstream contributor; the 180-point upfront payout remains unchanged, with no extra issuance or recursive propagation."
+      },
       "dependencies": [
         "pr-381-4ce1e3a93b76-10776e5d029d"
       ],
       "report": "reports/pr-1669-6c92f0d3b495-196c7847fa02.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49495362044",
-      "updatedAt": "2026-12-15T11:20:26.903Z",
+      "updatedAt": "2026-12-15T11:20:32.304Z",
       "commentId": 7684905012,
       "githubAuthorId": 98682539,
       "prCreatedAt": "2026-12-14T01:22:00Z",
