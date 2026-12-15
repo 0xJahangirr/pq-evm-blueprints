@@ -1,6 +1,33 @@
 {
   "entries": [
     {
+      "id": "pr-1676-deb368bc131c-bdce94a2abee",
+      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+      "chainId": 61999,
+      "repository": "MuncleUscles/pq-evm-blueprints",
+      "pr": 1676,
+      "head": "deb368bc131cfbd32f5c57399c9d54f2114db620",
+      "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
+      "protocolCommit": "b74fe5c1454dfd63050b40d5a04358626f3e1f57",
+      "evidenceKind": "formal",
+      "verification": "verified",
+      "title": "WHIR KoalaBear^5 fold frontier of pq-ratchets PR 249 (3,151 B) in EthLib runFrame: the 192 returned bytes are the reference fold in 3,899 gas; reverts 606",
+      "status": "submitted",
+      "points": "0",
+      "impact": null,
+      "dependencies": [
+        "pr-381-4ce1e3a93b76-10776e5d029d"
+      ],
+      "report": "reports/pr-1676-deb368bc131c-bdce94a2abee.json",
+      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49536416926",
+      "updatedAt": "2026-12-15T13:43:35.642Z",
+      "commentId": 7733558275,
+      "githubAuthorId": 98682539,
+      "prCreatedAt": "2026-12-14T01:32:37Z",
+      "needsResume": true
+    },
+    {
       "id": "pr-1709-da4d6fa43367-4518d79bb8f9",
       "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
       "chainId": 61999,
@@ -48,33 +75,6 @@
       "commentId": 7685475080,
       "githubAuthorId": 280220303,
       "prCreatedAt": "2026-12-14T02:22:09Z",
-      "needsResume": true
-    },
-    {
-      "id": "pr-1676-deb368bc131c-bdce94a2abee",
-      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
-      "chainId": 61999,
-      "repository": "MuncleUscles/pq-evm-blueprints",
-      "pr": 1676,
-      "head": "deb368bc131cfbd32f5c57399c9d54f2114db620",
-      "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
-      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
-      "protocolCommit": "b74fe5c1454dfd63050b40d5a04358626f3e1f57",
-      "evidenceKind": "formal",
-      "verification": "verified",
-      "title": "WHIR KoalaBear^5 fold frontier of pq-ratchets PR 249 (3,151 B) in EthLib runFrame: the 192 returned bytes are the reference fold in 3,899 gas; reverts 606",
-      "status": "submitted",
-      "points": "0",
-      "impact": null,
-      "dependencies": [
-        "pr-381-4ce1e3a93b76-10776e5d029d"
-      ],
-      "report": "reports/pr-1676-deb368bc131c-bdce94a2abee.json",
-      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49536416926",
-      "updatedAt": "2026-12-15T13:42:43.365Z",
-      "commentId": 7733558275,
-      "githubAuthorId": 98682539,
-      "prCreatedAt": "2026-12-14T01:32:37Z",
       "needsResume": true
     },
     {
