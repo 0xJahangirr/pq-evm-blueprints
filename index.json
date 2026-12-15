@@ -13,15 +13,16 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Byzantium difficulty: floor after bomb absorbs 64 at 18s and 6,336 at 900s below EIP-100 floor+bomb (formal)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1999-7c073165283a-35f85f7d970e.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49378530887",
-      "updatedAt": "2026-12-15T01:08:07.637Z",
+      "updatedAt": "2026-12-15T01:08:13.352Z",
       "commentId": 7699498601,
-      "needsResume": true
+      "needsResume": true,
+      "decidedAt": "2026-12-15T01:08:13.352Z"
     },
     {
       "id": "pr-1454-2d05e1b46473-59ae51072b6c",
