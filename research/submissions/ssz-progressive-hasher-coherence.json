@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "SSZ progressive merkleization: the exact hasher coherence frontier",
+  "claim": "# SSZ progressive merkleization: the exact hasher coherence frontier The EIP-7916 progressive tree in EthLib comes in two forms. The abstract form, `EthLib.Serialization.Ssz.progressiveRoot`, folds the spine of window subtree roots with a pure combine function. The executable form, `EthLib.Serialization.Ssz.merkleizeProgressiveUncheckedM`, walks the same windows with a `Hasher`: a hash function together with a table of all-zero subtree roots that the walk reads whenever a subtree lies past the data. The `Hasher` structure ties its zero roots to its hash by no field at all, so an incoherent hasher is a value the type admits. This file pins the exact condition that ties the two forms together, in the identity monad, for an arbitrary hasher. Call a hasher coherent when every zero root it reports is the folded zero root of its own hash, `zeroRoot` of the combine function its hash induces. Then: * coherence holds if and only if every executable subtree walk `subtreeAtM` agrees with the abstract `subtreeRoot` over the zero-padded leaves, at every depth and starting position; * coherence is enough for the executable progressive root to agree with the abstract `progressiveRoot` at every chunk list and starting level; * coherence is not necessary for that progressive agreement alone: a constant hash erases every window top, so an incoherent zero table gives the abstract progressive root",
+  "novelty": "Anti-duplicate search over credited and open contributions on this track found no statement of this exact characterization. The closest SSZ result, the verifyMerkleProof/calculateMerkleRoot normal form (PR #1256), concerns proof verification and root calculation, not the executable progressive walk; the LeanDA cell-opening elision (PR #116) is a different tree and statement. Neither yields the coherence iff for subtreeAtM, the sufficiency for progressiveRoot, or the constant-hash sharpness showing progressive agreement alone does not imply coherence. This is not a reparameterization of a credited result.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib.Serialization.Proofs.Ssz.Merkle.Tree (pinned import)",
+      "relationship": "Upstream defines Hasher, subtreeAtM, merkleizeProgressiveUncheckedM, progressiveRoot and subtreeRoot; this result characterizes exactly when the executable and abstract forms agree."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1256, SSZ verifyMerkleProof/calculateMerkleRoot normal form",
+      "relationship": "Closest credited SSZ neighbor; states verification/root-calculation normal forms, a different function pair and conclusion from hasher coherence."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #116, canonical padded-sibling elision for LeanDA cell openings",
+      "relationship": "Merkle-opening neighbor on a different tree (LeanDA cells); does not address progressive hasher zero-table coherence."
+    }
+  ],
+  "research_direction": "EIP-7916 SSZ progressive merkleization: executable hasher coherence frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Serialization/Proofs/Ssz/Merkle/Tree.lean",
+        "title": "EthLib SSZ progressive merkle tree definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines Hasher, subtreeAtM, merkleizeProgressiveUncheckedM, progressiveRoot and subtreeRoot at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Exact characterization of the pinned EthLib progressive-tree definitions, checked against credited and open corpus on this track."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ssz-progressive-hasher-coherence.json",
+    "reproduce": "lake env lean on the artifact source with the pinned stack; #print axioms shows only standard axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409cEEd2bC0C6f3873D925CB417F620277E052A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and proof authored for this submission.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Characterizes the pinned upstream definitions in the identity monad only; does not claim security of the full protocol, gas optimality, or coherence of any concrete deployed hasher instance."
+}
