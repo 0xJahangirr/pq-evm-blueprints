@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EIP-8141 APPROVE creates unowned keyed-nonce slots: 97,920 state-gas charge recorded with no owner, clearing refill misrouted to the clearing frame",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1910-c991a2cd4ca7-e104e4afba97.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49597827215",
-      "updatedAt": "2026-12-15T20:19:50.082Z",
+      "updatedAt": "2026-12-15T20:19:55.460Z",
       "commentId": 7690457570,
       "githubAuthorId": 280228025,
       "prCreatedAt": "2026-12-14T07:00:48Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-15T20:19:55.460Z"
     },
     {
       "id": "pr-1900-0ce6afa316a4-8f23a44a0bde",
