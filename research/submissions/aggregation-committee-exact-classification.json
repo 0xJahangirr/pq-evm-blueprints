@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of the EthLib aggregation-committee lookup and aggregator gate",
+  "claim": "For EthLib at the pinned revision, AggregationCommitteeExact.result classifies the aggregation-committee selection lookup and aggregator entry (frontier: aggregationCommitteeAt, windowAggregationCommittee/getAggregationCommittee and aggregationCommitteesAt in EthLib/Consensus/AggregationCommittee.lean with isAggregatorOf/shouldBroadcastAggregate in EthLib/Consensus/HonestAggregation.lean, the gate deciding which validators may publish the aggregate attestation that enters the CL transition; not a helper). An index lookup succeeds exactly below the committee count and otherwise fails with aggregationIndexOutOfRange carrying the index and count. The window lookup first positions the slot in the committee window, propagating that error, fails with aggregationSlotOutOfRange carrying the slot and state slot when the window holds no committees there, and otherwise is the index lookup; getAggregationCommittee is that lookup in the state aggregation-committee window. A slot whose epoch has zero committees per slot has no aggregation committees and reads none of the shared epoch inputs; otherwise those inputs feed computeAggregationCommitteesOf, with input errors propagated unchanged. Drawing aggregators stops at zero remaining or no candidates, and a committee is drawn from empty with cap AGGREGATORS_PER_COMMITTEE = 4. From PQ a validator aggregates for a committee exactly by membership of its aggregation committee, with lookup errors propagated; before PQ the beacon committee size and the slot selection proof decide through isAggregator, with committee lookup errors propagated. Cover is exact at the stated cases: no received bits cover, identical bits cover, an aggregate is broadcast when nothing was received or the one received aggregate has different data, and not when the same aggregate was already received.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query aggregationCommitteeSeed aggregatorSeed drawAggregators computeAggregationCommitteeOf computeAggregationCommittees aggregationCommitteeAt windowAggregationCommittee getAggregationCommittee processAggregationCommitteeWindow AggregationCommitteeExact isAggregatorOf shouldBroadcastAggregate aggregationCommitteesAt aggregationInputs committeeWindowPosition): aggregationCommitteeAt, windowAggregationCommittee, isAggregatorOf, shouldBroadcastAggregate and the namespace had 0 hits across the six track research artifacts/submissions and local proofs. Adjacent hits are disjoint: aggregation-window-pq and aggregator-prefix-pq concern processAggregationCommitteeWindow success and the drawn-prefix/cap property (seed/draw/compute names appear there), pq-upgrade-to-pq-succeeds the fork upgrade, gossip-aggregate-pq-accept-ignored and pq-xmss-attestation-leaf-guard gossip/leaf guards mentioning getAggregationCommittee, and local payload-timeliness-exact-classification committeeWindowPosition for the PTC window. None classifies the index/window lookup errors, the zero-committee input gate, the PQ-membership versus pre-PQ selection-proof aggregator gate, or the broadcast cover cases; the crowded draw/window-shift face was therefore avoided in favour of this lookup-and-gate sub-face under the same slug.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/AggregationCommittee.lean + EthLib/Consensus/HonestAggregation.lean",
+      "relationship": "Defines aggregationCommitteeAt, windowAggregationCommittee, getAggregationCommittee, aggregationCommitteesAt, drawAggregators, computeAggregationCommitteeOf and AGGREGATORS_PER_COMMITTEE, and isAggregatorOf, shouldBroadcastAggregate and isNonStrictSuperset at the pinned revision; the present result is their exact classification at the stated branches, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib aggregation-committee selection lookup and aggregator/broadcast gate: index and window errors, zero-committee gate, PQ membership versus pre-PQ select...",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/AggregationCommittee.lean",
+        "title": "EthLib aggregation committee definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the aggregation-committee lookup and window gate at the pinned revision; HonestAggregation.lean at the same revision defines the aggregator and broadcast gates.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/aggregation-committee-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/aggregation-committee-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact aggregation-committee lookup and aggregator-gate classification for EthLib, including the index-lookup success iff with aggregationIndexOutOfRange fields, window position error propagation and aggregationSlotOutOfRange fields, getAggregationCommittee as the state-window lookup, the zero-committee-per-slot gate reading no inputs against the nonzero input feed and error propagation, draw base cases and the cap of 4, the PQ committee-membership aggregator gate against the pre-PQ selection-proof gate with error propagation on both sides, and the broadcast cover cases, with anti-duplicate search across track records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned definitions only at the stated branches; it does not state the balance-weighted pick step of drawAggregators past its base cases, seed derivation, committee cutting/shuffle inputs, window initialize/shift, committeeWindowPosition internals, isAggregator hash/modulus internals, or shouldBroadcastAggregate for received lists beyond the empty, self and different-data single cases."
+}
