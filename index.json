@@ -13,15 +13,16 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact eth_consensus_process_slots export classification for EthLib CL state transition",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2878-a622c2c32d12-973ee8da956f.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49394283961",
-      "updatedAt": "2026-12-15T05:01:04.139Z",
+      "updatedAt": "2026-12-15T05:01:08.661Z",
       "commentId": 7714089816,
-      "needsResume": true
+      "needsResume": true,
+      "decidedAt": "2026-12-15T05:01:08.661Z"
     },
     {
       "id": "pr-2877-220515b1b5e2-9404c38eb326",
