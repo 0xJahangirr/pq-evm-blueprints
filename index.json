@@ -1,6 +1,73 @@
 {
   "entries": [
     {
+      "id": "pr-1676-deb368bc131c-bdce94a2abee",
+      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+      "chainId": 61999,
+      "repository": "MuncleUscles/pq-evm-blueprints",
+      "pr": 1676,
+      "head": "deb368bc131cfbd32f5c57399c9d54f2114db620",
+      "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
+      "protocolCommit": "b74fe5c1454dfd63050b40d5a04358626f3e1f57",
+      "evidenceKind": "formal",
+      "verification": "verified",
+      "title": "WHIR KoalaBear^5 fold frontier of pq-ratchets PR 249 (3,151 B) in EthLib runFrame: the 192 returned bytes are the reference fold in 3,899 gas; reverts 606",
+      "status": "credited",
+      "points": "960",
+      "walletTotalPoints": {
+        "impact_points": "326",
+        "initial_points": "23280",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "23606",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "3800",
+        "total_award_budgets": "249325",
+        "total_awarded": "248425",
+        "total_impact_points": "7109",
+        "total_initial_points": "241316",
+        "total_note_points": "12000",
+        "total_reserved_points": "900",
+        "total_returned_points": "45631",
+        "transferable": false
+      },
+      "awardBudget": "1200",
+      "initialPaid": "960",
+      "impactReserve": "240",
+      "reserveReturned": "0",
+      "reserveSettled": false,
+      "impact": {
+        "downstream": "pr-1676-deb368bc131c-bdce94a2abee",
+        "status": "provisional",
+        "budget": 240,
+        "band_points": 80,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 1,
+            "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+            "points": "80",
+            "reason_excerpt": "The downstream proof's rejectW applies this artifact's selected revert_runFrame result to the execution Lead ending at REVERT, establishing the runFrame rejection conclusion with empty output and exactly 606 gas consumed. This is concrete proof-level reuse, not merely a citation or import. It merits modest infrastructure credit: the execution-to-reversion bridge is useful but replaceable and does not establish the novel dual-channel arithmetic or returned fold values. No additional credit is assigned for machinery inherited through its dependency closure.",
+            "reason_hash": "865a1580d27da07b0793f1b8fefb0a40365df311664be480b070ccbabbbf57fc"
+          }
+        ],
+        "reason": "Award one band, paying 80 points from the existing 240-point reserve; return the remaining 160 points to the downstream contributor. The verified use supports useful infrastructure impact, but not substantive mathematical reuse beyond routine infrastructure. The evidence does not justify a higher band or a separate award for inherited machinery, and shows no circular attribution or duplicated allocation. The existing 960-point upfront payout remains unchanged; no new points or recursive awards are issued."
+      },
+      "dependencies": [
+        "pr-381-4ce1e3a93b76-10776e5d029d"
+      ],
+      "report": "reports/pr-1676-deb368bc131c-bdce94a2abee.json",
+      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49536416926",
+      "updatedAt": "2026-12-15T14:22:15.402Z",
+      "commentId": 7733558275,
+      "githubAuthorId": 98682539,
+      "prCreatedAt": "2026-12-14T01:32:37Z",
+      "needsResume": true,
+      "decidedAt": "2026-12-15T13:50:04.433Z"
+    },
+    {
       "id": "pr-1724-9100213d2359-edebc378d492",
       "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
       "chainId": 61999,
@@ -252,73 +319,6 @@
       "failureKind": "checker-limit",
       "needsResume": false,
       "decidedAt": "2026-12-15T13:53:32.724Z"
-    },
-    {
-      "id": "pr-1676-deb368bc131c-bdce94a2abee",
-      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
-      "chainId": 61999,
-      "repository": "MuncleUscles/pq-evm-blueprints",
-      "pr": 1676,
-      "head": "deb368bc131cfbd32f5c57399c9d54f2114db620",
-      "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
-      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
-      "protocolCommit": "b74fe5c1454dfd63050b40d5a04358626f3e1f57",
-      "evidenceKind": "formal",
-      "verification": "verified",
-      "title": "WHIR KoalaBear^5 fold frontier of pq-ratchets PR 249 (3,151 B) in EthLib runFrame: the 192 returned bytes are the reference fold in 3,899 gas; reverts 606",
-      "status": "credited",
-      "points": "960",
-      "walletTotalPoints": {
-        "impact_points": "326",
-        "initial_points": "23280",
-        "mode": "contribution points on this Intelligent Contract",
-        "note_points": "0",
-        "points": "23606",
-        "problem": "pq-evm-blueprints",
-        "returned_points": "3800",
-        "total_award_budgets": "249325",
-        "total_awarded": "248425",
-        "total_impact_points": "7109",
-        "total_initial_points": "241316",
-        "total_note_points": "12000",
-        "total_reserved_points": "900",
-        "total_returned_points": "45631",
-        "transferable": false
-      },
-      "awardBudget": "1200",
-      "initialPaid": "960",
-      "impactReserve": "240",
-      "reserveReturned": "0",
-      "reserveSettled": false,
-      "impact": {
-        "downstream": "pr-1676-deb368bc131c-bdce94a2abee",
-        "status": "provisional",
-        "budget": 240,
-        "band_points": 80,
-        "paid_points": "0",
-        "returned_points": "0",
-        "allocations": [
-          {
-            "band": 1,
-            "id": "pr-381-4ce1e3a93b76-10776e5d029d",
-            "points": "80",
-            "reason_excerpt": "The downstream proof's rejectW applies this artifact's selected revert_runFrame result to the execution Lead ending at REVERT, establishing the runFrame rejection conclusion with empty output and exactly 606 gas consumed. This is concrete proof-level reuse, not merely a citation or import. It merits modest infrastructure credit: the execution-to-reversion bridge is useful but replaceable and does not establish the novel dual-channel arithmetic or returned fold values. No additional credit is assigned for machinery inherited through its dependency closure.",
-            "reason_hash": "865a1580d27da07b0793f1b8fefb0a40365df311664be480b070ccbabbbf57fc"
-          }
-        ],
-        "reason": "Award one band, paying 80 points from the existing 240-point reserve; return the remaining 160 points to the downstream contributor. The verified use supports useful infrastructure impact, but not substantive mathematical reuse beyond routine infrastructure. The evidence does not justify a higher band or a separate award for inherited machinery, and shows no circular attribution or duplicated allocation. The existing 960-point upfront payout remains unchanged; no new points or recursive awards are issued."
-      },
-      "dependencies": [
-        "pr-381-4ce1e3a93b76-10776e5d029d"
-      ],
-      "report": "reports/pr-1676-deb368bc131c-bdce94a2abee.json",
-      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49536416926",
-      "updatedAt": "2026-12-15T13:52:10.982Z",
-      "commentId": 7733558275,
-      "githubAuthorId": 98682539,
-      "prCreatedAt": "2026-12-14T01:32:37Z",
-      "needsResume": true,
-      "decidedAt": "2026-12-15T13:50:04.433Z"
     },
     {
       "id": "pr-1710-3625f2c26d5b-b2686a32fe66",
