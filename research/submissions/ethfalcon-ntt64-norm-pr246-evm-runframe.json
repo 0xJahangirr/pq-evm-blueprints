@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Degree-64 ETHFALCON verification kernel of pq-ratchets PR 246 (12,209 B) in EthLib runFrame: reference verdict in 19,392 gas; reverts 46/19,365",
+  "claim": "Selected theorem `Falcon64Pr246.verify_runFrame`, over EthLib@7e6e4b91 at Fusaka with EthLib's Nat gas meter, stated on EthLib's own frame: no custom structure, executor relation or wrapper appears in its type. The code is the 12,209-byte runtime of pq-ratchets PR 246 (`ethfalcon-ntt64-norm-4lane-19392`, playfaculty), the merged frontier of target ethfalcon-ntt64-norm-evm (selector 0x71a98004), given as `EthLib.Execution.Evm.Logic.NatCode.ofNat N 12209` where N is written as the output of `Nat.repeat Spec.decStep 1167` on a 3,788-byte LZ77 token stream (the decoded number equals the literal runtime by decide +kernel, pgD_n). For every call data d (size < 2^256) and every frame e : Evm .fusaka Nat with e.code that code, e.validJumpDestinations = validJumpDestinations e.code, e.message.data = d, e.pc = 0, e.stack.val = [], e.memory = .empty, e.running = true and e.gas <= B, runFrame (step .fusaka) (step_decreases .fusaka) B r e: (1) if d has fewer than 8,196 bytes or another selector and e.gas >= 46, it ends reverted with empty output after exactly 46 gas; (2) if the call passes that guard but some argument word arg d k (the word at byte 4 + 32k, k < 256) is at least q = 12,289 and e.gas >= 19,365, it ends reverted with empty output after exactly 19,365 gas; (3) otherwise, if e.gas >= 19,392, it returns after exactly 19,392 gas the 32 big-endian bytes (U256.toBeBytes) of the word Spec.verify d (1 or 0): the reference's verdict for s1 = arg 0..63, s2 = arg 64..127, c = arg 128..191, hNtt = arg 192..255, namely (a[i] + b[i] * hNtt[i] mod q) mod q = 0 for all 64 i with a = ntt(s1 - c mod q) and b = ntt(s2) (that is s1 + s2 * h = c in Z_q[X]/(X^64 + 1)), and ||s1||^2 + ||s2||^2 <= 4,254,340 over centred representatives (csq v = v^2 if v < 6,145, else (q - v)^2), where ntt is Reference.sol's negacyclic Cooley-Tukey NTT of length 64 (six layers, zetas[k] = 12149^brv6(k) mod q), restated layer by layer. So the returned word is the reference verdict on every canonical input, the inputs that reach it are exactly the canonical ones, and every accepted input costs exactly the ratchet score. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "First functional EthLib refinement of PR 246, and the first proof of the value of an ETHFALCON verification verdict returned by EVM bytecode. PowerVANO's credited #685 runs the same bytecode but states only that well-formed calls return 32 bytes after 19,392 gas or revert after 19,365 gas at the kernel's final input check; it does not say what the returned word is or which inputs revert. This record proves the word is Reference.sol's verdict on every canonical input and that the 19,365-gas revert happens exactly when some argument word is >= q. PR 246 computes both forward NTTs in 4-lane 64-bit SWAR (T = 2^64; Karatsuba radix-4 layers 1-2, a rational layer 3 with four biases, 5-MUL radix-4 layers 4-5), projects each output with a wrapping MUL by a T^4 = 0 polynomial constant and checks it with ADDMOD(A, MULMOD(Bw, hNtt[i], q), q); the norm is a biased sum of centred squares divided by BOUND + 1 = 4,254,341, and the verdict is EQ(10000, norm word + sum of 64 residues). The proof reads every leaf operand as an exact linear form over the 256 argument words (interval bounds fix the multiple of 2^256), checks its residue form against the NTT row of the evaluation point 12149^(2 brv6(i) + 1) (rows proved equal to the layer-by-layer NTT forms), and reads the norm term by term with a proved centred-square lemma. Our #644 is the ML-DSA n = 64 kernel of PR 252 (q = 8,380,417, infinity norm, dual-channel packing), a different program and specification; its executor, form layer and LZ77 code encoding are reused. Search of pq-evm-blueprints PRs (all states, 2026-12-14): only #685 names PR 246 or 19,392.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-ratchets#246, ethfalcon-ntt64-norm-4lane-19392 (playfaculty)",
+      "relationship": "The object of the proof: its 12,209-byte runtime is the code of the frame in the statement (as the LZ77 decoder expression) and pgL inside the proof, the live frontier of ethfalcon-ntt64-norm-evm. It was accepted on pq-ratchets by the evm-equivalence-v1 checker outside Lean."
+    },
+    {
+      "reference": "MuncleUscles/pq-ratchets baselines/ethfalcon-ntt64-norm-evm/Reference.sol (FalconNttVerifyReference)",
+      "relationship": "The specification the theorem restates (Spec.verify, Spec.ntt, Spec.zeta, Spec.csq, Spec.norm): canonical s1, s2, c, hNtt; ntt(s1 - c) + ntt(s2) o hNtt = 0 and the centred squared norm bound floor(34034726 * 64 / 512)."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#685 (PowerVANO, credited), PR 246 in EthLib runFrame",
+      "relationship": "Same bytecode, gas-only: exact gas of the outcomes and a 32-byte return, with the returned word and the rejected inputs left uncharacterised. Not used; ours adds the verdict value and the exact revert condition (some argument word >= q)."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#644 (credited, this account), ML-DSA n = 64 kernel of pq-ratchets PR 252",
+      "relationship": "Sibling verdict record for the ML-DSA kernel (different code, modulus, norm and packing). Its executor, linear-form reading, C1_iff, LZ77 decoder and statement shape are reused as source; the Falcon specification, leaf, norm and sum checkers and their proofs are new."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#381 (pr-381-4ce1e3a93b76-10776e5d029d), using-system",
+      "relationship": "Dependency. Its selected revert_runFrame (SpxU.result.2.2) ends both reject paths in runFrame."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#198 and #214 (pr-198-5c038792450e-5d826af51e0a, pr-214-20e57052bed2-8cef7b3043cb), acastellana",
+      "relationship": "Used through #381, inside the proof only: Pg, St, RW, Lead, runE, the decoders and step lemmas. ystep_sound and yrun_sound follow sstep_sound and srun_sound; fresh_RW turns the raw EthLib frame of the statement into RW at the start state. None of these names is in the statement."
+    }
+  ],
+  "research_direction": "II-A / W3B.VerifierBytecodeRefinement: EthLib-level refinement of deployed post-quantum signature kernels (FN-DSA / Falcon verification) on the EVM.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/246",
+        "title": "ethfalcon-ntt64-norm-evm: 19,392 gas via 4-lane T = 2^64 D=1 Karatsuba radix-4 SWAR",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "The deployed runtime whose execution is formalized.",
+        "priority_evidence": "Merged on pq-ratchets (research) 2026-12-10 for target ethfalcon-ntt64-norm-evm; live frontier at 19,392 gas."
+      }
+    ],
+    "discovery_basis": "Frontier scan of the pq-ratchets rungs against pq-evm-blueprints runFrame records: PR 246's only record (#685) is gas-only. A Python simulator of PR 246 matched Reference.sol on 60 inputs (19,392 / 19,365 / 46 gas); a symbolic linear-form pass showed the returned word is EQ(10000, norm word + 64 ADDMOD residues), each residue equal to the reference residue at a permuted position. Kernel profiling then moved the per-key bound arithmetic from Int to Nat accumulators (accept check 199 s to 15 s) and replaced lazily indexed NTT forms by evaluation-point rows."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethfalcon-ntt64-norm-pr246-evm-runframe.json",
+    "reproduce": "pnp check research/submissions/ethfalcon-ntt64-norm-pr246-evm-runframe.json --lean (Policy v7, 6 checkers). Root over pr-381 (pr-214, pr-198 below). Each of the three runs (15, 5,745 and 5,753 instructions) is one decide +kernel; the accept check (64 residue leaves and the norm word) takes about 15 s and the root elaborates in about 37 s (set_option Elab.async false). Local verify_open at protocol 2dd32dd4 (image 7aed459c, real docker): 379 s."
+  },
+  "dependencies": [
+    {
+      "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+      "use": "reject1 and reject2 apply the selected theorem SpxU.result.2.2 (revert_runFrame), through revV_runFrame, to the Lead from pc 0 to the REVERT at 12,208; the executor's step lemmas and run plumbing come from pr-198/pr-214 in its closure. Proof only: the statement does not mention it.",
+      "importance": "It is the credited REVERT step for this executor family; without it the rejecting paths have no runFrame statement, and its closure supplies the Lead/RW/runE machinery the symbolic runs produce."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent wrote the Falcon n = 64 specification and its linearity lemma, the evaluation-point NTT rows, the leaf, norm and sum checkers and their soundness proofs (centred-square lemma, Nat-only bounds, linear-merge forms), the LZ77 encoding of PR 246, the Python simulators and the runFrame theorem, and ran the Policy v7 checks locally. The step lemmas and run plumbing are acastellana's (PR 198, 214); the REVERT step is PR 381's; push0L, retN and ret_runFrame are adapted from PR 441 with attribution; the executor, form layer, C1_iff and the LZ77 decoder are reused from our #644."
+  },
+  "limitations": "(1) runFrame level: a fresh Fusaka frame (pc 0, empty stack and memory, running, the jump table of its code) with EthLib's Nat gas meter, not processMessage under every honest meter or fork. (2) Gas hypotheses: e.gas >= 46, 19,365 or 19,392 on the three paths; out-of-gas frames are not described. (3) The specification is Reference.sol's n = 64 kernel on natural representatives in [0, q), not over ZMod q; it is not Falcon-512 and has no hash-to-point, decompression or key decoding, and its bound 4,254,340 is the target's scaled bound. (4) Fixed bytecode: PR 246's rung only, not later rungs of the target. (5) Revert payloads are empty and only success and revert are distinguished; call data beyond 8,196 bytes is ignored, as by the program. (6) The code is given as the LZ77-decoded number, proved equal to the literal runtime inside the proof."
+}
