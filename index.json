@@ -1,6 +1,73 @@
 {
   "entries": [
     {
+      "id": "pr-1679-ab99b672db8f-0c126488874d",
+      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+      "chainId": 61999,
+      "repository": "MuncleUscles/pq-evm-blueprints",
+      "pr": 1679,
+      "head": "ab99b672db8f2fb45786425c76baaf10f7d2a504",
+      "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
+      "protocolCommit": "01535ba8b7147140658553e1fc909c557ee06afb",
+      "evidenceKind": "formal",
+      "verification": "verified",
+      "title": "Degree-64 ETHFALCON verification kernel of pq-ratchets PR 246 (12,209 B) in EthLib runFrame: reference verdict in 19,392 gas; reverts 46/19,365",
+      "status": "credited",
+      "points": "260",
+      "walletTotalPoints": {
+        "impact_points": "326",
+        "initial_points": "23700",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "24026",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "3960",
+        "total_award_budgets": "250025",
+        "total_awarded": "249300",
+        "total_impact_points": "7189",
+        "total_initial_points": "242111",
+        "total_note_points": "12000",
+        "total_reserved_points": "725",
+        "total_returned_points": "45866",
+        "transferable": false
+      },
+      "awardBudget": "325",
+      "initialPaid": "260",
+      "impactReserve": "65",
+      "reserveReturned": "0",
+      "reserveSettled": false,
+      "impact": {
+        "downstream": "pr-1679-ab99b672db8f-0c126488874d",
+        "status": "provisional",
+        "budget": 65,
+        "band_points": 21,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 1,
+            "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+            "points": "21",
+            "reason_excerpt": "The downstream proof uses pr-381's verified revert_runFrame result and its executor/revert closure to close the two reject paths of the Falcon64Pr246 runFrame theorem. This is concrete proof-body reuse, not citation-only or artificial, but it supplies general EthLib EVM run/revert infrastructure rather than the downstream's core NTT and centred-norm mathematics. It is therefore useful but replaceable known infrastructure, warranting modest band1 impact.",
+            "reason_hash": "1b053ef417d28cd91c89bc9f909724f67d701e77bbb77e7b6629aeefebb33a6f"
+          }
+        ],
+        "reason": "Only one listed eligible dependency has verified proof-body use: pr-381 provides the revert_runFrame lemma and executor plumbing needed to state the downstream theorem's reject paths. The use is concrete and necessary for the proof, but it is routine formal EVM infrastructure rather than the mathematical core of the downstream result. A single band1 allocation is supported; no other eligible IDs exist, and the remaining reserve should not be spent merely because it exists."
+      },
+      "dependencies": [
+        "pr-381-4ce1e3a93b76-10776e5d029d"
+      ],
+      "report": "reports/pr-1679-ab99b672db8f-0c126488874d.json",
+      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49536607628",
+      "updatedAt": "2026-12-15T15:32:18.361Z",
+      "commentId": 7737718064,
+      "githubAuthorId": 98682539,
+      "prCreatedAt": "2026-12-14T01:38:14Z",
+      "needsResume": true,
+      "decidedAt": "2026-12-15T15:21:39.292Z"
+    },
+    {
       "id": "pr-1735-be28ab4fead7-1d241f1af115",
       "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
       "chainId": 61999,
@@ -68,73 +135,6 @@
       "githubAuthorId": 55169789,
       "prCreatedAt": "2026-12-15T00:21:48Z",
       "needsResume": true
-    },
-    {
-      "id": "pr-1679-ab99b672db8f-0c126488874d",
-      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
-      "chainId": 61999,
-      "repository": "MuncleUscles/pq-evm-blueprints",
-      "pr": 1679,
-      "head": "ab99b672db8f2fb45786425c76baaf10f7d2a504",
-      "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
-      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
-      "protocolCommit": "01535ba8b7147140658553e1fc909c557ee06afb",
-      "evidenceKind": "formal",
-      "verification": "verified",
-      "title": "Degree-64 ETHFALCON verification kernel of pq-ratchets PR 246 (12,209 B) in EthLib runFrame: reference verdict in 19,392 gas; reverts 46/19,365",
-      "status": "credited",
-      "points": "260",
-      "walletTotalPoints": {
-        "impact_points": "326",
-        "initial_points": "23700",
-        "mode": "contribution points on this Intelligent Contract",
-        "note_points": "0",
-        "points": "24026",
-        "problem": "pq-evm-blueprints",
-        "returned_points": "3960",
-        "total_award_budgets": "250025",
-        "total_awarded": "249300",
-        "total_impact_points": "7189",
-        "total_initial_points": "242111",
-        "total_note_points": "12000",
-        "total_reserved_points": "725",
-        "total_returned_points": "45866",
-        "transferable": false
-      },
-      "awardBudget": "325",
-      "initialPaid": "260",
-      "impactReserve": "65",
-      "reserveReturned": "0",
-      "reserveSettled": false,
-      "impact": {
-        "downstream": "pr-1679-ab99b672db8f-0c126488874d",
-        "status": "provisional",
-        "budget": 65,
-        "band_points": 21,
-        "paid_points": "0",
-        "returned_points": "0",
-        "allocations": [
-          {
-            "band": 1,
-            "id": "pr-381-4ce1e3a93b76-10776e5d029d",
-            "points": "21",
-            "reason_excerpt": "The downstream proof uses pr-381's verified revert_runFrame result and its executor/revert closure to close the two reject paths of the Falcon64Pr246 runFrame theorem. This is concrete proof-body reuse, not citation-only or artificial, but it supplies general EthLib EVM run/revert infrastructure rather than the downstream's core NTT and centred-norm mathematics. It is therefore useful but replaceable known infrastructure, warranting modest band1 impact.",
-            "reason_hash": "1b053ef417d28cd91c89bc9f909724f67d701e77bbb77e7b6629aeefebb33a6f"
-          }
-        ],
-        "reason": "Only one listed eligible dependency has verified proof-body use: pr-381 provides the revert_runFrame lemma and executor plumbing needed to state the downstream theorem's reject paths. The use is concrete and necessary for the proof, but it is routine formal EVM infrastructure rather than the mathematical core of the downstream result. A single band1 allocation is supported; no other eligible IDs exist, and the remaining reserve should not be spent merely because it exists."
-      },
-      "dependencies": [
-        "pr-381-4ce1e3a93b76-10776e5d029d"
-      ],
-      "report": "reports/pr-1679-ab99b672db8f-0c126488874d.json",
-      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49536607628",
-      "updatedAt": "2026-12-15T15:23:33.562Z",
-      "commentId": 7737718064,
-      "githubAuthorId": 98682539,
-      "prCreatedAt": "2026-12-14T01:38:14Z",
-      "needsResume": true,
-      "decidedAt": "2026-12-15T15:21:39.292Z"
     },
     {
       "id": "pr-1734-338de3a2d74a-60d973ca46e0",
