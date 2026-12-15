@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib PTC vote recording is majority-exact: pointwise fiber, exact count and threshold, sharp flips (EthLib@7e6e4b91)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1558-d15f297a2454-a5a795ac8937.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49495362044",
-      "updatedAt": "2026-12-15T11:05:56.185Z",
+      "updatedAt": "2026-12-15T11:06:01.342Z",
       "commentId": 7679488141,
       "githubAuthorId": 355683156,
       "prCreatedAt": "2026-12-13T20:06:26Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-15T11:06:01.342Z"
     },
     {
       "id": "pr-1669-6c92f0d3b495-196c7847fa02",
