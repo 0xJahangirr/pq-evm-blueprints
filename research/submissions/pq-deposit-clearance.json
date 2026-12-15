@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Sharp total-value clearance threshold for PQ pending deposits under variable churn",
+  "claim": "At Fork.pq, n eligible positive whole-unit top-ups pass through T fixed EthLib states with zero initial carry. For count cap M, per-call supply at least M and 1 <= n <= MT, let k=floor((n-1)/M). B is kM plus the T-k smallest supplies. Under the stated eligibility and UInt64 bounds, totals through B+1 succeed and leave a FIFO suffix. All totals through B clear. Some total B+1 leaves an entry with the same contexts and templates.",
+  "novelty": "Full passes lose at most fresh supply minus M. Inverse passes attain the k largest losses across stalls. The native proof tracks checked credits, repeated recipients, suffix order and exact carry.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1249",
+      "relationship": "Single-head wait at constant churn."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1316",
+      "relationship": "A count reset driven by postponements."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2536",
+      "relationship": "Rotation of exiting queue entries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2351",
+      "relationship": "Classifies a single native pass."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/377",
+      "relationship": "Bounds effective stake rise across epochs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/593",
+      "relationship": "Preserves exiting-validator balances."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/EpochPending.lean#L83-L177",
+      "relationship": "Defines the native pass and carry rules used directly in the proof."
+    },
+    {
+      "reference": "https://arxiv.org/abs/2106.01034",
+      "relationship": "Context for service bounds. The count-reset witness is specific to EthLib."
+    }
+  ],
+  "research_direction": "PQ pending deposits under EIP-7251 and EIP-8061.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/EpochPending.lean#L83-L177",
+        "title": "EthLib pending deposit pass and epoch processing",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Native deposit pass and carry.",
+        "priority_evidence": "EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      }
+    ],
+    "discovery_basis": "Derived the bound and inverse pass witness. Bounded search compared queue proofs and service bounds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-deposit-clearance.json",
+    "reproduce": "Check Clearance.clearance with the pinned Policy v7 full Lean verifier."
+  },
+  "dependencies": [],
+  "limitations": "Requires finalized indexed top-ups with matching credentials to non-exiting, non-withdrawn validators and checked epoch, supply and balance bounds. Only queue and carry pass between fixed contexts. No new arrivals, genesis reachability or activation deadline. The witness is existential.",
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "Al Amin (alaminvyn) with Codex assistance for research, formalization and verification."
+  }
+}
