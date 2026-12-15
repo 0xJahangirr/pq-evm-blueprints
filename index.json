@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Relay store is last-signed-wins with no fallback: a cheaper unservable resubmission displaces a servable bid",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1888-8fa849be2d5c-5c2bc41b4415.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49597827215",
-      "updatedAt": "2026-12-15T20:06:48.287Z",
+      "updatedAt": "2026-12-15T20:06:53.203Z",
       "commentId": 7689576288,
       "githubAuthorId": 280220303,
       "prCreatedAt": "2026-12-14T06:16:55Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-15T20:06:53.203Z"
     },
     {
       "id": "pr-1893-7673d6e3da94-50a2b4c30a6c",
