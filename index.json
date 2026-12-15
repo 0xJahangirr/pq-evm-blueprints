@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib pending-partial budget binds payments not reads: dropped queue read in full past 8, paid at most 8 of 16",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1579-1fb9d6dae76e-9316061331e9.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49486095916",
-      "updatedAt": "2026-12-15T10:48:52.065Z",
+      "updatedAt": "2026-12-15T10:48:56.419Z",
       "commentId": 7717722359,
       "githubAuthorId": 96245004,
       "prCreatedAt": "2026-12-13T21:22:11Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-15T10:48:56.419Z"
     },
     {
       "id": "pr-1546-296ac0088167-0a354a7deead",
