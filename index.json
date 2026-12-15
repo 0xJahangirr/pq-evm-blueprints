@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EIP-150 nested-call gas frontier: exact dyadic decay band, sharpness and reserve sum over every depth",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2356-7387dec81b20-12c290dc0fad.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49477194862",
-      "updatedAt": "2026-12-15T10:19:36.758Z",
+      "updatedAt": "2026-12-15T10:19:41.748Z",
       "commentId": 7725519470,
       "githubAuthorId": 280239093,
       "prCreatedAt": "2026-12-14T15:02:18Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-15T10:19:41.748Z"
     },
     {
       "id": "pr-1433-0efba53b1d5e-f40bbb7db8ea",
