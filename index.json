@@ -14,7 +14,7 @@
       "verification": "verified",
       "title": "Degree-64 ETHFALCON verification kernel of pq-ratchets PR 246 (12,209 B) in EthLib runFrame: reference verdict in 19,392 gas; reverts 46/19,365",
       "status": "credited",
-      "points": "260",
+      "points": "304",
       "walletTotalPoints": {
         "impact_points": "326",
         "initial_points": "23700",
@@ -35,15 +35,15 @@
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
-      "reserveReturned": "0",
-      "reserveSettled": false,
+      "reserveReturned": "44",
+      "reserveSettled": true,
       "impact": {
         "downstream": "pr-1679-ab99b672db8f-0c126488874d",
-        "status": "provisional",
+        "status": "settled",
         "budget": 65,
         "band_points": 21,
-        "paid_points": "0",
-        "returned_points": "0",
+        "paid_points": "21",
+        "returned_points": "44",
         "allocations": [
           {
             "band": 1,
@@ -60,7 +60,7 @@
       ],
       "report": "reports/pr-1679-ab99b672db8f-0c126488874d.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49536607628",
-      "updatedAt": "2026-12-15T15:33:11.197Z",
+      "updatedAt": "2026-12-15T15:33:16.700Z",
       "commentId": 7737718064,
       "githubAuthorId": 98682539,
       "prCreatedAt": "2026-12-14T01:38:14Z",
