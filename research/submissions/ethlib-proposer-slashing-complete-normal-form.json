@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib processProposerSlashing complete normal form: success iff and staged error precedence",
+  "claim": "Proves `ProposerSlashingNormalForm.result` directly over imported `EthLib.Consensus.Proofs.Transition.Block` (ethereum/EthLib@7e6e4b91) with zero custom definitions in the statement. For every preset, fork, config, signature checks, beacon state and ProposerSlashing, one theorem gives the complete behaviour of `processProposerSlashing` in two components. (1) Success iff: the two headers share a slot and a proposer and differ; the proposer record exists and is slashable in the current epoch; both header signatures pass in stages (proposer domain at the header slot epoch, signing root, verifyAt under the proposer's BLS/leanXMSS keys); and the successor is exactly the state `slashValidator` returns. (2) Error iff in staged precedence order, twelve disjoint cases: headerSlotsDiffer; headerProposersDiffer; sameHeaders; accessor error reading the proposer record; notSlashable; then for the first header accessor error on the domain, SSZ error on the signing root, invalidHeaderSignature; the same three for the second header; and finally accessor error from slashValidator. No other error is reachable, and each case carries the exact earlier stages passing.",
+  "novelty": "Upstream EthLib@7e6e4b91 proves fragments only: processProposerSlashing_steps, slashValidator_of_processProposerSlashing, processProposerSlashing_slashed, sameSizes and slashedFlagAt (EthLib/Consensus/Proofs/Transition/Block.lean) — success-side consequences, no two-sided normal form and no staged error taxonomy. Nearest credited work: ethlib-pq-pre-fork-slashing-defect (pre-PQ-epoch messages still slash, a defect witness), pq-lone-double-vote-slashable (PQ double-vote/proposal liveness) and ethlib-blockheader-finality-dichotomy (header step, not slashing). Nearest open work: #654 (replayed proposer slashing fails notSlashable) and #1097 (validator-record changes under PQ slashings). Searched credited records (538 submissions on research) and open PRs (767) on 2026-12-14 for processProposerSlashing / proposer-slashing normal form: no duplicate normal form.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Block.lean",
+      "relationship": "Pinned upstream definitions of processProposerSlashing and checkHeaderSignature, imported through the proofs module."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Block.lean",
+      "relationship": "Upstream success-side fragments (steps, slashed flag, same sizes); also the imported module."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8530",
+      "relationship": "Normative PQ signature context (leanXMSS header signatures) modelled by the pinned EthLib transition."
+    }
+  ],
+  "research_direction": "EthLib slashing lifecycle: exact normal form of processProposerSlashing (success iff, exact slashValidator successor, staged error precedence).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Block.lean",
+        "title": "EthLib Consensus Transition: Block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Source of the pinned proposer-slashing and header-signature definitions; the assembled normal-form statement is original to this submission.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Block.lean",
+        "title": "EthLib Consensus Proofs Transition: Block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Upstream fragment lemmas and imported module; no normal form stated there.",
+        "priority_evidence": "Pinned commit 7e6e4b91."
+      }
+    ],
+    "discovery_basis": "Read EthLib@7e6e4b91 Consensus/Transition/Block.lean (processProposerSlashing, checkHeaderSignature), Consensus/Proofs/Transition/Block.lean and Consensus/Transition/Basic.lean (TransitionError); searched credited records (538 submissions on research) and open PRs (767) on MuncleUscles/pq-evm-blueprints on 2026-12-14 for processProposerSlashing and proposer-slashing normal form (no duplicate normal form; nearest open #654 replay and #1097 record changes cover different statements). The assembled normal-form theorem was written for this submission and checked locally with Lean 4.36.0 against EthLib@7e6e4b91 (axioms exactly propext, Classical.choice, Quot.sound; canonical statement measured about 18,419 bytes)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-proposer-slashing-complete-normal-form.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-proposer-slashing-complete-normal-form.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfE8fffF09d1B4Eb11288440323E901c1c8Ffc23d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the complete two-sided normal-form statement (success iff with exact slashValidator successor, twelve-case staged error precedence), proved it in Lean 4.36.0 over the pinned EthLib transition, and measured the canonical statement at about 18,419 bytes, below the 32,768-byte pilot limit."
+  },
+  "limitations": "One proposer slashing only; attester slashing, slashValidator internals (penalties, exit queue) and replay behaviour are out of scope. Signature verification is characterised through the pinned SignatureChecks.verifyAt stage, not cryptographic soundness."
+}
