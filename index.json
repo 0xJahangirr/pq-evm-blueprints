@@ -20,13 +20,30 @@
       "impactReserve": "240",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-1676-deb368bc131c-bdce94a2abee",
+        "status": "provisional",
+        "budget": 240,
+        "band_points": 80,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 1,
+            "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+            "points": "80",
+            "reason_excerpt": "The downstream proof's rejectW applies this artifact's selected revert_runFrame result to the execution Lead ending at REVERT, establishing the runFrame rejection conclusion with empty output and exactly 606 gas consumed. This is concrete proof-level reuse, not merely a citation or import. It merits modest infrastructure credit: the execution-to-reversion bridge is useful but replaceable and does not establish the novel dual-channel arithmetic or returned fold values. No additional credit is assigned for machinery inherited through its dependency closure.",
+            "reason_hash": "865a1580d27da07b0793f1b8fefb0a40365df311664be480b070ccbabbbf57fc"
+          }
+        ],
+        "reason": "Award one band, paying 80 points from the existing 240-point reserve; return the remaining 160 points to the downstream contributor. The verified use supports useful infrastructure impact, but not substantive mathematical reuse beyond routine infrastructure. The evidence does not justify a higher band or a separate award for inherited machinery, and shows no circular attribution or duplicated allocation. The existing 960-point upfront payout remains unchanged; no new points or recursive awards are issued."
+      },
       "dependencies": [
         "pr-381-4ce1e3a93b76-10776e5d029d"
       ],
       "report": "reports/pr-1676-deb368bc131c-bdce94a2abee.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49536416926",
-      "updatedAt": "2026-12-15T13:52:00.641Z",
+      "updatedAt": "2026-12-15T13:52:05.395Z",
       "commentId": 7733558275,
       "githubAuthorId": 98682539,
       "prCreatedAt": "2026-12-14T01:32:37Z",
