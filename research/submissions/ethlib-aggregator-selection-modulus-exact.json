@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Aggregator selection modulus spectrum exact: under 32 always accept, [16m,16m+16) accepts 1 hash in m, mainnet sync modulus 8",
+  "claim": "Proves aggregator_selection_modulus_exact over EthLib@7e6e4b91, the exact finite spectrum of the consensus gossip aggregator selection tests isAggregator (attestation committees) and isSyncCommitteeAggregator (sync subcommittees), where acceptance is the little-endian 64-bit hash value of the selection proof being a multiple of a modulus. (1) Every selection proof is accepted for any attestation committee of fewer than 32 members. (2) For every m >= 2 and committee size n in [16*m, 16*m+16) with n < 2^64, isAggregator n proof holds exactly when the hash value is a multiple of m, so exactly one hash value in m qualifies and the interval endpoints are sharp. (3) A target-size committee of 128 to 143 members and the mainnet sync subcommittee (512/4/16) both use modulus exactly 8, so the two tests coincide there. (4) A committee of 2048 members, the largest a beacon committee can be, uses modulus exactly 128. (5) Mainnet sync aggregator acceptance depends only on the low three bits of the first hash byte: it holds iff hash[0] mod 8 = 0. (6) The minimal-preset sync test (32/4/16, floored at 1) always accepts. (7) The committee size enters through a 64-bit truncation, so isAggregator is periodic in the committee size with exact period 2^64.",
+  "novelty": "Closest credited work is the aggregation committee exact record (PR #1363), the balance-weighted PQ aggregation committee draw of 4 distinct members, and the credited proposer-selection-exact record, the balance-weighted proposer draw threshold. Both concern balance-weighted random draws from the validator registry. This result is a different system: the pre-PQ gossip aggregator selection proof test, where a validator self-selects by a hash-modulus condition on its selection proof. The new step is the exact finite modulus spectrum of that test: the always-accept region below committee size 32, the sharp size intervals [16m, 16m+16) on which exactly one hash value in m qualifies, the coincidence of the target-size attestation committee (128-143) with the mainnet sync subcommittee at modulus 8, modulus 128 at the maximum committee size 2048, the reduction of mainnet sync acceptance to the low three bits of the first hash byte, minimal-preset always-accept, and the 2^64 periodicity from the UInt64 truncation of the committee size. No credited or in-flight record states this: PR searches for isAggregator, isSyncCommitteeAggregator, aggregator modulus, TARGET_AGGREGATORS_PER_COMMITTEE, syncCommitteeAggregator and TARGET_AGGREGATORS all return zero hits, and the research tree has no aggregator-selection record; the neighbouring open sync-contribution and gossip-validation PRs do not state the modulus law.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints aggregation committee exact record (PR #1363, credited)",
+      "relationship": "Balance-weighted PQ aggregation committee draw selecting 4 distinct members. It does not cover the gossip selection-proof hash-modulus test, its always-accept region, or the committee-size modulus spectrum."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research record proposer-selection-exact (credited)",
+      "relationship": "Exact balance-weighted proposer draw threshold. A registry draw, not the aggregator self-selection modulus test; it does not state the interval spectrum, the sync modulus 8 low-bits law, or the 2^64 aliasing."
+    },
+    {
+      "reference": "EthLib.Consensus.Gossip.Attestation and EthLib.Consensus.Gossip.SyncCommittee",
+      "relationship": "Define isAggregator and isSyncCommitteeAggregator with TARGET_AGGREGATORS_PER_COMMITTEE = 16 and TARGET_AGGREGATORS_PER_SYNC_SUBCOMMITTEE = 16. Library lemmas cover only fragments (small committees accept, minimal preset accepts); no library lemma gives the full interval spectrum, the 128-143/mainnet-sync coincidence, the first-byte low-bits characterization, or the periodicity."
+    }
+  ],
+  "research_direction": "Consensus-layer gossip: exact aggregator selection modulus spectrum for attestation committees and sync subcommittees.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Lean formalization of Ethereum execution and consensus",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "The proof is developed against the pinned EthLib library definitions of isAggregator and isSyncCommitteeAggregator.",
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7."
+      },
+      {
+        "reference": "https://ethereum.org/en/developers/docs/consensus-mechanisms/pos/",
+        "title": "is_aggregator and is_sync_committee_aggregator selection-proof tests",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Normative source: a validator is an aggregator when the little-endian hash of its selection proof modulo max(1, committee_size // TARGET_AGGREGATORS_PER_COMMITTEE) is zero, and analogously for sync subcommittees with TARGET_AGGREGATORS_PER_SYNC_SUBCOMMITTEE = 16.",
+        "priority_evidence": "Specification constants TARGET_AGGREGATORS_PER_COMMITTEE = 16, TARGET_AGGREGATORS_PER_SYNC_SUBCOMMITTEE = 16, mainnet SYNC_COMMITTEE_SIZE = 512, SYNC_COMMITTEE_SUBNET_COUNT = 4."
+      }
+    ],
+    "discovery_basis": "Checked the research branch submission records (no aggregator-selection record exists) and open/merged PRs for isAggregator, isSyncCommitteeAggregator, aggregator modulus, TARGET_AGGREGATORS_PER_COMMITTEE, syncCommitteeAggregator and TARGET_AGGREGATORS (all zero hits) before proving; no credited or in-flight duplicate was found. The proof was written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-aggregator-selection-modulus-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-aggregator-selection-modulus-exact.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the complete Lean proof: the natural-number form of the attestation modulus, the always-accept region below 32, the sharp interval spectrum [16m, 16m+16) with acceptance exactly one hash value in m, the modulus-8 coincidence between target-size committees and the mainnet sync subcommittee, modulus 128 at committee size 2048, the first-hash-byte low-three-bits characterization of mainnet sync acceptance, minimal-preset always-accept, and 2^64 periodicity in the committee size."
+  },
+  "limitations": "About the EthLib isAggregator and isSyncCommitteeAggregator functions only: it characterizes acceptance as a function of committee size and the selection proof hash; it does not model BLS signing, committee assignment, or gossip propagation, and the 2^64 periodicity is a property of the UInt64 truncation in the definition, outside any realizable committee size."
+}
