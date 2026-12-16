@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact EthLib list prefix and suffix stripping laws",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2173-4fc1a78c3f71-9703a49a3563.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49740948170",
-      "updatedAt": "2026-12-16T08:40:55.986Z",
+      "updatedAt": "2026-12-16T08:41:00.287Z",
       "commentId": 7697425552,
       "githubAuthorId": 279849387,
       "prCreatedAt": "2026-12-14T11:34:07Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-16T08:41:00.287Z"
     },
     {
       "id": "pr-2177-8642162f475d-bbc7a0d53587",
