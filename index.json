@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EVM word ring exact frontier: units are odd words, zero divisors are even words, annihilator and EXP nilpotency cross at valuation 256",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2428-9e67fdfeeb6b-27d5e3e160a1.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49741374265",
-      "updatedAt": "2026-12-16T13:37:02.051Z",
+      "updatedAt": "2026-12-16T13:37:07.462Z",
       "commentId": 7710193808,
       "githubAuthorId": 283518542,
       "prCreatedAt": "2026-12-14T15:20:26Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-16T13:37:07.462Z"
     },
     {
       "id": "pr-3051-bf5463c92e6a-cfb6d6e752c7",
