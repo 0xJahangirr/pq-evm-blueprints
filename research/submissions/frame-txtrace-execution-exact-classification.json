@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact TXTRACE execution-entry classification for EthLib frame transactions",
+  "claim": "For EthLib at the pinned revision, FrameTxtraceExecutionExact.result classifies txtraceStep in EthLib/Execution/Evm/Instructions/FrameData.lean, the EIP-8141/EIP-7906 TXTRACE execution entry (frontier: the assertion-frame audit surface of a frame transaction, through which the net state change and the payer fee escrow at view.env.maxCost and evm.substate.frame.payer are read before settlement; not a helper, and disjoint from the frame codec, block-body entry and keyed-nonce surfaces and from the TransactionDiff.trace table values themselves). With the Nat gas meter at every fork: OPCODE_TXTRACE is exactly 100; a stack below two words underflows; with parameter on top and index below it, gas below OPCODE_TXTRACE halts out of gas before the assertion gate is read, so out-of-gas precedes unavailable; once the charge is paid, execution outside a frame transaction, a view with no frame, or a non-assertion frame halts unavailable; in an assertion frame a missing TransactionDiff.trace value at the live maxCost and payer halts unavailable, and a present value is pushed onto the remaining stack with exactly OPCODE_TXTRACE deducted and the pc advanced by one, every other field unchanged. frameStep dispatch of .txtrace and Op.ofByte 0xb6 are both admitted exactly from Hegota.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query txtraceStep assertView OPCODE_TXTRACE, 4794 records) across the six track research artifacts and submissions and local proofs found txtraceStep in only 2 incidental records (eip8141-protocol-proofs-verdict-only and ethlib-frame-memory-within-gas) and OPCODE_TXTRACE in 1, none classifying its execution entry. Adjacent records are disjoint: eip7906-transactiondiff-rollback-txtrace-spec classifies the TransactionDiff tables and trace parameter values, eip7906-eventdatacopy-normal-form the sibling EVENTDATACOPY step, and local frame-transaction-codec, frame-body-transaction-entry and frame-keyed-nonces cover codec, admission and nonces, not TXTRACE execution.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Execution/Evm/Instructions/FrameData.lean",
+      "relationship": "Defines txtraceStep, assertView, available and frameStep at the pinned revision, with TransactionDiff.trace from Evm/TransactionDiff.lean and OPCODE_TXTRACE from Evm/Gas/Prices.lean; the present result is their exact execution-entry classification, proved from the definitions without importing the upstream Proofs modules."
+    }
+  ],
+  "research_direction": "EIP-8141/EIP-7906 frame execution: TXTRACE assertion-frame entry, gas-before-gate precedence and escrow/payer audit read",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Instructions/FrameData.lean",
+        "title": "EthLib frame-transaction instruction definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines txtraceStep, assertView and the frameStep dispatch at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-txtrace-execution-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/frame-txtrace-execution-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact TXTRACE execution classification for EthLib, including the exact 100-gas price, two-word stack underflow, parameter-over-index pop order, out-of-gas precedence over the assertion gate, the unavailable taxonomy for non-frame, missing-frame and non-assertion execution, the missing-trace-value halt at the live maxCost escrow and payer, the exact success frame, and the Hegota dispatch and 0xb6 decoding gates.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned txtraceStep entry with the Nat gas meter only; it does not reclassify the TransactionDiff.trace parameter table, EVENTDATACOPY, frame gas settlement or fee disbursement, and does not prove that an assertion frame's audit conclusion implies any settlement property."
+}
