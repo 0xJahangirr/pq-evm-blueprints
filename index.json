@@ -14,7 +14,7 @@
       "verification": "verified",
       "title": "Deploy-frame factory short-calldata charging frontier: full limits.execution charged to payer, zero unused and refund, revert contrast (EthLib@7e6e4b91)",
       "status": "credited",
-      "points": "260",
+      "points": "283",
       "walletTotalPoints": {
         "impact_points": "42",
         "initial_points": "3320",
@@ -35,15 +35,15 @@
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
-      "reserveReturned": "0",
-      "reserveSettled": false,
+      "reserveReturned": "23",
+      "reserveSettled": true,
       "impact": {
         "downstream": "pr-2182-237749cd6f1d-3eab5ecffd41",
-        "status": "provisional",
+        "status": "settled",
         "budget": 65,
         "band_points": 21,
-        "paid_points": "0",
-        "returned_points": "0",
+        "paid_points": "42",
+        "returned_points": "23",
         "allocations": [
           {
             "band": 2,
@@ -60,7 +60,7 @@
       ],
       "report": "reports/pr-2182-237749cd6f1d-3eab5ecffd41.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49740948170",
-      "updatedAt": "2026-12-16T09:16:11.990Z",
+      "updatedAt": "2026-12-16T09:16:18.711Z",
       "commentId": 7697774598,
       "githubAuthorId": 335178093,
       "prCreatedAt": "2026-12-14T11:48:49Z",
