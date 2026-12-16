@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8015 (Draft): on a chain launched at Fulu or later, the activation condition eth1_deposit_index == deposit_requests_start_index never holds",
+  "research_direction": "Deposit transitions over EthLib: the EIP-6110 transition state across whole state transitions from Fulu, and the activation condition of EIP-8015.",
+  "claim": "EIP-8015 (Draft) states its activation condition as: \"This EIP SHALL only be activated when both of the following conditions are met: 1. EIP-6110 has been fully finalized: `state.eth1_deposit_index == state.deposit_requests_start_index` 2. Glamsterdam ([EIP-7773](./eip-7773.md)) is in effect\". From Fulu the consensus layer stops moving either index: Fulu requires body.deposits to be empty, so eth1_deposit_index no longer advances, and Fulu's modified process_deposit_request no longer records deposit_requests_start_index. Over ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c (no definitions in the statement, standard axioms only, no dependencies), selected theorem Contribution.eip8015_activation_never_met proves two things. (1) For every fork with Fulu <= fork (the fields exist up to, not including, Heze), every successful stateTransition (process_slots with every epoch transition on the way, then process_block, under any engine, signature checks and validateResult) leaves eth1DepositIndex and depositRequestsStartIndex unchanged. (2) Take any Fulu state whose depositRequestsStartIndex is UNSET_DEPOSIT_REQUESTS_START_INDEX (2^64 - 1) and whose eth1DepositIndex is below it, any list of Fulu blocks applied by successful stateTransitions, a successful upgradeToGloas, and any list of Gloas blocks applied by successful stateTransitions. Then the final Gloas state has eth1DepositIndex != depositRequestsStartIndex. So on such a chain the first activation condition of EIP-8015 never holds, at Glamsterdam or at any time after it while those fields exist. Scope: mainnet is unaffected, because its deposit_requests_start_index was set by the first deposit request during Pectra (Electra), before Fulu. The affected chains are those launched at Fulu or later (new devnets, testnets and other chains), which start with the index unset and have no fork in which it can be set.",
+  "novelty": "New: no record or open PR on pq-evm-blueprints mentions EIP-8015 or its activation condition. The new proof work is the invariance of both indices through a whole state transition from Fulu: every block step (header, withdrawals and the execution payload, RANDAO, Eth1 votes, proposer and attester slashings with slashValidator, attestations, voluntary exits, BLS changes, the Fulu execution requests, and from Gloas the parent execution payload with its deposit, withdrawal, consolidation and builder requests and the payload attestations, then the sync aggregate), every epoch step and the slot loop, plus the Fulu to Gloas upgrade. Many upstream frame lemmas for these steps take a hypothesis that the relation follows from a block frame with an unchanged registry; the two-field relation here does not, so the deposit, withdrawal, consolidation and partial-withdrawal steps are re-proved through the upstream run lemmas. Related and credited: #787 proves that from Fulu a successful processOperations holds no deposits and keeps eth1DepositIndex; #1170 proves that from Fulu a deposit request does not record the start index. This result extends both from one operation step to whole state transitions and the Gloas upgrade, covers the start index through every step, and draws the EIP-8015 consequence. Upstream lemmas used (processBlock_parts_of, processOperationsGloas_steps, processOperations_preGloas_folds, processExecutionRequests_step_of, processWithdrawals_of, applyExpectedWithdrawals_of_updates, processParentExecutionPayload_ok, the EpochFrameLaws stage lemmas, stateTransition_steps, advanceSlot_steps, onboardBuildersFromPendingDeposits_spec, depositRequestsStartIndex_processDepositRequest_of_fusaka and the mutator run lemmas) are by the EthLib contributors.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8015.md#specification",
+      "relationship": "States the activation condition quoted in the claim. The EIP is a Draft."
+    },
+    {
+      "reference": "https://github.com/ethereum/consensus-specs/blob/ef251c0f436f2f4f1d64e531a8b3edab245300a3/specs/fulu/beacon-chain.md#modified-process_deposit_request",
+      "relationship": "Fulu's process_operations asserts len(body.deposits) == 0, and its process_deposit_request no longer sets deposit_requests_start_index. EthLib models both."
+    },
+    {
+      "reference": "https://github.com/ethereum/consensus-specs/blob/cc381baf14d838beb7323ac3a6858c2fcf61fef5/specs/electra/beacon-chain.md#new-process_deposit_request",
+      "relationship": "In Electra the first deposit request sets deposit_requests_start_index when it is unset; this is how mainnet's index was set before Fulu."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#787 (merged, research/submissions/deposit-budget-law.json)",
+      "relationship": "From Fulu a successful operations step holds zero deposits and keeps eth1DepositIndex. Reproved here at the whole-transition level, without using that bundle."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1170 (merged, research/submissions/eip6110-deposit-request-intake.json)",
+      "relationship": "Records the start index only before Fulu, for one deposit request list. Here the same fact is used through the upstream lemma depositRequestsStartIndex_processDepositRequest_of_fusaka."
+    },
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Consensus/Transition, Consensus/Proofs/Transition",
+      "relationship": "Definitions of the state transition, the upgrade to Gloas, and the upstream lemmas named under novelty."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8015.md",
+        "title": "EIP-8015: Remove deposit and eth1data fields",
+        "relationship": "States the activation condition whose reachability is studied.",
+        "priority_evidence": "The EIP and the consensus specs predate this work; only the machine-checked invariance and its consequence are claimed.",
+        "authors": [
+          "Terence (@terencechain)",
+          "Etan Kissling (@etan-status)"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "relationship": "Pinned library of definitions and reused lemmas.",
+        "priority_evidence": "The definitions and upstream lemmas are credited to the EthLib contributors.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Read EIP-8015's activation condition against the Fulu consensus specs, which stop both indices from moving. Searched PR titles, bodies and merged records on pq-evm-blueprints for 8015, deposit_requests_start_index, depositRequestsStartIndex and eth1DepositIndex; found only #787 and #1170, credited above."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8015-activation-never-met-pq.json",
+    "reproduce": "pnp check research/submissions/eip8015-activation-never-met-pq.json --lean with TRUSTED_LEAN_IMAGE set to the Policy v7 image ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b (EthLib@7e6e4b91)."
+  },
+  "dependencies": [],
+  "limitations": "EIP-8015 is a Draft, and its activation text may change. Mainnet is not affected: its start index was set during Pectra. EthLib defines genesis only at Phase 0, so the Fulu starting state is given by its two hypotheses (start index unset, deposit index below 2^64 - 1); these are the values that a chain launched at Fulu or later starts with, but the theorem does not derive them from a genesis function. The chain in part (2) is one Fulu segment, the upgrade to Gloas, then one Gloas segment; the slots that cross the fork epoch (processSlotsAcross) are not modelled as such, though part (1) and the upgrade lemma are what they consist of. A chain launched directly at Gloas is covered by part (1) alone. Nothing is claimed about Heze, where EthLib already drops both fields. The theorem says only that the first condition never holds; it does not say what EIP-8015 should do instead.",
+  "attribution": {
+    "wallet": "0x278A3c5bBe08A2b1CBd37dF53Ad2EF7CbE2D1203",
+    "contributions": "DaveDave-infosec with an AI research agent (Claude Code) found the statement and wrote and kernel-checked this proof against the pinned v7 image. Definitions and the upstream lemmas are by the ethereum/EthLib contributors.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
