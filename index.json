@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib shuffledCommittee exact partition law: committees tile the masked readout with floor/ceil sizes, window fiber",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2471-74736cd8590a-6f175d21d2a0.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49741633163",
-      "updatedAt": "2026-12-16T15:26:07.669Z",
+      "updatedAt": "2026-12-16T15:26:15.688Z",
       "commentId": 7721343996,
       "githubAuthorId": 282564331,
       "prCreatedAt": "2026-12-14T15:35:14Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-16T15:26:15.688Z"
     },
     {
       "id": "pr-2474-99fb2246e0be-a60e6ba9cd9d",
