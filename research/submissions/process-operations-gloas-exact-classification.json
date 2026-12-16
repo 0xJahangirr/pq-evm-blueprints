@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of the EthLib Gloas block-operations entry",
+  "claim": "For EthLib at the pinned revision, ProcessOperationsGloasExact.result classifies processOperationsGloas, the Gloas branch of the top-level CL operations entry processOperations in EthLib/Consensus/Transition/Operations.lean (frontier: this is the block-operations step of the CL state transition from Gloas, deciding which operation lists a block may carry and the order they mutate the state; not a helper). From Gloas, processOperations is exactly processOperationsGloas. Before Heze a nonempty deposit list fails first as wrongDepositCount against 0. With no deposits, the six operation lists are count-checked in the order proposer slashings, attester slashings, attestations, voluntary exits, BLS-to-execution credential changes and payload votes: the first over-limit list fails as tooManyOperations with its exact size and limit (attestations against the fork parameters' MAX_ATTESTATIONS), earlier lists already within their limits. Past every gate the operations fold in exactly that order, attestations reading the parent slot, the PQ STARK proof check (processStark, only from PQ) between the attestations and the exits, credential changes via processBlsToExecutionChanges, and payload votes last. Every success therefore passes the deposit gate and all six count limits. From PQ the exit, credential-change and payload-vote lists read empty, so their folds and count gates are vacuous there.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query processOperationsGloas checkCount processPayloadAttestation getBlockStatements processStark ProcessOperationsGloasExact payloadVotes MAX_PAYLOAD_ATTESTATIONS): processOperationsGloas had 1 hit, in the pq-evm-blueprints artifact pq-state-transition-fork-choice-gossip-bls-free, which does not classify its deposit/count gates or fold order; ProcessOperationsGloasExact, payloadVotes and MAX_PAYLOAD_ATTESTATIONS had 0 hits across the six track research artifacts/submissions and local proofs. Adjacent hits only: checkCount in pq-boundary-registrations-discarded and pq-only-counts-normal-form (other count sites), processPayloadAttestation in the local payload-timeliness proof (the per-vote step, not this dispatch), processStark/getBlockStatements in honest-block-parent-requests-pq and PQ STARK statement records. No local proof slug covers the Gloas operations entry; the local process-block-altair proof classifies the Altair-to-Heze processBlock dispatch around processOperations, not this branch.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Transition/Operations.lean",
+      "relationship": "Defines processOperations and processOperationsGloas at the pinned revision; the present result is their exact Gloas-branch classification, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib CL state transition, Gloas block operations: deposit and per-list count gates as a first-failure decision tree and the exact operation fold order.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Operations.lean",
+        "title": "EthLib CL transition operations definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines processOperations and processOperationsGloas at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/process-operations-gloas-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/process-operations-gloas-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact Gloas block-operations classification for EthLib: the processOperations-to-processOperationsGloas dispatch from Gloas, the before-Heze nonempty-deposits wrongDepositCount first failure, the six count gates (proposer/attester slashings, attestations against fork parameters, exits, credential changes, payload votes) as an ordered first-failure decision tree with exact tooManyOperations payloads, the exact post-gate fold order with parent-slot attestations, the PQ-only STARK check position and payload votes last, success necessity of every gate, and empty exit/credential-change/payload-vote lists from PQ, with anti-duplicate search across track records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned Gloas operations entry at the stated gates and fold order only; it does not classify the internals of the per-operation steps (slashings, attestations, exits, credential changes, payload votes, processStark), the pre-Gloas processOperations branch with its expected deposit count and execution requests, or parent-payload request processing."
+}
