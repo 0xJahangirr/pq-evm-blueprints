@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact classification of the EthLib debug_traceBlock execution core (bodyStart/traceBlockWith)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2349-306b08ff4534-7db73f057383.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49741374265",
-      "updatedAt": "2026-12-16T12:29:39.352Z",
+      "updatedAt": "2026-12-16T12:29:44.416Z",
       "commentId": 7703277029,
       "githubAuthorId": 279844748,
       "prCreatedAt": "2026-12-14T14:58:37Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-16T12:29:44.416Z"
     },
     {
       "id": "pr-2405-b7f99c70985a-c59076825cc8",
