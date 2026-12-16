@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Activation queue FIFO frontier: churn-limited prefix is exactly the lexicographic lower set of finalized-eligible validators",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2417-52bdebf6798a-d377d758d8d7.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49741374265",
-      "updatedAt": "2026-12-16T13:05:01.674Z",
+      "updatedAt": "2026-12-16T13:05:08.542Z",
       "commentId": 7705678750,
       "githubAuthorId": 279907293,
       "prCreatedAt": "2026-12-14T15:17:39Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-16T13:05:08.542Z"
     },
     {
       "id": "pr-2422-043bb7de1d08-26d15ad6df13",
