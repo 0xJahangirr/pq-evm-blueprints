@@ -13,7 +13,7 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Two settled frame transactions at block layer: exact receipts, cumulative gas, supply, payer credits and nonces (EthLib@7e6e4b91)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [
@@ -21,11 +21,13 @@
       ],
       "report": "reports/pr-2204-58caaa969825-5162a23481d4.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49740948170",
-      "updatedAt": "2026-12-16T09:17:57.830Z",
+      "updatedAt": "2026-12-16T09:18:02.250Z",
       "commentId": 7698515470,
       "githubAuthorId": 335178093,
       "prCreatedAt": "2026-12-14T12:15:39Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-16T09:18:02.250Z"
     },
     {
       "id": "pr-2182-237749cd6f1d-3eab5ecffd41",
