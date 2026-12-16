@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib epoch attestation reward deltas",
+  "claim": "For EthLib at the pinned revision, EpochAttestationRewardDeltasExact.result classifies the pre-Altair CL epoch-rewards transition deltas exactly. For a registry within its limit, a successful getAttestationComponentDeltas has one reward and one penalty entry per validator, with total active balance, unslashed attesters and their balance as computed; each validator's eligibility is decided, ineligible validators get zero reward and penalty, and an eligible validator with base reward b earns, when among the unslashed attesters, b in an inactivity leak and otherwise b times the attesting whole increments over the total whole increments (floor divisions), paying no penalty, while an eligible non-attester earns zero and pays exactly b. earliestInclusions at an in-range index is none exactly when no signed attestation lists that signer, and a present entry is one of the listing attestations with least inclusion delay. A successful getInclusionDelayDeltas has all-zero penalties and its reward entry is exactly the sum over the unslashed source-vote signers, each with nonzero-delay earliest inclusion and base reward, of the proposer share base/PROPOSER_REWARD_QUOTIENT to that inclusion's proposer plus the remaining base over the inclusion delay to the signer. Finally a successful getAttestationDeltas decomposes per validator into source, target, head and inclusion rewards and source, target, head and inactivity penalties, the deltas processRewardsAndPenalties applies before Altair.",
+  "novelty": "Anti-duplicate search with novelty_index.py query getAttestationComponentDeltas getInclusionDelayDeltas on 2026-12-14 found 0 hits for both across the six track research artifacts, submissions and local proofs. Adjacent rewards-penalties-epoch (verified by reading it) covers componentDelta, inclusionAttesterReward, earliestInclusions on empty/singleton inputs, conditional addInclusionReward and processRewardsAndPenalties branches, but not the per-validator entries of getAttestationComponentDeltas or getInclusionDelayDeltas nor the getAttestationDeltas sum decomposition; adjacent epoch-participation-inactivity covers Altair participation-flag rotation and inactivity scores, not pre-Altair attestation/inclusion deltas; beacon-attestation-rewards only consumes getSource/Target/HeadDeltas as Beacon API inputs. The surfaces are disjoint.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Transition/EpochRewards.lean, EthLib/Consensus/Proofs/Transition/RewardDeltas.lean, EthLib/Consensus/Proofs/Transition/EpochRewards.lean",
+      "relationship": "Defines getAttestationComponentDeltas, getInclusionDelayDeltas, earliestInclusions and getAttestationDeltas at the pinned revision; the present result is their exact per-validator classification."
+    }
+  ],
+  "research_direction": "EthLib CL epoch rewards transition attestation/inclusion deltas exactness",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition",
+        "title": "EthLib epoch attestation reward delta definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the pre-Altair epoch attestation and inclusion reward deltas of the CL epoch rewards transition at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/epoch-attestation-reward-deltas-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/epoch-attestation-reward-deltas-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact pre-Altair epoch attestation/inclusion reward-delta classification for EthLib, with anti-duplicate search across track credited records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes successful outcomes of the pinned pre-Altair getAttestationComponentDeltas, earliestInclusions, getInclusionDelayDeltas and getAttestationDeltas definitions (component entries under RegistryWithinLimit) only; it does not prove failure modes, Altair flag/inactivity-score deltas, balance application, or the full processEpoch composition."
+}
