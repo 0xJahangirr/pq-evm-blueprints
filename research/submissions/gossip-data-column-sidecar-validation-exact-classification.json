@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib data-column sidecar gossip validation gate order, before and from Gloas",
+  "claim": "For EthLib at the pinned revision, GossipDataColumnSidecarValidationExact.result classifies the two data-column sidecar gossip validation entries in EthLib/Consensus/Gossip/Sidecar.lean (frontier: validateDataColumnSidecar from Fulu before Gloas and validateGloasDataColumnSidecar from Gloas, the top-level CL gossip gates that decide accept/ignore/reject, with sender penalty on reject, before a data-column sidecar counts toward data availability; not helpers, and disjoint from the blob-sidecar and partial data-column sidecar gates). Each outcome is exactly the stated gate-order tree, so accept holds exactly when every gate in the tree passes. Before Gloas: ignore an already-seen (slot, proposer, column) key; then reject a sidecar failing the shape check against its own commitments; a subnet-computation error propagates mapped by SubnetError.toForkChoice; reject the wrong subnet; otherwise the outcome is exactly the signed-header checks validateSidecarHeader, whose data proofs reject a failed inclusion branch and otherwise are exactly rejectUnless the KZG proofs verify against the sidecar commitments. From Gloas: ignore an already-seen (block root, column) key; a subnet error propagates mapped by SubnetError.toForkChoice and the wrong subnet rejects; a future-slot error propagates unwrapped and a future slot ignores; then ignore an unknown block root, reject a block with no recorded state, a sidecar/block slot mismatch, and a sidecar failing the shape check against the block bid commitments, in that order; finally the outcome is exactly rejectUnless the KZG proofs verify against those bid commitments. Recording prepends exactly the fork's key to the corresponding seen list, leaving the other list unchanged, recordColumnSidecar dispatches to the fork's record function, and the pre-Gloas key is the header slot, proposer and column.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query validateDataColumnSidecar validateGloasDataColumnSidecar recordDataColumnSidecar recordGloasDataColumnSidecar recordColumnSidecar GossipDataColumnSidecarValidationExact) across the six track research artifacts and submissions and local proofs found 0 hits for every term; no credited or local record classifies either data-column sidecar gate order, its error propagation, final KZG condition or seen-key recording.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/Gossip/Sidecar.lean",
+      "relationship": "Defines validateDataColumnSidecar, validateGloasDataColumnSidecar, dataColumnSidecarProofs, dataColumnSidecarKey and Seen.recordDataColumnSidecar/recordGloasDataColumnSidecar/recordColumnSidecar at the pinned revision; the present result is their exact gate-order classification, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib CL gossip validation: data-column sidecar accept/ignore/reject gate order before and from Gloas, error propagation and seen-key recording",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Gossip/Sidecar.lean",
+        "title": "EthLib gossip data-column sidecar validation definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines data-column sidecar gossip validation before and from Gloas, its data proofs, seen keys and recording at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gossip-data-column-sidecar-validation-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/gossip-data-column-sidecar-validation-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact data-column sidecar gossip validation classification for EthLib, including the already-seen-key ignores for both fork keys, the shape-check reject against own commitments before Gloas and against bid commitments from Gloas, subnet error mapping and wrong-subnet reject in both entries, the exact signed-header delegation with inclusion-branch reject and final rejectUnless KZG condition, future-slot error propagation and ignore, unknown-block ignore, no-state and slot-mismatch rejects, the final rejectUnless bid-commitment KZG condition, and both Seen.record equations with the other key list unchanged, the recordColumnSidecar dispatch and the pre-Gloas key equation.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned data-column entries only: the internals of validateSidecarHeader beyond the exact delegation (future/finalized/parent/signature/expected-proposer gates), of verifyDataColumnSidecar, verifyDataColumnSidecarInclusionProof, verifyDataColumnSidecarKzgProofs, computeSubnetForDataColumnSidecar and isFutureSlot beyond their stated gate positions and error propagation, and the blob-sidecar and partial data-column sidecar entries from the same file, are not classified."
+}
