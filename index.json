@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib maxMessageCallGas iterated frontier: 64^d * g d + 63 * 63^d <= 63^d * g 0 + 63 * 64^d, sharp at every depth",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2354-23c4038125ff-5c65005440f4.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49741374265",
-      "updatedAt": "2026-12-16T11:38:49.716Z",
+      "updatedAt": "2026-12-16T11:38:54.042Z",
       "commentId": 7724687195,
       "githubAuthorId": 279915592,
       "prCreatedAt": "2026-12-14T15:01:10Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-16T11:38:54.042Z"
     },
     {
       "id": "pr-2325-8adff9e0a334-ab1e150124be",
