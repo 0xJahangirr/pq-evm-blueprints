@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EIP-1459 DNS shared subtree poisons resolve: records ok at budget 2, resolve wrongSubtree from 4, never ok (formal)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2255-157674be6325-1c506f3b877f.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49741633163",
-      "updatedAt": "2026-12-16T14:34:21.913Z",
+      "updatedAt": "2026-12-16T14:34:29.013Z",
       "commentId": 7773826518,
       "githubAuthorId": 346366625,
       "prCreatedAt": "2026-12-14T13:04:06Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-16T14:34:29.013Z"
     },
     {
       "id": "pr-2444-4143483cc896-13e1bd413b99",
