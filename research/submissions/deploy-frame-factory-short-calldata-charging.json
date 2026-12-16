@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Deploy-frame factory short-calldata charging frontier: full limits.execution charged to payer, zero unused and refund, revert contrast (EthLib@7e6e4b91)",
+  "claim": "Exact payer-charging frontier for a deploy frame calling the EIP-7997 deterministic factory with short calldata, closing the consequence merged #1439 states but does not prove ('a deploy frame that calls the canonical factory with short data charges its whole limits.execution to the transaction's payer'). DeployFactory.deploy_factory_charging: for a default-mode, non-atomic-batch frame with value 0, zero state-gas limit, data under 32 bytes, execution budget covering account access, whose resolved target holds the 69-byte factory runtime and is neither a protocol verifier nor a precompile, run as the single frame of a loop with payer already set, no batch, no skip and no prior receipts, jointly: (1) runFrames succeeds and the only receipt is failedReceipt limits.execution -- status failure, execution gas used exactly the whole budget, state gas 0; (2) the journal refund is unchanged and the payer is preserved, so the frame contributes zero refund; (3) the unused-gas contribution (limits.execution - used) + (limits.state - usedState) is exactly 0; (4) settlement frontier: for any other frames' limit rest and unused gas unusedOthers at most rest, settleFrameGas (budget + rest) floor unusedOthers 0 0 charges the payer max (budget + rest - unusedOthers) floor, so the full budget is inside the charge above the calldata floor; (5) revert contrast: had the frame instead returned budget - access unused gas (the access-only charge of a reverting frame), settlement gasUsed would be no larger, and strictly the unused term is what separates the exceptional halt from a revert; (6) sharp boundary: data size at most 31 is exactly the under-32 hypothesis. Python model verified first (54,064 checks, FAILS 0).",
+  "novelty": "Search rechecked live 2026-12-14 in pq-evm-blueprints: 'deploy frame factory', '7997 deploy', '8141 factory', 'limits.execution payer', 'short calldata factory' and 'frame exceptional' return no records; 'deterministic factory', 'factory short', 'tx_unused_gas', 'deploy frame' and 'FACTORY_ADDRESS' return only merged #1439 itself; '7997' returns #1439 plus unrelated open #982 and merged #430. Nearest frame-gas neighbor open #1702 is an abstract Nat escrow conservation model explicitly not over pinned EthLib gas schedules or settlement paths, disjoint from this composition. Differentiator: #1439 proves the factory runtime alone halts out of gas with zero gas held and states the deploy-frame payer consequence without proving it; this submission proves that consequence end to end over pinned EthLib -- executeFrame receipt, runFrames loop outcome with payer and refund preservation, zero unused contribution, and the exact settleFrameGas charging frontier with the revert contrast -- rather than restating the runtime halt.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1439",
+      "relationship": "Merged #1439 proves the EIP-7997 factory runtime halts out of gas on input under 32 bytes and states, without proving, that a deploy frame calling it charges its whole limits.execution to the payer; this submission proves exactly that charging consequence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1702",
+      "relationship": "Open #1702 conserves an abstract Nat frame-fee escrow and explicitly does not model pinned EthLib gas schedules or settlement paths; this submission is the pinned executeFrame/runFrames/settleFrameGas composition, disjoint from that model."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "Pinned executeFrame, runFrames and settleFrameGas definitions; every clause is proved against this pinned frame-transaction semantics at EthLib@7e6e4b91."
+    }
+  ],
+  "research_direction": "Exact deploy-frame factory short-calldata payer-charging frontier over pinned EthLib",
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "HUNT88 GO-3: stated-gap harvest from merged #1439 (deploy-frame payer consequence stated, not proved). The factory halt law composes through prepareFirstFrame and processMessage into an exact failedReceipt budget outcome, then through runFrames and settleFrameGas into the full-budget payer charge with zero unused and zero refund, contrasted with the access-only unused return of a revert. Verified in Python (54,064 checks, FAILS 0), then proved in Lean.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1439",
+        "title": "pq-evm-blueprints PR #1439 deterministic factory short input",
+        "authors": [
+          "DaveDave-infosec"
+        ],
+        "relationship": "Merged #1439 credits the factory runtime out-of-gas law for input under 32 bytes and states the deploy-frame consequence verbatim: a deploy frame calling the canonical factory with short data charges its whole limits.execution to the transaction payer, unlike a reverted frame whose remaining pools count toward tx_unused_gas.",
+        "priority_evidence": "PR #1439 merged with +475 before 2026-12-14; consequence read verbatim from its body in HUNT88; novelty searches above return only #1439 for the factory/deploy-frame terms."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "EthLib FrameProcess",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned semantics: executeFrame charges budget minus gas left on failure with zero refund, runFrames appends the receipt and adds outcome refund to the journal, and settleFrameGas charges standard limit minus unused, capped refund and calldata floor.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91 read directly 2026-12-14; FrameMode has no deploy constructor, so the deploy frame is the default-mode frame targeting the factory, matching #1439's consequence statement."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/deploy-frame-factory-short-calldata-charging.json",
+    "reproduce": "Run pnp check research/submissions/deploy-frame-factory-short-calldata-charging.json --lean against pinned EthLib@7e6e4b91."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1439-fc0229cf79f8-42ec72a28a34",
+      "use": "B_4879dd6fe18b3545edbe181445e03e9ccb4264a297fc881f322ea7c2630782c6.Contribution.factory_short is applied to the started factory frame inside processMessage to obtain the out-of-gas halt with zero gas held, which executeFrame turns into the exact failedReceipt budget outcome.",
+      "importance": "Supplies the credited factory runtime halt law that the deploy-frame charging composition is built from; without it the frame outcome would need the full opcode trace."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): exact deploy-frame factory short-calldata payer-charging frontier over pinned EthLib executeFrame, runFrames and settleFrameGas, closing the stated consequence of merged #1439."
+  },
+  "limitations": "Scope is the single default-mode deploy frame in a loop with payer already set, no open batch, no skip and no prior receipts, value 0 and zero state-gas limit, target holding the factory runtime and neither protocol verifier nor precompile. Multi-frame prefixes, validation and payer-setting frames, state-gas reservoir return, and the 32-byte success path are outside the statement; the revert contrast is the exact unused-gas settlement comparison, not a separate revert execution proof."
+}
