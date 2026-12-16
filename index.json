@@ -1,6 +1,73 @@
 {
   "entries": [
     {
+      "id": "pr-2182-237749cd6f1d-3eab5ecffd41",
+      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+      "chainId": 61999,
+      "repository": "MuncleUscles/pq-evm-blueprints",
+      "pr": 2182,
+      "head": "237749cd6f1d74044a440e177b712d2d9bfd799e",
+      "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
+      "protocolCommit": "b999fd4d7d15d17a3cdeaf69c9498fd8b998e051",
+      "evidenceKind": "formal",
+      "verification": "verified",
+      "title": "Deploy-frame factory short-calldata charging frontier: full limits.execution charged to payer, zero unused and refund, revert contrast (EthLib@7e6e4b91)",
+      "status": "credited",
+      "points": "260",
+      "walletTotalPoints": {
+        "impact_points": "42",
+        "initial_points": "3320",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "3362",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "600",
+        "total_award_budgets": "260900",
+        "total_awarded": "259985",
+        "total_impact_points": "7210",
+        "total_initial_points": "252775",
+        "total_note_points": "12000",
+        "total_reserved_points": "915",
+        "total_returned_points": "47830",
+        "transferable": false
+      },
+      "awardBudget": "325",
+      "initialPaid": "260",
+      "impactReserve": "65",
+      "reserveReturned": "0",
+      "reserveSettled": false,
+      "impact": {
+        "downstream": "pr-2182-237749cd6f1d-3eab5ecffd41",
+        "status": "provisional",
+        "budget": 65,
+        "band_points": 21,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 2,
+            "id": "pr-1439-fc0229cf79f8-42ec72a28a34",
+            "points": "42",
+            "reason_excerpt": "The downstream proof applies the earlier factory_short artifact to the started factory frame to obtain the out-of-gas halt and zero remaining gas. These facts supply the essential runtime premise for deriving the full-budget failed receipt, zero unused-gas contribution, and settlement charging result. Replacing this use would require reconstructing the factory-specific execution argument, not substituting routine infrastructure. Although the earlier record already stated the charging consequence, the downstream work proves its composition through frame execution and settlement rather than mere",
+            "reason_hash": "cbb3371aa562dc8e02e77e5ad91c6f5f9bd65521b7ba55afe5fea59fb57a1731"
+          }
+        ],
+        "reason": "Award two bands, totaling 42 points, from the existing 65-point attribution reserve. The evidence establishes a specific mathematical dependency beyond citation or import, with no demonstrated circular attribution or artificial duplication. The bounded reuse does not justify a third band. The remaining 23 points return to the downstream contributor; the 260-point upfront payout remains unchanged, with no additional issuance or recursive propagation."
+      },
+      "dependencies": [
+        "pr-1439-fc0229cf79f8-42ec72a28a34"
+      ],
+      "report": "reports/pr-2182-237749cd6f1d-3eab5ecffd41.json",
+      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49740948170",
+      "updatedAt": "2026-12-16T09:14:35.013Z",
+      "commentId": 7697774598,
+      "githubAuthorId": 335178093,
+      "prCreatedAt": "2026-12-14T11:48:49Z",
+      "needsResume": true,
+      "decidedAt": "2026-12-16T08:57:33.358Z"
+    },
+    {
       "id": "pr-2194-e8835be65740-6a25bfdcf5e1",
       "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
       "chainId": 61999,
@@ -339,73 +406,6 @@
       "failureKind": "jury-rejection",
       "needsResume": false,
       "decidedAt": "2026-12-16T09:01:24.907Z"
-    },
-    {
-      "id": "pr-2182-237749cd6f1d-3eab5ecffd41",
-      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
-      "chainId": 61999,
-      "repository": "MuncleUscles/pq-evm-blueprints",
-      "pr": 2182,
-      "head": "237749cd6f1d74044a440e177b712d2d9bfd799e",
-      "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
-      "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
-      "protocolCommit": "b999fd4d7d15d17a3cdeaf69c9498fd8b998e051",
-      "evidenceKind": "formal",
-      "verification": "verified",
-      "title": "Deploy-frame factory short-calldata charging frontier: full limits.execution charged to payer, zero unused and refund, revert contrast (EthLib@7e6e4b91)",
-      "status": "credited",
-      "points": "260",
-      "walletTotalPoints": {
-        "impact_points": "42",
-        "initial_points": "3320",
-        "mode": "contribution points on this Intelligent Contract",
-        "note_points": "0",
-        "points": "3362",
-        "problem": "pq-evm-blueprints",
-        "returned_points": "600",
-        "total_award_budgets": "260900",
-        "total_awarded": "259985",
-        "total_impact_points": "7210",
-        "total_initial_points": "252775",
-        "total_note_points": "12000",
-        "total_reserved_points": "915",
-        "total_returned_points": "47830",
-        "transferable": false
-      },
-      "awardBudget": "325",
-      "initialPaid": "260",
-      "impactReserve": "65",
-      "reserveReturned": "0",
-      "reserveSettled": false,
-      "impact": {
-        "downstream": "pr-2182-237749cd6f1d-3eab5ecffd41",
-        "status": "provisional",
-        "budget": 65,
-        "band_points": 21,
-        "paid_points": "0",
-        "returned_points": "0",
-        "allocations": [
-          {
-            "band": 2,
-            "id": "pr-1439-fc0229cf79f8-42ec72a28a34",
-            "points": "42",
-            "reason_excerpt": "The downstream proof applies the earlier factory_short artifact to the started factory frame to obtain the out-of-gas halt and zero remaining gas. These facts supply the essential runtime premise for deriving the full-budget failed receipt, zero unused-gas contribution, and settlement charging result. Replacing this use would require reconstructing the factory-specific execution argument, not substituting routine infrastructure. Although the earlier record already stated the charging consequence, the downstream work proves its composition through frame execution and settlement rather than mere",
-            "reason_hash": "cbb3371aa562dc8e02e77e5ad91c6f5f9bd65521b7ba55afe5fea59fb57a1731"
-          }
-        ],
-        "reason": "Award two bands, totaling 42 points, from the existing 65-point attribution reserve. The evidence establishes a specific mathematical dependency beyond citation or import, with no demonstrated circular attribution or artificial duplication. The bounded reuse does not justify a third band. The remaining 23 points return to the downstream contributor; the 260-point upfront payout remains unchanged, with no additional issuance or recursive propagation."
-      },
-      "dependencies": [
-        "pr-1439-fc0229cf79f8-42ec72a28a34"
-      ],
-      "report": "reports/pr-2182-237749cd6f1d-3eab5ecffd41.json",
-      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49740948170",
-      "updatedAt": "2026-12-16T08:59:36.297Z",
-      "commentId": 7697774598,
-      "githubAuthorId": 335178093,
-      "prCreatedAt": "2026-12-14T11:48:49Z",
-      "needsResume": true,
-      "decidedAt": "2026-12-16T08:57:33.358Z"
     },
     {
       "id": "pr-2180-5678cdbc0786-b67cbff8c016",
