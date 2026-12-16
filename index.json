@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact classification of the EthLib gossip clock future-slot gate",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2329-ad1716da56f8-8da372fc08e4.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49741374265",
-      "updatedAt": "2026-12-16T11:53:29.738Z",
+      "updatedAt": "2026-12-16T11:53:35.464Z",
       "commentId": 7702756835,
       "githubAuthorId": 279844748,
       "prCreatedAt": "2026-12-14T14:40:58Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-16T11:53:35.464Z"
     },
     {
       "id": "pr-3051-bf5463c92e6a-cfb6d6e752c7",
