@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EVM CALL family exact: context, sender, value-flow and static discipline over EthLib callMessage (formal)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2516-5f5c2561a89c-5caccd9b75bc.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49750295488",
-      "updatedAt": "2026-12-16T18:36:10.736Z",
+      "updatedAt": "2026-12-16T18:36:15.779Z",
       "commentId": 7705015397,
       "githubAuthorId": 280398212,
       "prCreatedAt": "2026-12-14T15:54:57Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-16T18:36:15.779Z"
     },
     {
       "id": "pr-2518-100ed90d3879-a1c83da7c421",
