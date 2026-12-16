@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib honest-proposer state root production",
+  "claim": "For EthLib at the pinned revision, HonestProposerStateRootExact.result classifies computeNewStateRoot in EthLib/Consensus/HonestProposer.lean (frontier: the honest-proposer production entry that decides the state_root a CL block commits to, by running the CL state transition on the proposed block; not a helper, and disjoint from the Eth1-vote and execution-requests proposer entries in the same file and from validating state-transition entries). The outcome is exactly the stated two-step tree, in order: first the CL state transition of the block wrapped with the empty all-zero signature (BLS field Vector.replicate 96 0 and an all-zero XMSS field) with result validation off (validateResult = false, so the proposer-signature and block state-root result checks do not run); a transition failure is exactly .error (.transition te). On the resulting post state, the SSZ hash-tree root of that post state decides: its failure is exactly .error (.ssz se) and its success is exactly .ok r, the root the proposer sets as the block state_root. Success holds iff some post state is reached by that unvalidated transition and hash-tree-roots to r; failure holds iff it is one of those two wrapped errors in that order, so no other ProposerError constructor can arise from this entry.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query computeNewStateRoot) across the six track research artifacts and submissions and local proofs found 0 hits. Adjacent local honest-proposer proofs cover the Eth1 vote (getEth1Vote) and execution requests entries of the same file, disjoint surfaces not claimed here.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/HonestProposer.lean",
+      "relationship": "Defines computeNewStateRoot and ProposerError at the pinned revision (with stateTransition from Consensus/Transition/StateTransition.lean and SszType.hashTreeRoot from Serialization/Ssz); the present result is its exact classification, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib CL honest proposer: block state_root production via unvalidated state transition and SSZ hash-tree root",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/HonestProposer.lean",
+        "title": "EthLib honest proposer state root definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines computeNewStateRoot, the state-root production entry, at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/honest-proposer-state-root-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/honest-proposer-state-root-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact honest-proposer state-root classification for EthLib, including the empty all-zero signature wrapping and validateResult = false transition input, .transition-wrapped transition failure, .ssz-wrapped hash-tree-root failure of the post state, the success value as exactly that post-state root, the success-iff and failure-iff characterizations, and the exclusion of every other ProposerError constructor.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned computeNewStateRoot entry only: it does not classify the internals of stateTransition or SszType.hashTreeRoot beyond their stated positions and error wrapping, nor the validating transition path, block signing, or the other honest-proposer entries in the same file."
+}
