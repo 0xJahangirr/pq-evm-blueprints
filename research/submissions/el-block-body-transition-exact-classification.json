@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of the EthLib EL block body transition entry points",
+  "claim": "For EthLib at the pinned revision, ElBlockBodyTransitionExact.result classifies the execution-layer block body transition (frontier: applyBody/applyTransactions/applyBodyTransaction in EthLib/Execution/Blocks/Transition.lean, the EL transition stateTransition runs between checkBlock and outputChecks, deciding how a block's transactions, withdrawals-stage requests and access-list hash are produced; not a helper, and disjoint from the header/output checks already classified locally). At the first Hegota block the zero-nonce accounts are exactly the configured list, and blockEnvironment takes the chain id from the config and those accounts from zeroNonceAccountsAt. parentFork is none for an empty recent list and the last recent block's fork otherwise; addBlock keeps the config and installs the post state. A frame transaction dispatches to applyFrameTransaction (EIP-8141) and every non-frame transaction to applyTransaction; applyTransactions is exactly the zipIdx fold of applyBodyTransaction from the zero-gas, empty-receipts output, so transaction i runs at index i in order. The inclusion check is the first failure of both entries: a checkInclusion or checkFrameInclusion error is reported as invalidTransaction at that index before any execution. applyBody runs the DAO transfer first, then the start-of-block system calls (an abort there is BlockError.aborted), then the transactions, propagating each stage's error unchanged. Before Pectra blockRequests returns the body with no requests; from Pectra a deposit-request failure is BlockError.deposit. Before Glamsterdam the block access list hash is none; from Glamsterdam without the item cap it is the built list's hash, and a cap-check failure is BlockError.blockAccessList. The withdrawals root is none before Shapella and the trie root from Shapella; outputRoots computes the transactions root first (its trie error propagates) and otherwise returns exactly the transactions, state, receipts and withdrawals roots given. An onBlock step error is BlockError.state, and wholeStateRoot is the state root of the block's applied changes with trie errors wrapped.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query applyBodyWith applyTransactionsWith applyBodyTransactionWith applyTransactionWith accessListHashOf withdrawalsRootOf wholeStateRoot zeroNonceAccountsAt ElBlockBodyTransitionExact): all 0 hits. Adjacent hits use the wrappers as a black box and do not classify this surface: applyBody 7 and applyTransactions 5 (EIP-7685 request correspondence, EIP-8141 frame replay/receipt binding, EIP-8298 BAL availability, mixed-block receipt supply), applyBodyTransaction 4 and blockRequests 3 (same records), outputRoots 0, recentHashes 3 and blockEnvironment 6 (same adjacent records). Local block-validation-transition covers checkBlock/outputChecks/stateTransition gate order, genesis-system-call the start-of-block call internals and dao-fork the DAO transfer internals; this result states only the body sequencing, dispatch, inclusion-first errors, requests/BAL-hash gates and output-roots order between them.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Execution/Blocks/Transition.lean",
+      "relationship": "Defines BlockChain.addBlock/parentFork, zeroNonceAccountsAt, blockEnvironment, applyTransaction/applyFrameTransaction/applyBodyTransaction, applyTransactions, onBlock, blockRequests, accessListHashOf, applyBody, withdrawalsRootOf, outputRoots and wholeStateRoot at the pinned revision; the present result is their exact classification at the stated branches, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib EL block body transition: applyBody sequencing, transaction dispatch/fold, inclusion-first errors, EIP-7685 requests and EIP-7928 access-list hash gat...",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib EL block body transition definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the EL block body transition entry points at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/el-block-body-transition-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/el-block-body-transition-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact EL block body transition classification for EthLib, including the Hegota zero-nonce account gate and blockEnvironment fields, parentFork/addBlock, ordinary-versus-EIP-8141-frame dispatch, the applyTransactions indexed fold, inclusion-first invalidTransaction errors for both entries, applyBody DAO/system-call/transaction stage error propagation, EIP-7685 blockRequests pre-Pectra and deposit-error branches, EIP-7928 accessListHashOf pre-Glamsterdam, no-cap hash and cap-check error branches, withdrawalsRootOf fork branches, outputRoots first-error and success equations, onBlock state-error wrapping and wholeStateRoot, with anti-duplicate search across track records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned entry points only at the stated branches; it does not state checkBlock, outputChecks or stateTransition gate order, the success output fields of applyTransaction/applyFrameTransaction past the inclusion gate, the withdrawals/rewards/requests success sequencing inside applyBody past the transactions stage, readRequests internals, or the internals of checkInclusion, checkFrameInclusion, startSystemCalls, daoTransfer and the trie roots."
+}
