@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact EthLib key-table update and first-repeat laws",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2175-b2a0cdbdb056-7cd401674777.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49740948170",
-      "updatedAt": "2026-12-16T08:53:08.347Z",
+      "updatedAt": "2026-12-16T08:53:13.880Z",
       "commentId": 7697589498,
       "githubAuthorId": 279849387,
       "prCreatedAt": "2026-12-14T11:41:28Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-16T08:53:13.880Z"
     },
     {
       "id": "pr-2182-237749cd6f1d-3eab5ecffd41",
