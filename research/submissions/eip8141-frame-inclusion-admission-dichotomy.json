@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 frame inclusion admission dichotomy: pre-Hegota rejection, exact admission iff, reservations sum to maxGas at the EIP-7825 cap",
+  "claim": "For the pinned EthLib checkFrameInclusion, with zero extra hypotheses: (1) before Hegota every frame transaction is rejected with exactly the unsupported-type error, whatever its chain, state or contents; (2) from Hegota on, admission holds if and only if static validity (checkFrameTransaction) passes, both frame reservations fit the block gas left in their dimension, the blob gas fits, the EIP-8141 fee budget (frameFees at maxGas) passes, and the EIP-8250 nonce domain check passes on the sender-read state -- no further hidden gate; (3) for every statically valid transaction the execution and state reservations sum exactly to the inclusion anchor maxGas, the execution reservation is exactly the quantity the EIP-7825 cap bounds, maxGas exceeds TX_MAX_GAS_LIMIT by at most the state gas limits with equality exactly when the capped quantity equals the cap, and the settlement anchor standardGasLimit equals maxGas exactly in the limit-bound regime where the calldata floor does not bind.",
+  "novelty": "Upstream EthLib proves only the forward direction (checkFrameInclusion_ok: admission implies static validity and reservation capacity) and a coarse error taxonomy; it does not state that these conditions are also sufficient, does not isolate the pre-Hegota universal rejection with its exact error, and does not relate the two reservations to maxGas, the EIP-7825 cap, or the settlement anchor. This result closes the admission criterion in both directions over the pinned definitions, so a client can decide block admission from the five named checks alone, and pins exactly how far the fee-budget anchor maxGas can sit above the execution cap (only the exempt state dimension) and when the two anchors coincide.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b91 EthLib/Execution/Proofs/Transactions/FrameInclusion.lean (checkFrameInclusion_ok, checkGasCapacity_ok_iff, checkFrameInclusion_error)",
+      "relationship": "Upstream forward direction and capacity iff used as building blocks; the converse admission direction, the exact pre-Hegota rejection, and all anchor identities here are new."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b91 EthLib/Execution/Proofs/Transactions/FrameValidity.lean (validateFrameTransaction_ok, standardGasLimit_le_maxGas)",
+      "relationship": "Upstream gives the anchor equations and the cap bound separately; this result derives the reservation sum identity, the sharp cap excess, and the exact anchor-equality regime, which upstream does not state."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #568 (FrameInclusion admission monotonicity to roomier, cheaper blocks)",
+      "relationship": "Monotonicity of admission under relaxed block parameters; different statement from the exact admission iff and anchor identities proved here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1189 (Hegota frame inclusion before and after sender nonce consumption under rollback)",
+      "relationship": "Inclusion behaviour across nonce consumption and rollback; does not characterize admission as an iff or relate reservations to maxGas and the cap."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1246 (frame transaction gas conservation and payer settlement safety)",
+      "relationship": "Gas conservation during execution and settlement; this result is about block admission before any frame runs and the exact anchor arithmetic."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1176 (receipt-by-receipt gas caps and two-dimensional slack after rollback)",
+      "relationship": "Receipt-level caps and slack after execution; distinct from the pre-execution reservation sum and EIP-7825 cap excess characterized here."
+    },
+    {
+      "reference": "EIP-8141 frame transactions (constraints, block-level gas accounting, fee budget) and EIP-7825 transaction gas limit cap, as pinned in EthLib@7e6e4b91",
+      "relationship": "Normative source of the admission gates, reservations, anchors and cap; the formal dichotomy and sharp equalities are proved here over the pinned EthLib definitions."
+    }
+  ],
+  "research_direction": "EIP-8141 frame transaction block admission and two-dimensional gas accounting in pinned EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched all 1077 open pq-evm-blueprints PR titles (full scan 2026-12-14, plus the 100 most recent open PRs) for inclusion, admission, maxGas, reservations, EIP-7825, Hegota and checkFrameInclusion; nearest neighbours are PR #568, #1189, #1246 and #1176, disclosed in prior_art with the distinction. Read the pinned EthLib FrameInclusion, FrameValidity, FrameFees and KeyedNonces definitions and their upstream proof files to identify exactly which directions were already proved."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-frame-inclusion-admission-dichotomy.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/eip8141-frame-inclusion-admission-dichotomy.json --lean. Locally verified with Lean 4.36.0 against EthLib@7e6e4b91: lake env lean compiles clean and #print axioms shows only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after a full open-PR collision scan, stated the admission dichotomy and anchor identities over the pinned EthLib definitions with zero self-defined helpers in the statement, and proved it in Lean 4.36.0 reusing upstream checkFrameInclusion_ok, checkGasCapacity_ok_iff and validateFrameTransaction_ok."
+  },
+  "limitations": "The iff characterizes admission in terms of the five named pinned checks; it does not unfold static validity, the fee budget or the nonce domain further, and says nothing about frame execution, settlement or receipts after admission. The anchor identities are stated for statically valid transactions, the only case where maxGas is produced. No claim is made about other transaction types or pre-Hegota admission of non-frame transactions."
+}
