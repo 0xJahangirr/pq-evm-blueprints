@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact classification of EthLib DA custody requirement and advertisement (PeerDAS)",
+  "claim": "For EthLib at the pinned revision, CustodyAdvertisementExact.result classifies getValidatorsCustodyRequirement and advertiseCustody in EthLib/Consensus/HonestProposer.lean (frontier: the PeerDAS DA custody entry deciding how many custody groups, hence data columns, a node with attached validators must custody, sample and serve, and the metadata/status advertisement peers use for column propagation; not a helper). A totalEffectiveBalance error propagates unwrapped; a checked-division error is wrapped as .arith and is exactly divisionByZero from a zero BALANCE_PER_ADDITIONAL_CUSTODY_GROUP; otherwise the requirement is exactly min (max count VALIDATOR_CUSTODY_REQUIREMENT) NUMBER_OF_CUSTODY_GROUPS for count the quotient of the total effective balance by that increment, hence at most NUMBER_OF_CUSTODY_GROUPS, at least VALIDATOR_CUSTODY_REQUIREMENT when that is at most NUMBER_OF_CUSTODY_GROUPS, exactly VALIDATOR_CUSTODY_REQUIREMENT for a count below it, and exactly NUMBER_OF_CUSTODY_GROUPS for a count above it. Advertising a requirement at most the advertised custodyGroupCount leaves metadata and status unchanged, so the advertised count never drops; a higher requirement fails exactly on sequence-number overflow wrapped as .arith (addChecked seqNumber 1 error is exactly .overflow with seqNumber.toNat + 1 not below 2^64), and otherwise advertises the new count at once with seqNumber incremented by one, every other metadata field unchanged, and earliestAvailableSlot set to the current slot with every other status field unchanged. The empty balance sum is 0, and a singleton sum wraps an out-of-range validator as .accessor and otherwise is the checked addition of its effective balance to zero, wrapped as .arith on overflow.",
+  "novelty": "Anti-duplicate search on 2026-12-14 (novelty_index.py query getValidatorsCustodyRequirement advertiseCustody) across the six track research artifacts and submissions and local proofs found 0 hits for both entry points. Adjacent honest-proposer surfaces in the same file (execution requests, eth1 vote) are covered by separate local proofs and do not classify the custody requirement clamp, its error propagation, or the metadata/status advertisement proved here.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Consensus/HonestProposer.lean",
+      "relationship": "Defines totalEffectiveBalance, getValidatorsCustodyRequirement and advertiseCustody at the pinned revision (with MetaData and Status from Consensus/ReqResp/Messages.lean, getValidator from Consensus/Mutators.lean, and addChecked/divChecked from Base/Uint64.lean); the present result is their exact classification, proved from the definitions without importing the upstream Proofs module."
+    }
+  ],
+  "research_direction": "EthLib PeerDAS DA custody: validator custody requirement clamp, error propagation, metadata/status advertisement monotonicity",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/HonestProposer.lean",
+        "title": "EthLib honest proposer custody definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the DA custody requirement and its metadata/status advertisement at the pinned revision.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search across six track research artifacts and submissions, open pull requests, and the pinned EthLib Proofs tree: no equivalent result found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/custody-advertisement-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/custody-advertisement-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x852965f102129689818D79D9f2fE294f7651D7Cf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact DA custody classification for EthLib, including unwrapped balance-sum error propagation, .arith-wrapped divisionByZero exactly from a zero balance increment, the quotient-and-clamp requirement equation with its upper/lower bounds and both saturation cases, advertisement unchanged at or below the advertised count (never decreasing), .arith-wrapped sequence-overflow failure exactly at the 2^64 boundary, immediate advertisement of a higher count with sequence increment and earliest-available slot update and all other fields unchanged, and the empty/singleton balance-sum equations, with anti-duplicate search across track records.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "This characterizes the pinned custody entries only: it does not classify the fold internals of totalEffectiveBalance beyond the empty and singleton cases and its gate position, nor custody-group/column selection, sampling, gossip subnet subscription, or SSZ encoding of MetaData/Status."
+}
