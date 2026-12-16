@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact viable-leaf gate classification for EthLib LMD-GHOST head selection",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2325-8adff9e0a334-ab1e150124be.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/49741374265",
-      "updatedAt": "2026-12-16T11:44:24.750Z",
+      "updatedAt": "2026-12-16T11:44:29.514Z",
       "commentId": 7702580523,
       "githubAuthorId": 279844748,
       "prCreatedAt": "2026-12-14T14:35:06Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-16T11:44:29.514Z"
     },
     {
       "id": "pr-3051-bf5463c92e6a-cfb6d6e752c7",
