@@ -13,13 +13,15 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EIP-4788: every call keeps the beacon roots contract's two rings, and from Cancun to BPO5 its code and rings hold along every chain; BlockApart proved (formal)",
-      "status": "verifying",
+      "status": "submitted",
       "points": "0",
       "impact": null,
-      "dependencies": [],
+      "dependencies": [
+        "pr-1360-184abf3a5a03-ed34df1f8a52"
+      ],
       "report": "reports/pr-2738-293f7dcbd23d-f5c5e31df12f.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50110981555",
-      "updatedAt": "2026-12-17T20:23:46.267Z",
+      "updatedAt": "2026-12-17T20:23:50.960Z",
       "commentId": 7760867344,
       "githubAuthorId": 348353396,
       "prCreatedAt": "2026-12-14T18:45:55Z",
