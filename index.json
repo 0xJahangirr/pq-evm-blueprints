@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact EthLib SSZ text laws",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2662-45a51f8c3b32-14c86275d008.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50099714038",
-      "updatedAt": "2026-12-17T18:24:53.977Z",
+      "updatedAt": "2026-12-17T18:24:58.711Z",
       "commentId": 7707767491,
       "githubAuthorId": 279849387,
       "prCreatedAt": "2026-12-14T17:24:10Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-17T18:24:58.711Z"
     },
     {
       "id": "pr-2672-5995c0257e9c-3016ab15f738",
