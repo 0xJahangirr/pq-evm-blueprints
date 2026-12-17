@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact Beacon API sync committee rewards export classification for EthLib",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2775-b95b8be3d813-323e1ccb07ac.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50110981555",
-      "updatedAt": "2026-12-17T21:22:07.290Z",
+      "updatedAt": "2026-12-17T21:22:13.049Z",
       "commentId": 7711064677,
       "githubAuthorId": 279844748,
       "prCreatedAt": "2026-12-14T19:21:09Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-17T21:22:13.049Z"
     },
     {
       "id": "pr-2805-ee3219311421-de1640bdfa02",
