@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EVM jumpdest segment boundary-state exact frontier: overshoot 0..32, preservation iff clean, unbounded hiding",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2452-01b97c1480d2-a61510f15265.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50098690819",
-      "updatedAt": "2026-12-17T16:35:55.052Z",
+      "updatedAt": "2026-12-17T16:36:00.624Z",
       "commentId": 7778227265,
       "githubAuthorId": 282216830,
       "prCreatedAt": "2026-12-14T15:31:19Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-17T16:36:00.624Z"
     },
     {
       "id": "pr-2421-31824ea9e513-be926cc8d19f",
