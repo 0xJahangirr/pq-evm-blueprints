@@ -3,7 +3,7 @@
   "problem": "pq-evm-blueprints",
   "repository": "MuncleUscles/pq-evm-blueprints",
   "branch": "research",
-  "objective": "Prove upstream-ready Ethereum consensus-layer (CL), execution-layer (EL), PeerDAS, and EVM bytecode-refinement theorems EXCLUSIVELY over ethereum/EthLib@7e6e4b91 (pq branch) and pinned Policy v7 stack with ethlibLint: true (in statements: zero custom wrapper structs, normative EIP/RFC/FIPS citations only, zero consensus-specs/execution-specs/pyspec names or links). In-scope territory: (1) EthLib#5566 & #2060 CL post-quantum consensus: leanXMSS block signing & slot attestation aggregation (#5627), external builder bids & EIP-8483 parentRequests/registration predeploys (#5689), deposit/consolidation transitions, XmssDuty domain separation, and post-PQ quorum drift; (2) EthLib#5604 EL Hegota execution: EIP-8141 frame transactions (frameTransactionHash binding, gas/fee conservation, APPROVE, proof frames 0x81a1..0x81a3), and EIP-8151/8298 SETCODEFROM & ECRECOVER opt-in ECDSA retirement; (3) EthLib.Execution.Evm bytecode refinement (leanSPHINCS/SPHINCS- EVM verifiers M1..M5-v2, >=128-bit on-chain WHIR/leanPCS verifiers <=1.5M batch / <=600k privacy-pool gas, rollup seed-ratchet/PQ-VRF/hybrid-sunset accounts); (4) EIP-8479 / LeanDA 128-column Keccak PeerDAS & rollup blob settlement over EthLib.Consensus.DataAvailability; and (5) Lean-check (decide/eval) an EthLib/spec mismatch at a supported top-level protocol/verifier/API entry on minimal valid input & valid params. Cite spec clause. Helper-only, style, fixed upstream or intended per docs (accept: false). OUT OF SCOPE (accept: false; sibling tracks): standalone leanVM internal Rust/zkDSL/Transcript/multilinear/WHIR algebra not refining an EVM contract or EthLib EL/CL transition (verified-ethereum); standalone OTS/SPHINCS-/XMSS encoding combinatorics, parameter sweeps, or signature-only QROM bounds without EVM/EL/CL protocol integration (post-quantum-signatures); and Keccak-f[1600] circuit gate bounds or GF(2) RMFE channel packing (keccak-proving). Reject vacuous finite-codomain collision disjuncts and split micro-lemmas.",
+  "objective": "Formal verification and bug-hunting over ethereum/EthLib@102cfcdc (pq branch) and the pinned Wave 2 Policy v7 stack with ethlibLint: true (zero custom wrapper structs, normative EIP/RFC/FIPS citations only, zero consensus-specs/execution-specs/pyspec names or links). (1) #1 PRIORITY (high credit): repo-wide bug-hunting across EthLib.* — kernel-checked structural, cross-function, soundness, dead-code (#3635 style), spec-mismatch, and verifier bugs at supported top-level CL/EL/EVM/PeerDAS entry points under valid caller preconditions (concrete existential witness), plus parallel SOUNDNESS.md rule characterizations. (2) #2 PRIORITY: upstream-ready CL (#5566/#2060 leanXMSS signing, attestation aggregation, EIP-8483 predeploys), EL Hegota (#5604 EIP-8141/8151/8298), PeerDAS (EIP-8479), and EthLib.Execution.Evm bytecode-refinement theorems. JURY REJECTIONS (accept: false): (a) inline lambda or unproved magic-number literal fake specs (UpstreamFn x ≠ (fun y => ...) x or ≠ <magic literal>); (b) different-by-design or lossy-by-design pairs without a shared normative contract; (c) stripped internal helper preconditions without top-level reachability, documented scope boundaries mislabeled as bugs, summary-only (> 32,768 B) bug bundles hiding the witness, known seed exemplars (#6386,#6390,#6399,#6588,#1344,#6339,#6587,#6589) or open ethereum/EthLib PRs/issues (#6577,#6580,#6584,#6586), and duplicate claims (one root defect = one award); (d) automation gate (intake_automation in context): if intake_automation closed a positive helper lemma or routine restatement, reject (accept: false), whereas if it demonstrates a genuine upstream defect, short/automated verification is expected and must NOT be penalized; (e) sibling-track topics (standalone leanVM internals, standalone OTS/SPHINCS-/XMSS combinatorics, Keccak circuit gates) or vacuous finite-codomain collision disjuncts.",
   "toolchain": "lean4:4.36.0",
   "allowed_axioms": [
     "propext",
@@ -11,7 +11,7 @@
     "Quot.sound"
   ],
   "admission": "open",
-  "notes": "The isolated Lean 4.36.0, Mathlib, and reviewed 8-library Policy v7 verifier (EthLib@7e6e4b91, LeanVM@b813e679, CompPoly, VCVio, QuantumFoundations, PolyFun, OptimalOTS, RiscvZkvm) enforces ethlibLint: true and checks the exact submitted theorem, definitions, and dependencies across six proof checkers (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron). GenLayer decides relevance, upstream EthLib@pq readiness, attribution, and nontransferable research credit under this objective. Non-formal research notes are restricted to diagnostic counterexample/impossibility findings (30-point cap, at most one credited note per GitHub account).",
+  "notes": "The isolated Lean 4.36.0, Mathlib (fc4f59e577fe), and reviewed Wave 2 8-library Policy v7 verifier (EthLib@102cfcdc, LeanVM@ae8153db, CompPoly, VCVio, QuantumFoundations, PolyFun, OptimalOTS, RiscvZkvm) enforces ethlibLint: true, allowResearchNotes: false, noSelfDefsInStatement: true, and baselineOnlyStatement: true across six independent proof checkers (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron). GenLayer decides relevance, upstream EthLib@pq readiness, attribution, and nontransferable research credit under this objective, with deterministic statement_hash Milestone Jackpot bonuses routed automatically on-chain via ResearchV6.",
   "mathlib": {
     "repository": "leanprover-community/mathlib4",
     "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
@@ -20,7 +20,7 @@
     {
       "prefix": "EthLib",
       "repository": "ethereum/EthLib",
-      "commit": "7e6e4b9152463e04e21d1597bcfcd17cd3ca823c"
+      "commit": "102cfcdca98a8fd0979a0ca5d354147007f1ec96"
     },
     {
       "prefix": "VCVio",
@@ -45,7 +45,7 @@
     {
       "prefix": "LeanVM",
       "repository": "leanEthereum/leanVM",
-      "commit": "b813e6792f81be77b6b6bef8baae539a0426fe48"
+      "commit": "ae8153db6b1d4e1baa47e4921bbf64352d99e7f0"
     },
     {
       "prefix": "OptimalOTS",
@@ -59,6 +59,9 @@
     }
   ],
   "ethlibLint": true,
+  "allowResearchNotes": false,
+  "noSelfDefsInStatement": true,
+  "baselineOnlyStatement": true,
   "checker": "serialized-kernels-v1",
   "milestones": [
     {
