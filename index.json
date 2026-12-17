@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact EthLib SSZ sequence serialization laws",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2844-d88793f9e776-d625331d6bf2.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50174334507",
-      "updatedAt": "2026-12-17T22:58:01.982Z",
+      "updatedAt": "2026-12-17T22:58:06.459Z",
       "commentId": 7713185477,
       "githubAuthorId": 279849387,
       "prCreatedAt": "2026-12-14T20:39:20Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-17T22:58:06.459Z"
     },
     {
       "id": "pr-2840-c4eaa0cfcd7f-63b3f6ae7e64",
