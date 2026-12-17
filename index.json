@@ -13,7 +13,7 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "IV-H (EIP-8298): a code with no SETCODEFROM instruction (0xa7 in push data allowed) is immutable along every chain; EthLib BlockApart proved (formal)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [
@@ -21,11 +21,13 @@
       ],
       "report": "reports/pr-2723-2479e5a8762b-d059a41b015a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50099714038",
-      "updatedAt": "2026-12-17T20:03:27.231Z",
+      "updatedAt": "2026-12-17T20:03:32.937Z",
       "commentId": 7750185705,
       "githubAuthorId": 348353396,
       "prCreatedAt": "2026-12-14T18:21:41Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-17T20:03:32.937Z"
     },
     {
       "id": "pr-2728-cc5cb02dcb32-bb69cdeda69b",
