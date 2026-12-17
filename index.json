@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib consensus ENR compatibility along arbitrary walks is decided by the earliest edge clock",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2784-8d99859a1324-b5d14591ab29.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50110981555",
-      "updatedAt": "2026-12-17T21:34:47.993Z",
+      "updatedAt": "2026-12-17T21:34:51.873Z",
       "commentId": 7711370991,
       "githubAuthorId": 36328846,
       "prCreatedAt": "2026-12-14T19:31:16Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-17T21:34:51.873Z"
     },
     {
       "id": "pr-2776-cfcb8974c102-1a55bf0a110a",
