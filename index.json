@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact EthLib BLS public key and constants laws",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2613-009d025a1ef8-255908b7541a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50098690819",
-      "updatedAt": "2026-12-17T17:09:30.382Z",
+      "updatedAt": "2026-12-17T17:09:35.415Z",
       "commentId": 7706618623,
       "githubAuthorId": 279849387,
       "prCreatedAt": "2026-12-14T16:45:39Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-17T17:09:35.415Z"
     },
     {
       "id": "pr-2616-5a9dabcc0abe-0243857f4ec5",
