@@ -15,18 +15,35 @@
       "title": "EIP-4788: every call keeps the beacon roots contract's two rings, and from Cancun to BPO5 its code and rings hold along every chain; BlockApart proved (formal)",
       "status": "rejected",
       "points": "0",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "3164",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "3164",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "304",
+        "total_award_budgets": "273750",
+        "total_awarded": "272900",
+        "total_impact_points": "7252",
+        "total_initial_points": "265648",
+        "total_note_points": "12000",
+        "total_reserved_points": "850",
+        "total_returned_points": "50423",
+        "transferable": false
+      },
       "impact": null,
       "dependencies": [
         "pr-1360-184abf3a5a03-ed34df1f8a52"
       ],
       "report": "reports/pr-2738-293f7dcbd23d-f5c5e31df12f.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50110981555",
-      "updatedAt": "2026-12-17T20:31:06.604Z",
+      "updatedAt": "2026-12-17T20:31:13.746Z",
       "commentId": 7760867344,
       "githubAuthorId": 348353396,
       "prCreatedAt": "2026-12-14T18:45:55Z",
       "failureKind": "jury-rejection",
-      "needsResume": true,
+      "needsResume": false,
       "decidedAt": "2026-12-17T20:31:06.604Z"
     },
     {
