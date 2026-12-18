@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EIP-8141 frame batch aggregation exact frontier: batched base gas beats separate Glamsterdam cases iff, 0 hypotheses",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3528-a2df63461124-494d97df50b7.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50289799668",
-      "updatedAt": "2026-12-18T12:23:54.324Z",
+      "updatedAt": "2026-12-18T12:24:00.245Z",
       "commentId": 7835527667,
       "githubAuthorId": 280337075,
       "prCreatedAt": "2026-12-16T06:25:05Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-18T12:24:00.245Z"
     },
     {
       "id": "pr-3532-8a3c7acfe41b-37bfc2541dfc",
