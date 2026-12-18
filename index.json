@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EIP-6122 activation timeline is discrete omega+omega: reached-set inclusion and sole zero collision exact (formal)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3686-24a75d9df8bf-472ad0ecfa72.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50374944295",
-      "updatedAt": "2026-12-18T20:46:47.292Z",
+      "updatedAt": "2026-12-18T20:46:52.383Z",
       "commentId": 7828304486,
       "githubAuthorId": 280390562,
       "prCreatedAt": "2026-12-18T02:28:22Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-18T20:46:52.383Z"
     },
     {
       "id": "pr-3683-3e089118fa68-9fdcc3e80912",
