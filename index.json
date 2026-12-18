@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "engine_newPayloadV4/V5 report malformed executionRequests before unsupported fork",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3735-60ef3543137a-127c5905032f.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50376802333",
-      "updatedAt": "2026-12-18T23:20:28.740Z",
+      "updatedAt": "2026-12-18T23:20:34.113Z",
       "commentId": 7832194620,
       "githubAuthorId": 137092403,
       "prCreatedAt": "2026-12-18T06:20:25Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-18T23:20:34.113Z"
     },
     {
       "id": "pr-3740-684c0e69cfcb-988c97e23ec2",
