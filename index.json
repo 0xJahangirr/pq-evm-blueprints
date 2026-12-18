@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib latest-started schedule selection exact: none iff all future, maximal started entry, monotonicity, largest-limit bound",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3728-bef81e0742c7-10381617e328.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50376802333",
-      "updatedAt": "2026-12-18T23:03:32.907Z",
+      "updatedAt": "2026-12-18T23:03:37.451Z",
       "commentId": 7836543738,
       "githubAuthorId": 280342180,
       "prCreatedAt": "2026-12-18T05:57:13Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-18T23:03:37.451Z"
     },
     {
       "id": "pr-3525-0f6a2a3c2a61-f0f605c20777",
