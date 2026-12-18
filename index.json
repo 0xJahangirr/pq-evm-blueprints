@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib account debit/credit value-transfer exact frontier: success iff cover/no-overflow, conservation and self-transfer cancellation",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3578-cc7862bb4c7f-761f2a5392ca.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50376802333",
-      "updatedAt": "2026-12-18T23:59:14.101Z",
+      "updatedAt": "2026-12-18T23:59:18.226Z",
       "commentId": 7856415710,
       "githubAuthorId": 279915592,
       "prCreatedAt": "2026-12-16T13:03:55Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-18T23:59:18.226Z"
     },
     {
       "id": "pr-3734-d4710cb020ca-d13493091788",
