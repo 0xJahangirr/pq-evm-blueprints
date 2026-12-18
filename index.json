@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib big-endian reading is an exact lexicographic order isomorphism at fixed length, and length is essential (formal)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3693-757ae41e6d6c-708622688e81.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50284948407",
-      "updatedAt": "2026-12-18T11:42:44.702Z",
+      "updatedAt": "2026-12-18T11:42:49.832Z",
       "commentId": 7838653328,
       "githubAuthorId": 155161534,
       "prCreatedAt": "2026-12-18T02:54:37Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-18T11:42:49.832Z"
     },
     {
       "id": "pr-1909-4a4eb744cf2a-389f4956a721",
