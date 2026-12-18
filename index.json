@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact iff classification of EthLib CALL value and new-account charges: sharp EIP-161 and Glamsterdam fork boundaries, 0 hypotheses",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3560-103d3dee2102-db6ab958e049.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50302159868",
-      "updatedAt": "2026-12-18T13:29:28.813Z",
+      "updatedAt": "2026-12-18T13:29:33.518Z",
       "commentId": 7764759021,
       "githubAuthorId": 280340445,
       "prCreatedAt": "2026-12-16T08:55:18Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-18T13:29:33.518Z"
     },
     {
       "id": "pr-1226-c30786dee3d8-d35f3bf12a6d",
