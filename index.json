@@ -13,17 +13,20 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EL-A1-v2: canonical secp256k1 recovery proof acceptance, rescued on the live verifier",
-      "status": "verifying",
+      "status": "rejected",
+      "reason": "statement or artifact already reserved credited or historical",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3506-8123935a42e8-79424bb71942.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50362988343",
-      "updatedAt": "2026-12-18T19:31:45.024Z",
+      "updatedAt": "2026-12-18T19:31:49.710Z",
       "commentId": 7850922623,
       "githubAuthorId": 100983377,
       "prCreatedAt": "2026-12-16T01:40:47Z",
-      "needsResume": true
+      "failureKind": "state",
+      "needsResume": false,
+      "decidedAt": "2026-12-18T19:31:49.710Z"
     },
     {
       "id": "pr-3886-af28111160a3-a08d6fa38d38",
