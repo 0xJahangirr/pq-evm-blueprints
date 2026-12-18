@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Batch inversion zero-prefix frontier: elementwise inverses iff nonzero prefix or all-zero input",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3671-0ee94510b94b-b066551f5ecd.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50374944295",
-      "updatedAt": "2026-12-18T20:17:19.195Z",
+      "updatedAt": "2026-12-18T20:17:24.648Z",
       "commentId": 7820921061,
       "githubAuthorId": 346147193,
       "prCreatedAt": "2026-12-17T21:03:07Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-18T20:17:24.648Z"
     },
     {
       "id": "pr-3675-c9037258dc2f-0fcd559bf4ac",
