@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact EIP-8250 keyed-nonce admission trichotomy and first-use count laws (checkSequence/countFirstUses)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1352-a88fd025afc3-7327e400a760.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50302866745",
-      "updatedAt": "2026-12-18T13:51:06.376Z",
+      "updatedAt": "2026-12-18T13:51:12.154Z",
       "commentId": 7841549800,
       "githubAuthorId": 133696369,
       "prCreatedAt": "2026-12-13T13:15:08Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-18T13:51:12.154Z"
     },
     {
       "id": "pr-3707-ee3a4175a3b8-f83a768dc882",
