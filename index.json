@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EIP-8038 top-level creation price: createCost plus createBaseCost exact by fork regime",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3525-0f6a2a3c2a61-f0f605c20777.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50376802333",
-      "updatedAt": "2026-12-18T23:07:45.502Z",
+      "updatedAt": "2026-12-18T23:07:50.063Z",
       "commentId": 7855614473,
       "githubAuthorId": 280330806,
       "prCreatedAt": "2026-12-16T06:17:26Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-18T23:07:50.063Z"
     },
     {
       "id": "pr-3733-8af4cb1c8eb9-39e6bbb5913b",
