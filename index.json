@@ -13,17 +13,18 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact classification of EthLib Beacon API builder-status export",
-      "status": "provisional",
+      "status": "expired",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2839-1166f545a2d4-f1850d45fd41.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50242804760",
-      "updatedAt": "2026-12-18T07:17:53.940Z",
+      "updatedAt": "2026-12-18T07:17:58.908Z",
       "commentId": 7713050315,
       "githubAuthorId": 279844748,
       "prCreatedAt": "2026-12-14T20:34:20Z",
-      "needsResume": true
+      "failureKind": "state",
+      "needsResume": false
     },
     {
       "id": "pr-3682-153c639c9a6e-b68301466fa8",
