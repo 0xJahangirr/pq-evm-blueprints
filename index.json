@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib light-client finality ranking exact strict order: asymmetry, transitivity, trichotomy, incomparability, replay frontier",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3579-0da0ff55039d-2b99eb8451eb.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50318391000",
-      "updatedAt": "2026-12-18T15:03:24.990Z",
+      "updatedAt": "2026-12-18T15:03:30.999Z",
       "commentId": 7823308835,
       "githubAuthorId": 280397649,
       "prCreatedAt": "2026-12-16T13:05:40Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-18T15:03:30.999Z"
     },
     {
       "id": "pr-3564-d71328a6750b-52daa9d11ebd",
