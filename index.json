@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "discv5 seq-0 WHOAREYOU: handshake record omitted at 0/0, unknown peer gets no session",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3387-65c6fb225019-3cb73ba7add3.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50312803574",
-      "updatedAt": "2026-12-18T14:28:27.343Z",
+      "updatedAt": "2026-12-18T14:28:32.045Z",
       "commentId": 7842837300,
       "githubAuthorId": 270125029,
       "prCreatedAt": "2026-12-15T09:05:54Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-18T14:28:32.045Z"
     },
     {
       "id": "pr-3591-5fae8b9884d2-9eac7ecbedf3",
