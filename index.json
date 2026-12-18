@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact EthLib UInt64 checked frontier: errors iff sharp overflow/underflow/div-zero bounds, saturating sub and sqrt exact, 0 hypotheses",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3688-3443991ff44d-b76820441adf.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50374944295",
-      "updatedAt": "2026-12-18T20:58:54.991Z",
+      "updatedAt": "2026-12-18T20:59:00.596Z",
       "commentId": 7828647799,
       "githubAuthorId": 283380729,
       "prCreatedAt": "2026-12-18T02:31:32Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-18T20:59:00.596Z"
     },
     {
       "id": "pr-3687-e480edac16bb-a51341c70fca",
