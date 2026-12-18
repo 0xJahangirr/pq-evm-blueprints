@@ -11,17 +11,19 @@
       "policy": "dc6cc95455727b481bfeec9c98fd4eda9dd5b797de2e347e6db824aea6cc6e04",
       "protocolCommit": "b74fe5c1454dfd63050b40d5a04358626f3e1f57",
       "title": "Submission PR #3284",
-      "status": "verifying",
+      "status": "invalid",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3284-8a5983cabfbe-f2fe0a87840c.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50219464173",
-      "updatedAt": "2026-12-18T04:01:27.957Z",
+      "updatedAt": "2026-12-18T04:01:48.596Z",
       "commentId": 7726055214,
       "githubAuthorId": 279907463,
       "prCreatedAt": "2026-12-15T06:32:40Z",
-      "needsResume": true
+      "failureKind": "proof-invalid",
+      "needsResume": false,
+      "decidedAt": "2026-12-18T04:01:48.596Z"
     },
     {
       "id": "pr-3281-c6707e2b8b30-6d93c247fcdd",
