@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "formal: processParticipationFlagUpdates exact with sharp length-normalization asymmetry, no-masking flag preservation and erasure frontier",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3796-b6b9b6c4de9a-bee582323684.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50377293024",
-      "updatedAt": "2026-12-19T02:52:26.317Z",
+      "updatedAt": "2026-12-19T02:52:30.360Z",
       "commentId": 7837388995,
       "githubAuthorId": 103346279,
       "prCreatedAt": "2026-12-18T10:13:20Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T02:52:30.360Z"
     },
     {
       "id": "pr-3619-da44a14f5993-1de944d50d7b",
