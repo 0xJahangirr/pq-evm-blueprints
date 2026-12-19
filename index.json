@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "alt_bn128 price frontier over EthLib: fork dichotomies, disjoint pairing regimes, exact fibers, gas-first errors",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3133-b5c43fe3b3e0-2d3f17d128b9.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50378012540",
-      "updatedAt": "2026-12-19T06:37:35.799Z",
+      "updatedAt": "2026-12-19T06:37:40.832Z",
       "commentId": 7862163031,
       "githubAuthorId": 280226651,
       "prCreatedAt": "2026-12-15T02:10:33Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T06:37:40.832Z"
     },
     {
       "id": "pr-3871-7fcd351acff6-35fb2fa192cb",
