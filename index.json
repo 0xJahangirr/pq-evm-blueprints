@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib pre-Paris block issuance frontier: miner and ommer rewards exact in count and age",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3784-6ddd65311dfb-fc393506a27a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50378012540",
-      "updatedAt": "2026-12-19T07:00:10.635Z",
+      "updatedAt": "2026-12-19T07:00:15.191Z",
       "commentId": 7862580433,
       "githubAuthorId": 280231989,
       "prCreatedAt": "2026-12-18T08:54:37Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T07:00:15.191Z"
     },
     {
       "id": "pr-3887-702d7506f6a5-81f9d63d8cc1",
