@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Sync and contribution deadlines are exact: EIP-7732 Gloas shift, overflow frontier, ordering, mainnet 4000/8000 to 3000/6000 ms, 0 hypotheses",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4057-d9356f47f7d5-5caa8986f059.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50438645641",
-      "updatedAt": "2026-12-19T16:34:12.575Z",
+      "updatedAt": "2026-12-19T16:34:17.400Z",
       "commentId": 7860820795,
       "githubAuthorId": 280219669,
       "prCreatedAt": "2026-12-19T04:27:02Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T16:34:17.400Z"
     },
     {
       "id": "pr-4055-a1e59a7ab95f-e2647288577a",
