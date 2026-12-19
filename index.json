@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib EL JSON-RPC response envelope exact fiber: responseJson equality iff response equality, 0 hypotheses",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3975-9291bd628f6b-37c5fc402c9c.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50407260059",
-      "updatedAt": "2026-12-19T13:56:55.714Z",
+      "updatedAt": "2026-12-19T13:57:03.848Z",
       "commentId": 7858136639,
       "githubAuthorId": 283081129,
       "prCreatedAt": "2026-12-19T01:11:49Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T13:57:03.848Z"
     },
     {
       "id": "pr-3993-7789d1f92640-efc9cfe33d89",
