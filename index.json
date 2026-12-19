@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "DNS discovery resolve exact: signature masks stale sequence, sharp anti-rollback threshold, zero budget",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4084-6f77ac6e69b5-2f022d3674ca.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50500081303",
-      "updatedAt": "2026-12-19T19:04:48.375Z",
+      "updatedAt": "2026-12-19T19:04:53.219Z",
       "commentId": 7861590918,
       "githubAuthorId": 280239093,
       "prCreatedAt": "2026-12-19T05:25:46Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T19:04:53.219Z"
     },
     {
       "id": "pr-4083-fc88609ffe0b-98e85eaf4bad",
