@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Attester-slashing common indices are exact: membership iff named by both attestations, no duplicates, empty iff disjoint, 0 hypotheses",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3778-8487df11e75e-b52ef598d27e.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50377293024",
-      "updatedAt": "2026-12-19T02:29:08.257Z",
+      "updatedAt": "2026-12-19T02:29:12.905Z",
       "commentId": 7835382659,
       "githubAuthorId": 280220586,
       "prCreatedAt": "2026-12-18T08:45:56Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T02:29:12.905Z"
     },
     {
       "id": "pr-3788-98a376574a80-cf5f7cfd80be",
