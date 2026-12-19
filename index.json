@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib era file name frontier: lowest era number, root of the last highest-era group, success exactly with that root (formal)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3978-72910edb690e-98ef804a642a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50400602950",
-      "updatedAt": "2026-12-19T13:10:20.220Z",
+      "updatedAt": "2026-12-19T13:10:24.467Z",
       "commentId": 7861837837,
       "githubAuthorId": 155161534,
       "prCreatedAt": "2026-12-19T01:29:40Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T13:10:24.467Z"
     },
     {
       "id": "pr-3566-82dc43acd20e-7689dfee65be",
