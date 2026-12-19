@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Snappy framing chunk decoder exact: every type byte, identifier gate, reserved/skippable ranges, checksum/size frontiers, codes 101-109",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4059-e425868fd3e8-4d9c97e716d2.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50438645641",
-      "updatedAt": "2026-12-19T16:47:23.766Z",
+      "updatedAt": "2026-12-19T16:47:29.140Z",
       "commentId": 7860840872,
       "githubAuthorId": 280219669,
       "prCreatedAt": "2026-12-19T04:28:42Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T16:47:29.140Z"
     },
     {
       "id": "pr-4060-39eb3c1abe42-6e36a6b457f3",
