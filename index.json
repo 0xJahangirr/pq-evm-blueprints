@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact EthLib LMD latest-message recording frontier: replaces dichotomy, single and fold recording laws, attestation census",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4033-7327481cc933-325210afa0bd.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50420467973",
-      "updatedAt": "2026-12-19T15:24:51.397Z",
+      "updatedAt": "2026-12-19T15:24:56.524Z",
       "commentId": 7860165545,
       "githubAuthorId": 280226582,
       "prCreatedAt": "2026-12-19T03:33:40Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T15:24:56.524Z"
     },
     {
       "id": "pr-4028-371bd9d14b59-cf110816bfc0",
