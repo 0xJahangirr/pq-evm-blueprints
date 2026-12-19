@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib gossipsub router: along any run no mesh holds a peer inside its PRUNE backoff, backoffs never shrink, GRAFTs go only to peers out of backoff",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4085-8e6d118f02ef-f75762743d63.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50500081303",
-      "updatedAt": "2026-12-19T19:06:40.041Z",
+      "updatedAt": "2026-12-19T19:06:45.773Z",
       "commentId": 7861602351,
       "githubAuthorId": 56756534,
       "prCreatedAt": "2026-12-19T05:26:57Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T19:06:45.773Z"
     },
     {
       "id": "pr-4084-6f77ac6e69b5-2f022d3674ca",
