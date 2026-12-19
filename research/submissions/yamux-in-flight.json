@@ -1,0 +1,86 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Two-sided Yamux flow control with DATA and window updates in flight",
+  "claim": "YamuxTransit.in_transit addresses a pair of EthLib sessions on one acknowledged open stream with mirrored initial windows. A joint log records the side, whether it received or wrote, and the actual frame. Frames are unflagged Data or Window Update on that stream. At every prefix, receives at either endpoint must be a prefix of writes by the other. Both projected Yamux.run calls succeed if and only if, at every prefix, each endpoint has sent at most its initial send window plus the deltas it has received. No extra check on the two receive windows is needed. At the cut, each send window is the unused credit. Each receive window equals the peer’s unused credit plus the bytes still travelling toward the receiver plus the deltas travelling back to the peer. The queues are computed by dropping the delivered prefix of actual frames. Applying any permutation of the incoming queue through Yamux.run succeeds and restores mirrored windows once both sides drain. Final send credit is the unused credit at the cut plus the pending incoming deltas.",
+  "novelty": "SOUNDNESS.md and the upstream run_window theorem bound one endpoint’s sending on successful runs. PR #4193 characterizes outgoing DATA segmentation. This proof gives the converse for two linked sessions with credit changing in both directions, a conservation law while deliveries lag and order-independent settlement of flow control. First derive a two-window prefix test for each local run from step and Stream.apply. Lift any local prefix to a joint cut. Received bytes are bounded by the peer’s writes, and the peer has only used grants already issued here. These two inequalities remove the receiver checks. Decompose the actual frame queues and retain both residual sums to obtain an equality of windows. Finally, the total queued DATA fits the reserve, so every prefix of every queue permutation fits as well. This proves successful execution and both table lookups after delivery from the prefix condition alone.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4193",
+      "relationship": "Closest prior submission. Proves an exact threshold for segmented outgoing data with no incoming traffic. The present theorem handles paired histories, grants, queued traffic and resynchronization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1822",
+      "relationship": "Classifies Yamux states and single-step session operations. This result relates two unbounded runs by prefixes of the frames sent over the two channels."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/SOUNDNESS.md#L4392-L4423",
+      "relationship": "States one-sided flow control and the window cap on sent data. Here prefix budgets decide both projections, and the exact receiver reserve is recovered from both queues."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Networking/Proofs/Libp2p/YamuxSession.lean#L914-L985",
+      "relationship": "The upstream run_window and send_window give a necessary bound. We prove sufficiency for established streams and exact conservation through delayed delivery."
+    }
+  ],
+  "research_direction": "IV-I • EthLib SOUNDNESS.md characterization of flow control across both endpoints of an established Yamux stream.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Networking/Libp2p/Yamux.lean#L31-L103",
+        "title": "Yamux wire vocabulary",
+        "relationship": "Names the frame constructors, masks, stream identifier and length field.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "The Blueprints track pins EthLib at 102cfcdca98a8fd0979a0ca5d354147007f1ec96."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Networking/Libp2p/YamuxSession.lean#L187-L336",
+        "title": "Stream.apply, step and run",
+        "relationship": "The proof executes the actual flow control, table update and frame list fold.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "The Blueprints track pins EthLib at 102cfcdca98a8fd0979a0ca5d354147007f1ec96."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Networking/Proofs/Libp2p/YamuxSession.lean#L92-L111",
+        "title": "Session table lookup",
+        "relationship": "Reuses find?_put_self at every successful step on an acknowledged stream.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "The Blueprints track pins EthLib at 102cfcdca98a8fd0979a0ca5d354147007f1ec96."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/SOUNDNESS.md#L4392-L4423",
+        "title": "The streams of a yamux session",
+        "relationship": "Identifies the single-side bound and the interpretation of grants and bytes.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "The Blueprints track pins EthLib at 102cfcdca98a8fd0979a0ca5d354147007f1ec96."
+      }
+    ],
+    "discovery_basis": "Checked the pinned code and proofs, SOUNDNESS.md, open EthLib PRs and issues, the verified brick index and active Blueprints PRs. Compared #4193 and #1822. Found no coupled prefix equivalence and drain equality for this session model."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/yamux-in-flight.json",
+    "reproduce": "Run pnp check research/submissions/yamux-in-flight.json --lean with the pinned Blueprints verifier image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved the local prefix characterization, projection to paired histories, exact queue accounting and drain theorem over EthLib. Used its stream table lookup lemma and the original run operation."
+  },
+  "limitations": "One established stream at a nonzero ID, both directions open with no resets. The initial nonnegative windows are mirrored, and the two localOpened bits are complementary. The caller provides decoded frames. Only their declared lengths matter for flow control. Setup, control flags, resets, other streams, packet loss and transport timing are excluded. The permutation clause concerns only the two window counters and success of the model. It grants no permission to reorder application bytes and proves no client conformance or liveness."
+}
