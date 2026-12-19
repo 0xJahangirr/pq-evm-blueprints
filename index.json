@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib merge execution gate exact trichotomy: isExecutionEnabled holds exactly when the stored header or the block payload is non-empty",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4019-b44d64271581-dfba9f0a2742.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50407260059",
-      "updatedAt": "2026-12-19T14:42:00.365Z",
+      "updatedAt": "2026-12-19T14:42:04.753Z",
       "commentId": 7859886817,
       "githubAuthorId": 182282037,
       "prCreatedAt": "2026-12-19T03:12:40Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T14:42:04.753Z"
     },
     {
       "id": "pr-4009-eaf747a46c65-5c3ea5b43549",
