@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Engine node forkchoice head validation exact: idle iff not accepted, syncing iff still accepted after validation",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4073-6719e84eb324-d880b891f443.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50454537240",
-      "updatedAt": "2026-12-19T18:01:40.471Z",
+      "updatedAt": "2026-12-19T18:01:45.440Z",
       "commentId": 7861241554,
       "githubAuthorId": 280239093,
       "prCreatedAt": "2026-12-19T04:59:34Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T18:01:45.440Z"
     },
     {
       "id": "pr-4010-85cf72374782-d0106575823f",
