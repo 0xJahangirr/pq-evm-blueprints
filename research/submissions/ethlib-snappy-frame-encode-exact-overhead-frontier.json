@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Snappy framed encoder exact overhead frontier: 10 + n + 8*ceil(n/65536), sharp upper bound, header-only lower bound",
+  "claim": "Over pinned EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 (pq branch, Policy v7 pin), encodeFrames and dataChunk (EthLib/Networking/Snappy/FrameEncode.lean L50, L41) and encodeFramesUncompressed, encodeChunks, uncompressedChunk, streamIdentifier, maxChunkLength (EthLib/Networking/Snappy/Frame.lean L289, L274, L262, L27, L42), the bundle proves the exact overhead frontier of the Snappy framed encoder with 0 hypotheses, in three parts for data of n bytes: (1) the uncompressed framed stream has exact size 10 + n + 8*ceil(n/65536) - the ten-byte stream identifier, the data, and eight header/checksum bytes per 65536-byte chunk; (2) the compressing encoder is at least the header-only bound 10 + 8*ceil(n/65536); (3) it is at most the exact uncompressed size of (1), so the upper bound is sharp and attained. Upstream proves decode roundtrip and encodeFrames no longer than encodeFramesUncompressed, but no exact size formula or chunk-count overhead. Core-only Lean 4.36.0, no sorry/native_decide/bv_decide; axioms within propext, Classical.choice and Quot.sound.",
+  "novelty": "Dedup rechecked 2026-12-20: encodeFrames, encodeFramesUncompressed and maxChunkLength each occur in 0 pq-evm-blueprints PRs (GitHub search, open and closed); uncompressedChunk and maskedCrc also 0. Closest prior work is the open dataChunk choice frontier (#4207, compressed iff strictly shorter, tie uncompressed) and closed Snappy frame decode error precedence (#1682) and literal-header frontier (#4275 open): none states the framed stream size. Upstream Proofs/Snappy/FrameEncode proves decodeFrames_encodeFrames and size_encodeFrames_le (compressing stream no longer than uncompressed) but no exact overhead formula; the chunk-count term 8*ceil(n/65536), the exact uncompressed size and the header-only lower bound for the compressing encoder are isolated here for the first time.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Networking/Snappy/FrameEncode.lean L27-L54",
+      "relationship": "Pinned definitions compressedChunk, dataChunk, encodeFrames proved about directly, imported as EthLib.Networking.Snappy.FrameEncode."
+    },
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Networking/Snappy/Frame.lean L27-L42, L262-L294",
+      "relationship": "Pinned streamIdentifier, maxChunkLength, uncompressedChunk, encodeChunks, encodeFramesUncompressed, imported as EthLib.Networking.Snappy.Frame."
+    },
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Networking/Proofs/Snappy/FrameEncode.lean",
+      "relationship": "Upstream decode roundtrip and size_encodeFrames_le; the exact overhead formula and lower bound are not stated there and are not restated here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #4207 (dataChunk choice frontier), open #4275 (literal header), closed #1682 (frame decode error precedence)",
+      "relationship": "Closest prior submissions: chunk-choice and decoder/literal frontiers; none characterizes the framed encoder stream size or its chunk-count overhead."
+    },
+    {
+      "reference": "google/snappy framing_format.txt sections 1, 4.1-4.3",
+      "relationship": "Normative context: stream identifier chunk, compressed and uncompressed data chunks of at most 65536 uncompressed bytes, each with type, three-byte length and four checksum bytes."
+    }
+  ],
+  "research_direction": "Networking wire-format boundary: exact size overhead of the EthLib Snappy framed encoder used by consensus-layer peers",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Networking/Snappy/FrameEncode.lean",
+        "title": "EthLib Networking Snappy FrameEncode (framed encoder)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions at 102cfcdca98a8fd0979a0ca5d354147007f1ec96 imported in the bundle with file/line citations in the bundle header.",
+        "priority_evidence": "Policy v7 pin EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 (pq branch) for pq-evm-blueprints; pinned source re-read as text on 2026-12-20."
+      }
+    ],
+    "discovery_basis": "Batch dedup scout 2026-12-20 across merged slugs, open PR titles and GitHub issue search by key function: encodeFrames/encodeFramesUncompressed/maxChunkLength/uncompressedChunk/maskedCrc all return 0 PRs, while the decoder, literal header and dataChunk choice are occupied. Upstream proves only the one-sided size comparison, leaving the exact overhead frontier open."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-snappy-frame-encode-exact-overhead-frontier.json",
+    "reproduce": "pnp check research/submissions/ethlib-snappy-frame-encode-exact-overhead-frontier.json --lean (isolated Lean 4.36.0 checker with pinned EthLib imports)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xacfE6a1b80cb06Fb3C3799EAAd5C7CD5eDFF0985",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by Muse (AI agent) working for the wallet owner: target selection against the credited corpus, open PRs and key-function search, proof stated directly over the pinned EthLib declarations with line citations, proof, and local verification. No human-authored or upstream proof text was copied; the theorem is stated over the pinned upstream definitions (CC0-1.0), credited above."
+  },
+  "limitations": "The bundle characterizes only the size of the framed encoder streams; it does not prove decode roundtrip (upstream), checksum correctness, or that a compressed chunk is ever chosen, and the lower bound is the per-chunk header bound, not a claim that it is attained for nonempty data."
+}
