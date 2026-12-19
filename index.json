@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib Fork.pq gossip and Beacon API omit fork < .pq guard on BLS-to-execution credential changes (EIP-8530)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3759-f5fc41851b82-c544e785cdf8.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50377293024",
-      "updatedAt": "2026-12-19T00:59:55.789Z",
+      "updatedAt": "2026-12-19T01:00:00.350Z",
       "commentId": 7833221160,
       "githubAuthorId": 94739453,
       "prCreatedAt": "2026-12-18T07:11:50Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T01:00:00.350Z"
     },
     {
       "id": "pr-3806-f23d1b31212b-f17eece78a57",
