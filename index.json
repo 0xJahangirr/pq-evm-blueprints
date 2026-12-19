@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Bid executionPayment is transition-invariant: gossip rejects nonzero, block transition ignores it",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4025-11a524ed88bd-fa251c977dee.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50420467973",
-      "updatedAt": "2026-12-19T15:21:38.579Z",
+      "updatedAt": "2026-12-19T15:21:42.998Z",
       "commentId": 7860070415,
       "githubAuthorId": 137092403,
       "prCreatedAt": "2026-12-19T03:27:59Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T15:21:42.998Z"
     },
     {
       "id": "pr-4037-968509f57ac1-b8fe507a6a7a",
