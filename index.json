@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib bitLength exact classification: dyadic fibers, CLZ endpoints and EXP byte-count fibers",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3948-a28ad321a626-f3e2cb127d7f.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50378356245",
-      "updatedAt": "2026-12-19T10:48:47.111Z",
+      "updatedAt": "2026-12-19T10:48:51.599Z",
       "commentId": 7864871546,
       "githubAuthorId": 280330806,
       "prCreatedAt": "2026-12-18T23:49:44Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T10:48:51.599Z"
     },
     {
       "id": "pr-3949-a94801db233d-7ffc75f3d62f",
