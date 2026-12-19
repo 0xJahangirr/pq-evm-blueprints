@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib Snappy literal header exact frontier: one-byte tag iff length at most 60, else minimal little-endian length field",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3868-be67f94424a2-a6798513ba8f.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50377636636",
-      "updatedAt": "2026-12-19T06:06:54.287Z",
+      "updatedAt": "2026-12-19T06:07:00.095Z",
       "commentId": 7845178897,
       "githubAuthorId": 280339071,
       "prCreatedAt": "2026-12-18T15:35:42Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T06:07:00.095Z"
     },
     {
       "id": "pr-3734-d4710cb020ca-d13493091788",
