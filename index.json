@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib PQ light-client defect: BLS sync-committee update signed at PQ_FORK_EPOCH still validates and advances the finalized header, against EIP-8530",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3922-b4c11c0c57d4-a1f1c82cf340.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50378356245",
-      "updatedAt": "2026-12-19T09:09:51.264Z",
+      "updatedAt": "2026-12-19T09:09:55.973Z",
       "commentId": 7852400913,
       "githubAuthorId": 74732312,
       "prCreatedAt": "2026-12-18T20:24:39Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T09:09:55.973Z"
     },
     {
       "id": "pr-3921-ba7a29559303-488ff477b792",
