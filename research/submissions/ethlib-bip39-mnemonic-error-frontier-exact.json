@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "BIP-39 mnemonic error frontier exact: entropy-length, word-count, and first-unknown-word errors characterized by iff",
+  "claim": "One theorem, Bip39Error.bip39Error_exact, classifies the pre-checksum error frontier of the pinned EthLib BIP-39 mnemonic codec. For every entropy byte array, entropyToWords returns the entropyLength error carrying 8 times the byte size exactly when the size is outside 16, 20, 24, 28, and 32 bytes; whenever encoding succeeds, the word list has length 3 * size / 4. For every word list, wordsToEntropy returns the wordCount error exactly when the count is outside 12, 15, 18, 21, and 24. At an allowed count, wordsToEntropy returns unknownWord k exactly when the list splits as a known-word prefix of length k, then a word absent from the pinned English list, then an arbitrary suffix. Thus the word-count gate runs first and the first unknown word, with its exact index, decides before any checksum check.",
+  "novelty": "Searched 2026-12-20: all 872 credited submission slugs on research (no BIP-39 or mnemonic slug), the bricks index generated 2026-12-19T17:16:01.041Z (3623 bricks; bip39Error_exact, entropyToWords, wordsToEntropy, and unknownWord each 0 hits), 814 open PR titles (no BIP-39 or mnemonic title), and GitHub PR search on pq-evm-blueprints (bip39Error_exact 0; entropyToWords 1 closed; wordsToEntropy 2, one open checksum-census result and one closed result; unknownWord 1 closed). No credited or open result states this exact three-part pre-checksum error frontier with the first-unknown index characterized in both directions.",
+  "prior_art": [
+    {
+      "reference": "EthLib BIP-39 mnemonic first-failure taxonomy (closed PR #3265)",
+      "relationship": "A related first-failure attempt including checksum and acceptance-inverse clauses; its tracker stopped at proof or bundle verification before merit review. This submission is narrower and exact on the three pre-checksum errors and encoded length, with no checksum or acceptance claim."
+    },
+    {
+      "reference": "EthLib BIP-39 exact frontier (closed PR #1566)",
+      "relationship": "Covered valid entropy sizes, checksum and word counts, and base-2048 form and was rejected on merit. This result does not restate a size/count census; it characterizes error precedence and the first unknown word index by iff."
+    },
+    {
+      "reference": "Exact BIP-39 checksum census and seed bypass in EthLib (open PR #4365)",
+      "relationship": "Classifies accepted checksum residues and seed derivation for rejected sentences. This result is disjoint: it classifies only entropy-length, word-count, and first-unknown-word errors before checksum evaluation, and makes no seed claim."
+    }
+  ],
+  "research_direction": "EthLib BIP-39 validator mnemonic codec: exact pre-checksum error frontier and first-unknown-word index",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Cryptography/Bip39.lean",
+        "title": "EthLib.Cryptography.Bip39 at the pinned commit",
+        "relationship": "Defines entropyToWords, wordsToEntropy, MnemonicError, validEntropyBits, wordIndex, and the English word list. The pinned file is byte-identical to the locally compiled revision, and the error frontier is proved over those definitions.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 is the Policy v7 EthLib revision for pq-evm-blueprints.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Formalization and exact error-frontier classification of the pinned EthLib BIP-39 mnemonic codec. Prior-art search documented in the novelty field."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-bip39-mnemonic-error-frontier-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-bip39-mnemonic-error-frontier-exact.json --lean; locally the assembled source compiles against EthLib.Cryptography.Bip39 with Lean 4.36.0 --trust=0, axioms propext, Classical.choice and Quot.sound only; triviality probe 0/3 components fall to fixed tactics."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x557232ea598CcA1Ae955cA6aa286536c5CE39D60",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after three-way dedup, stated the entropy-length, word-count, encoded-length, and first-unknown-word frontier, and proved it in Lean over the pinned EthLib definitions."
+  },
+  "limitations": "Classifies only the pre-checksum errors of the pinned English-list codec and the successful encoded word count; it does not classify checksum acceptance or rejection, seed derivation, sentence normalization, or roundtrip behavior."
+}
