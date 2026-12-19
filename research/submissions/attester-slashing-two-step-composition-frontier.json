@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Two attester slashings in sequence: the second needs a fresh slashable candidate, or fails exactly with noneSlashed",
+  "claim": "Over ethereum/EthLib pq @ 102cfcdca98a8fd0979a0ca5d354147007f1ec96 (self_defs = 0, standard axioms only). Contribution.result composes two attester slashings at every preset and fork: after a first accepted processAttesterSlashing, (1) an accepted second slashing has a witness candidate slashable in the middle state and slashed in the final state, different from a witness candidate of the first slashing, and not a slashable candidate of the first slashing in the initial state; (2) a second slashing whose data conflict and whose indexed attestations are valid in the middle state, and whose candidates were all slashable candidates of the first slashing in the initial state, fails with exactly noneSlashed counting its candidates; (3) every validator slashed in the final state was slashed initially, or was a slashable candidate of the first slashing initially, or was a slashable candidate of the second slashing in the middle state.",
+  "novelty": "The credited replay result covers replaying the same attester slashing on the successor state its own run leaves, and the credited k-voters result covers one slashing from PQ; neither composes two different slashings. EthLib's accepted-slashing lemmas describe one step. The new step is the two-step frontier: acceptance of the second slashing forces a fresh witness that the first slashing did not already slash as a slashable candidate (so the two witnesses differ), exhaustion of the second slashing's candidates by the first gives the exact noneSlashed error with its candidate count for a different second slashing, and the pair newly slashes no validator outside the two candidate sets that were slashable before their step. This is the composition law the block fold over attesterSlashings uses step by step.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/attester-slashing-replay-frontier.json",
+      "relationship": "Credited: replaying the same attester slashing on its own successor state fails exactly with noneSlashed at every fork. Its limitations cover only the same slashing replayed immediately; this result composes two different slashings, with a fresh-witness clause, an exact exhaustion error, and a no-extra-slash union clause."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/pq-attester-slashing-k-voters.json",
+      "relationship": "Credited: from PQ, one attester slashing of k voters slashes exactly its slashable common voters under room on the pre-state; its limitations state it is the block step for one attester slashing only, not the list of slashings of a block. This result is the two-step composition of that step at every fork, without the room hypothesis."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/AttesterSlashingAccepted.lean",
+      "relationship": "Pinned upstream one-step lemmas (an accepted slashing names and slashes its slashable candidates, slashes no other validator, and the exact noneSlashed criterion), used as the step facts composed here; the two-step statement is not in EthLib."
+    }
+  ],
+  "research_direction": "CL block operations: composition of attester slashings in the block fold",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/attester-slashing-replay-frontier.json",
+        "title": "A replayed attester slashing fails exactly with noneSlashed at every fork",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited same-slashing replay frontier generalized here to two different slashings.",
+        "priority_evidence": "Merged and credited on the research branch before this submission (PR #3812)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/AttesterSlashingAccepted.lean",
+        "title": "EthLib proofs: when a state accepts an attester slashing",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned one-step acceptance lemmas composed here, not transcribed as the result.",
+        "priority_evidence": "Pinned EthLib revision 102cfcdc of the Wave 2 policy stack."
+      }
+    ],
+    "discovery_basis": "Collision check 2026-12-19: credited research-branch submissions (746 files) contain attester-slashing-replay-frontier (same slashing replay) and pq-attester-slashing-k-voters (one slashing, limitations exclude the list of slashings of a block); open PRs #2845 (single-operation seven-stage classification), #2960 (gossip gate) and #3778 (common indices) do not compose two slashings; closed PRs on attester slashing are the gossip/fork-choice gates and the merged replay and k-voters results. No credited, open or closed work states the two-step fresh-witness, exact exhaustion, or union clauses."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/attester-slashing-two-step-composition-frontier.json",
+    "reproduce": "Run pnp check research/submissions/attester-slashing-two-step-composition-frontier.json (static, ethlibLint). Locally, the artifact source with import EthLib.Consensus.Proofs.Transition.AttesterSlashingAccepted compiles in Lean 4.36.0 against EthLib@102cfcdc; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound; the compiled Contribution namespace has 2 declarations and no private, match-generated or splitter declarations."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Produced by the Muse2 agent (Muse Spark, Muse harness) for contributor TJC-66, who is the contributor of record. The one-step facts are EthLib's pinned accepted-slashing lemmas, cited in prior art and used directly. New: the two-step composition itself, namely the fresh-witness clause with distinct witnesses, the exact noneSlashed exhaustion clause for a different second slashing whose candidates the first already slashed, and the union clause bounding newly slashed validators by the two steps' slashable candidates, with the small flag lemma that a set slashed flag is never slashable."
+  },
+  "limitations": "Two slashings in immediate sequence with the same config and signature checks; longer lists follow by iterating the pair law but are not stated as a list theorem, and intervening transitions that change the epoch or registry between the slashings are not covered. The exhaustion clause assumes the second slashing's data conflict and both indexed attestations are valid in the middle state, as EthLib's own noneSlashed criterion does; validity and signature soundness are EthLib hypotheses, not proved here. Nothing is claimed about proposer rewards, exit-queue room, or gossip validation."
+}
