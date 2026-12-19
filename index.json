@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib hex readers exact frontier: unchecked C-ABI reader aliases B-F to 10 and reads g as 16, agreement iff digit, a-f, or A",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3915-081de0d40180-af5c676be45d.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50378012540",
-      "updatedAt": "2026-12-19T08:33:04.074Z",
+      "updatedAt": "2026-12-19T08:33:09.108Z",
       "commentId": 7851408761,
       "githubAuthorId": 141886037,
       "prCreatedAt": "2026-12-18T19:39:47Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T08:33:09.108Z"
     },
     {
       "id": "pr-3912-d3d902868590-31e318b5e870",
