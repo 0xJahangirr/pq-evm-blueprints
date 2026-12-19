@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib churn-limit rule characterization exact: consolidation fork-boundary iff plus activation/exit and Gloas activation ok/error iffs (formal)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-3904-ce7ed1e656b4-a28e36eeac86.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50378012540",
-      "updatedAt": "2026-12-19T08:04:13.143Z",
+      "updatedAt": "2026-12-19T08:04:17.971Z",
       "commentId": 7850446055,
       "githubAuthorId": 280337780,
       "prCreatedAt": "2026-12-18T18:59:51Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-19T08:04:17.971Z"
     },
     {
       "id": "pr-3903-5e7b38afee03-ff3c98162735",
