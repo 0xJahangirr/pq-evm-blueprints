@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib EIP-8483: both registration contracts' system calls return up to their first 1,024 queued requests as SSZ the consensus layer decodes (EthLib@e01e5968)",
+  "claim": "PqDequeue.systemCalls, over ethereum/EthLib at the commit the track pins (e01e5968), with no definition of its own in the statement. From Hegota, for any block environment, block state and input of fewer than 2^256 bytes: if the account at VALIDATOR_PQ_REGISTRATION_REQUEST_PREDEPLOY_ADDRESS holds VALIDATOR_CODE (the 570-byte code, Execution/Blocks/PqRegistrationPredeploys.lean L33-55), its queue head (slot 2) is at most its tail (slot 3), and the consensus preset takes at least 1,024 requests a payload (both presets take 2^10), then systemCall (Execution/Blocks/SystemCall/Call.lean L72) to it succeeds with no error, and with n = min(tail - head, 1024):\n(1) there is a list of n ValidatorPQRegistrationRequest (Consensus/Containers/Requests.lean L155) whose entry i has as SSZ bytes: source address = bytes 12-32 of slot s = 4 + 5(head + i) (word arithmetic, as the code computes it), validator key = slot s+1 then bytes 0-16 of s+2, PQ data = bytes 16-32 of s+2 then s+3 and s+4, sweep threshold = bytes 0-2 of s, as EIP-8483's dequeue_pq_registration_requests reads its queue;\n(2) the output is the SSZ serialization of that list, and setRequestList (Consensus/HonestProposer.lean L430) with type 5 decodes it to exactly that list;\n(3) the contract's storage after the call has the head moved past n entries, or head and tail reset to 0 when the queue empties, and slot 0 set to 2^256-1 for a non-empty input and to 0 otherwise; every other slot, account and code is unchanged.\nThe same holds for BUILDER_CODE (504 bytes, L60-80) at BUILDER_PQ_REGISTRATION_REQUEST_PREDEPLOY_ADDRESS, with four slots per entry, BuilderPQRegistrationRequest (L197; key = s+1 then bytes 0-16 of s+2, PQ data = bytes 16-32 of s+2 then bytes 0-24 of s+3) and type 6. A block reads them through checkedSystemCallWith (Execution/Blocks/SystemCall/Checked.lean L31), which runs the same systemCallWith with the block's observer; that path and requestList are not restated here.",
+  "novelty": "New:\n1. The first theorem on the code of either EIP-8483 contract: both system calls run end to end through systemCall, for every queue with head at most tail.\n2. Parts upstream's request-queue proofs do not cover: the start that takes at most 1,024 with a two-byte PUSH (DequeueStartCode needs a maximum below 256); loops over five (four) slots per record whose writes spill 30 (8) bytes past each record, over up to 153,780 bytes of memory, with a new MSTORE gas bound for quadratic memory (mstore_grow stops at 1,248 bytes); the tail that writes the inhibitor from the input, with no fee excess.\n3. A request contract's output tied to the consensus decoder: it is the SSZ serialization of the request list, and setRequestList decodes it back; no upstream theorem links any request contract's output to setRequestList.\nReused unchanged: systemCall_of_writesStorage, deq_loop_pending, DequeueHeadCode.move_then (the head-move bytes are identical), sload_then, sstore_then_pending, the Holds lemmas and the SSZ round trip deserialize_serialize. EthLib's code (sys-asm 38c6ece) computes the EIP's dequeue pseudocode exactly; the EIP's embedded bytecode, which the EIP itself says predates this interface, is not examined.",
+  "limitations": "The queue must have head at most tail (the contract's own writes keep this; not proved here); head past tail is not covered. Only the system call is covered: the block's path through checkedSystemCallWith and requestList is not restated, and the registration, consolidation and fee paths, the leanXMSS proof check and the log are not covered. The frame is run with EthLib's one-counter gas model, as upstream's systemCall_of_writesStorage runs it; no gas figure is claimed beyond the call not running out of its 30,000,000 gas. The theorem holds at every fork from Hegota, PQ included; whether a block should still make these calls at PQ is not addressed. No defect is reported.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/f34250ba80bf6779e66a9784fde3b0782b5b5b31/EIPS/eip-8483.md#system-call",
+      "relationship": "The specification: process_pq_registration_requests and the builder contract's read of its queue, which the requests' fields in the statement follow slice by slice."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/PqRegistrationPredeploys.lean#L33-L80",
+      "relationship": "The two codes, used unchanged; EthLib proves nothing about them."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/SystemCall/BuilderExits.lean#L669",
+      "relationship": "Upstream's refinements of the EIP-7002, EIP-7251 and EIP-8282 queue contracts and their shared lemmas (RequestQueue, DequeueStart, DequeueTail, BuilderQueue, Contract), whose lemmas are reused; their start lemma does not fit a maximum of 1,024 and their memory lemma stops at 1,248 bytes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/HonestProposer.lean#L430",
+      "relationship": "setRequestList and the request containers (Consensus/Containers/Requests.lean L155, L197), used unchanged with the upstream SSZ round trip."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3985",
+      "relationship": "Credited: installAll of both contracts into a genesis state. It concerns the install, not the code's run; not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/374",
+      "relationship": "Credited at an earlier pin: the two contracts give the execution layer request types 5 and 6. It concerns the contract table, not the call's output; not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4432",
+      "relationship": "Open: arithmetic on the queue's byte caps at an earlier pin, which leaves the system call out; not used."
+    }
+  ],
+  "dependencies": [],
+  "research_direction": "EthLib Hegota EL: bytecode refinement of the EIP-8483 registration contracts and the tie of their output to the consensus decoder",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It holds both codes, systemCall, the request-queue proof framework, setRequestList and the SSZ codec with its round trip.",
+        "priority_evidence": "Those definitions and lemmas are upstream's and predate this work. Only the runs of the two codes, the memory lemma and the tie to the decoder are claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/f34250ba80bf6779e66a9784fde3b0782b5b5b31/EIPS/eip-8483.md",
+        "title": "EIP-8483 at f34250ba",
+        "authors": [
+          "EIP-8483 authors"
+        ],
+        "relationship": "The specification of the queue and of the system call that the statement follows.",
+        "priority_evidence": "The EIP specifies the behaviour; no proof of it existed."
+      }
+    ],
+    "discovery_basis": "EthLib at e01e5968 installs the EIP-8483 contracts and calls them in every block from Hegota, but proves nothing about their code, while its upstream framework covers the EIP-7002, EIP-7251 and EIP-8282 contracts."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8483-registration-system-calls-return-the-queued-requests.json",
+    "reproduce": "Run pnp check research/submissions/eip8483-registration-system-calls-return-the-queued-requests.json --lean (Policy v7, EthLib@e01e5968). The axioms of PqDequeue.systemCalls are propext, Classical.choice and Quot.sound."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "contributions": "The statement, the runs of both codes, the memory lemma, the SSZ bridge and their proofs, and the submission, written with Claude Opus 5.5. The codes, systemCall, the request-queue framework and the SSZ codec are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
