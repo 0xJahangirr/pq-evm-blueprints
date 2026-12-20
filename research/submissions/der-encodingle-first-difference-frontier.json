@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact DER encodingLe false frontier for EthLib: first differing octet smaller in the second range, or the second range a proper prefix",
+  "claim": "For the pinned EthLib DER octet-range comparison (EthLib 102cfcdc, EthLib.Serialization.Der.encodingLe, the comparison under the DER SET OF ascending order of X.690 section 11.6), a false comparison is classified exactly with no hypotheses. encodingLe input i j k l = false if and only if either there is a first position n inside the first range and still inside the second where the octets differ and the second range's octet is smaller, with all earlier octets equal, or the second range is a proper prefix of the first, including an empty or already exhausted second range, with all overlapping octets equal. Octets are read as input[.]?.getD 0, the upstream read, so offsets past the end of the input, which read as zero, are covered by the same classification.",
+  "novelty": "Upstream defines encodingLe and the ascending sibling check that applies it to consecutive headers, but states no theorem about when the comparison fails. The new step is the exact dichotomy of a false comparison with no hypotheses: a first differing octet that is smaller in the second range, or the second range a proper prefix of the first. This pins down that no other configuration, including offsets past the end of the input reading as zero octets, can make the comparison false, and that each of the two configurations always does.",
+  "prior_art": [
+    {
+      "reference": "EthLib Serialization/Der.lean at 102cfcdc: encodingLe, ascending",
+      "relationship": "Upstream anchored interface; defines the octet-range comparison and applies it to consecutive sibling headers for the X.690 section 11.6 ascending order. No false-frontier or first-difference classification."
+    },
+    {
+      "reference": "ITU-T X.690 section 11.6, DER SET OF component ordering",
+      "relationship": "The standard the upstream comparison implements: encodings compare octet by octet and a proper prefix comes first. The submission classifies exactly when the EthLib comparison returns false, which the standard does not state about this implementation."
+    }
+  ],
+  "research_direction": "EthLib DER canonical-form: exact false frontier of the encodingLe octet-range comparison",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum contributors"
+        ],
+        "priority_evidence": "Policy v7 library pin EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 for pq-evm-blueprints, re-verified 2026-12-20; encodingLe declaration and body text-verified at the pin by contents API and identical to the local checkout.",
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Serialization/Der.lean",
+        "relationship": "Pinned upstream anchored interface; defines encodingLe and ascending. No first-difference classification.",
+        "title": "EthLib Serialization/Der.lean at 102cfcdc: encodingLe, ascending"
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-20: research tree 1732 paths untruncated, slug grep encodingle 0, encoding-le 0, der-ascending 0, first-difference 0, der-set 0, ascending 0; code search path:research encodingLe 0, Der.ascending 0, first-difference 0; GitHub issue/PR search in MuncleUscles/pq-evm-blueprints: encodingLe 0, 'ascending DER' 0, 'DER SET OF ascending' 0, der-encodingle 0. Pinned EthLib 102cfcdca98a8fd0979a0ca5d354147007f1ec96 Serialization/Der.lean text-verified by contents API: the encodingLe body agrees with the local EthLib-212d502f body verbatim. Anchored compile against local EthLib oleans (module built 2026-12-20): lake env lean --trust=0 exit 0, axioms propext/Quot.sound; the root statement is not closed by simp [encodingLe, encodingLe.go] (unsolved goals). Rescan encodingLe, Der.ascending and the slug immediately before any claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/der-encodingle-first-difference-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/der-encodingle-first-difference-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD56F4FF59aDc02f38B6C28fA769EDBbc23607D37",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the DER encodingLe first-difference family after the three-gate check showed encodingLe and Der.ascending unoccupied in credited slugs, merged research artifacts/submissions and open plus closed PRs; formulated the single exact false-frontier iff over upstream encodingLe with zero self-defined types or wrappers in the root statement and octets written with the upstream getD 0 read; proved it by induction on the length of the first range, stepping the upstream comparison one octet at a time through its equation lemmas, with the first-difference and proper-prefix cases separated at each step. AI assistance used for search and drafting; machine-checked by the hosted verifier."
+  },
+  "limitations": "Exact false frontier of the octet-range comparison encodingLe only: no claim about the sibling list predicate ascending beyond the comparison it applies pairwise, about DER validation accepting a SET OF encoding, about any concrete certificate or signature, or that the offsets lie inside the input. The proper-prefix reading is the frontier statement itself: a second range that ends first, with every overlapping octet equal, is one of exactly two sources of a false comparison."
+}
