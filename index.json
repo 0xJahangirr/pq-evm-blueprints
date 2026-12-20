@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib e2hs takeTriples maximal-prefix exact: well-typed block triples, reconstruction, short or ill-typed remainder, prefix-count iff",
       "targets": "EthLib.Serialization.E2store.Record EthLib.Execution.History.takeTriples EthLib.Serialization.E2store.Record.type EthLib.Execution.History.COMPRESSED_HEADER_WITH_PROOF EthLib.Execution.History.COMPRESSED_BODY",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4232-11cf36cd0200-036cb6d61569.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50669418234",
-      "updatedAt": "2026-12-20T19:53:15.342Z",
+      "updatedAt": "2026-12-20T19:53:22.004Z",
       "commentId": 7866799209,
       "githubAuthorId": 282212437,
       "prCreatedAt": "2026-12-19T11:40:52Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T19:53:22.004Z"
     },
     {
       "id": "pr-4243-49060917adc5-e03751ddd3fe",
