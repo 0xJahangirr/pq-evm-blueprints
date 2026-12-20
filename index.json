@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib Keymanager delete export gate exact: slashing data leaves exactly for deleted, not-active, or record-named not-found keys (formal)",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4333-305fe7a58278-b557eb37e834.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50613844651",
-      "updatedAt": "2026-12-20T10:47:00.073Z",
+      "updatedAt": "2026-12-20T10:47:05.827Z",
       "commentId": 7883500017,
       "githubAuthorId": 155161534,
       "prCreatedAt": "2026-12-19T15:59:04Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T10:47:05.827Z"
     },
     {
       "id": "pr-4176-2f7105737295-c697b358845b",
