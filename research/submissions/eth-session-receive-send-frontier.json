@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib eth session frontier exact: each refusal of receiveEth iff its cause, discard iff, sendEth refusal iff, exact session after (EthLib@e01e5968)",
+  "claim": "EthSessionFrontier.result, over ethereum/EthLib at the pinned commit e01e5968, with no definition of its own in the statement and no hypotheses; imports EthLib.Execution.Proofs.Network.Session and EthLib.Base.Proofs.List. For every fork schedule s, head number, timestamp and fork, session and message m, with R = receiveEth s number timestamp fork session m (Execution/Network/Session.lean:173):\n(1) R = .error (.beforeStatus id) iff the peer's Status has not come, m is not a Status, and id = m.id.\n(2) R = .error (.badStatus e) iff the peer's Status has not come, m = .status st and checkStatus session.version s number timestamp st = .error e.\n(3) R = .error .secondStatus iff the peer's Status has come and m is a Status (whatever checkStatus says).\n(4) R = .error (.badRange a b) iff the session is active, m = .blockRangeUpdate r, r.latest < r.earliest, a = r.earliest and b = r.latest.\n(5) R = .error (.unsolicited i) iff the session is active, m.responseId? = some i and no pending request answers m.\n(6) R = .ok (next, .discard) iff the session is active, next = session and m is NewBlockHashes or NewBlock.\n(7) R = .ok (next, .accept) iff exactly one of: a first Status passing checkStatus, next records it; an active BlockRangeUpdate in order, next = session; an active message of any other kind that is not a response or is answered by a pending request, and next erases the oldest pending request it answers (none for a non-response) and appends its transaction hashes to receivedTxs and its announced hashes to announcedTxs.\nWith m ranging over all 18 messages, (1)-(7) cover every outcome, so the order of the gates is fixed: the peer-Status gate masks every other cause (a bad range or an unsolicited response before the peer's Status is beforeStatus), then the second Status, the discard, the range and the request match.\n(8) sendEth fork session m = none (Session.lean:232) iff m is not a Status and this node's Status or the peer's is missing, or both are in and m = .transactions txs with txs = [], or the wire hashes not Nodup, or some hash in sentTxs ++ receivedTxs ++ announcedTxs, or some tx with mayBroadcastWire fork tx = false.\n(9) sendEth fork session m = some next iff m is a Status and next only sets statusSent, or m is not a Status, both Status messages are in, a Transactions message meets the four conditions, and next appends m.transactionHashes fork to sentTxs and appends m to pendingRequests exactly when m.isRequest.\nAxioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Upstream (Execution/Proofs/Network/Session.lean at e01e5968) proves sufficient conditions, one per case: receiveEth_beforeStatus, receiveEth_unsolicited, receiveEth_secondStatus, receiveEth_blockRangeUpdate and receiveEth_discard each assume the cause and compute the result; receiveEth_status_iff covers the first Status only on its success side; sendEth_blob, sendEth_announced, sendEth_beforeStatus and sendEth_beforeOwnStatus give refusals from sufficient causes. Nothing upstream states the error side in the other direction: that each of the five EthSessionError values arises only from its cause, which fixes the precedence of the gates, or that discard happens only for NewBlockHashes/NewBlock in an active session, or which states an accept leaves for all 18 messages.\nNew here:\n1. Five refusal iffs with the exact error payload (id = m.id, the checkStatus error, the range ends, the request ID), so the first failing gate is determined: the peer-Status gate masks range and request checks, and a second Status is refused before checkStatus is consulted.\n2. The discard iff and the accept iff with the exact next session, including that a non-response leaves pendingRequests unchanged (eraseP finds nothing).\n3. The exact refusal set of sendEth: empty, repeated hash, a hash sent, received or announced, or a blob transaction, and nothing else. Upstream has no converse and its freshness lemma sendEth_transactions is private, so it is re-proved here. Received Transactions are never refused for repeats, while sent ones are.\nModel: the credited mplex step refusal frontier (#4155) and depositRequests exact intake (#4003). Closed #2123 targeted the same entry points but failed the verifier's triviality rule (5/10 parts) and was never merit-reviewed; it left out the pre-Status phase and the converse directions. Searches of all PRs (receiveEth, sendEth, eth session, beforeStatus, badRange, devp2p session) found no live PR on it.",
+  "limitations": "checkStatus is taken as a black box: clause (2) passes its error through unchanged and does not classify it (open #2310 is about its internals). The session does not check the content of a response, only that a pending request of its type with its request ID exists; the content checks are separate upstream functions. Transaction hashes are wire hashes at the fork of the node's head, EthLib's choice. Only single steps are classified; runs are not (see #4408). No defect is reported. Checked against devp2p execution/eth.md at 9a2eb4d (the commit EthLib cites): eth.md says nodes \"should no longer send\" NewBlockHashes and NewBlock, and clause (9) shows sendEth lets an active session send them unchanged. EthLib's source comment documents that choice, so it is not claimed as a defect. sendEth also waits for this node's own Status, which eth.md's Basic Operation does not require, and the source documents that too.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/Session.lean#L36-L337",
+      "relationship": "Upstream one-direction lemmas (receiveEth_beforeStatus L36, receiveEth_status_iff L45, receiveEth_unsolicited L106, sendEth_blob L227, sendEth_announced L240, sendEth_transactions_of_fresh L251, sendEth_beforeStatus L302, receiveEth_discard L314, receiveEth_blockRangeUpdate L324, receiveEth_secondStatus L332). This work proves the converses and the full partition; the private receiveEth_active_response (L59) and sendEth_transactions (L205) are re-proved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4155",
+      "relationship": "Credited mplex session step refusal frontier (900): the model of a refusal classification stated as one iff per cause plus the accepted frames. That is the libp2p mplex session; this is the devp2p eth session."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4003",
+      "relationship": "Credited depositRequests exact intake (650): the model of the exact success state and first error of an intake function."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2123",
+      "relationship": "Closed, never merit-reviewed: the same entry points, active session only, rejected by the triviality rule (5/10 parts closed). This statement covers both phases, each error value in both directions and the exact sendEth refusal set."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4408",
+      "relationship": "Open run ledger of EthSession.run (hash lists along a run). It is about runs, not the refusal classification of one step, so the two are disjoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4498",
+      "relationship": "Open frame frontier of the devp2p p2p receiveFrame step (split, route, size). It is the transport layer below the eth session, so the two are disjoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2310",
+      "relationship": "Open classification of checkStatus internals. Here checkStatus is a black box whose error is passed through in clause (2)."
+    },
+    {
+      "reference": "https://github.com/ethereum/devp2p/blob/9a2eb4d5b9f652063eb28e55753fb877a311e07d/execution/eth.md",
+      "relationship": "The rules the session implements (Basic Operation, Transactions, NewBlockHashes, NewBlock, BlockRangeUpdate). Checked for disagreement; none beyond the documented choices in the limitations."
+    }
+  ],
+  "research_direction": "Stateful execution-layer networking in EthLib: the exact refusal rules of the devp2p eth capability session",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Network/Session.lean#L173-L268",
+        "title": "ethereum/EthLib, Execution/Network/Session.lean at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines EthSession, receiveEth, sendEth and EthSessionError, classified here.",
+        "priority_evidence": "The definitions and the one-direction lemmas are upstream's. Only the converse directions, the partition, the exact states and the re-proved private lemmas are claimed."
+      }
+    ],
+    "discovery_basis": "Upstream Proofs/Network/Session.lean states each receiveEth and sendEth case only from its cause, and never shows that an error arises only from its cause."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eth-session-receive-send-frontier.json",
+    "reproduce": "Run pnp check research/submissions/eth-session-receive-send-frontier.json --lean (Policy v7, EthLib@e01e5968). The axioms of EthSessionFrontier.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the local copies and their proofs, and the submission, written with Claude (Anthropic). The session, its definitions and the one-direction lemmas are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
