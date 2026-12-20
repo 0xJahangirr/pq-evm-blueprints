@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib#5566: Trie split-point exact frontier: commonPrefixLength bounded-prefix iff, prefix boundaries, divergence",
+  "claim": "Theorem Contribution.trie_split_point_exact_frontier over ethereum/EthLib@e01e5968 (pq), directly over EthLib.Execution.Trie.commonPrefixLength, the split-point function consumed by composeStepM to choose extension segments and branch splits in Merkle Patricia Trie node composition. For any two nibble paths xs and ys, the theorem pins the split point exactly. First, a length k stays at or below commonPrefixLength xs ys if and only if the k-prefixes of the two paths agree and k fits inside both paths, so the value is exactly the largest bounded length with equal prefixes. Second, the value never exceeds the shorter path length. Third and fourth, the value reaches the full length of xs if and only if xs is a prefix of ys, and symmetrically for ys, the exact boundary where one path is exhausted inside the shared segment. Fifth, the run is positive if and only if the paths share a first nibble, the gate between an extension node and a branch node. Sixth, both paths split as the shared segment followed by their remainders, the segment has length exactly the split point, and two nonempty remainders diverge at their first nibble. Seventh, the heads of two nonempty remainders differ. Together this is the complete split-point specification node composition relies on: maximality, prefix boundaries, the positivity gate, and divergence, each an if and only if where a frontier is claimed.",
+  "novelty": "Crowding check 2026-12-16 against the credited ledger (625 credited records), the bricks index (585 bricks) and 3,504 GitHub PR titles on this track, re-verified before finalizing against the novelty index, the pnp ledger pages and the latest 100 PR titles. Searches for commonPrefixLength and common prefix return zero credited hits, zero bricks matches and zero PR titles. The nearest trie work covers different functions: PR #3095 proves range laws for trie key ordering and PR #3420 proves the hex-prefix codec; neither states any property of the split-point function. EthLib itself proves one-way facts about commonPrefixLength in its order-independence proofs: commutativity, the self value, an upper bound by the first length, and that bounded lengths have equal prefixes. It does not prove the converse maximality, either prefix-boundary if and only if, the positivity gate, the shared-segment decomposition, or remainder divergence. This theorem adds exactly that missing exact specification over the pinned definition, in the form node composition consumes: the shared segment an extension node carries and the divergent remainders a branch node separates. The closest competitor attempts (PR #2462 and PR #3586) both stopped before credit, the latter at isolated verification; neither is credited, and the bounded maximality form here is the correct exact statement where an unbounded prefix-equality form fails on equal paths.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Trie/Root.lean",
+      "relationship": "Pinned EthLib source defining commonPrefixLength and composeStepM, whose node composition folds commonPrefixLength over key paths to choose extension segments and branch splits. The definitions carry no split-point specification theorem; this result proves that specification exactly."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Trie/Order.lean",
+      "relationship": "Pinned EthLib proofs with one-way facts about commonPrefixLength: commutativity, the self value, an upper bound, and equal prefixes below the value. They do not state the converse maximality, the prefix-boundary if and only ifs, the positivity gate, the decomposition, or divergence proved here; this bundle reproves the needed one-way facts internally and adds the exact frontier."
+    },
+    {
+      "reference": "https://github.com/ethereum/yellowpaper/blob/efc5f9a1f356cba376c978eedb63cb0363c2aa85/Paper.tex",
+      "relationship": "Yellow Paper Appendix D defines the trie node composition TRIE and its extension and branch cases over shared key prefixes, the normative source the pinned EthLib module cites. It fixes the split semantics informally; this theorem is the exact formal frontier of the split point those cases depend on."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3420",
+      "relationship": "Nearest trie PR on this track, proving the hex-prefix codec laws for compact path encoding. It is a statement about nibble packing, not about the split-point function; it does not state maximality, prefix boundaries, the positivity gate, or remainder divergence for commonPrefixLength."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3586",
+      "relationship": "Closest competitor attempt at this split-point frontier (cpl extension frontier over the same pinned function). It stopped at isolated verification on 2026-12-18 (proof or bundle check failed, no retry scheduled) and was never credited or merged; an earlier attempt, PR #2462, likewise closed unmerged. The bounded maximality form proved here is the correct exact statement: unbounded prefix equality also holds past the end of two equal paths and cannot bound the value."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4069",
+      "relationship": "Credited 325 pts (merged 2026-12-19): patricialize permutation order-independence. Distinct root: this result is the commonPrefixLength split-point exact frontier (bounded maximality iff, prefix boundaries, positivity gate, decomposition, divergence), not patricialize ordering."
+    }
+  ],
+  "research_direction": "EthLib#5566 Trie: exact commonPrefixLength split-point frontier for node composition",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Trie/Root.lean",
+        "title": "EthLib trie root: commonPrefixLength and composeStepM",
+        "relationship": "The pinned split-point definition and the node-composition step that folds it over key paths; the theorem classifies the value that step consumes.",
+        "priority_evidence": "Pinned EthLib commit 102cfcdc in the track policy; the file was read in full and commonPrefixLength is a short two-list recursion with no accompanying exact specification.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/yellowpaper/blob/efc5f9a1f356cba376c978eedb63cb0363c2aa85/Paper.tex",
+        "title": "Yellow Paper Appendix D: trie node composition",
+        "relationship": "Normative source for the extension and branch cases whose split point the pinned function computes.",
+        "priority_evidence": "The pinned EthLib module header cites this exact Yellow Paper revision for the trie definition.",
+        "authors": [
+          "Yellow Paper authors"
+        ]
+      }
+    ],
+    "discovery_basis": "Reading the node-composition step (composeStepM at the current pin) showed the whole extension-versus-branch decision rides on one folded value: the minimum of commonPrefixLength over key paths, positive exactly when an extension segment exists. The pinned proofs give only one-way facts about that value. The exact specification needs the converse direction: equal bounded prefixes force the bound below the value, which makes the value the largest bounded length with equal prefixes and yields both prefix-boundary if and only ifs. The bounded form matters because unbounded prefix equality also holds past the end of two equal paths. Divergence of the remainders is the branch-side counterpart: two nonempty remainders cannot share a head nibble, or the run would extend by one. Each clause was checked against the credited ledger, the bricks index and PR titles; the nearest trie work covers key ordering ranges and the hex-prefix codec and states none of these clauses."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5566-trie-split-point-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check on this record with --lean, or hosted preflight on the PR. Locally: in EthLib@e01e5968 run lake env lean --trust=0 on the bundle source with its imports prepended; exit 0, axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x183D76A7882334550E80f3A09E54b27306e800F6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact split-point frontier of EthLib commonPrefixLength: bounded-prefix maximality if and only if, shorter-path bound, both prefix-boundary if and only ifs, positivity gate, shared-segment decomposition with remainder divergence, and head-nibble inequality at the split."
+  },
+  "limitations": "Classifies commonPrefixLength for two nibble paths at the pinned EthLib commit. It does not reprove the folded minimum over a key set inside composeStepM, root computation, hex-prefix encoding, or insertion-order independence; those compose this two-path frontier with their own arguments. The maximality if and only if is stated in bounded form because prefix equality past the end of two equal paths holds trivially and does not bound the value."
+}
