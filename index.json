@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact EthLib execution error format aliasing frontier: byte length and word width erased, precedence boundary sharp at max_prec, 0 hypotheses",
       "targets": "EthLib.Execution.ErrorArg.format EthLib.Execution.instErrorArgVector EthLib.Base.hexString EthLib.Execution.instErrorArgByteArray EthLib.Execution.instErrorArgBitVec EthLib.Execution.ErrorArg EthLib.Execution.instErrorArgOption",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4216-967ca40f1593-e7e21811b558.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50656817796",
-      "updatedAt": "2026-12-20T18:07:40.802Z",
+      "updatedAt": "2026-12-20T18:07:46.111Z",
       "commentId": 7865700167,
       "githubAuthorId": 283380729,
       "prCreatedAt": "2026-12-19T10:51:26Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T18:07:46.111Z"
     },
     {
       "id": "pr-4217-f818b0f7f02d-d29b30f7c54e",
