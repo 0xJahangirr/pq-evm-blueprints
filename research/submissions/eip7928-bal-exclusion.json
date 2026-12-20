@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7928: exact account support, minimum row count and empty-block beneficiary exclusion from Glamsterdam",
+  "claim": "BalSupport.blockAccessList_exact proves the missing exclusion direction in EthLib@e01e5968 SOUNDNESS.md:3542-3543. For every builder, build names exactly its account-map domain. For every successful recordCall the new domain is precisely the old one union the call's account reads, storage-read addresses, account writes (including deletions and the balance/nonce/code bookkeeping), and addresses with at least one written storage key. For every successful ordinary applyBody from Glamsterdam, the result names an address iff it occurs in the beacon-roots or history call, a transaction run at its actual prefix (regular or frame), the withdrawal recipients of any amount, or a checked request call at its actual prefix. Thus an untouched address is absent. Any competing list naming all these addresses has at least as many rows. Every successful stateTransition at these forks supplies the same characterization for the built list whose hash is committed by the header. With no transactions, the header beneficiary is absent iff neither system-call phase nor a withdrawal touches it. Every nonempty transaction list, including an all-frame list, names the environment beneficiary, hence the header beneficiary in a transition. An unconditional existential also constructs two Glamsterdam applyBody runs on one state and header: the empty body omits the beneficiary; a singleton simulation with supplied sender names it even at zero gas price, distinct from sender and target.",
+  "novelty": "AccessListComplete proves inclusion, not exclusion. Its beneficiary theorem also requires a non-frame transaction. Here frame fee settlement supplies the missing read, including for zero priority fee. To work backwards from a named row, the proof expresses a touch of a as failure of CoveredBy when both the account and storage-key predicates exclude just a. In particular an empty inner storage-write map contributes no address, whereas a storage-read entry counts even with no keys. A successful fold adds exactly the union of contributions at its reached prefixes. Determinism identifies RunCovered with the actual joined transaction state, and a separate off-recipient invariant reduces the entire withdrawal tracker to the input recipients, even on empty-account deletion. Combining both system-call phases with the mixed transaction fold and the header commitment gives the whole-block iff and minimum account count. The related Hegota transaction-footprint result starts from an incoming builder and stops before withdrawals and request calls. It cannot by itself decide whether the header inserts the fee recipient in a transaction-free block. No credited bundle is imported.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L3521-L3543",
+      "relationship": "States the accounts-in-the-block-access-list coverage results and identifies the missing exclusion property, using the beneficiary of a transaction-free block as its example."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/AccessListBuilder.lean",
+      "relationship": "Defines the account map, the four folds of recordCall, account field updates and build. This proof inverts their account support without requiring a nonempty change list."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/AccessListComplete.lean",
+      "relationship": "Defines RunCovered and proves stateTransition_accessList and stateTransition_accessList_namesAccount_coinbase. The new result removes the non-frame qualification and proves the converse source characterization for all addresses."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/AccessListCoverage.lean",
+      "relationship": "Provides NamesAccount, namesAccount_build and recordCall_covers. Its forward coverage gives one half of the local support equation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d/EIPS/eip-7928.md#recording-semantics-by-change-type",
+      "relationship": "Normative recording rule for the fee recipient, including zero priority fee and transaction-free blocks; Scope and Inclusion also counts accesses without a surviving change."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FramePaid.lean",
+      "relationship": "Decomposes a successful frame transaction into a frame run and two credits. The second credit is a modifyState that reads the beneficiary, giving inclusion even when the first transaction is a frame transaction."
+    },
+    {
+      "reference": "research/submissions/hegota-bal-transaction-footprint.json",
+      "relationship": "Closest related account and slot support and item-budget theorem for a Hegota transaction batch. Here the unit is the entire body and its committed account rows, from Glamsterdam, including both system phases and withdrawals."
+    }
+  ],
+  "research_direction": "IV-H EthLib execution soundness: EIP-7928 whole-block account exclusion and minimality",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/AccessListComplete.lean",
+        "title": "EthLib block access list coverage",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned forward results and execution decompositions extended to an iff and a cardinality lower bound.",
+        "priority_evidence": "Present in ethereum/EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Started from SOUNDNESS.md:3542 and traced all insertions from the empty builder through ApplyBodyRun. The only change of support at a join is an explicit tracker event."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7928-bal-exclusion.json",
+    "reproduce": "Run pnp check research/submissions/eip7928-bal-exclusion.json --lean with the pinned Policy v7 image (Lean 4.36.0, EthLib@e01e5968). The selected theorem is BalSupport.blockAccessList_exact."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean account-support proof, prefix-fold equivalence, withdrawal argument, whole-body minimum, transition lift and paired Glamsterdam body witnesses over the pinned EthLib definitions and coverage lemmas."
+  },
+  "limitations": "Support is relative to EthLib's recorded reads and writes, not a claim about unrecorded machine operations. Minimality counts account rows, not slots, encoded bytes or gas. The committed object is the list computed by the run, not an arbitrary preimage of the header hash. The universal applyBody and stateTransition results use normal execution. The illustrative pair is at applyBody, not two accepted stateTransition inputs. It uses a synthetic BlockState with STOP code for the four request contracts. The singleton uses BodyOverrides.senders for the known-sender simulation path, not signature recovery, with the default lifted rules and item cap. Success of applyBody does not require success of the internal value call. Both bodies complete, including withdrawals, request calls, item checks and BAL hashing. No claim of chain reachability or code-hash consistency of that synthetic state is made."
+}
