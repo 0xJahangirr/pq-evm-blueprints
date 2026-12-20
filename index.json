@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact EthLib active-fork frontier: greatest reached fork, absence iff none reached, monotone in number and time",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4138-7af9702f618a-bbd79dff1884.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50567371472",
-      "updatedAt": "2026-12-20T02:38:36.718Z",
+      "updatedAt": "2026-12-20T02:38:41.115Z",
       "commentId": 7873070260,
       "githubAuthorId": 350620374,
       "prCreatedAt": "2026-12-19T07:58:23Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T02:38:41.115Z"
     },
     {
       "id": "pr-4137-610e9c332d3f-e9d3d6740dd9",
