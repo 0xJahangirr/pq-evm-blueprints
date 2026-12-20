@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib builder URL host frontier: every URL gets the host or the error of the first rule of RFC 3986 that it breaks, and no URL is ever refused as not ASCII",
+  "claim": "Over pinned EthLib@e01e5968, UrlHostFrontier.result classifies urlHost for every URL string. It fails with noAuthority exactly when the string has no scheme followed by two slashes. Otherwise, with the authority read up to the first slash, question mark or hash, and the userinfo dropped at the last at sign: a host that opens a bracket and never closes it fails as badIpv6; with a closing bracket, text after it that is neither empty nor a colon and digits fails as badPort, bracketed text that is no IPv6 address fails as badIpv6, and an IPv6 address gives that address as the host. Without a bracket, text after the colon that is no port fails as badPort, an authority of a port alone fails as noHost, a name holding a character that a registered name may not hold fails as badName, and otherwise the host is that name, lowercased. The last part proves that nonAscii never happens: no URL is refused by this function for a character that is not ASCII, although its error type carries that case and its own rule for names admits every character at or above 128.",
+  "novelty": "Searched 2026-12-20 over all pq-evm-blueprints artifacts and submissions for urlHost, AuthData, isNameChar and parseIpv6, and over the pinned library. Upstream has urlHost_name_spec and the IPv6 lemmas, which describe a host the function returns, and a theorem that the text of any host it returns is ASCII. None of them gives an error of the function, the order in which it applies the rules of RFC 3986, or the unreachability of the error for text that is not ASCII. No submission classifies this function.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Consensus/Proofs/BuilderApi/AuthData.lean",
+      "relationship": "urlHost_name_spec and the IPv6 lemmas describe a returned host. They are not used here; the classification is proved from the definition."
+    },
+    {
+      "reference": "EthLib@e01e5968 Consensus/BuilderApi/AuthData.lean",
+      "relationship": "The definitions classified here: urlHost, afterScheme, isPort and isNameChar."
+    },
+    {
+      "reference": "RFC 3986 sections 3, 3.2, 3.2.2 and 3.2.3",
+      "relationship": "The rules for an authority, a host, a registered name and a port that the function implements."
+    }
+  ],
+  "research_direction": "EthLib builder API: which URLs name a host, and which error each of the rest gets",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "A validator client reaches its builder by this URL, and the function has six errors with no theorem on any of them. Asked which error each URL gets, and whether every error can happen at all."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-builder-url-host-frontier.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem UrlHostFrontier.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "This is the host of the URL, not the rest of it: the scheme, the path, the query and the userinfo are read only as far as finding the host needs. Nothing is claimed about what an IPv6 address parses to, about the percent-encoding that RFC 3986 allows in a name and this function does not, or about the request that the client then sends."
+}
