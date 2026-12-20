@@ -14,19 +14,25 @@
       "verification": "verified",
       "title": "A 356-gas KoalaBear inverse in 84 Fusaka bytes with a stack and gas proof",
       "targets": "EthLib.Execution.Evm.Logic.NatCode.ofNat EthLib.Execution.Evm.Evm EthLib.Base.Fork.fusaka EthLib.Base.U256 EthLib.Execution.Evm.Evm.running EthLib.Execution.Evm.STACK_LIMIT EthLib.Execution.Evm.Evm.stack EthLib.Execution.Evm.Evm.pc",
-      "status": "provisional",
-      "points": "0",
+      "status": "credited",
+      "points": "260",
+      "awardBudget": "325",
+      "initialPaid": "260",
+      "impactReserve": "65",
+      "reserveReturned": "0",
+      "reserveSettled": false,
       "impact": null,
       "dependencies": [
         "pr-76-02f9f2d28385-6a1bf4885b31"
       ],
       "report": "reports/pr-83-996d8225f27a-38d783bddbde.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50635917435",
-      "updatedAt": "2026-12-20T14:47:26.567Z",
+      "updatedAt": "2026-12-20T14:47:32.249Z",
       "commentId": 7888289449,
       "githubAuthorId": 5450545,
       "prCreatedAt": "2026-12-05T19:35:16Z",
-      "needsResume": true
+      "needsResume": true,
+      "decidedAt": "2026-12-20T14:47:32.249Z"
     },
     {
       "id": "pr-4204-9e1d02f1af99-d87f7c49802d",
