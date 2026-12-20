@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact EthLib RLP optional-address recipient codec: empty iff creation, injective writer, reader accepts exactly the writer image, two-error frontier (formal)",
       "targets": "EthLib.Base.Address EthLib.Serialization.Rlp.Item EthLib.Serialization.Rlp.Codec.toItem EthLib.Serialization.Rlp.instCodecOptionOfNeverEmpty EthLib.Serialization.Rlp.instCodecVectorUInt8",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4222-9204b88dba4e-6037fe01183a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50629414058",
-      "updatedAt": "2026-12-20T13:47:05.979Z",
+      "updatedAt": "2026-12-20T13:47:11.279Z",
       "commentId": 7866062240,
       "githubAuthorId": 280564327,
       "prCreatedAt": "2026-12-19T11:19:36Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T13:47:11.279Z"
     },
     {
       "id": "pr-4139-f2ea8642051c-a2341a4a8d94",
