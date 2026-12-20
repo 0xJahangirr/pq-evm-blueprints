@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib Hegota set-delegate frontier: runsSetDelegate gate iff and setDelegateOperation reverted/halted/written/aborted classification",
+  "claim": "Over pinned EthLib Execution.Transactions.FrameProcess, a frame runs the Hegota set-delegate default-code operation exactly when the fork is at least hegota, the resolved target is no precompile and no protocol verifier, the target account has the empty code hash, the frame mode is sender, the resolved target is the sender, and the data has at least four bytes starting with the set-delegate selector; the operation itself reverts exactly when the data length is not the set-delegate data length, the named delegate is the null address, or the transaction does not prove the secp256k1 word claim of the sender on the signature hash, and under a proved claim it halts exactly for a nonzero delegate when the state-gas pool cannot pay the nonce state-gas plus authorization-base charge or the execution gas is below the set-self-delegate write gas, is written with exactly those two amounts deducted exactly when neither pool is short and setting the sender code to the ECDSA-disabled indicator of the delegate succeeds, and aborts exactly in the same funded nonzero-delegate case when that code write errors.",
+  "novelty": "Pinned anchor: EthLib.Execution.Transactions.FrameProcess runsSetDelegate/setDelegateAddress/setDelegateOperation at ethereum/EthLib@e01e5968 (Hegota EIP-8141 frame transactions, set-delegate default code installing the EIP-7851 ECDSA-disabled indicator; claim gate is provesWordClaim and the state-gas charge is nonceStateGas plus the authorization base). PR and bricks search 2026-12-21 found only the invalid first attempt #4231 for runsSetDelegate, setDelegateOperation, setDelegateAddress and provesWordClaim; receipt-reconstruction and EIP-8151/8298 adopted-code work do not state the eight-condition gate iff or the four-outcome classification with exact gas and state-gas deductions.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4231 Hegota set-delegate frontier (closed, invalid)",
+      "relationship": "First attempt by this contributor, stopped at hosted verification because it stated the claim gate with the pre-rotation hasClaim signature; this revision restates the same frontier against the current pinned provesWordClaim/nonceStateGas definitions and compiles against EthLib@e01e5968."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3853 EIP-8141 lossless receipt reconstruction through set-delegate and account deletion (open)",
+      "relationship": "Receipt reconstruction through set-delegate execution. This submission states no receipt conclusion; it classifies the gate predicate and the operation outcomes themselves."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1838 EIP-8151 x 8298 pending adopted code does not retire ECRECOVER (closed)",
+      "relationship": "Adopted-code ECRECOVER retirement. This submission is about when the set-delegate operation runs and which of its four outcomes occurs, not ECRECOVER availability."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3726 Exact EthLib EVM opcode activation frontier (merged, credited)",
+      "relationship": "Opcode byte activation including the hegota SETSELFDELEGATE byte. This submission states no opcode conclusion; it is the frame-level default-code operation behind the selector."
+    }
+  ],
+  "research_direction": "Hegota EIP-8141 frame-transaction refinement over pinned EthLib: set-delegate default code, claim gating and state-gas charging",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "GitHub search API 2026-12-21 blueprints PRs: runsSetDelegate 1 (only invalid #4231), setDelegateOperation 1 (#4231), setDelegateAddress 1 (#4231), provesWordClaim 1 (#4231), slug only fuzzy unrelated #1838; near neighbours #3853/#1838/#3726 distinguished in prior_art.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/4ac9c0fd0002975c199cfdecc49f9c025d036bd6/EIPS/eip-8141.md#set-delegate-operation",
+        "title": "EIP-8141 Frame Transactions, set-delegate operation",
+        "relationship": "Normative definition of the sender-frame set-delegate default code, its selector, data length and claim requirement.",
+        "priority_evidence": "Track spotlight covers Hegota frames and stateful safety boundaries; FrameProcess is the pinned EL frame-loop surface.",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "EthLib Execution Transactions FrameProcess (pinned)",
+        "relationship": "Pinned definitions runsSetDelegate, setDelegateAddress and setDelegateOperation quantified by the theorem.",
+        "priority_evidence": "Current Policy v7 pins EthLib at e01e5968; the statement uses the pinned provesWordClaim and nonceStateGas definitions.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-hegota-set-delegate-frontier-v2.json",
+    "reproduce": "Local: pinned EthLib@e01e5968 Execution.Transactions.FrameProcess closure compiled serially under flock, then lean --trust=0 on the v2 source exits 0 (Lean 4.36.0), axioms propext, Classical.choice, Quot.sound only; static bundle validation and estimated statement bytes recorded in the submission package. Hosted: static preflight plus signed claim queues Policy v7 Lean verification."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x065C68ad5d9265A53d6C6F41588B9571AAF8dE35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the pinned EthLib Hegota set-delegate frontier bundle, wrote the Lean proof over runsSetDelegate/setDelegateAddress/setDelegateOperation, verified it locally with Lean 4.36.0 --trust=0 and axiom audit, ran the novelty screen, and prepared this submission with AI assistance."
+  },
+  "limitations": "Gate predicate and operation outcome classification only; the surrounding frame loop, receipt construction, claim proving and indicator code semantics after installation are not modeled."
+}
