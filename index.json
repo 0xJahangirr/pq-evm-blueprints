@@ -13,17 +13,19 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib sync-committee period frontier: exact half-open epoch and slot blocks, sharp boundaries",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4181-46ad9056b6b9-ebfe9964fb61.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50619295029",
-      "updatedAt": "2026-12-20T12:00:44.476Z",
+      "updatedAt": "2026-12-20T12:00:50.524Z",
       "commentId": 7864698311,
       "githubAuthorId": 280396665,
       "prCreatedAt": "2026-12-19T09:32:21Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T12:00:50.524Z"
     },
     {
       "id": "pr-4139-f2ea8642051c-a2341a4a8d94",
