@@ -19,9 +19,8 @@
       "dependencies": [],
       "report": "reports/pr-4130-fc7d342fd0cd-9bc7f3062859.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50563711509",
-      "updatedAt": "2026-12-20T02:10:47.812Z",
+      "updatedAt": "2026-12-20T02:10:52.575Z",
       "commentId": 7863275717,
-      "creditDueAt": 1797732615481,
       "githubAuthorId": 280560877,
       "prCreatedAt": "2026-12-19T07:30:13Z",
       "needsResume": true
