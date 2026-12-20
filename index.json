@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact EthLib Snappy dataChunk choice frontier: compressed iff the block is strictly shorter than the data, tie goes uncompressed",
       "targets": "EthLib.Networking.Snappy.compressedChunk EthLib.Networking.Snappy.compress EthLib.Networking.Snappy.uncompressedChunk EthLib.Networking.Snappy.dataChunk Min.min Name head ite",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4207-89126c4e059a-743d7df71327.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50651244015",
-      "updatedAt": "2026-12-20T17:07:17.606Z",
+      "updatedAt": "2026-12-20T17:07:22.291Z",
       "commentId": 7865538922,
       "githubAuthorId": 283381782,
       "prCreatedAt": "2026-12-19T10:34:52Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T17:07:22.291Z"
     },
     {
       "id": "pr-4208-bf1b9fd1ff24-d120a9916828",
