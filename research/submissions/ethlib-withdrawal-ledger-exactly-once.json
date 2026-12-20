@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib withdrawal ledger: on every chain and fork each withdrawal index is charged exactly once with no gap, and Gloas payloads owe the last charge",
+  "claim": "Over pinned EthLib@e01e5968, WithdrawalLedger.result follows the withdrawals of a whole chain: any Run (slots, epochs, fork upgrades, accepted blocks) from any state to any state, for any preset, configuration and signature checks, with no hypothesis on the state. It gives a function that assigns to each step the withdrawals it charges, fixed by five clauses: a slot, upgrades included, charges none and keeps the list owed to the next payload; a block before Capella charges none; from Capella to Fulu a block charges the withdrawals of its own payload; from Gloas a block whose bid builds on the block hash of the bid in the state (a full parent) charges the list that its post-state records, and any other block charges none and keeps that list. Then, along every run: (1) the indices of all charged withdrawals, in order, are exactly the consecutive integers from the next withdrawal index of the first state (zero before Capella), so no index repeats and none is skipped, across blocks, epochs and upgrades; (2) the next withdrawal index of the last state is the start plus the number charged; (3) a run that ends before Capella charges nothing; (4) from Gloas, the list that the last state records for the next payload is a suffix of everything the run charged, or the run charged nothing and the list is that of the first state, so a block on an empty parent neither charges again nor drops the list that is owed; (5) a payload envelope that the last state accepts carries withdrawals with the same hash tree root as that list.",
+  "novelty": "Searched 2026-12-20 over all pq-evm-blueprints PRs for withdrawal index, nextWithdrawalIndex, withdrawals consecutive, withdrawal ledger, and withdrawal indices of a run. Merged #716 is the nearest: a normal form of one processWithdrawals call, with consecutive indices inside it, the index advance, and distinct indices of two applications where the second starts on the very state the first returned. It has no blocks, epochs, upgrades or runs, and does not relate the recorded list to past charges. Closed #3385 classifies the single index-update stage; open #4027 bounds the processed counts of one computation; merged #3682 is the aggregate debit of builders in one settlement. Upstream getExpectedWithdrawals_index numbers the expected withdrawals of one state, and SOUNDNESS.md treats room in the next withdrawal index as an assumption. No theorem on withdrawal indices, or on payloadExpectedWithdrawals against past charges, along a Run was found.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#716 (merged)",
+      "relationship": "One processWithdrawals call and two back-to-back applications on the same state. This result covers every step between them (operations, requests, epochs, all upgrades), whole runs, the absence of gaps, and the list owed to the next Gloas payload."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#3385 (closed) and #4027 (open)",
+      "relationship": "One stage of the withdrawal step, and the processed counts of one computation. Neither follows a chain."
+    },
+    {
+      "reference": "EthLib@e01e5968 getExpectedWithdrawals_index and processWithdrawals_recorded (Consensus/Proofs/Transition/Withdrawals.lean)",
+      "relationship": "The numbering inside one state's expected withdrawals, and the record made by one step. Both are used here."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-4895 and https://eips.ethereum.org/EIPS/eip-7732",
+      "relationship": "EIP-4895 gives each withdrawal a monotonically increasing index; EIP-7732 splits the charge on the beacon chain from the payload that pays it."
+    }
+  ],
+  "research_direction": "EthLib consensus: exactly-once accounting of withdrawals along a chain, across fork upgrades and the Gloas split of block and payload",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Took the single-step withdrawal laws and asked what they give for a chain: is each withdrawal charged once and only once, and after a missed payload in Gloas, is the list that is owed exactly the one that was charged."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-withdrawal-ledger-exactly-once.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem WithdrawalLedger.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "A charge is the deduction step of the state transition, which lowers a balance to at least zero; the result counts withdrawals and their indices, not the amounts deducted. Before Gloas the charged list is the one the payload carries. From Gloas, part (5) compares hash tree roots, as the model does; equality of the lists would need collision resistance, which is not claimed. Whether an envelope is ever delivered is outside the state transition. The runs apply blocks with their state root and signature checked. The last state is one between steps of the run."
+}
