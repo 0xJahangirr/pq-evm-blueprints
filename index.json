@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EVM SWAP-only pairwise sub-top exchange frontier exact (slimmed root): m pairs need exactly 3m swaps, 9m gas (formal)",
       "targets": "Function.Injective EthLib.Execution.Evm.GasCosts.OPCODE_SWAP EthLib.Execution.Evm.Op.toByte EthLib.Execution.Evm.Op.swap EthLib.Execution.Evm.STACK_LIMIT ite lambda",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4255-60add39bb844-24b81ac50b4a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50691687264",
-      "updatedAt": "2026-12-20T23:27:15.051Z",
+      "updatedAt": "2026-12-20T23:27:19.664Z",
       "commentId": 7895193239,
       "githubAuthorId": 282217956,
       "prCreatedAt": "2026-12-19T12:40:38Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T23:27:19.664Z"
     },
     {
       "id": "pr-4254-cf5aea85d943-3dd143ab9aa0",
