@@ -13,17 +13,20 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Exact EthLib KECCAK256 step: word-rounded memory growth, zero-length no-growth, pushed zero-padded-window digest and byte frame",
-      "status": "verifying",
+      "status": "rejected",
+      "reason": "same content already has an active or settled claim",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4139-f2ea8642051c-7dfbfd6acdb4.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50574652778",
-      "updatedAt": "2026-12-20T03:50:34.492Z",
+      "updatedAt": "2026-12-20T03:50:38.506Z",
       "commentId": 7879198524,
       "githubAuthorId": 350620374,
       "prCreatedAt": "2026-12-19T07:58:34Z",
-      "needsResume": true
+      "failureKind": "state",
+      "needsResume": false,
+      "decidedAt": "2026-12-20T03:50:38.506Z"
     },
     {
       "id": "pr-4372-555958715bce-43813396422f",
