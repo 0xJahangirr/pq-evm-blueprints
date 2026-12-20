@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact parent requests-root fork-boundary frontier over pinned EthLib: PQ/Heze pre-fork forms, sharp rejection (formal)",
+  "claim": "For every preset, fork and config, and every parent bid and execution requests, pinned EthLib parentRequestsRoot has an exact three-regime classification: (1) at PQ with parent epoch before PQ_FORK_EPOCH, it reports preForkParentPqRequests voluntaryExitRequestCount iff voluntaryExitRequestCount is nonzero, and when the count is zero the root is exactly the SSZ root of the Heze form (toFork hegota); (2) not at PQ, at Heze, with parent epoch before HEZE_FORK_EPOCH, it reports preForkParentPqRegistrations pqCount iff pqCount is nonzero, and when zero the root is exactly the SSZ root of the Gloas form (toFork glamsterdam); (3) in every other case the root is exactly the SSZ root of the requests in their own form with no count restriction, so the epoch boundaries are sharp and the PQ regime takes precedence over Heze. Companion results in the same bundle: each pre-fork error constructor uniquely determines its regime and nonzero count, the root reads the bid only through its slot, and for a full parent processParentExecutionPayload first propagates a requests-root error unchanged, then rejects a root mismatch, and on a match is exactly applyParentExecutionPayload (first-failure gate order).",
+  "novelty": "Existing parent-payload work covers the empty-parent gate, parent-requests stage order, execution-request count transport, and honest-block passage at the PQ boundary. None gives the arbitrary fork/config three-regime exact classification of parentRequestsRoot with the error-iff-count frontier, error-constructor regime uniqueness, slot-only bid dependence, and the full-parent first-failure gate order. This is the commitment form and rejection frontier when the first Heze/PQ block builds on a pre-fork full parent (EIP-7732, EIP-8483, EIP-8205).",
+  "prior_art": [
+    {
+      "reference": "Open blueprints PR #2434 (execution-request count fork-ladder frontier)",
+      "relationship": "isEmpty/count and toFork transport drop; does not classify parentRequestsRoot regimes or its errors."
+    },
+    {
+      "reference": "Open blueprints PR #2078 (parent-requests stage order)",
+      "relationship": "processParentRequests fold order; does not classify the requests root or the full-parent root gate."
+    },
+    {
+      "reference": "Open blueprints PR #2751 (empty-parent requests gate)",
+      "relationship": "Empty branch only; this result is the full-parent gate and root regimes."
+    },
+    {
+      "reference": "Closed blueprints PR #1228 (parentRequestsRoot defect, full Gloas parent)",
+      "relationship": "A concrete defect report, not an arbitrary fork/config exact frontier; disclosed."
+    },
+    {
+      "reference": "Closed blueprints PR #353 and credited honest-block parent-requests work",
+      "relationship": "Honest passage at the PQ boundary, not the arbitrary bid/requests three-regime classification; disclosed."
+    }
+  ],
+  "research_direction": "EthLib parent-payload CL transition: exact requests-root fork-boundary frontier over pinned parentRequestsRoot (EIP-7732, EIP-8483, EIP-8205)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-16 and incremental rescan 2026-12-20: blueprints PR search parentRequestsRoot only closed #353/#1228/#471 (disclosed), theorem name parent_requests_root_exact_frontier 0 hits, slug 0 hits; credited slug list requests-root 0 hits; bricks index parentRequestsRoot/ExecutionRequests.toFork 0 bricks. Reserve re-verified assembled against rotated pin EthLib@e01e5968 on 2026-12-20 before claiming."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-parent-requests-root-fork-boundary-exact-frontier.json",
+    "reproduce": "Lean 4.36.0 against pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c: lake build EthLib.Consensus.Transition.ParentPayload, then assemble import EthLib.Consensus.Transition.ParentPayload + artifact source and run lake env lean --trust=0; axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF337D2e8d58CfE71DaAc88bD0cB440b717Dd0bd5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the exact three-regime parent requests-root classification, the sharp pre-fork rejection frontier, and the full-parent first-failure gate order over pinned EthLib."
+  },
+  "limitations": "Characterizes the pinned parentRequestsRoot and full-parent processParentExecutionPayload gate only; does not classify SSZ hashTreeRoot internals or the empty-parent branch. The characterized behavior is intended EthLib behavior, not claimed as a defect."
+}
