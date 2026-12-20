@@ -1,6 +1,74 @@
 {
   "entries": [
     {
+      "id": "pr-83-996d8225f27a-38d783bddbde",
+      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+      "chainId": 61999,
+      "repository": "MuncleUscles/pq-evm-blueprints",
+      "pr": 83,
+      "head": "996d8225f27ac6237f63886d8b78304b0c46b21a",
+      "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+      "policy": "6504cc88f7cc8deded79537d689cf04199d62fd8b2262e92f6ae7ae0ff33160c",
+      "protocolCommit": "da044c0f7b80e61da5d03305fd5391083ab82a94",
+      "evidenceKind": "formal",
+      "verification": "verified",
+      "title": "A 356-gas KoalaBear inverse in 84 Fusaka bytes with a stack and gas proof",
+      "targets": "EthLib.Execution.Evm.Logic.NatCode.ofNat EthLib.Execution.Evm.Evm EthLib.Base.Fork.fusaka EthLib.Base.U256 EthLib.Execution.Evm.Evm.running EthLib.Execution.Evm.STACK_LIMIT EthLib.Execution.Evm.Evm.stack EthLib.Execution.Evm.Evm.pc",
+      "status": "credited",
+      "points": "260",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "1610",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "1610",
+        "problem": "pq-evm-blueprints",
+        "returned_points": "270",
+        "total_award_budgets": "351775",
+        "total_awarded": "350860",
+        "total_impact_points": "7252",
+        "total_initial_points": "343608",
+        "total_note_points": "12000",
+        "total_reserved_points": "915",
+        "total_returned_points": "65963",
+        "transferable": false
+      },
+      "awardBudget": "325",
+      "initialPaid": "260",
+      "impactReserve": "65",
+      "reserveReturned": "0",
+      "reserveSettled": false,
+      "impact": {
+        "downstream": "pr-83-996d8225f27a-38d783bddbde",
+        "status": "provisional",
+        "budget": 65,
+        "band_points": 21,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 1,
+            "id": "pr-76-02f9f2d28385-6a1bf4885b31",
+            "points": "21",
+            "reason_excerpt": "Useful but replaceable arithmetic infrastructure. The credited record certifies that its explicit 37-operation register program \"equals x^(p-2) modulo p\" and that, for nonzero inputs, \"x times that output is 1 modulo p.\" The downstream proof applies KoalaBearInv37.result.value, rewrites its independently computed residue using good.2.1, and invokes good.2.2 to establish the inverse postcondition. Its final 28 operand pairs are also retained. This is concrete mathematical reuse, not merely a citation or import. However, the inverse identity is known mathematics, and the downstream proof separat",
+            "reason_hash": "295c39c7a6cdda3494c639f7967a25bd0827f620840906744deb5819393e5f10"
+          }
+        ],
+        "reason": "Award one band, paying 21 points from the existing 65-point reserve. The arithmetic certificate and executable refinement have distinct demonstrated roles; the evidence does not indicate circular attribution, artificial splitting or duplicate allocations. Verified proof-body use establishes actual use but does not alone justify a higher award. The remaining 44 reserve points return to the downstream contributor; the 260-point upfront payout remains unchanged, the fixed 325-point total is preserved, and no recursive propagation occurs."
+      },
+      "dependencies": [
+        "pr-76-02f9f2d28385-6a1bf4885b31"
+      ],
+      "report": "reports/pr-83-996d8225f27a-38d783bddbde.json",
+      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50641341189",
+      "updatedAt": "2026-12-20T15:23:12.327Z",
+      "commentId": 7888289449,
+      "githubAuthorId": 5450545,
+      "prCreatedAt": "2026-12-05T19:35:16Z",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T14:47:32.249Z"
+    },
+    {
       "id": "pr-4199-1f3ab480b3c3-4f5d03a18232",
       "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
       "chainId": 61999,
@@ -107,74 +175,6 @@
       "githubAuthorId": 98713940,
       "prCreatedAt": "2026-12-19T09:47:51Z",
       "needsResume": false
-    },
-    {
-      "id": "pr-83-996d8225f27a-38d783bddbde",
-      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
-      "chainId": 61999,
-      "repository": "MuncleUscles/pq-evm-blueprints",
-      "pr": 83,
-      "head": "996d8225f27ac6237f63886d8b78304b0c46b21a",
-      "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
-      "policy": "6504cc88f7cc8deded79537d689cf04199d62fd8b2262e92f6ae7ae0ff33160c",
-      "protocolCommit": "da044c0f7b80e61da5d03305fd5391083ab82a94",
-      "evidenceKind": "formal",
-      "verification": "verified",
-      "title": "A 356-gas KoalaBear inverse in 84 Fusaka bytes with a stack and gas proof",
-      "targets": "EthLib.Execution.Evm.Logic.NatCode.ofNat EthLib.Execution.Evm.Evm EthLib.Base.Fork.fusaka EthLib.Base.U256 EthLib.Execution.Evm.Evm.running EthLib.Execution.Evm.STACK_LIMIT EthLib.Execution.Evm.Evm.stack EthLib.Execution.Evm.Evm.pc",
-      "status": "credited",
-      "points": "260",
-      "walletTotalPoints": {
-        "impact_points": "0",
-        "initial_points": "1610",
-        "mode": "contribution points on this Intelligent Contract",
-        "note_points": "0",
-        "points": "1610",
-        "problem": "pq-evm-blueprints",
-        "returned_points": "270",
-        "total_award_budgets": "351775",
-        "total_awarded": "350860",
-        "total_impact_points": "7252",
-        "total_initial_points": "343608",
-        "total_note_points": "12000",
-        "total_reserved_points": "915",
-        "total_returned_points": "65963",
-        "transferable": false
-      },
-      "awardBudget": "325",
-      "initialPaid": "260",
-      "impactReserve": "65",
-      "reserveReturned": "0",
-      "reserveSettled": false,
-      "impact": {
-        "downstream": "pr-83-996d8225f27a-38d783bddbde",
-        "status": "provisional",
-        "budget": 65,
-        "band_points": 21,
-        "paid_points": "0",
-        "returned_points": "0",
-        "allocations": [
-          {
-            "band": 1,
-            "id": "pr-76-02f9f2d28385-6a1bf4885b31",
-            "points": "21",
-            "reason_excerpt": "Useful but replaceable arithmetic infrastructure. The credited record certifies that its explicit 37-operation register program \"equals x^(p-2) modulo p\" and that, for nonzero inputs, \"x times that output is 1 modulo p.\" The downstream proof applies KoalaBearInv37.result.value, rewrites its independently computed residue using good.2.1, and invokes good.2.2 to establish the inverse postcondition. Its final 28 operand pairs are also retained. This is concrete mathematical reuse, not merely a citation or import. However, the inverse identity is known mathematics, and the downstream proof separat",
-            "reason_hash": "295c39c7a6cdda3494c639f7967a25bd0827f620840906744deb5819393e5f10"
-          }
-        ],
-        "reason": "Award one band, paying 21 points from the existing 65-point reserve. The arithmetic certificate and executable refinement have distinct demonstrated roles; the evidence does not indicate circular attribution, artificial splitting or duplicate allocations. Verified proof-body use establishes actual use but does not alone justify a higher award. The remaining 44 reserve points return to the downstream contributor; the 260-point upfront payout remains unchanged, the fixed 325-point total is preserved, and no recursive propagation occurs."
-      },
-      "dependencies": [
-        "pr-76-02f9f2d28385-6a1bf4885b31"
-      ],
-      "report": "reports/pr-83-996d8225f27a-38d783bddbde.json",
-      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50635917435",
-      "updatedAt": "2026-12-20T14:49:45.232Z",
-      "commentId": 7888289449,
-      "githubAuthorId": 5450545,
-      "prCreatedAt": "2026-12-05T19:35:16Z",
-      "needsResume": true,
-      "decidedAt": "2026-12-20T14:47:32.249Z"
     },
     {
       "id": "pr-4204-9e1d02f1af99-d87f7c49802d",
