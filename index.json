@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib ReqResp reserved response codes 4 and 127 accepted by decodeResponseChunk (counterexample)",
       "targets": "EthLib.Networking.ReqResp.ReqRespError EthLib.Networking.ReqResp.ResponseChunk EthLib.Networking.ReqResp.decodeResponseChunk EthLib.Networking.ReqResp.ResponseCode.reserved",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4230-f3c6ccf6107c-8925c0bbdabf.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50666407735",
-      "updatedAt": "2026-12-20T19:25:53.132Z",
+      "updatedAt": "2026-12-20T19:25:57.553Z",
       "commentId": 7866274622,
       "githubAuthorId": 282222864,
       "prCreatedAt": "2026-12-19T11:35:45Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T19:25:57.553Z"
     },
     {
       "id": "pr-4229-5b2bb592d29f-2056655b5210",
