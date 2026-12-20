@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact EIP-5656 MCOPY vs MLOAD/MSTORE loop crossover: loop wins at 0 words, tie at 1, MCOPY wins from 2, expansion cancels",
       "targets": "EthLib.Base.U256 EthLib.Execution.Evm.ExtendMemory.cost EthLib.Execution.Evm.extendMemory EthLib.Execution.Evm.GasCosts.OPCODE_MCOPY_BASE EthLib.Execution.Evm.GasCosts.OPCODE_COPY_PER_WORD EthLib.Execution.Evm.GasCosts.OPCODE_MLOAD_BASE",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4249-33962ae04256-4c1582c31e4f.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50685676599",
-      "updatedAt": "2026-12-20T22:29:45.378Z",
+      "updatedAt": "2026-12-20T22:29:50.377Z",
       "commentId": 7866909760,
       "githubAuthorId": 283084622,
       "prCreatedAt": "2026-12-19T12:16:04Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T22:29:50.377Z"
     },
     {
       "id": "pr-3970-134285bd9d98-aa16c87621a7",
