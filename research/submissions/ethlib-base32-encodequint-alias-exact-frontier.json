@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib base32 encodeQuint alias exact frontier: round trip exactly below 32, silent aliasing exactly on 41 to 66, refusal elsewhere",
+  "claim": "Over pinned ethereum/EthLib@102cfcdc EthLib.Networking.Encoding.Base32 (encodeQuint, decodeQuint, RFC 4648 section 6 alphabet), Contribution.result proves with zero custom definitions and zero hypotheses, for every natural v: (1) decodeQuint (encodeQuint v) = some v iff v < 32, so the quint round trip holds exactly on the five-bit domain; (2) there is a w different from v with decodeQuint (encodeQuint v) = some w iff 41 <= v <= 66, and then w = v - 41, so inputs just past the digit branch silently alias onto the letter values 0 to 25 instead of being refused; (3) decodeQuint (encodeQuint v) = none iff 32 <= v <= 40 or 67 <= v, covering both the punctuation gap after the digits and every larger input, including values whose character is not a valid Unicode scalar. The encoder is therefore not injective on Nat, and its acceptance frontier has exactly three bands.",
+  "novelty": "The 2026-12-17 spotlight directs a parallel sweep of encoding boundaries. Upstream EthLib proofs state decodeQuint (encodeQuint v) = some v only for v : Fin 32, and no upstream brick, credited submission, or open submission classifies encodeQuint on all of Nat. The alias band 41 to 66 is a genuine boundary defect shape: a caller that feeds an unreduced six-bit value into encodeQuint gets a valid letter quint for a different value, and decodeQuint accepts it, so the pair does not reject out-of-domain input uniformly. This is the parallel rule characterization of the base32 quint boundary, distinct from the credited decoder length-error frontier and from group/list round trips.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints credited base32-decoder-length-error-frontier (research branch)",
+      "relationship": "Classifies the whole-text length error of the base32 decoder; does not state encodeQuint behaviour outside Fin 32 or the alias band."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #1746 Exact classification of EthLib base32 encoding (closed, unmerged)",
+      "relationship": "Classified the alphabet via encodeQuint/decodeQuint on the valid domain with group/list round trips; not credited, and its alphabet statement does not give the exact alias band 41 to 66 or the refusal bands on all of Nat."
+    },
+    {
+      "reference": "EthLib Networking/Proofs/Encoding/Base32.lean at pinned 102cfcdc (upstream)",
+      "relationship": "decodeQuint_encodeQuint for v : Fin 32 and encodeQuint_of_decodeQuint; no statement about encodeQuint v for v >= 32, aliasing, or refusal bands."
+    },
+    {
+      "reference": "EthLib Networking/Encoding/Base32.lean at pinned 102cfcdc (upstream)",
+      "relationship": "Definitions of encodeQuint and decodeQuint following RFC 4648 section 6 Table 3; the exact three-band frontier on Nat is new."
+    }
+  ],
+  "research_direction": "Networking base32 quint boundary (2026-12-17 EthLib exemplar bug-hunt spotlight): encodeQuint aliasing frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-19: credited ledger, open+merged PR search; nearest distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-base32-encodequint-alias-exact-frontier.json",
+    "reproduce": "Bundle imports EthLib.Networking.Encoding.Base32 (pinned EthLib@102cfcdc); theorem Contribution.result, zero hypotheses. Locally verified Lean 4.36.0 lean --trust=0 exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8904c297421c32d38B3035061a5aC55d69a866ca",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection after three-gate dedup on 2026-12-19 (840 submission slugs on the research branch, only base32-decoder-length-error-frontier credited for base32; GitHub PR search on pq-evm-blueprints: encodeQuint 1 hit closed unmerged #1746, Base32 3 hits, decodeQuint 1 hit; upstream Networking/Proofs/Encoding/Base32.lean bricks checked, nearest distinguished in prior_art; saturated neighbours rejected: Snappy family merit-rejected, Bloom open #4174, churn roundToIncrement closed #3924/#3071, BIP-39 closed #1566, multistream na closed #1470, gossip topics open #1648), alignment with the 2026-12-17 EthLib exemplar bug-hunt and parallel rule characterization spotlight, exact statement design over the pinned declarations with zero custom definitions and zero hypotheses, and the complete Lean proof with local mirror verification."
+  },
+  "limitations": "The classification covers the single-quint encoder/decoder pair on all of Nat only: it does not classify digits, encodeGroup/decodeGroup, encodeList/decodeList, padding-bit rejection, or whole-text length errors, and it does not claim encodeQuint is reachable with v >= 32 from the current digits caller, which reduces modulo 32. The alias band is stated as an exact frontier of the pair as defined, so any future caller that omits the reduction inherits the aliasing."
+}
