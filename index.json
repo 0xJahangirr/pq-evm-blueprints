@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Signed EIP-8479 blob coverage through shared proof batches and recursive discards",
       "targets": "EthLib.Execution.FrameTransactions.FrameTransaction EthLib.Base.Hash32 EthLib.Serialization.Rlp.RlpError EthLib.Execution.Transactions.frameSignatureHash EthLib.Serialization.Rlp.encode",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-66-51062083cf41-48996a02629f.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50634326617",
-      "updatedAt": "2026-12-20T14:25:28.683Z",
+      "updatedAt": "2026-12-20T14:25:33.295Z",
       "commentId": 7888141304,
       "githubAuthorId": 5450545,
       "prCreatedAt": "2026-12-05T17:24:17Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T14:25:33.295Z"
     },
     {
       "id": "pr-4368-5dffb31bb6dc-69b67ebb7fbc",
