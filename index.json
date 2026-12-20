@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact EthLib circular-buffer read: zero-length error taxonomy, residue value, member entry and same-residue congruence of readCircular",
       "targets": "EthLib.Consensus.AccessorError EthLib.Consensus.readCircular EthLib.Consensus.AccessorError.arith EthLib.Base.ArithError.divisionByZero lambda",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-1393-eaf8d864ced9-96aaa0351a21.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50629414058",
-      "updatedAt": "2026-12-20T13:57:00.037Z",
+      "updatedAt": "2026-12-20T13:57:04.408Z",
       "commentId": 7887341314,
       "githubAuthorId": 135930437,
       "prCreatedAt": "2026-12-13T16:17:23Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T13:57:04.408Z"
     },
     {
       "id": "pr-4139-f2ea8642051c-a2341a4a8d94",
