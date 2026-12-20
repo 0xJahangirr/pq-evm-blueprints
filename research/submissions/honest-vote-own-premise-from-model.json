@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib honest vote check: the own-votes assumption of notSlashable_of_viableHead holds in every network execution (SOUNDNESS L6115, EthLib@e01e5968)",
+  "claim": "HonestOwnVotes.result, over ethereum/EthLib at the commit the track pins (e01e5968), with no definition of its own in the statement; imports EthLib.Consensus.Proofs.ForkChoice.HonestVoteAllowed and EthLib.Consensus.Proofs.ForkChoice.HonestVotes. For every execution e of Models.Network.honestForkChoice (any preset, fork, config, signature checks, block sources, anchor, assignment, genesis time and honest set J), three parts:\n(1) The `own` assumption of Execution.notSlashable_of_viableHead (Proofs/ForkChoice/HonestVoteAllowed.lean L95) holds at every event: for every honest v, every n, every message m in (e.world n).view v and every statement y ∈ statements config checks anchorState anchorBlock m with y.1 = v, there is k < n (strictly before, stronger than upstream's k ≤ n) with MaySign … v (e.world k).time ((e.world k).view v) ((e.world k).state v) y.2.\n(2) The votes carried by attester slashings, the case SOUNDNESS gives for the assumption failing: for every message m sent by event n that is an attester slashing, or a block whose body holds it, and every honest v among the attesting indices of either of its two indexed attestations, v signed that attestation's data under MaySign at some event k < n, although no store checks the signatures of an attester slashing.\n(3) Execution.notSlashable_of_viableHead with the `own` premise removed: the four conditions (inSlot, clock, viable, alone), the setup premises (anchored, start, sound, dueOk, honest, assigned, deadline, genesis, honestData) and the two other assumptions (headSource, sourceBound) unchanged, and the same conclusion: no vote of v in its view is slashable with the honest vote of its store, in either order.\nProof: a message in a view was sent (Execution.view_subset_sent, Models/Network/Model.lean L194); Allowed (Model.lean L81) lets a sender carry a statement of another honest validator only if an earlier sent message had it, so the first message with the statement was sent by v itself, under its Sends rule, which for a vote is MaySign (Execution.exists_maySign_of_signed, ForkChoice/HonestVotes.lean L33). statements (ForkChoice/HonestDuties.lean L102) counts the votes of attester slashings, standalone and inside blocks, so part 2 is the same argument. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Closes EthLib SOUNDNESS.md line 6115 (e01e5968), on Execution.notSlashable_of_viableHead: \"It names seven premises: four conditions that a caller meets, and three assumptions that can fail in reachable executions.\" For the second of the three, lines 6134-6136, it shows the note is inaccurate in EthLib's own network model: the assumption cannot fail in any execution of honestForkChoice. Line 6136 says: \"A caller could discharge the assumption with a view that holds only the votes that `v` itself sent; no theorem does so yet.\"\nNew:\n1. A theorem over every execution that discharges `own` at every event and every honest validator (part 1), with no restriction on the view: the view may hold attester slashings and blocks from Byzantine senders. The reason given at line 6135 (\"another sender can put a vote of `v` there\") is ruled out by the carry clause of Allowed, which applies to every sender, Byzantine included.\n2. The attester-slashing case stated on its own (part 2): every vote of an honest validator inside a sent attester slashing, standalone or carried by a block, was signed by it under MaySign earlier, so unchecked slashing signatures give the adversary no honest vote it did not already have.\n3. The honest-vote check theorem with one premise fewer (part 3). Of the three assumptions listed at 6115, exactly one (own, 6134-6136) is discharged; headSource (6129-6133) and sourceBound (6137-6145) stay, and SOUNDNESS gives executions where each fails, so they are not addressed. This is a characterization of a documented note, not a defect in EthLib: the theorem is correct and its premise is simply always met in the model.\nSearches of all PRs (notSlashable_of_viableHead, MaySign, exists_maySign_of_signed, SOUNDNESS.md:6115, 6136, own premise, viable head slashable) found none on this gap.",
+  "limitations": "The discharge holds in EthLib's network model, Models.Network.Execution with Allowed, which forbids any sender to carry an honest statement no earlier message had. An analysis outside that model, for example a store that receives a forged slashing directly, is not covered; the model already makes forging honest votes impossible, as the signature model of arXiv 2405.00549v4 §2 assumes. The other two assumptions of notSlashable_of_viableHead (headSource, sourceBound) stay as premises; SOUNDNESS shows each can fail. The proof is short because the model's carry rule does the work; the contribution is the statement that the SOUNDNESS note does not apply to this assumption, and the theorem without it. This reports no defect.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L6112-L6145",
+      "relationship": "Describes Execution.notSlashable_of_viableHead and its seven premises; line 6115 calls three of them assumptions that can fail in reachable executions, and 6134-6136 says no theorem discharges `own`. Part 1 discharges it for every execution."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestVoteAllowed.lean#L95",
+      "relationship": "Execution.notSlashable_of_viableHead, used unchanged in part 3 with its own premise supplied by part 1."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestVotes.lean#L33",
+      "relationship": "Execution.exists_maySign_of_signed: a statement of an honest signer in a sent message was allowed by MaySign at an earlier event. Used unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Models/Network/Model.lean#L81",
+      "relationship": "Allowed, whose carry clause makes the assumption hold; Execution.view_subset_sent (L194) is used unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestDuties.lean#L102",
+      "relationship": "statements: counts the votes of attester slashings, standalone and in blocks, which is why part 2 follows from the same lemma."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestEquivocators.lean#L342",
+      "relationship": "Execution.isSlashableAttestationData_honest: two votes of an honest validator in sent messages are never slashable together. It is about sent votes, while notSlashable_of_viableHead is about the vote not yet signed against the view; not used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: assumptions of fork-choice theorems that the network model discharges",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the network model, the honest signing rule MaySign and the statements of messages, and proves the honest-vote check and the signed-statement provenance used here.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work. Only the discharge of `own` over every execution, the attester-slashing statement and the theorem without `own` are claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md line 6115 lists `own` among assumptions that can fail in reachable executions, and line 6136 says no theorem discharges it; the carry clause of Allowed in the network model already rules the failure out."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/honest-vote-own-premise-from-model.json",
+    "reproduce": "Run pnp check research/submissions/honest-vote-own-premise-from-model.json --lean (Policy v7, EthLib@e01e5968). The axioms of HonestOwnVotes.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the discharge of `own`, the attester-slashing statement, the theorem without `own` and their proofs, and the submission, written with Claude (Anthropic). The network model, MaySign and the lemmas used are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
