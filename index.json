@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact acceptance frontier of EthLib light-client bootstrap responses",
       "targets": "EthLib.Consensus.Preset EthLib.Consensus.Config EthLib.Consensus.Root EthLib.Consensus.ResponseBootstrap EthLib.Consensus.isValidLightClientBootstrapResponse EthLib.Consensus.ResponseBootstrap.root EthLib.Base.Fork EthLib.Base.Fork.instLE",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4257-ae2931f4cd9e-507d1c5938da.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50694952191",
-      "updatedAt": "2026-12-20T23:59:52.590Z",
+      "updatedAt": "2026-12-20T23:59:57.909Z",
       "commentId": 7867263796,
       "githubAuthorId": 281311518,
       "prCreatedAt": "2026-12-19T12:44:04Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T23:59:57.909Z"
     },
     {
       "id": "pr-4256-2fc096d8e8d9-5e8e2619addb",
