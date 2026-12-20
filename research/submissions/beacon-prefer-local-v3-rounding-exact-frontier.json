@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Beacon API preferLocalV3 exact rounding frontier: builder below 100 Wei always loses, 100-Wei blocks indistinguishable, sharp boost threshold (formal)",
+  "claim": "For the pinned EthLib Beacon API v3 payload choice preferLocalV3, with 0 extra hypotheses for every local value, builder value and boost factor, the local payload is preferred exactly when the local value reaches the boost percent of the builder value rounded down to a multiple of 100 Wei, and refused exactly below that threshold. A builder value below 100 Wei always loses to the local payload at every boost and every local value, including local value zero and the largest boost. Builder values in one block of 100 Wei are indistinguishable to the rule. The least winning local value is exactly the threshold, and one Wei below it loses whenever the threshold is positive. At boost 100 the local payload can still win against a builder value up to 99 Wei above it, as local 100 against builder 199 shows, and cannot win against a builder value 100 Wei above it, as local 101 against builder 200 shows. For a builder value of at least 100 Wei the winning boosts are exactly those at most the local value divided by the rounded builder hundreds. The rule is monotone in the local value and antitone in the builder value.",
+  "novelty": "Local novelty index returns 0 for preferLocalV3, heaviestBid, selectPayload and cappedBidValue. GitHub search in MuncleUscles/pq-evm-blueprints over all states returns preferLocalV3 only in closed #1149 (the Gloas bid-selection law for selectPayload and heaviestBid) and closed #2007 (the consensus block value classification); neither states the v3 rounding frontier proved here: the builder-below-100 always-loses dichotomy, indistinguishability inside one 100-Wei block, the exact least winning local value with the one-Wei-below refusal, the sharp 99-Wei excess at boost 100, or the exact winning-boost threshold for builder values of at least 100 Wei. The pinned definition was checked against the current EthLib pin and is unchanged from the local tree.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Produce.lean",
+      "relationship": "Pinned EthLib source of preferLocalV3, the Beacon API v3 local-versus-builder payload choice classified here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1149",
+      "relationship": "Closed Gloas bid-selection law for selectPayload and heaviestBid; it does not state the v3 boost rounding frontier, the below-100 dichotomy, or the sharp 99-Wei excess."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2007",
+      "relationship": "Closed classification of the consensus block value; it does not classify preferLocalV3 acceptance, its 100-Wei fiber, or its boost threshold."
+    }
+  ],
+  "research_direction": "EthLib Beacon API v3 payload choice: exact preferLocalV3 rounding frontier and boost threshold",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-20 before submission: local novelty index plus GitHub open/merged/closed search for preferLocalV3, zero open/merged hits; closed #1149/#2007 distinguished in prior_art. Pinned source: https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Produce.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-prefer-local-v3-rounding-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/beacon-prefer-local-v3-rounding-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Consensus.BeaconApi.Produce']) compiles with lean --trust=0 and #print axioms BeaconPreferLocalV3RoundingExact.result shows only propext, Classical.choice, Quot.sound (local proof_gate PASS 2026-12-19)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact rounding frontier of the EthLib Beacon API v3 preferLocalV3 payload choice in Lean 4.36.0 against the pinned EthLib declaration: the acceptance iff, the builder-below-100-Wei always-loses dichotomy, 100-Wei block indistinguishability, the exact least winning local value, the sharp 99-Wei builder excess at boost 100, the exact winning-boost threshold, and monotonicity in both values, with 0 extra hypotheses."
+  },
+  "limitations": "Classifies only the pinned EthLib preferLocalV3 decision for the Beacon API v3 local-versus-builder payload choice, as a function of the local value, builder value and boost factor in Wei and percent. It does not classify the Gloas bid selection of selectPayload or heaviestBid, the consensus block value computation, builder bid terms, or which payload a node actually returns once a choice is made."
+}
