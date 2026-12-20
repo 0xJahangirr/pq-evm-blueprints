@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Keymanager exits along a run: same key and domain in later pre-PQ states, no registry premise; rejected from PQ on (SOUNDNESS L12808, EthLib@e01e5968)",
+  "claim": "VoluntaryExitAlongRun.result, over ethereum/EthLib at the commit the track pins (e01e5968), with no definition of its own in the statement and no dependency. Take a genesis state g built from deposits (Genesis), a run (Run, Consensus/Proofs/Transition/Trace.lean L101) from g to a state x and a run from x to any later state y, and a Keymanager client whose local keys have the public keys of their secret keys (KeyState.Keyed). Suppose signVoluntaryExit (POST /eth/v1/validator/{pubkey}/voluntary_exit, Consensus/KeymanagerApi/VoluntaryExit.lean) signs the exit `signed` in x, and x is at Deneb or later. Then:\n(1) x is before PQ;\n(2) if y is before PQ, the signature check of processVoluntaryExit in y reads the exit under the key of the call: y holds, at the index of the exit, a validator whose key is `pubkey`, which is Signatures.skToPk of the local secret key; voluntaryExitDomain of y at the epoch of the exit gives a domain; the exit has a signing root under it; and the signature is Signatures.sign of that root by that secret key. So the check in y is Signatures.verify (skToPk sk) m (sign sk m), which upstream's BLS correctness (Signatures.verify_sign) accepts. Unlike verify_of_signVoluntaryExit_of_dencun_le (Consensus/Proofs/KeymanagerApi/VoluntaryExit.lean L99), there is no premise that the validator keeps its key, nor that the two states share the genesis validators root: both are derived from the run;\n(3) if y is at PQ or later, Signatures.verify rejects the signature of the exit under the key of the validator at its index in y, for every message: the upgrade to PQ ends the validity that EIP-7044 gives an exit from Deneb;\n(4) in no state reached from g at PQ or later does signVoluntaryExit sign an exit for that client, for any key and epoch.\nAxioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Closes EthLib SOUNDNESS.md line 12808 (e01e5968), on verify_of_signVoluntaryExit_of_dencun_le: \"That theorem assumes that the validator at the index of the exit keeps its key in that state, which a chain does but the statement does not derive.\"\nNew:\n1. The registry premise is derived along a run: the keys of the registry grow by suffix along chain steps that do not cross into PQ (validatorKeys_prefix_and_distinct_of_chainSteps), so the position of the exit keeps a validator with the same key, read through getValidator. The shared genesis validators root is derived too (genesisValidatorsRoot_chainSteps), so the chain-level theorem has no premise about the later state.\n2. The derivation holds only before PQ, and the result says what happens at PQ: the PQ upgrade (upgradeToPq, computeValidators) puts every validator key in request form, and that layout holds in every state reached from genesis (reachable_keysOfFork). A key in request form clears the compression bit, so no BLS signature verifies under it (verify_requestPubkey). Hence an exit signed before PQ verifies in no state from PQ on, although the comment on voluntaryExitDomain says an exit signed once stays valid at every later fork, and SOUNDNESS L12807 says it verifies in every state of the same chain at a fork from Deneb on.\n3. The same argument shows that from PQ the Keymanager call signs no exit at all for a keyed client in a reachable state, so the PQ case of verify_of_signVoluntaryExit_of_dencun_le is vacuous on a chain and the exit of (2) was signed before PQ.\nNo open or closed PR found for this gap: searches of all PRs for 'voluntary exit', 'signVoluntaryExit', 'VoluntaryExit', 'SOUNDNESS.md:12808' and '12808'. #3478 and #4221 characterize the outcomes of the Keymanager exit call in one state; neither states anything along a chain.",
+  "limitations": "The genesis is one built from deposits (Genesis), as in upstream's reachable_keysOfFork; part (2) uses only the run from x to y. Part (2) gives the sign/verify pair of the check, not the Boolean: closing it is one application of upstream's Signatures.verify_sign, which is left out because its proof closure exceeds the kernel memory bound of the verifier. The client keys are fixed between the signature and the later state; the signature is read in the later state only through the check of the processing of an exit, not through a full processVoluntaryExit (activity, exit epoch and churn are not claimed). Part (3) says the BLS check fails; it does not model a PQ (leanXMSS) form of a voluntary exit or of the Keymanager call. Configuration and signature checks are fixed along the run. This reports no defect: the PQ key migration of EIP-8530 is the cause of (3) and (4).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L12807-L12808",
+      "relationship": "States the gap closed here: verify_of_signVoluntaryExit_of_dencun_le assumes the validator at the index of the exit keeps its key, which a chain does but the statement does not derive."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/KeymanagerApi/VoluntaryExit.lean#L99",
+      "relationship": "verify_of_signVoluntaryExit_of_dencun_le, with verify_of_signVoluntaryExit (L66): the theorem whose registry and same-chain premises are derived here along a run. Its domain lemma voluntaryExitDomain_of_dencun_le and the key lemmas getValidator_of_validatorIndexOfPubkey and pubkey_of_localKey? are used unchanged; the two theorems themselves are not, since their closure through Signatures.verify_sign does not fit the memory bound of the verifier's kernels, so (2) stops at the sign/verify pair."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ValidatorKeys.lean#L260",
+      "relationship": "validatorKeys_prefix_and_distinct_of_chainSteps (L260) and validators_getElem?_of_validatorKeys_prefix (L32), used unchanged to keep the key at the index of the exit."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ForkVersions.lean#L401",
+      "relationship": "genesisValidatorsRoot_chainSteps, used unchanged for the same chain."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ChainRoots.lean#L528",
+      "relationship": "reachable_keysOfFork: every state reached from genesis holds the key layout of its fork; from PQ the key is in request form. Used unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PqDepositDivergences.lean#L42",
+      "relationship": "verify_requestPubkey: no BLS signature verifies under a key in request form. Used unchanged for parts (3) and (4)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/UpgradePq.lean#L60",
+      "relationship": "computeValidators and upgradeToPq (L244): the EIP-8530 upgrade that rewrites every validator key; the reason the derivation stops at PQ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3478",
+      "relationship": "Characterizes the statuses of the Keymanager exit endpoint in one state; #4221 gives the first-failure frontier of signVoluntaryExit in one state. Neither states anything along a chain; not used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: one-state signing theorems carried along runs of the chain, across the PQ key migration",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the Keymanager exit call, runs, the PQ upgrade and BLS verification, and proves the key-prefix, genesis-root, key-layout and request-key lemmas used here.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work. Only the chain-level derivation of the registry premise and the PQ cut-off of the exit are claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md line 12808 says verify_of_signVoluntaryExit_of_dencun_le assumes the kept key, which a chain does but the statement does not derive; the prefix lemma that derives it is stated only for spans that do not cross into PQ, which led to the PQ case."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/voluntary-exit-key-kept-along-chain.json",
+    "reproduce": "Run pnp check research/submissions/voluntary-exit-key-kept-along-chain.json --lean (Policy v7, EthLib@e01e5968). The axioms of VoluntaryExitAlongRun.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the run-level derivation of the kept key, the PQ cut-off and their proofs, and the submission, written with Claude (Anthropic). The Keymanager, run, key-prefix, key-layout and BLS lemmas are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
