@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact Beacon API field-spelling mark fiber for EthLib fieldSpelling: first marks of actual field names only, duplicates shadowed, other marks silently dropped",
+  "claim": "For the pinned EthLib Beacon API field spelling (EthLib 102cfcdc, EthLib.Consensus.BeaconApi.fieldSpelling over the SSZ shape Desc and the JSON Spelling type), the mark fiber is exact with no hypotheses. Two mark lists give a shape the same spelling if and only if they agree, after the unmarked default .plain [], on the first mark of every field name of the shape when it is a container or a progressive container. So a later duplicate mark for a field is shadowed by the first, a mark naming no field (for example a misspelled field name in an ApiSpelling.ofFields instance) is silently dropped with no error, and every mark on a non-container shape is silently dropped: exactly the first marks of the actual field names matter, and nothing else does.",
+  "novelty": "Upstream defines fieldSpelling and the ApiSpelling.ofFields instances that feed it mark lists by field name, but states no theorem about which marks matter. The new step is the exact fiber classification: equality of spellings is equivalent to agreement of the first marks on the actual field names (container and progressive container alike), which pins down duplicate shadowing, misspelled-name silent drop and non-container silent drop in one iff with no hypotheses. Closed #1569 stated container marks and opaque fallback as readout clauses and died intake-trivial; this statement is the fiber iff, which fixed tactics do not close (simp/cases+simp/simp_all/decide all leave unsolved goals, checked 2026-12-19).",
+  "prior_art": [
+    {
+      "reference": "EthLib Consensus/BeaconApi/Spelling.lean at 102cfcdc: fieldSpelling, ApiSpelling.unmarked, ApiSpelling.ofFields and the per-container ApiSpelling instances",
+      "relationship": "Upstream anchored interface; defines how a container takes the spelling of each named field from a mark list. No fiber, shadowing or silent-drop classification."
+    },
+    {
+      "reference": "Closed PR #1569 Exact Beacon API JSON spelling: container field marks and opaque fallback (terminal intake-trivial)",
+      "relationship": "Readout clauses for container marks and the opaque fallback, closed at intake triviality without merit review. This submission states the exact fiber iff over all shapes and mark lists, which fixed tactics do not close; it is not a restatement of those clauses."
+    },
+    {
+      "reference": "EthLib Serialization/Ssz/Codec/Json.lean at 102cfcdc: Spelling, Spelling.unmarked, Spelling.part",
+      "relationship": "The spelling type and its unmarked default .plain [] that the root statement writes directly. No statement about fieldSpelling mark lists."
+    }
+  ],
+  "research_direction": "EthLib bug-hunting / silent-drop: exact mark fiber of Beacon API fieldSpelling",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum contributors"
+        ],
+        "priority_evidence": "Policy v7 library pin EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 for pq-evm-blueprints, re-verified 2026-12-19; fieldSpelling declaration and body text-verified at the pin by contents API.",
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/BeaconApi/Spelling.lean",
+        "relationship": "Pinned upstream anchored interface; defines fieldSpelling and ApiSpelling.ofFields. No fiber classification.",
+        "title": "EthLib Consensus/BeaconApi/Spelling.lean at 102cfcdc: fieldSpelling, ApiSpelling.ofFields"
+      },
+      {
+        "authors": [
+          "ethereum contributors"
+        ],
+        "priority_evidence": "Same EthLib pin 102cfcdca98a8fd0979a0ca5d354147007f1ec96; Spelling.unmarked is defined .plain [] at the pin, which the root statement writes directly.",
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Serialization/Ssz/Codec/Json.lean",
+        "relationship": "Pinned Spelling type and unmarked default; no fieldSpelling classification.",
+        "title": "EthLib Serialization/Ssz/Codec/Json.lean at 102cfcdc: Spelling, Spelling.unmarked"
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-19: research tree 1570 paths untruncated, slug grep field-spelling 0, fieldspelling 0, spelling-mark 0, mark-fiber 0, of-fields 0, spelling 0; code search path:research fieldSpelling 0, ApiSpelling.ofFields 0, Spelling.unmarked 0; GitHub issue/PR search in MuncleUscles/pq-evm-blueprints: fieldSpelling 0, ApiSpelling.ofFields 0, Spelling.unmarked 0, 'field spelling marks' 1 closed #1569 (exact container field spelling and opaque fallback, terminal intake-trivial, no mark-fiber iff; distinguished below). Pinned EthLib 102cfcdca98a8fd0979a0ca5d354147007f1ec96 Consensus/BeaconApi/Spelling.lean and Serialization/Ssz/Codec/Json.lean text-verified by contents API: fieldSpelling body matches the local EthLib-212d502f body modulo the default name (pin Spelling.unmarked, local Spelling.opaque, both defined .plain []). Anchored compile against local EthLib oleans (module built 2026-12-19): lake env lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound; the root statement is not closed by simp, cases+simp[fieldSpelling], simp_all[fieldSpelling] or decide (all leave unsolved goals), unlike the intake-trivial #1569 form. Rescan fieldSpelling/ApiSpelling.ofFields/Spelling.unmarked and the slug immediately before any claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/field-spelling-mark-fiber.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/field-spelling-mark-fiber.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD56F4FF59aDc02f38B6C28fA769EDBbc23607D37",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the Beacon API field-spelling mark-fiber family after the three-gate check showed fieldSpelling/ApiSpelling.ofFields unoccupied in credited slugs, merged research artifacts/submissions and open PRs (one closed PR #1569 on container marks and fallback died intake-trivial without a fiber iff); formulated the single exact-fiber iff over upstream fieldSpelling, Desc and Spelling with zero self-defined types or wrappers in the root statement and the default written as .plain [] so it is stable across the Spelling.unmarked/Spelling.opaque rename between the pin and the local checkout; proved it by cases on the shape with definitional reduction of each constructor case (no unfolding of the upstream definition, no private splitter) plus a list-map agreement induction. AI assistance used for search and drafting; machine-checked by the hosted verifier."
+  },
+  "limitations": "Exact fiber of fieldSpelling over an abstract SSZ shape and abstract mark lists only: no claim about any concrete container instance, about which marks the shipped ApiSpelling instances carry, about the JSON encoder that consumes a Spelling, or that a dropped mark changes any particular document. The silent-drop reading is the fiber statement itself: marks outside the first marks of the actual field names cannot affect the resulting spelling."
+}
