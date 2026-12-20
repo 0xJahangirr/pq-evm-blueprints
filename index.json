@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib ENR consensus entry read frontier exact: SSZ entries and the cgc scalar exception, absent/list/value fibers (formal)",
       "targets": "EthLib.Serialization.Ssz.SszType EthLib.Networking.Enr.Enr EthLib.Networking.Enr.ConsensusKey EthLib.Networking.Enr.EntryError EthLib.Networking.Enr.readSsz EthLib.Serialization.Rlp.Item EthLib.Networking.Enr.lookup",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4240-b5383faa40fc-634ca5421970.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50678091442",
-      "updatedAt": "2026-12-20T21:15:32.180Z",
+      "updatedAt": "2026-12-20T21:15:37.073Z",
       "commentId": 7866611324,
       "githubAuthorId": 280404402,
       "prCreatedAt": "2026-12-19T11:51:34Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T21:15:37.073Z"
     },
     {
       "id": "pr-4253-1e23e8e9efe4-fe632e119232",
