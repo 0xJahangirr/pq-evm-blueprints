@@ -21,13 +21,30 @@
       "impactReserve": "65",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-83-996d8225f27a-38d783bddbde",
+        "status": "provisional",
+        "budget": 65,
+        "band_points": 21,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 1,
+            "id": "pr-76-02f9f2d28385-6a1bf4885b31",
+            "points": "21",
+            "reason_excerpt": "Useful but replaceable arithmetic infrastructure. The credited record certifies that its explicit 37-operation register program \"equals x^(p-2) modulo p\" and that, for nonzero inputs, \"x times that output is 1 modulo p.\" The downstream proof applies KoalaBearInv37.result.value, rewrites its independently computed residue using good.2.1, and invokes good.2.2 to establish the inverse postcondition. Its final 28 operand pairs are also retained. This is concrete mathematical reuse, not merely a citation or import. However, the inverse identity is known mathematics, and the downstream proof separat",
+            "reason_hash": "295c39c7a6cdda3494c639f7967a25bd0827f620840906744deb5819393e5f10"
+          }
+        ],
+        "reason": "Award one band, paying 21 points from the existing 65-point reserve. The arithmetic certificate and executable refinement have distinct demonstrated roles; the evidence does not indicate circular attribution, artificial splitting or duplicate allocations. Verified proof-body use establishes actual use but does not alone justify a higher award. The remaining 44 reserve points return to the downstream contributor; the 260-point upfront payout remains unchanged, the fixed 325-point total is preserved, and no recursive propagation occurs."
+      },
       "dependencies": [
         "pr-76-02f9f2d28385-6a1bf4885b31"
       ],
       "report": "reports/pr-83-996d8225f27a-38d783bddbde.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50635917435",
-      "updatedAt": "2026-12-20T14:49:33.648Z",
+      "updatedAt": "2026-12-20T14:49:38.447Z",
       "commentId": 7888289449,
       "githubAuthorId": 5450545,
       "prCreatedAt": "2026-12-05T19:35:16Z",
