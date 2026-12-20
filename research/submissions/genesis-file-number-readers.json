@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib genesis file reader: exact frontier of its number reader and zero-padding invariance of its storage reader",
+  "claim": "Over pinned ethereum/EthLib@e01e5968, the number and storage readers of the new genesis file reader (EthLib.Execution.Blocks.GenesisFile) get their contract. (1) readNat field (.num n) = .ok k holds exactly when n.mantissa = k * 10^n.exponent: a JSON number reads exactly when its value is a natural number, and reads as that number. So the bit-length shortcut that refuses a number before 10^exponent is built (n.mantissa.toNat.log2 < n.exponent) never refuses a natural number, and every accepted number has its exact value; numbers such as 1.0 or 1e3 read as 1 and 1000, and 1.5 or -1 do not read. (2) The hex text that EthLib writes for a number, hexNat width k, reads back as k at every width, so any number of leading zero digits is accepted. (3) readBounded field bits j = .ok k exactly when readNat field j = .ok k and k < 2^bits; readWord, the nonce, the gas limit, the timestamp and the other bounded header fields go through it. (4) For every 32-byte storage key or word v and every m such that the first m bytes of v are zero, readSlot reads the hex text of v without those m bytes back as v. So the reader treats every spelling with fewer leading zero bytes as the same slot, which is the aliasing that readAccount's duplicate-key check (\"0x01 and 0x0001 can write the same key\") relies on. All four are stated over EthLib's own definitions with no bundle-defined helper in the statement, and proved with no sorry or extra axioms (propext, Classical.choice, Quot.sound).",
+  "novelty": "EthLib.Execution.Blocks.GenesisFile is new at EthLib@e01e5968 (it is not in 102cfcdc). Its proof file, Execution/Proofs/Blocks/GenesisFile.lean, states only how readAlloc builds the state (readAlloc_accounts, mem_accounts_readAlloc, read_alloc); no theorem mentions readNat, readBounded, readSlot or the shortcut on JSON numbers. Item (1) is the one with a real converse: it needs that a nonzero mantissa divisible by 10^e is at least 2^e, so the log2 guard is exact, and it pins the value of every accepted number. Items (2) and (4) tie the reader to EthLib's own writers (hexNat, hexString) and to its zero-padding rule, which no EthLib theorem states.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/GenesisFile.lean",
+      "relationship": "The definitions characterized here: readNat, readBounded, readSlot."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/GenesisFile.lean",
+      "relationship": "Existing theorems of the module, all about readAlloc; none about the number or storage readers."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Base/Proofs/Hex.lean",
+      "relationship": "toList_hexString, length_flatMap_byteHexDigits and hexBytes?_flatMap, reused for item (5)."
+    }
+  ],
+  "research_direction": "Parallel SOUNDNESS.md characterization (Priority #1) of a module new at EthLib@e01e5968: exact contracts for the field readers of the execution genesis file.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/GenesisFile.lean",
+        "title": "EthLib genesis file reader",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The module whose readers are characterized.",
+        "priority_evidence": "Added between EthLib@102cfcdc and the pinned EthLib@e01e5968."
+      }
+    ],
+    "discovery_basis": "Listed the non-proof modules added between EthLib@102cfcdc and e01e5968 and counted, for each, the definitions and the theorems of the proof files that import it; GenesisFile had 19 definitions and 6 theorems, all about readAlloc. Searched all PR titles of this track (about 4,450, fetched 2026-12-20) for genesis file, GenesisFile, readNat and readSlot, and the research branch for GenesisFile: no match. The closest titles are about the genesis block header (#3643, #3427) and genesis activation (#3513), not the file reader."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/genesis-file-number-readers.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/genesis-file-number-readers.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcD6c31246d9BFa8f21C2e213e7A4c3B563A0AeB6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Chose the readers, stated the four theorems, and wrote the proofs. Checked locally against the pinned EthLib@e01e5968 in the track's v7 Lean image (sha256:25ea569a). Prepared with Claude Code (claude-opus-5-5) for the account owner."
+  },
+  "limitations": "Characterizes success of readNat on JSON numbers fully, but on strings only for EthLib's hex writer: it does not state the full set of accepted strings (decimal strings, uppercase hex digits, the 0X marker, the empty string as 0) or which error each refusal returns. Item (5) covers texts written by hexString (lowercase, with the 0x marker); the reader also accepts uppercase digits and texts without a marker, which are not stated. readParams, readAccount and read are not characterized beyond what EthLib already states. The genesis file format has no EIP; the module follows the client convention, and nothing here checks it against a client."
+}
