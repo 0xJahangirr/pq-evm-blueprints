@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact EthLib fork-switch count gate frontier: accept iff within the limit of the fork side, refusal names the exceeded limit (formal)",
       "targets": "EthLib.Base.Fork EthLib.Serialization.Ssz.withinBound EthLib.Serialization.Ssz.forkLimit EthLib.Serialization.Ssz.Err EthLib.Serialization.Ssz.checkForkLimit PLift.up EthLib.Base.Fork.instLT EthLib.Base.Fork.instLE",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4217-f818b0f7f02d-d29b30f7c54e.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50656817796",
-      "updatedAt": "2026-12-20T18:10:49.153Z",
+      "updatedAt": "2026-12-20T18:10:54.160Z",
       "commentId": 7889049035,
       "githubAuthorId": 280330226,
       "prCreatedAt": "2026-12-19T10:52:31Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T18:10:54.160Z"
     },
     {
       "id": "pr-4216-967ca40f1593-e7e21811b558",
