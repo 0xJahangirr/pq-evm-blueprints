@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Reconstruct an eth_feeHistory reward row from its block receipts",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, FeeHistoryReceiptRow.result proves the following. For a successful fee history with nonempty percentiles, a selected reward row equals the weighted percentile vector reconstructed from the corresponding successful public block receipt response and the ordered block transactions. The reconstruction uses each receipt gas delta and the pinned transaction tip rule, including frame settlement.",
+  "novelty": "Connects two actual RPC results by proving that the receipt-info builder and fee-history reward calculation use the same ordered, per-transaction gas weights. The old receipt effective-price shortcut is insufficient for the pinned frame tip rule.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1931",
+      "relationship": "Prior work around public receipt construction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2677",
+      "relationship": "Prior work around fee-history rewards."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/2a8d5a46622e01fe04eb602965c33fdd1cc6d57f/EIPS/eip-8141.md#transaction-settlement",
+      "relationship": "Governs the frame transaction settlement used by the pinned calculation."
+    }
+  ],
+  "research_direction": "Execution RPC fee-history consistency under EIP-8141",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "EthLib feeHistory, blockReceipts, receiptInfo, tipPerGas and EIP-8141 settlement.",
+        "priority_evidence": "Compared ETHPQ #1931 and #2677 plus the pinned frame-aware fee-history implementation."
+      }
+    ],
+    "discovery_basis": "Compared ETHPQ #1931 and #2677 plus the pinned frame-aware fee-history implementation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fee-history-receipt-row-frame-aware.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/fee-history-receipt-row-frame-aware.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean proof developed with Codex for the wallet owner."
+  },
+  "limitations": "The selected block record is witnessed in the actual successful history window and in the receipt lookup. The reconstruction uses ordered transactions in addition to receipt data."
+}
