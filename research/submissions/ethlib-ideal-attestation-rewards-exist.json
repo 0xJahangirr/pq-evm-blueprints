@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Beacon API ideal attestation rewards compute whenever the Altair+ rewards step does, under mainnet-scale bounds (lifts SOUNDNESS L11581)",
+  "claim": "Proves Contribution.result over ethereum/EthLib@e01e5968 (imports EthLib.Consensus.Proofs.BeaconApi.Rewards, no dependencies, no definitions in the statement). SOUNDNESS.md states that attestationRewards_ok shows the total rewards exist whenever the rewards step of the epoch succeeds, and that no theorem says the same of the ideal rewards. This proves it from Altair: if the current epoch is not genesis and processRewardsAndPenalties config state succeeds, then idealAttestationRewards config state = .ok ideal for some ideal, provided the preset has EFFECTIVE_BALANCE_INCREMENT = 10^9 and BASE_REWARD_FACTOR = 64 (mainnet and minimal), every effective balance is at most 2048 ether, the finalized epoch is at most the previous epoch, and the total active balance is at least 2^44 Gwei (about 17,600 ether). Under these bounds the base reward per increment is at most 15258, a base reward at most 2048*15258, and the ideal numerator base*weight*participating increments at most 812457984*18446744073 < 2^64, whatever the participating balance, so every checked step of idealFlagReward, idealRewardsOf and idealBalances succeeds.",
+  "novelty": "First existence theorem for EthLib's ideal attestation rewards, the gap SOUNDNESS.md names after attestationRewards_ok. The ideal rewards price every eligible balance as if it set each flag, a product base*weight*P that the rewards step forms only for validators that did set the flag, so the success of the rewards step alone does not imply it; the theorem identifies explicit chain-scale bounds that close the gap and proves the full pipeline (idealBalances fold, per-balance idealRewardsOf, per-flag addFlagDelta with all-true participation, leak test). A search of all 3,584 submission and artifact files of every open, closed and merged pq-evm-blueprints PR for idealAttestationRewards, idealRewardsOf and idealFlagReward found only unfoldings of the definitions (#1954, #2716, #4311, all closed) and a pre-Altair range result that assumes the ideal rewards computed (#4607).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+      "relationship": "States the lifted limitation: attestationRewards_ok shows the total rewards exist whenever the rewards step succeeds; no theorem says the same of the ideal rewards."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Rewards.lean",
+      "relationship": "Upstream attestationRewards_ok, idealAttestationRewards_mem and the private idealBalances_named; this result is the ideal-rewards counterpart, with a public restatement of the naming fact."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Rewards.lean",
+      "relationship": "Pinned definitions idealAttestationRewards, idealBalances, idealRewardsOf and idealFlagReward that the theorem is stated over."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/EpochRewards.lean",
+      "relationship": "Pinned addFlagDelta, getFlagIndexDeltas, isInInactivityLeak and processRewardsAndPenalties, whose checked arithmetic the proof bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4607",
+      "relationship": "Neighbouring open result on pre-Altair reward ranges that assumes the ideal rewards computed; this result supplies existence from Altair."
+    }
+  ],
+  "research_direction": "Lift the SOUNDNESS.md ideal-rewards existence gap of the EthLib Beacon API rewards answer",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib soundness notes",
+        "relationship": "States the ideal-rewards limitation lifted here.",
+        "priority_evidence": "Pinned EthLib@e01e5968 SOUNDNESS.md, Beacon API rewards paragraph."
+      },
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Rewards.lean",
+        "title": "EthLib Beacon API rewards",
+        "relationship": "Defines the ideal attestation rewards proved total here.",
+        "priority_evidence": "Pinned EthLib@e01e5968 Rewards.lean."
+      }
+    ],
+    "discovery_basis": "Before writing, on 2026-12-20: fetched every pq-evm-blueprints PR head (4,649 refs) and searched their 3,584 submission and artifact files, plus PR titles, for idealAttestationRewards, idealRewardsOf, idealFlagReward and ideal rewards; neighbours are definition unfoldings and a pre-Altair range result, none proving existence. The bound was derived by hand from the pinned getBaseRewardPerIncrement, getBaseReward and addFlagDelta."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ideal-attestation-rewards-exist.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-ideal-attestation-rewards-exist.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0badEe18BAfbeEE1194f55d5FDAC5277F76Fa290",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-5"
+    },
+    "contributions": "Identified the gap and why the rewards step alone does not imply it, derived the chain-scale overflow bound, and wrote and checked the Lean proof (Claude Code agent, directed by the account owner)."
+  },
+  "limitations": "From Altair only; the pre-Altair branch is not covered. The bounds are hypotheses, not derived from a run from genesis: effective balances at most 2048 ether, finalized epoch at most the previous epoch, total active balance at least 2^44 Gwei, and the mainnet/minimal increment and reward factor. The theorem shows existence of the answer, not its values, and does not prove that the bounds are necessary, though a hand-built state with a tiny total and a huge participating balance makes the ideal numerator overflow while the rewards step succeeds."
+}
