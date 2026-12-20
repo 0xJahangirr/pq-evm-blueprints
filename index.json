@@ -14,17 +14,20 @@
       "verification": "verified",
       "title": "Exact flow-control accounting for arbitrary Yamux DATA segmentation",
       "targets": "EthLib.Networking.Libp2p.Yamux.Session EthLib.Networking.Libp2p.Yamux.Stream EthLib.Networking.Libp2p.Yamux.Frame EthLib.Networking.Libp2p.Yamux.Stream.acked EthLib.Networking.Libp2p.Yamux.Stream.localClosed",
-      "status": "verifying",
+      "status": "rejected",
+      "reason": "one active contribution per GitHub account; finish or expire the existing claim",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4193-441f58049c00-326277f36280.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50639828475",
-      "updatedAt": "2026-12-20T15:11:31.106Z",
+      "updatedAt": "2026-12-20T15:11:34.682Z",
       "commentId": 7867870676,
       "githubAuthorId": 98713940,
       "prCreatedAt": "2026-12-19T09:47:57Z",
-      "needsResume": true
+      "failureKind": "state",
+      "needsResume": false,
+      "decidedAt": "2026-12-20T15:11:34.682Z"
     },
     {
       "id": "pr-4192-071d3bef21c0-48da4d3bf8ea",
