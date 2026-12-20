@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib stores reached from an anchor keep one balance per validator; imported block rewards fail only by overflow (SOUNDNESS L11260, EthLib@e01e5968)",
+  "claim": "AnchorStoreBalances.result, over ethereum/EthLib at the commit the track pins (e01e5968), with no definition of its own in the statement and imports EthLib.Consensus.Proofs.BeaconApi.Rewards only. Take any fork choice store that the handlers of Store.ReachableAt (Proofs/ForkChoice/ReachableRules.lean L82-123: anchor, tick, block, attestation, attester slashing, payload attestation, envelope) build from an anchor state and block, where the anchor state only has one balance for each validator (BalancesMatch, Proofs/Transition/Operations.lean L40). The full transition invariant is not assumed at the anchor. Then:\n(1) every state the store holds, at any root, has one balance for each validator (BalancesMatch);\n(2) for every block the store holds other than the anchor block, there are the parent state, the checks, the engine, the signed block and the parent state advanced to the block's slot (processSlots) for the transition that gave the block's state, and the block's proposer index lies inside the balances of that advanced state;\n(3) so every failure of blockRewards (BeaconApi/Rewards.lean L527) on that state and block, which is the code 500 of the block rewards answer, is an arithmetic overflow. The missing proposer balance case that blockRewards_error_of_reachable (Proofs/BeaconApi/Rewards.lean L2993) leaves open cannot happen on such a store.\nNew lemmas on the way: one slot, processSlots and stateTransition keep BalancesMatch from BalancesMatch alone (upstream proves it only as part of the full Invariant), and a block that applies names a proposer inside the registry of the state before it, since the parent payload step adds no validator. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Closes EthLib SOUNDNESS.md line 11260 (e01e5968), on the code 500 case \"A state at the slot of a block that lacks a balance for the proposer.\": \"`reachable_balancesMatch` (`Consensus/Proofs/Transition/ChainRoots.lean`) excludes it along a run from genesis, but no theorem carries it to a store that starts from an anchor.\"\nNew:\n1. An induction over every Store.ReachableAt handler shows that each held state keeps BalancesMatch when only the anchor state is known to keep it. Upstream's Store.ReachableAt.ordered (Checkpoints.lean L1076) needs the full Invariant at the anchor (eleven facts, such as settled justification, sweep starts and key layouts), which a checkpoint state with no run behind it does not come with.\n2. BalancesMatch passes through one slot, processSlots and stateTransition on its own: justification changes only checkpoints and bits, and every later epoch stage is a frame. Upstream carries it only inside the full Invariant (advanceSlot_invariant, stateTransition_invariant).\n3. A block that applies names a proposer inside the registry of the state before it, since the parent payload adds no validator. So the case advanced.balances.data.size <= block.proposerIndex.toNat, which blockRewards_error_of_reachable (Rewards.lean L2993) keeps, is ruled out on every reachable store: the block rewards of an imported block fail only by overflow.\nDifferent from #4115 (SOUNDNESS L5335, the chain above the anchor for by-range serving), which uses the same store setting for another gap and says nothing about balances. Searches of all PRs (balancesMatch, anchor, SOUNDNESS.md:11260, block rewards, proposer balance, reachable store) found none on this gap.",
+  "limitations": "Every step runs at the anchor's fork, as in Store.ReachableAt, so no fork crossing within the store is covered. The anchor block itself is excluded from (2) and (3), as in upstream's blockRewards_error_of_reachable, since the store holds no parent state for it. The overflow case of the block rewards stays: no theorem here bounds the balances. Only BalancesMatch is assumed at the anchor; nothing is said about stores whose anchor state lacks it. The checks and engine are those of the transition that gave the block's state, as upstream names them. This reports no defect.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11259-L11260",
+      "relationship": "States the gap closed here: a state at the slot of a block that lacks a balance for the proposer; reachable_balancesMatch covers runs from genesis only, and no theorem carries it to a store that starts from an anchor."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ChainRoots.lean#L522",
+      "relationship": "reachable_balancesMatch: BalancesMatch along a run from a Genesis state. Its store analogue from an anchor is what this result supplies; not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Rewards.lean#L2993",
+      "relationship": "blockRewards_error_of_reachable (L2993), with blockRewards_error_of_processBlock (L2858): block rewards of an imported block fail by overflow or a missing proposer balance. Used unchanged; the second case is ruled out here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockStates.lean#L163",
+      "relationship": "Store.ReachableAt.blockState_induction (L163) and blockStatesFromParents (L153), used unchanged to run the induction over the held states."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/ReachableRules.lean#L82",
+      "relationship": "Store.ReachableAt, the reachable stores over which the result is stated."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Checkpoints.lean#L1076",
+      "relationship": "Store.ReachableAt.ordered: held states keep the full Invariant when the anchor state does. Cited for comparison; not used, since this result assumes only BalancesMatch at the anchor."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Invariants.lean#L3451",
+      "relationship": "processEpoch_frame (L3451), frame_processSlot, frame_processBlock (L2805), processParentExecutionPayload_step_of (L2006) and Frame.balancesMatch, used unchanged; advanceSlot_invariant (L3709) carries BalancesMatch only inside the full Invariant."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4115",
+      "relationship": "Credited (a61c): closes SOUNDNESS L5335 (chain above the anchor for by-range serving) by an induction over the same handlers. A different gap and statement; not used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: facts proved along runs from genesis carried to fork choice stores that start from an anchor",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the store handlers, the transition and the block rewards, and proves the reachable-store, frame and rewards lemmas used here.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work. Only the BalancesMatch-only transition and store carry, the proposer bound and the closed rewards case are claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md line 11260 says no theorem carries reachable_balancesMatch to a store that starts from an anchor. Upstream's store lemmas carry the full Invariant only, and its rewards theorems keep the missing proposer balance as a possible error."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/anchor-store-balances-match.json",
+    "reproduce": "Run pnp check research/submissions/anchor-store-balances-match.json --lean (Policy v7, EthLib@e01e5968). The axioms of AnchorStoreBalances.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the BalancesMatch-only transition and store carry, the proposer bound and their proofs, and the submission, written with Claude (Anthropic). The handler, reachable-store, frame and rewards lemmas are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
