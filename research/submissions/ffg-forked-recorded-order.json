@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Casper FFG: the two-run root preorder separates fork tips and fixes joint checkpoint weights",
+  "research_direction": "EthLib consensus: recorded ancestry and active-set agreement for accountable_safety_slack_of_forked_runs",
+  "claim": "recordedForkOrder supplies one preorder on Root per list of beacon states, exactly the reflexive transitive closure of their rootLinks. On (shared.append toLeft).states ++ (shared.append toRight).states it orders the links of every contained step. Assume the initial slot and header slot are zero, cached headers have nonzero stateRoot and nonzero hashTreeRoot, and at the slot of x the two runs cache different headers. Either two distinct headers actually cached by these runs have one successful root (IsCollision), or the following hold. (1) Every pair of cached block roots from opposite branches with block slots at least the fork slot satisfies Models.Ffg.Conflicting, even with skipped slots. (2) This includes the actual finalized roots given the initial invariant, two epochs of history capacity, a positive fork slot and a post-split block cached on each side by the start of its finalized epoch. (3) For pre-PQ ends, at least two slots per epoch and positive MAX_SEED_LOOKAHEAD, every checkpoint weighed by both full runs under id has epoch + 1 at most activityFixedEpoch x.state. Its activeSetAt and next activeSetAt agree. The theorem constructs the common V and U required for forked accountability. An unconditional witness realizes two links with one source and incomparable targets using two Preset.minimal beacon root buffers and the same preorder.",
+  "novelty": "SOUNDNESS.md:8406-8424 leaves both the common-set premise and conflict under a run-restricted order open. Instead of ranging over all reachable headers or assuming an ancestry order, the proof recovers the header cached at each successful buffer read from a contained slot step. A one-slot predecessor law distinguishes a repeated header from a block whose parent is the preceding header. Strong induction on the sum of two cache indices rules out rejoining even at unequal slots. The roots of new blocks on one side then form a forward-closed set for the union of both runs' links, including the zero sentinel. This also bounds every jointly weighed epoch via the actual weight-origin steps, discharging both late agreement arguments to exists_forkedSets. The exception is restricted to a pair of successful cached header hashes on these two runs, not a global hash alternative.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L8406-L8424",
+      "relationship": "Identifies the two missing implications and describes the last-common-state fork condition. This proof uses a concrete divergence of cached headers at the split slot."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/FfgAccountableSafety.lean#L543-L601",
+      "relationship": "exists_forkedSets handles the fixed window but asks for two late equalities. Both follow from the stronger joint epoch bound here. The resulting maps and conflict specialize the premises of accountable_safety_slack_of_forked_runs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/FfgRoots.lean#L36-L86",
+      "relationship": "ChainRoot closes links of all reachable states. The same closure restricted to the supplied states permits a separation theorem. The block map here is the identity on Root."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/Hashes.lean#L466-L498",
+      "relationship": "checkpoint_binding_prefixes treats equal checkpoint reads via header paths or HashEvidence. Here the predecessor argument works at unequal slots, uses only slot-cached headers for the collision pair and proves closure under paths mixing the runs."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Consensus/Proofs/Transition/{FfgSlackActive,FfgRun,ChainRoots,Trace,RootLinks,PayloadInputs}.lean",
+      "relationship": "Uses the pinned active sets, checkpointWeights, ChainRoots.of_run, run step membership and transition facts. No alternative transition or weight definition is assumed."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/FfgAccountableSafety.lean",
+        "title": "Casper FFG accountable safety on the beacon chain, from Electra",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Extends the forked-run result by providing its order, conflict and active-set inputs. The stake inequality is not reproved.",
+        "priority_evidence": "Pinned EthLib commit e01e59681bcd8bafc31f57d379922995829e2a2c, including the open obligations documented in SOUNDNESS.md."
+      }
+    ],
+    "discovery_basis": "Worked from the two-run obligations and the transition lemmas at the policy pin. The cache-index induction, closed-set argument and forked-order theorem are new proof code."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ffg-forked-recorded-order.json",
+    "reproduce": "Run pnp check research/submissions/ffg-forked-recorded-order.json --lean with Policy v7 for EthLib@e01e5968. The selected theorem is recordedForkOrder."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted proof design and Lean formalization of the recorded order, fork separation and checkpoint agreement. Baseline definitions and cited proof lemmas are by the EthLib contributors (CC0-1.0)."
+  },
+  "limitations": "Different end roots alone do not imply a fork: one can extend the other. The split is witnessed by distinct slot-cached headers at x, and tips must name new blocks, not a shared pre-fork block repeated across a skip. A zero cached state root could allow refilling, and a zero header hash could link back through the genesis sentinel; the theorem excludes both explicitly. The small buffer witness tests the order, not reachability of a pair of finalized runs. No assertion about stake bounds, vote authenticity, collision resistance, crossing PQ or an unconditional safety inequality."
+}
