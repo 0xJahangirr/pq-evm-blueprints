@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib finality needs the first quorum: a slot step finalizes the previous epoch only for a checkpoint that was already justified when that epoch ended",
+  "claim": "Over pinned EthLib@e01e5968, FfgFirstQuorum.result proves the necessity direction of the FFG rule that finalizes the previous epoch. Take any Run of slots and blocks from a state x to a state before that stays inside one epoch, with before at Altair or later and at the last slot of its epoch, and let advanceSlotAcross take before to after. If that step moves the finalized checkpoint and the epoch of the new finalized checkpoint is one before the current epoch of the run, then that checkpoint is exactly the current justified checkpoint that x already held, and its epoch is one before the epoch of the run. So the quorum that justified epoch e was in place before any block of epoch e + 1 was processed: the attestations that blocks of e + 1 carry for e raise the previous-epoch bits but cannot create the checkpoint that this rule finalizes. The result holds for any preset, configuration and signature checks, and at every fork from Altair on, the upgrade to PQ included.",
+  "novelty": "Searched 2026-12-20 over all pq-evm-blueprints artifacts and submissions and over the pinned library for weighJustificationAndFinalization, FinalizationStepRule, justificationBits, finalizesTwoEpochs, justifiesCurrent and processJustificationAndFinalization. The two nearest results are justification-finalization-transition (classifies the stage and leaves the four finalization cases to the weighing step) and justification-finalization-weighing-defect (exact success conditions and a dichotomy for one call of the weighing step, at an older pin, with no run and no slot step). Upstream has the sufficiency direction only: advanceSlotAcross_finalizesTwoEpochs and processJustificationAndFinalization_finalizesTwoEpochs give finality from a justified previous epoch, and justifiesCurrent gives justification from a quorum. EthLib SOUNDNESS.md records the converse as missing: the rule finalizes e at the end of e + 1 only if e was justified at the end of e, and no theorem states this necessity. No result was found that proves it.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Consensus/Proofs/Transition/FfgSlotSteps.lean and Consensus/Proofs/Transition/EpochReads.lean",
+      "relationship": "Sufficiency of the rule and the reads of the justification stage. Used here, together with three private lemmas that re-derive the plumbing of one epoch-ending slot step, which upstream keeps private."
+    },
+    {
+      "reference": "EthLib@e01e5968 SOUNDNESS.md",
+      "relationship": "Records that no theorem states this necessity, and that votes of the following epoch cannot replace the first quorum. This result closes that gap."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research/submissions/justification-finalization-transition.json",
+      "relationship": "Classifies the justification and finalization stage and leaves the finalization cases to the weighing step. Not used here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research/submissions/justification-finalization-weighing-defect.json",
+      "relationship": "Exact conditions for one call of the weighing step at an older pin. Single step, no run. Not used here."
+    }
+  ],
+  "research_direction": "EthLib consensus: which quorums finality actually depends on along a chain",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Finality is the strongest claim the beacon chain makes, and its soundness note says the necessity half of the rule that finalizes the previous epoch is unproved. Asked whether a late quorum, gathered from the blocks of the following epoch, can finalize an epoch that was not justified when it ended."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-finality-needs-first-quorum.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem FfgFirstQuorum.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "Only the rule that finalizes the epoch before the current one is treated; the rules that reach two or three epochs back are not. The run must stay inside one epoch and end at the last slot of that epoch, and the state before the step must be at Altair or later. Nothing is claimed about the weights behind the quorum, about attestation validity, or about which blocks the checkpoint roots belong to."
+}
