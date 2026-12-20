@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Reconstructing outstanding IWANTs and each peer’s exact P7 counter across scored router calls and reconnects",
+  "claim": "PromiseAccounting.scored_promises proves that an independent calculation on router outputs recovers the exact ordered list of outstanding IWANT promises and the P7 behaviour penalty of any peer. Start at any ScoredRouter. Run arbitrarily many finite intervals of RPCs, heartbeats, local publishes, joins and leaves. Any interval can end with a disconnect and reconnect of any peer. The reader uses only the starting list and counter, the output events and controls, timestamps, heartbeat flags, the reconnect details, the choice of tracked ID and two configured durations. Every initial promise looks at the entire first interval. Each newly selected ID looks only at the steps strictly after its creation. The first full delivery event for that ID, from any peer and with any validation result, settles it without charge. A heartbeat strictly past its deadline settles an unfulfilled occurrence with one charge. A first delivery takes precedence within the settling step. Unresolved occurrences remain in order, including duplicates. Every GRAFT in backoff, late Extensions event and unrequested partial event adds one for its sender. Partial delivery alone clears no promise and adds no P7 charge. A reconnect at or after the retention boundary clears that peer’s accumulated counter while all outstanding promises carry through the gap. The equality holds for all timestamps and all application choices.",
+  "novelty": "SOUNDNESS.md describes individual scoring rules. The new proof connects them into a log-based accounting identity through actual ScoredRouter calls. The independent reader never applies a ScoreState update. It assigns a suffix to each occurrence, including identical repeated promises, and searches it for the first decisive step. The main induction separates the old occurrences from the new batch, proves that creation and expiry cannot coincide, and charges each expired occurrence once. A second induction handles mesh departures and counter resets between intervals. The result distinguishes clearing a counter from clearing the obligations that may affect it later.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3789",
+      "relationship": "Imported. Establishes the retention threshold for ScoreState disconnect and reconnect, and a separate decay result. Here the input to the retention theorem is the state after all disconnect PRUNEs. The proof reconstructs both the obligations and the charges across repeated gaps."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Scoring.lean#L154-L469",
+      "relationship": "The upstream results give an event lower bound, membership for promises and a count at one breakPromises call. This theorem gives equality for the entire run including every creation, fulfilment, expiry and all three immediate charges."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4076",
+      "relationship": "Our earlier work counts answers to incoming IWANTs in the message cache. Here the router issues its own IWANTs and keeps promises on its peers. The inputs, state and accounting equation differ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4364",
+      "relationship": "Contemporaneous counterexample submission involving scored operations. This result is a functional equality over arbitrary intervals, with retention at each reconnect and multiplicities for all occurrences. It does not assert a defect."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4194",
+      "relationship": "Earlier analysis of duplicate suppression in the seen cache. The present proof uses the scored interface and accounts for the ordered promise list and P7 balance."
+    }
+  ],
+  "research_direction": "IV-I • Characterize the scoring and promise rules across public EthLib gossipsub router calls.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4757-L4798",
+        "title": "The score that the gossipsub router keeps",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Specifies first delivery, direct charges, promise deadlines and peer retention.",
+        "priority_evidence": "Included at EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c, the pinned Blueprints baseline."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Gossip/Scoring.lean#L131-L325",
+        "title": "Scored router and promise state",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem calls receiveRpc, heartbeat, publish, join, leave, disconnect and connect directly.",
+        "priority_evidence": "Included at EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c, the pinned Blueprints baseline."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Membership.lean#L606-L613",
+        "title": "Events on departure",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The disconnect_events lemma identifies every event emitted by a departure.",
+        "priority_evidence": "Included at EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c, the pinned Blueprints baseline."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3789",
+        "title": "Gossip score retention",
+        "authors": [
+          "Contributors to Blueprints #3789"
+        ],
+        "relationship": "Uses the first conjunct of gossip_score_retention_exact for the counter across a gap.",
+        "priority_evidence": "Verified brick pr-3789-13f2b08378b0-580545e97291."
+      }
+    ],
+    "discovery_basis": "Compared the pinned scoring and membership proofs, the EthLib pull requests, open Blueprints work, the research branch and the live brick index. The retention brick and the single-step count leave the trace-wide accounting rule open."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gossip-scored-promises.json",
+    "reproduce": "Run pnp check research/submissions/gossip-scored-promises.json --lean under the enrolled Blueprints image."
+  },
+  "dependencies": [
+    {
+      "id": "pr-3789-13f2b08378b0-580545e97291",
+      "use": "Apply the exact counter retention theorem to the state after all mesh departure events on each disconnect and reconnect.",
+      "importance": "Determines when the running P7 balance resets, independently of previously opened promises that the next interval still needs to resolve."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "Developed the suffix reader and proved the exact ordered-list and per-peer counter identities across public calls using Codex. Imported #3789 for the retention boundary and reused the upstream EthLib scoring and membership proofs. Updated the scoring cases to include the v1.3 extension and partial-message events."
+  },
+  "limitations": "The model takes typed router inputs and the log generated by those calls. The log contains timestamps, heartbeat flags and outputs. Disconnect and reconnect are paired with no intervening calls. No score decay occurs. The theorem concerns outstanding promises and the P7 counter. It does not compute the composite score, authenticate logs, impose a network schedule, establish liveness or claim agreement with a running networking client."
+}
