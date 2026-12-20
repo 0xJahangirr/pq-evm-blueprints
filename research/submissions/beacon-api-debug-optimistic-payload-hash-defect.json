@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "BeaconApi.Debug.nodeValidity checks Gloas optimistic status by block root instead of execution block hash (EthLib@e01e5968)",
+  "claim": "Over pinned ethereum/EthLib@e01e5968, the existential bug theorem DebugOptimisticDefect.debug_optimistic_disagrees_with_gloas_payload_hash exhibits a concrete minimal-preset Gloas fork-choice store and matching optimistic store (identical block key sets, 4 blocks at strictly increasing slots 0..3 with distinct proposers and anchor A, where B1 and B2 bid the same execution payload hash hashB, C builds on B2's hashB, store.getHead config .glamsterdam = .ok ⟨rootC, .empty⟩ = optimistic.head, and only rootB1 is marked optimistic). Under EthLib's Gloas execution-block-hash semantics, optimistic.isOptimisticPayload (Nat.le_refl _) hashB = true, isOptimisticNode config optimistic store = .ok true, optimistic.isNodeOptimisticAtFork returns .ok true on both ⟨rootB2, .full⟩ and ⟨rootC, .empty⟩, isNodeExecutionOptimistic returns true on both nodes, syncingStatus (/eth/v1/node/syncing) reports isOptimistic = true, and checkNodeVerified returns .error (optimisticBlockError _) (HTTP 503) on both ⟨rootB2, .full⟩ and ⟨rootC, .empty⟩. Yet BeaconApi.Debug.nodeValidity checks optimistic.isOptimistic by beacon block root on both its .full branch and its non-.full branch (payloadChain[1]?), returning .ok .optimistic on ⟨rootB1, .full⟩ but .ok .valid on both ⟨rootB2, .full⟩ and ⟨rootC, .empty⟩. Consequently, chainHeads (/eth/v2/debug/beacon/heads) reports the optimistic fork-choice head ⟨rootC, .empty⟩ with executionOptimistic = false (directly contradicting syncingStatus.isOptimistic = true on the same store and head), and nodeViews (/eth/v2/debug/fork_choice) self-contradicts inside a single response by assigning the same executionBlockHash = hashB both validity = .optimistic (on viewB1) and validity = .valid (on viewB2 and viewC). Zero self-defined symbols in the theorem statement; dependencies: [].",
+  "novelty": "Checked on 2026-12-20 against all open, closed, and merged PRs on MuncleUscles/pq-evm-blueprints and ethereum/EthLib: no prior PR or issue identifies this defect in BeaconApi.Debug.nodeValidity, chainHeads, or nodeViews. Upstream ethereum/EthLib#4865 introduced Gloas payload-hash tracking via OptimisticStore.isOptimisticPayload, and ethereum/EthLib#6260 migrated OptimisticSync, BeaconApi.Identifiers (isNodeExecutionOptimistic / isExecutionOptimistic), BeaconApi.Syncing, BeaconApi.ChainEvents, BeaconApi.ObjectEvents, BeaconApi.ValidatorData, and ForkChoice.FastConfirmation to isNodeOptimisticAtFork, while BeaconApi.Debug.nodeValidity (Debug.lean:264-278) was missed and kept checking optimistic.isOptimistic by block root. EthLib's own Proofs/ForkChoice/OptimisticSync.lean proves isOptimisticPayload_eq_isOptimistic showing that root and block-hash readings diverge precisely when another optimistic root names the same execution block hash, and SOUNDNESS.md records no caveat for BeaconApi.Debug differing from OptimisticSync or BeaconApi.Identifiers. This submission proves the cross-endpoint and intra-response contradiction on both branches of nodeValidity as a standalone existential bug theorem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Debug.lean",
+      "relationship": "Target buggy implementation: nodeValidity (lines 264-278) checks ends.any optimistic.isOptimistic by beacon block root instead of execution block hash, propagating into nodeView, nodeViews, forkChoiceResponse, chainHeads, and chainHeadsResponse."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/OptimisticSync.lean",
+      "relationship": "Core Gloas optimistic-sync specification in EthLib: defines isOptimisticPayload, isNodeOptimistic, isNodeOptimisticAtFork, isHeadOptimistic, and isOptimisticNode by execution block hash."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Identifiers.lean",
+      "relationship": "Defines isNodeExecutionOptimistic and isExecutionOptimistic via isNodeOptimisticAtFork (execution block hash from Gloas)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Syncing.lean",
+      "relationship": "Defines syncingStatus (/eth/v1/node/syncing) using isNodeExecutionOptimistic on store.getHead, reporting isOptimistic = true on the same store and head where chainHeads reports executionOptimistic = false."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/4865",
+      "relationship": "Upstream PR introducing Gloas execution-block-hash optimistic payload tracking in OptimisticSync.lean."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/6260",
+      "relationship": "Upstream PR migrating Beacon API and fork-choice consumers (Identifiers, Syncing, ValidatorData, ChainEvents, ObjectEvents, FastConfirmation) to isNodeOptimisticAtFork; missed BeaconApi.Debug.nodeValidity."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7732.md",
+      "relationship": "Normative EIP-7732 (ePBS / Gloas) specification separating beacon blocks from execution payloads and payload bids."
+    },
+    {
+      "reference": "https://github.com/ethereum/beacon-APIs/blob/2178c8426a92d514d179a8c5ef7e00e948da3a50/types/fork_choice.yaml",
+      "relationship": "Pinned Beacon APIs fork_choice node type defining validity as the execution-chain validity for the node's execution_block_hash (paired with heads.v2.yaml at 64763d44)."
+    }
+  ],
+  "research_direction": "IV-H (#1 EthLib Bug-Hunting): cross-module Beacon API vs. Gloas (EIP-7732) optimistic-sync defect in EthLib.Consensus.BeaconApi.Debug.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Audited EthLib.Consensus.BeaconApi.* against EthLib.Consensus.ForkChoice.OptimisticSync at ethereum/EthLib@e01e5968 after reviewing upstream PRs #4865 and #6260 and SOUNDNESS.md. Discovered that BeaconApi.Debug.nodeValidity is the sole Beacon API consumer still querying optimistic.isOptimistic by block root instead of isOptimisticPayload / isNodeExecutionOptimistic by execution block hash, and constructed a sorry-free Lean 4.36.0 existential witness exhibiting the divergence across nodeValidity, chainHeads, nodeViews, syncingStatus, checkNodeVerified, and OptimisticSync."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-api-debug-optimistic-payload-hash-defect.json",
+    "reproduce": "Run pnp check research/submissions/beacon-api-debug-optimistic-payload-hash-defect.json --lean and pnp export-ethlib research/submissions/beacon-api-debug-optimistic-payload-hash-defect.json DebugOptimisticDefect.lean --module-system over the pinned Policy v7 Lean 4.36.0 verifier image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xEf1846B03254bc6C0e376EB3B7084edC0F6587Da",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Audited EthLib@e01e5968 BeaconApi and OptimisticSync modules, identified the missing Gloas execution-block-hash optimistic lookup in BeaconApi.Debug.nodeValidity, and authored the complete standalone Lean 4.36.0 existential bug theorem and proof."
+  },
+  "limitations": "The theorem witnesses the defect at Preset.minimal and Fork.glamsterdam (the same branch `.glamsterdam ≤ fork` governs all post-Gloas forks including Heze and PQ). The witness constructs consistent Store and OptimisticStore values directly rather than replaying full cryptographic BLS/SSZ block import handlers, and focuses on the core functions nodeValidity, chainHeads, and nodeViews (whose outputs directly populate forkChoiceResponse and chainHeadsResponse JSON envelopes). Fixing the defect in upstream EthLib requires migrating nodeValidity to evaluate Gloas optimistic status by execution block hash (e.g., via isNodeExecutionOptimistic / isNodeOptimisticAtFork) and updating Proofs/BeaconApi/Debug.lean accordingly."
+}
