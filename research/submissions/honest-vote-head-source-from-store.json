@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib honest vote check: the headSource assumption of notSlashable_of_viableHead holds on reachable stores but the anchor case (SOUNDNESS L6127-L6133, L6115)",
+  "claim": "HonestHeadSource.result, over ethereum/EthLib at the commit the track pins (e01e5968), with no definition of its own in the statement; imports HonestVoteAllowed, HonestVotes, CheckpointBlocks, UnrealizedCheckpoints, RealizedJustification (EthLib.Consensus.Proofs.ForkChoice) and Transition.RunKept. For every execution e of Models.Network.honestForkChoice (any preset with 2 * SLOTS_PER_EPOCH ≤ SLOTS_PER_HISTORICAL_ROOT, as both presets have; any fork, config, signature checks, block sources, anchor, assignment, genesis time and honest set J), two parts:\n(1) The `headSource` assumption of Execution.notSlashable_of_viableHead (Proofs/ForkChoice/HonestVoteAllowed.lean L95) holds on every store with Store.ReachableAt config anchorState anchorBlock store, from an anchor state with Invariant: if store.getCurrentSlot config = .ok slot and HonestVoteData fork config checks store slot committeeIndex data, then for every head with store.getHead config fork = .ok head there is a source with store.getVotingSource config head.root = .ok source and source.epoch ≤ data.source.epoch, provided getCurrentEpoch anchorState = GENESIS_EPOCH or store.blockStates[head.root]? ≠ some ⟨fork, anchorState⟩. That proviso is exactly the anchor case that SOUNDNESS lines 6130-6132 give as the failure.\n(2) Execution.notSlashable_of_viableHead with `headSource` replaced by that anchor proviso and with `own` removed: the setup premises, the four conditions (inSlot, clock, viable, alone) and `sourceBound` unchanged, and the same conclusion: no vote of v in its view is slashable with the honest vote of its store, in either order.\nProof of (1), two cases of getVotingSource (ForkChoice/Head.lean L340). A head block of the current epoch has the current justified checkpoint of its state, and the vote's source is that state advanced to the slot, whose justified epoch only grows (advanceSlots_currentJustified_mono). A head block of an earlier epoch has its unrealized justification, which exists (Store.ReachableAt.unrealizedJustification_isSome) and, outside the anchor case, is the current justified checkpoint of its own state after processJustificationAndFinalization (Store.ReachableAt.unrealizedJustification_origin). Outside the anchor case the head state is at the block's slot (Store.ReachableAt.blockStatesFromParents), so in an earlier epoch than the vote slot. Advanced to the first slot of the next epoch it has the pulled-up checkpoint (processSlots_checkpoints_eq_of_justification), and from there to the vote slot the justified epoch only grows (processSlots_split, advanceSlots_currentJustified_mono). The private processSlots_currentJustified_mono is re-proved from the public advanceSlots form. Part (2) drops `own` by the network model's carry argument (Execution.exists_maySign_of_signed). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Proves the headSource premise of Execution.notSlashable_of_viableHead from the store by a pull-up argument: the unrealized justification of an earlier-epoch head is the justification step of its own state, which the advance to the vote slot runs at the epoch end and never lowers after; EthLib SOUNDNESS.md line 6133 (e01e5968) says \"For another head, no theorem here proves it.\" Line 6115 lists headSource as the first of \"three assumptions that can fail in reachable executions\", and lines 6130-6132 give the one failure: \"At the anchor after its epoch, the voting source is the anchor epoch. The justified epoch of the advanced anchor state can be earlier, so the assumption can fail there unless the anchor is at the genesis epoch.\"\nNew:\n1. A theorem over every reachable store (part 1) showing that the documented anchor case is the only way headSource can fail: for every other head, current-epoch or earlier-epoch, the voting source is at most the source of the honest vote. No upstream theorem relates getVotingSource to the vote's source; the earlier-epoch case needs the unrealized-justification origin, the state-at-block-slot fact and the next-epoch-start advance put together.\n2. The honest-vote check theorem with headSource replaced by the anchor proviso and own removed (part 2), so only sourceBound (lines 6137-6145) and the anchor proviso remain as assumptions. Our open companion record on line 6115 discharges own; it is not used as a dependency, and its short argument is re-proved here.\nThis is a characterization of a documented note, not a defect in EthLib: the theorem is correct, and its headSource premise is met in every reachable store except at the anchor case the document already names.\nSearches of all PRs (headSource, notSlashable_of_viableHead, getVotingSource, voting source, unrealizedJustification_origin, 6127, 6133, viable head, honest vote) and a scan of PR bodies for lines 6115-6139 found only our companion record.",
+  "limitations": "The anchor case is excluded by hypothesis, not proved: when the anchor is after the genesis epoch and the head's state is the anchor state, headSource can genuinely fail, as SOUNDNESS lines 6130-6132 say, and this record gives no witness of that failure. The proviso is stated on the head's block state (store.blockStates[head.root]? ≠ some ⟨fork, anchorState⟩), so it also excludes any other block whose state happens to equal the anchor state. Part (1) needs 2 * SLOTS_PER_EPOCH ≤ SLOTS_PER_HISTORICAL_ROOT, the hypothesis of the upstream lemma processSlots_checkpoints_eq_of_justification; mainnet and minimal both meet it. The sourceBound assumption (lines 6137-6145) stays a premise of part (2); SOUNDNESS gives an execution where it fails. The case with no viable leaf (line 6147) is not addressed. This reports no defect.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L6112-L6145",
+      "relationship": "Describes Execution.notSlashable_of_viableHead; line 6115 calls headSource an assumption that can fail, lines 6127-6132 give the anchor failure and line 6133 says no theorem proves it for another head. Part 1 proves it for every other head."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestVoteAllowed.lean#L95",
+      "relationship": "Execution.notSlashable_of_viableHead, used unchanged in part 2 with headSource supplied by part 1 and own by the carry argument."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Head.lean#L340",
+      "relationship": "getVotingSource, whose two cases (earlier epoch: unrealized justification; current epoch: the state's checkpoint) the proof follows."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/CheckpointBlocks.lean#L714",
+      "relationship": "Store.ReachableAt.unrealizedJustification_origin: an unrealized justification is the pull-up of its block's state, or the anchor case. Used unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/UnrealizedCheckpoints.lean#L351",
+      "relationship": "processSlots_checkpoints_eq_of_justification: the state advanced to the next epoch start has the checkpoints of its justification step. Used unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/RealizedJustification.lean#L65",
+      "relationship": "advanceSlots_currentJustified_mono, used unchanged; the private processSlots_currentJustified_mono (L74) is re-proved from it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/RunKept.lean#L125",
+      "relationship": "processSlots_split, used unchanged to stop the advance at the next epoch start."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockStates.lean#L153",
+      "relationship": "Store.ReachableAt.blockStatesFromParents: a non-anchor block's state is a transition to its slot. Used unchanged."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: assumptions of fork-choice theorems that the network model discharges",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the store, getVotingSource, the honest vote data and the network model, and proves the honest-vote check and the checkpoint lemmas used here.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work. Only the discharge of headSource outside the anchor case and the theorem with the anchor proviso and without own are claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md line 6133 says no theorem proves headSource for a head other than the anchor; the public unrealized-justification origin and next-epoch checkpoint lemmas combine to prove it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/honest-vote-head-source-from-store.json",
+    "reproduce": "Run pnp check research/submissions/honest-vote-head-source-from-store.json --lean (Policy v7, EthLib@e01e5968). The axioms of HonestHeadSource.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the discharge of headSource outside the anchor case, the theorem with the anchor proviso and without own, and their proofs, and the submission, written with Claude (Anthropic). The store, network model and lemmas used are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
