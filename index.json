@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib eth_getProof request binding exact: address masks keys masks proof (EthLib@102cfcdc)",
       "targets": "EthLib.Base.Hash32 EthLib.Base.Address EthLib.Execution.State.StorageKey EthLib.Execution.State.AccountProof EthLib.Execution.Rpc.ProofRequestError EthLib.Execution.State.AccountOutcome EthLib.Execution.Rpc.verifyAccountProofFor",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4226-c1e860c16a1c-c49b697c8dc3.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50661293225",
-      "updatedAt": "2026-12-20T18:58:05.892Z",
+      "updatedAt": "2026-12-20T18:58:11.001Z",
       "commentId": 7866162467,
       "githubAuthorId": 280342180,
       "prCreatedAt": "2026-12-19T11:28:39Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T18:58:11.001Z"
     },
     {
       "id": "pr-4233-41bc77f838ef-210e2f42f852",
