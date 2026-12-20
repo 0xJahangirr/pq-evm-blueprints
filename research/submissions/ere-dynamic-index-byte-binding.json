@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Successful ERE dynamic index reads determine every input byte",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EreDynamicIndexByteBinding.result proves the following. If readDynamicIndex succeeds with an index, row i and component k read the signed 64-bit word at byte offset 8 + 8 * (componentCount * i + k). Any other byte array accepted with the same index is equal to the original input.",
+  "novelty": "The fixed coordinates for each decoded cell, together with the initial word and the two trailing words, prove byte equality for two independently accepted inputs. The result can justify byte preservation in index readers and serializers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1745",
+      "relationship": "Classifies reader success conditions and error cases. This result identifies each decoded cell and recovers the entire accepted byte array."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/6667",
+      "relationship": "Characterizes when the ERE writer succeeds."
+    }
+  ],
+  "research_direction": "ERE history archive indexing and binary reader interoperability",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned readDynamicIndex, E2store.readInt64, and SSZ word reconstruction lemmas.",
+        "priority_evidence": "Compared ETHPQ #1745 and EthLib #6667, and searched for readDynamicIndex byte uniqueness."
+      }
+    ],
+    "discovery_basis": "Compared ETHPQ #1745 and EthLib #6667, and searched for readDynamicIndex byte uniqueness."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ere-dynamic-index-byte-binding.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ere-dynamic-index-byte-binding.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean proof developed with Codex for the wallet owner."
+  },
+  "limitations": "The hypothesis is success of the dynamic index reader. The theorem concerns the index byte array and places no validity requirements on the blocks named by its offsets."
+}
