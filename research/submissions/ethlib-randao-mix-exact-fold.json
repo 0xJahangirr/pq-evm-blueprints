@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib RANDAO along every run and fork: each epoch's mix is the exact fold of the reveals of the blocks up to that epoch, and seeds depend on no later block",
+  "claim": "Over pinned EthLib@e01e5968, RandaoLedger.result gives the exact value of every RANDAO mix that a state holds after any Run (slots, epochs, fork upgrades, accepted blocks), for any preset, configuration and signature checks, at every fork including the upgrade to PQ. The only premise on the states is that the first state reads a mix m for its current epoch E0. A ledger, fixed by its values on steps, gives [] for a slot step and [(epoch of the block, mixReveal of its body)] for a block step. (1) The reveals of a run come in nondecreasing epoch order, all between E0 and the last epoch E1. (2) For every epoch e that the last state still holds (e <= E1 < e + EPOCHS_PER_HISTORICAL_VECTOR) with E0 <= e, getRandaoMix of the last state at e succeeds and equals m after the reveals of exactly the blocks with epoch at most e, applied in order. So empty slots, epoch resets and upgrades contribute nothing, each block contributes once, and no later block changes the value. (3) For e < E0 the mix is that of the first state. (4) For e as in (2) and any epoch q = e + MIN_SEED_LOOKAHEAD + 1 (with q + EPOCHS_PER_HISTORICAL_VECTOR < 2^64), getSeed for q succeeds for every domain and is SHA-256 of the domain, q and that same fold. So a seed is a function of m and the reveals of blocks up to MIN_SEED_LOOKAHEAD + 1 epochs before.",
+  "novelty": "Searched 2026-12-20 over all pq-evm-blueprints PRs for randao, mixReveal, getRandaoMix, getSeed, seed lookahead and Run.stepList, and the pinned library. Single-step results: merged #739 (replay of one processRandao), merged #2489 (its classification), open #2905 (the epoch reset), merged #3663 (getSeed on one state) and merged #3883 (aliasing of the read). Open #4166 counts outcomes of withholding for an abstract XOR of hashes, before PQ, with no link to a chain. Closed #4005, withdrawn by its author before verification, treated runs inside one epoch from PQ only. Upstream proves that a slot or a block writes at most one position (MixesKept) and that stateTransition keeps the answer for a past epoch within one fork (RandaoKept). None was found that gives the value of a mix or seed after a run of many blocks, epochs and upgrades.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Consensus/Proofs/Transition/MixesKept.lean and Consensus/Proofs/BeaconApi/RandaoKept.lean",
+      "relationship": "Each step writes at most one position, and one stateTransition keeps a past mix within a fork. This result adds the exact value over a whole Run, across upgrades. Two private lemmas on stages that keep the mixes follow the pattern of MixesKept."
+    },
+    {
+      "reference": "EthLib@e01e5968 processRandao_eq, processRandaoMixesReset_eq and the PayloadInputs frames",
+      "relationship": "Normal forms of the two writes and frames of the other steps. Used here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#739, #2489, #3663, #3883 (merged) and #2905 (open)",
+      "relationship": "Facts on one step or one state, not on a chain. Not used here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#4005 (closed) and #4166 (open)",
+      "relationship": "#4005: influence on the mix inside one epoch from PQ, withdrawn unverified. #4166: count of XOR outcomes for an abstract set of reveals. Neither gives the mixes or seeds along a Run."
+    }
+  ],
+  "research_direction": "EthLib consensus: where the randomness of committees and proposers comes from along a chain",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Committee and proposer seeds are used far from the blocks that made them. Asked for the exact dependence: which blocks determine the mix of an epoch and the seed that reads it, over empty slots, epoch resets and fork upgrades."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-randao-mix-exact-fold.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem RandaoLedger.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "The last state is one between steps of the run. Mixes older than the ring are overwritten and not covered. The clause on seeds needs q + EPOCHS_PER_HISTORICAL_VECTOR < 2^64 and concerns seeds whose source epoch is in the run, not those that read a mix from before it. Nothing is claimed about bias by withheld blocks, unpredictability, or the security of SHA-256 or of the reveals. Committees also depend on the active validators, which are not treated."
+}
