@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib Euclidean inverse frontier at every modulus: Bezout identity, gcd product law, zero iff, unit uniqueness and involution (formal)",
+  "claim": "For every nonzero modulus m and every a : Fin m, the pinned EthLib Fin.inverse (extended Euclidean algorithm, Handbook of Applied Cryptography Algorithm 2.142) satisfies an exact frontier with no primality hypothesis: (1) the euclid coefficient s satisfies a Bezout identity s*a + t*m = gcd(a,m) for some integer t; (2) a * inverse(a) is congruent to gcd(a,m) modulo m, as an exact equality of residues; (3) inverse(a) = 0 if and only if a = 0; (4) at a unit (gcd(a,m) = 1) the product is 1 modulo m, the inverse is the unique element with that product, and inverse is an involution. This is the complete value classification of the Euclidean inverse used across EthLib field arithmetic (secp256k1, alt_bn128 Jacobian conversion, BLS), including composite moduli where no field inverse exists.",
+  "novelty": "First exact classification of EthLib Fin.inverse at arbitrary (composite) moduli: the gcd product law a*inverse(a) = gcd(a,m) (mod m), vanishing exactly at zero, and unit uniqueness/involution, all with zero hypotheses beyond the nonzero modulus carried by Fin m. Upstream proofs cover only the prime-modulus field inverse and the values at 0 and 1; the composite-modulus frontier, where the inverse returns a Bezout coefficient of the gcd rather than a field inverse, was uncharacterized.",
+  "prior_art": [
+    {
+      "reference": "EthLib Cryptography/Proofs/Inverse.lean upstream theorems",
+      "relationship": "Upstream proves euclid_mul in ZMod m, inverse_zero, inverse_one and inverse_val for prime m only; disclosed overlap, this submission claims the exact residue gcd law at every modulus, zero iff, and unit uniqueness/involution without primality."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #2759 field-inverse Euclid step bounds",
+      "relationship": "Closed PR on Lame step bound and inverse-run caps for prime field runs; different object, step counts rather than the composite-modulus value classification."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #4237 SafeGcd checked inverse frontier",
+      "relationship": "Open PR on the divsteps candidate inverse SafeGcd.inverseFin; different function from the Euclidean Fin.inverse classified here."
+    },
+    {
+      "reference": "Handbook of Applied Cryptography Algorithm 2.142",
+      "relationship": "Source of the algorithm EthLib implements; definition only, no formal classification of its value at composite moduli."
+    }
+  ],
+  "research_direction": "Exact zero-hypothesis frontier classification of pinned EthLib declarations for pq-evm-blueprints.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "title": "pq-evm-blueprints credited research branch, bricks index and open PRs",
+        "relationship": "Prior-art search basis scanned before submission; closest items distinguished in prior_art.",
+        "priority_evidence": "Gate search 2026-12-20: Fin.inverse total 2 (#2759 closed step bounds, #1769 SafeGcd); euclid coefficient gcd exact total 1 (#2759); unit inverse involution euclid total 0; inverse zero iff modulus no direct hit; slug ethlib-euclid-inverse-gcd-frontier absent from the 886 research submission slugs.",
+        "authors": [
+          "MuncleUscles contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Read the pinned EthLib Cryptography/Inverse.lean (identical at EthLib 7e6e4b91 and the live pin 102cfcdc) and its upstream proofs, which assume a prime modulus. Noticed the composite-modulus behaviour was uncharacterized, searched the track for occupied inverse families (SafeGcd divsteps, prime-field step bounds), and proved the exact gcd frontier for the Euclidean inverse itself."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-euclid-inverse-gcd-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-euclid-inverse-gcd-frontier.json --lean; core Lean 4.36.0, imports [], theorem Contribution.result, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4d45f4fe030DC344d9052f2b2e4A4E8008f0d674",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Gate-first collision search over open and merged pq-evm-blueprints PRs, credited slugs and upstream proofs; statement design as a zero-hypothesis iff frontier; complete Lean proof (Bezout invariant of euclid by functional induction, residue conversion, unit uniqueness) verified locally with Lean 4.36.0 --trust=0, axioms propext and Quot.sound only."
+  },
+  "limitations": "The classification is about the value Fin.inverse returns; it makes no constant-time claim (EthLib SOUNDNESS.md A3) and no claim about step counts. At composite moduli the result is a Bezout coefficient of the gcd, not a field inverse, and the statement says exactly that."
+}
