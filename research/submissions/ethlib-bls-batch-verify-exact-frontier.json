@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib BLS batchVerify exact frontier: zero-scalar guard, first-error order, pairing equation",
+  "research_direction": "BLS small-exponents batch verification characterization over pinned EthLib",
+  "claim": "At EthLib@e01e5968, Signatures.batchVerify, the small-exponents BLS batch verification added at this pin, has this exact frontier. It returns true exactly when the batch is nonempty, there is one scalar per signature set, no scalar is zero, every weightedSet succeeds, and the single pairingCheck over the generator paired with the folded sum of weighted signatures together with the negated weighted key pairs returns true. Per set, weightedSet reports the first failing check of draft-04 section 2.7 in order: signature uncompression masks every later check; a failed subgroup check masks key validation and hashing; and on success it returns exactly the scalar-weighted signature point and negated weighted key point paired with the hashed message. The zero scalar is sharply excluded even for a singleton batch, although weightedSet at scalar zero can still succeed with its weighted form, so the batch guard is the only thing removing a zero-weighted set from the pairing equation.",
+  "novelty": "batchVerify and weightedSet are new at the e01e5968 pin (EthLib/Cryptography/Bls/BatchVerify.lean, absent at 102cfcdc). GitHub search in this track returns total 0 for both function names and only two unrelated closed hits for BLS batch (EIP-2537 MSM gas and aggregate versus individual verification); the novelty index has no record. No upstream proof characterizes the guard, the per-set first-error order, or the exact pairing equation; the module header cites the small-exponents test and draft-04 section 2.7 checks, which this submission pins down as an exact frontier, including that the zero-scalar guard is load-bearing because the weighted term itself still succeeds at zero.",
+  "limitations": "The statement characterizes batchVerify and weightedSet as black boxes over their stage results: it does not prove soundness of the small-exponents test, bilinearity of the pairing, or that scalar multiplication by one or zero simplifies, and it does not claim the caller's scalars are unpredictable, which the module docstring requires for soundness. Hashing is under the pinned message DST only.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3588 (closed)",
+      "relationship": "Aggregate versus individual BLS verification; it does not mention batchVerify, weightedSet, random scalars, or the zero-scalar guard proved here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2399 (closed)",
+      "relationship": "EIP-2537 MSM gas accounting; unrelated to the batch verification guard and first-error order."
+    },
+    {
+      "reference": "ethereum/EthLib Cryptography.Bls.Signatures coreVerify at e01e5968",
+      "relationship": "Single-signature section 2.7 verification whose per-set checks weightedSet reuses; it has no batch guard, scalar weighting, or pairing-product equation."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-bls-batch-verify-exact-frontier.json",
+    "reproduce": "Locally lean --trust=0 (Lean 4.36.0) on the artifact source with imports [EthLib.Cryptography.Bls.BatchVerify] exits 0; proof_gate.py on the staged directory reports PASS, canonical exact render 26748 bytes, compiler messages 88 bytes, axioms propext, Classical.choice and Quot.sound, local_defs=0, triviality parts_fallen=0 of 3, estStmt 1569 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark-1.3"
+    },
+    "contributions": "Selected the pin-new batchVerify after triple dedup (novelty index, GitHub PR search by function name and generic terms, pin diff against 102cfcdc), verified the pinned BatchVerify source, stated the exact guard/first-error/pairing frontier and zero-scalar sharpness, and proved it in Lean 4.36.0 against pinned EthLib with only the allowed axioms.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xF889F289cC2C045eD67494D0A994641c820af381"
+  },
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Pin diff e01e5968 versus 102cfcdc shows EthLib/Cryptography/Bls/BatchVerify.lean is new; GitHub search in MuncleUscles/pq-evm-blueprints for batchVerify and weightedSet returns total 0, generic BLS batch returns two unrelated closed PRs, and the novelty index has no hits, checked 2026-12-20.",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "title": "EthLib Cryptography.Bls.BatchVerify at e01e5968",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Bls/BatchVerify.lean",
+        "relationship": "Pinned definition characterized by this submission (batchVerify and weightedSet).",
+        "priority_evidence": "Module added between the 102cfcdc and e01e5968 pins with no accompanying characterization proof."
+      },
+      {
+        "authors": [
+          "Bellare, Garay and Rabin"
+        ],
+        "title": "Fast batch verification for modular exponentiation and digital signatures",
+        "reference": "https://doi.org/10.1007/BFb0054130",
+        "relationship": "Small-exponents batch verification test cited by the pinned module header.",
+        "priority_evidence": "Cited in the BatchVerify module header as the source of the test."
+      }
+    ]
+  }
+}
