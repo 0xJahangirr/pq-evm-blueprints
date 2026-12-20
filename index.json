@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Pre-Paris difficulty step-lattice frontier: attainable difficulties are exactly p+bomb+s*k, every integer iff p<4096 (formal)",
       "targets": "EthLib.Base.Fork EthLib.Base.Fork.instLE EthLib.Base.Fork.byzantium EthLib.Base.Fork.instLT EthLib.Base.Fork.paris EthLib.Execution.Blocks.timeFactor EthLib.Execution.Blocks.bomb EthLib.Execution.Blocks.blockDifficulty ite lambda",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4246-5b08feb9e7f1-11513ffe0b3a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50682473327",
-      "updatedAt": "2026-12-20T21:59:05.959Z",
+      "updatedAt": "2026-12-20T21:59:11.488Z",
       "commentId": 7866819859,
       "githubAuthorId": 280390562,
       "prCreatedAt": "2026-12-19T12:07:11Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T21:59:11.488Z"
     },
     {
       "id": "pr-4245-df561d27ef32-00f737c6416d",
