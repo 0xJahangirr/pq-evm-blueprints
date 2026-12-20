@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EIP-7951 P256VERIFY Precompile (0x100) Exact Run Trichotomy: Out-of-Gas, Empty, and VALID Are Exactly Determined by Gas, Input Size, and isValid",
       "targets": "EthLib.Execution.Evm.Precompiles.P256Verify.P256VerifyError EthLib.Execution.Evm.Precompiles.P256Verify.p256Verify EthLib.Execution.Evm.Precompiles.P256Verify.P256VerifyError.outOfGas",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4252-90e1c60063aa-01b8e8d29967.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50689788847",
-      "updatedAt": "2026-12-20T23:12:15.405Z",
+      "updatedAt": "2026-12-20T23:12:20.505Z",
       "commentId": 7868335892,
       "githubAuthorId": 279929260,
       "prCreatedAt": "2026-12-19T12:31:34Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T23:12:20.505Z"
     },
     {
       "id": "pr-4261-1630ca70a34c-748803e101d8",
