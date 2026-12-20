@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib ReqResp status handshake error and keep fibers, and the sync-from order: a peer is kept or refused for exactly the stated reasons",
+  "claim": "Contribution.result, anchored on EthLib.Consensus.ReqResp.Handshake at EthLib@e01e5968 (statusVerdict, the verdict on a peer after the phase-0 status handshake, and shouldSyncFrom, whether a node should request blocks from that peer), proves as 9 separate quantified conjuncts with no ground census conjunct the exact error and keep fibers of the handshake and the exact order behind the sync decision: the verdict is a given fork-choice error exactly when the peer sends the local fork digest, its finalized epoch is not after the local finalized epoch, it does not send the genesis zero root, the walk of the local finalized chain to its finalized epoch fails with that error, and the error is not an unknown block other than the local finalized block itself; the verdict keeps the peer exactly when the digest matches and at least one of four stated reasons holds (finalized epoch after the local one, genesis zero root, the local chain holds the peer's finalized root at its epoch, or the walk stops at a missing block that is not the local finalized block); a missing older block keeps the peer while a missing local finalized block is returned as that unknown-block error; every verdict is keep, other-fork, other-finalized with a named local root, or an error; an error or a keep verdict each force the digest to match, and an error also forces the epoch and genesis conditions above; and shouldSyncFrom holds exactly for the lexicographic order on finalized epoch then head slot, fails exactly for the reverse-or-equal order, is a trichotomy up to equal epoch and head slot, is transitive, and is monotone in the peer under that order. Reusable wherever a client must tell a malformed local store from an unjudgeable peer, and wherever sync peers are ranked.",
+  "novelty": "Collision scout completed 2026-12-20 (posting day, gh search prs on MuncleUscles/pq-evm-blueprints): slug ethlib-reqresp-handshake-error-keep-sync-order-law, statusVerdict, shouldSyncFrom, StatusVerdict and otherFinalized each 0 hits. The phrase status handshake hits only open #2310, which is the execution-layer eth checkStatus gate, a different protocol. Upstream EthLib@e01e5968 Proofs/ReqResp/Handshake already proves the other-fork and other-finalized iffs, three keep cases, and asymmetry of shouldSyncFrom; those are not restated here. This record is distinct in its exact forms: the complete error fiber, the complete keep fiber with its four reasons, the missing-older-block versus missing-finalized-block split, the exhaustive verdict form, the forced conditions of an error or keep verdict, and the lexicographic sync order with its false fiber, trichotomy, transitivity and peer monotonicity. Distinct from our credited #3683 (marked-balance), #3924 (round-to-increment), #4174 (logs Bloom), #4186 (SSZ path-step, merged 2026-12-20) and open #4198 (DER ECDSA) and #4528 (era1 takeBlocks).",
+  "prior_art": [
+    {
+      "reference": "Pinned EthLib@e01e5968 EthLib/Consensus/ReqResp/Handshake.lean: statusVerdict disconnects a peer on another fork or whose finalized checkpoint is not in the local finalized chain, keeps a peer it cannot judge, and shouldSyncFrom compares finalized epoch then head slot; EthLib/Consensus/Proofs/ReqResp/Handshake.lean proves the other-fork and other-finalized iffs and three keep cases",
+      "relationship": "The pinned definitions and those upstream theorems are prior art; the complete error and keep fibers, the missing-block split, and the sync-order laws proved here are new."
+    }
+  ],
+  "research_direction": "Exact error and keep fibers of the EthLib ReqResp status handshake and the lexicographic sync-from order",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Extension: the pinned handshake definitions and the upstream other-fork/other-finalized iffs are prior art; the new step is the quantified 9-conjunct characterization (complete error fiber, complete keep fiber, missing-block split, and the lexicographic sync order with false fiber, trichotomy, transitivity and monotonicity)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-reqresp-handshake-error-keep-sync-order-law.json",
+    "reproduce": "pnp format + pnp check research/submissions/ethlib-reqresp-handshake-error-keep-sync-order-law.json at the current protocol pin, then hosted preflight / hosted Lean in the Policy v7 verifier. Locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against a stub of the pinned declarations copied verbatim in shape, axioms within the allowed list, triviality 0 by fixed-tactic self-test."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: anchored handshake model, error and keep fiber and sync-order proofs, formalization, and duplicate check."
+  },
+  "limitations": "Models the handshake verdict and sync decision alone; it does not model how the store walks its finalized chain, status message decoding, or whether a kept peer is later disconnected for other reasons."
+}
