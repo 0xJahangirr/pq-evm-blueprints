@@ -13,17 +13,20 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "EthLib subscribed attestation subnets: empty-range acceptance and SubnetError precedence order",
-      "status": "verifying",
+      "status": "rejected",
+      "reason": "content has unresolved adjudication; same-content resubmission is fenced",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4108-d96ce173fbb6-69176a688b85.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50619229514",
-      "updatedAt": "2026-12-20T11:47:31.488Z",
+      "updatedAt": "2026-12-20T11:47:35.999Z",
       "commentId": 7885772624,
       "githubAuthorId": 279905753,
       "prCreatedAt": "2026-12-19T06:21:33Z",
-      "needsResume": true
+      "failureKind": "state",
+      "needsResume": false,
+      "decidedAt": "2026-12-20T11:47:35.999Z"
     },
     {
       "id": "pr-4180-0fed18bd46b9-14ad50e287a9",
