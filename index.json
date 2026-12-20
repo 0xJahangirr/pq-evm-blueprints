@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact local-versus-builder ordering frontier of EthLib block production: sub-100-Wei builder collapse, hundred-block fiber, local wins every Gloas tie",
       "targets": "EthLib.Consensus.BeaconApi.preferLocalV3 EthLib.Consensus.BeaconApi.CandidateBid EthLib.Consensus.BeaconApi.selectPayload EthLib.Consensus.BeaconApi.CandidateBid.feeRecipient EthLib.Consensus.BeaconApi.bidEligible",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4239-87d384657586-40403b10de34.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50676294547",
-      "updatedAt": "2026-12-20T21:00:17.172Z",
+      "updatedAt": "2026-12-20T21:00:21.873Z",
       "commentId": 7866533587,
       "githubAuthorId": 281311218,
       "prCreatedAt": "2026-12-19T11:50:35Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-20T21:00:21.873Z"
     },
     {
       "id": "pr-4237-4c907908848d-f5c426c2f4ce",
