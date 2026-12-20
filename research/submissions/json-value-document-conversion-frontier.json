@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact frontier of EthLib JSON value-to-document conversion: exponent cap, name uniqueness, first-failure precedence",
+  "claim": "For EthLib at the pinned revision, Contribution.result classifies the conversion of RFC 8259 values to Lean JSON documents (EthLib.Base.Json.Value.toJson, Number.toJsonNumber, ofText) exactly. A number converts iff its exponent is at most maxExponent (100000), with the exact scaled form; two numbers convert to the same document number iff both are within the cap and either both exponents are negative with the numbers equal or both are nonnegative with equal scaled mantissas; the cap is sharp against value equality (m at exponent maxExponent+1 fails while 10m at maxExponent converts to the same value). An array converts iff every item converts, position by position; its error is the first failing item's error. An object converts iff its names are pairwise distinct and every member value converts, and then the document is the insertion fold whose lookup returns exactly the converted member values; its error is decided by the first failure in member order, with the duplicate-name check of a member before that member's value conversion. Number values convert exactly through toJsonNumber, and a text converts iff it reads as a value that converts, with the not-JSON error exactly when the reader fails.",
+  "novelty": "The single hardest obstacle is the arbitrary-list first-failure precedence induction coupled with the number exponent-cap scaling arithmetic: conversion of a whole member/item list succeeds or fails at the first failing position in traversal order, and the fiber law (which distinct numbers alias to one document number) is decided by scaled-mantissa equality under the cap, not by value equality. The protocol consumer is the JSON acceptance surface of the execution and consensus APIs: conversion failure is what rejects a document, and the fiber law bounds which distinct numeric values clients treat as the same document number. Error behaviour is stated only as that precedence invariant (the surfacing error is the first traversal failure; duplicate-name refusal and cap failure are ordered by position), never as a standalone variant list. No merged blueprints submission classifies this conversion for arbitrary arrays and objects. Closed PR #1693 (author-closed, no tracker verdict) proves definitional unfoldings and concrete cases with no arbitrary-list frontier, fiber classification, or precedence. PR #4200 (closed 2026-12-20, merit-rejected as routine definitional characterizations and concrete evaluations, tracker 7889462762) proves cap boundary instances and concrete two-member examples; this package claims none of those instances and instead proves the arbitrary-list bidirectional frontier, the general fiber law and the traversal-order first-failure induction invariant (see prior_art). Upstream EthLib proves the RFC 8259 reader and printer roundtrip, neither of which characterizes when conversion succeeds, which values collide, or which error surfaces.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e5968 EthLib/Base/Json/Document.lean",
+      "relationship": "Defines Number.toJsonNumber, Value.toJson, itemsToJson, membersToJson and ofText; the present result is their exact conversion frontier, fiber classification and error precedence."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e5968 EthLib/Base/Proofs/Json/Rfc8259.lean (read_eq_some_iff)",
+      "relationship": "Upstream proves the reader accepts exactly the texts of an RFC 8259 grammar model. It characterizes reading, not conversion success, collisions, or conversion errors."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e5968 EthLib/Base/Proofs/Json/Document.lean (read_toText, ofText_toText)",
+      "relationship": "Upstream proves printed documents read back and convert back under distinct names. It does not give the necessary-and-sufficient conversion frontier for arbitrary values or the first-failure precedence."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #1693 json-document-exact-classification (closed by author 2026-12-15, unmerged, no tracker verdict)",
+      "relationship": "Nearest prior submission: character-class unfoldings, one-direction number scaling, concrete conversion and printing cases. It lacks arbitrary-list frontiers, the fiber classification, cap-versus-value sharpness, and traversal-order error precedence proved here."
+    },
+    {
+      "reference": "pq-evm-blueprints credited der-strict-read-exact-classification (PR #3741)",
+      "relationship": "Credited strict-decoder classification for DER bytes. Different obstruction: byte-level canonicality of a decoder, not value-to-document conversion with an exponent cap, name uniqueness and traversal precedence."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #4200 json-document-duplicate-exponent-frontier (closed 2026-12-20, merit-rejected 0 pts, tracker 7889462762)",
+      "relationship": "Nearest prior submission, read in full (statement and archived verdict report) before claiming. It proves cap boundary instances at exponents 100000/100001, a one-step membersToJson duplicate guard, two concrete two-member object examples, concrete aliasing examples, and ofText branch cases; the jury rejected it as routine definitional characterizations and concrete evaluations exposing existing branches (Automation closed 3/8). This package claims none of those concrete instances: it proves the arbitrary-list bidirectional iff frontier for every array and object, the general fiber law deciding aliasing by scaled-mantissa equality under the cap, cap sharpness against value equality for arbitrary mantissa, and first-failure precedence as a traversal-order induction invariant. The obstruction (arbitrary-list first-failure induction coupled with fiber scaling arithmetic) is absent from #4200's rejected core."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #4313 json-writeString frontier (open, 2026-12-19)",
+      "relationship": "Exact escape-length frontier of Json.writeString (text emission). Ours: the value-to-document conversion frontier -- toJsonNumber cap/fiber/sharpness, arbitrary-list array/object conversion iff with first-failure precedence, and ofText; no string-escape analysis."
+    }
+  ],
+  "research_direction": "EthLib JSON conversion characterization (GoalEthLib_BugHuntAndCharacterization): exact value-to-document frontier, fiber and first-failure precedence",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-19: credited-ledger full-text scan by key functions (toJsonNumber, Value.toJson, ofText) finds no JSON conversion result (credited DER #3741 and KZG #2562 share no key functions); novelty index (3213 records) has no JSON conversion record; GitHub open-PR rescan of MuncleUscles/pq-evm-blueprints: Base.Json 0, Json.read 0, ofText 0, membersToJson 0, toJsonNumber only closed #1693. PR #1693 (json-document-exact-classification, author-closed 2026-12-15, no tracker verdict) read in full and distinguished: character-class unfoldings, one-direction number scaling and concrete cases only, with one printing claim false at the pinned revision. Upstream EthLib@e01e5968 proves read_eq_some_iff and printer roundtrips but no conversion frontier, fiber or error precedence."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/json-value-document-conversion-frontier.json",
+    "reproduce": "Reconstruct imports+source from the artifact, compile with Lean 4.36.0 --trust=0 in the EthLib@e01e5968 workspace; Contribution.result checks with axioms propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original formalization of the EthLib JSON value-to-document conversion frontier."
+  },
+  "limitations": "This classifies the pinned EthLib definitions only. It does not reprove RFC 8259 grammar conformance of the reader (upstream read_eq_some_iff covers that) and does not classify the printer's text forms beyond the conversion frontier."
+}
