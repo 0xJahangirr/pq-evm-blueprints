@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "No EthLib run from x reaches a chain state before x: only same-slot block steps can lie between (SOUNDNESS L8386-8388, EthLib@e01e5968)",
+  "claim": "ChainEarlierUnreachable.result, over ethereum/EthLib at the commit the track pins (e01e5968), with no definition of its own in the statement; imports EthLib.Consensus.Proofs.DirectSafety.FfgAccountableSafety, .DirectSafety.Hashes, .Transition.RootLinks and .Transition.Slot. For every preset, config and signature checks, three parts:\n(1) The fact SOUNDNESS names: if a chain step leads from y to z, moves the slot (z.state.slot ≠ y.state.slot), and chain steps (Relation.ReflTransGen ChainStep) lead on from z to x, then there is no Run config checks x y (Run x y → False).\n(2) The exact form, for any state y before x on a chain: if Run config checks x y and chain steps lead from y to x, then y.state.slot = x.state.slot and every step of that chain keeps the slot, i.e. the chain is a Relation.ReflTransGen (fun a b => ChainStep a b ∧ b.state.slot = a.state.slot) from y to x (only block steps, all at the slot of x). So \"before x\" in (1) means: an earlier state of a chain into x whose next step moves the slot; by (2) no run from x reaches any earlier chain state whose slot is below the slot of x either, and a run from x can reach an earlier chain state only when the chain between them stays inside the slot of x.\n(3) The window of accountable_safety_slack_of_runs: for every WindowState config checks first last lo hi forked with (getCurrentEpoch x.state).toNat ≤ lo (the theorem's from_x, lo = min c₁.epoch c₂.epoch), no slot-moving chain step from forked is followed by chain steps to x. With no run assumed, so the run premise runTo is never asked at a state that (1) excludes.\nProof: a chain step adds exactly one to the slot or keeps it (advanceSlotAcross_cases; applySignedBlock_steps with processBlock_slot), so slots never fall along chains; Run.slot_le gives x.slot ≤ y.slot; the sandwich y.slot < z.slot ≤ x.slot ≤ y.slot is absurd. For (3), a window state is the last slot of its epoch, so the slot step leaves the epoch, and x would sit in a later epoch than forked, against lo ≤ epoch(forked) and epoch(x) ≤ lo. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Closes the fact that EthLib SOUNDNESS.md lines 8386-8388 (e01e5968), on the run premise of accountable_safety_slack_of_runs, say no theorem derives: \"No theorem gives that run from the chain, even for a chain that comes from a run, since `Run.chainSteps` goes one way.\nNo run from `x` can reach such a state that comes before `x` on the chain: slots never fall along a run (`Run.slot_le`, `Consensus/Proofs/DirectSafety/Hashes.lean`), and the step after such a state moves the slot.\nNo theorem derives that fact.\"\nNew:\n1. Part (1) is that fact, over every chain and run at every fork. Upstream has only Run.slot_le (runs) and per-step slot lemmas; no theorem relates a run from x to a state that a chain leads from to x.\n2. Part (2) gives the exact boundary: the only chain-earlier states a run from x can reach are at the slot of x with only block steps between, so (1) cannot be strengthened to all earlier chain states by slots alone.\n3. Part (3) shows that in accountable_safety_slack_of_runs the window states never precede x through a slot step, by the epoch bound from_x alone, so the premise runTo never demands a run that (1) rules out (the remark of SOUNDNESS L8389 made a theorem for the slot-step case).\nDifferent from PowerVANO's open #4546 (Run.split_at_mem, splitting one run at a state it contains), which works on the positive side (building the runs runTo asks for); this record proves the negative fact and does not split runs. Searches of all PRs (SOUNDNESS.md:8386, 8386, earlier state, unreachable, 4546, change_le_forkDrift_of_chainSteps, forkDrift) found no other record on it.",
+  "limitations": "This does not discharge runTo: a run from x to each window state is a positive existence premise, and no fact about slots gives it; SOUNDNESS L8386 (no theorem gives that run from the chain) stays open, as do the validated-block and no-upgrade-due conditions of run steps. Part (3) excludes only window states that a slot step leads from to x; window states on other branches of the chain from first are not related to x by it. Part (2) characterises the same-slot case by slots and step kind only; it does not say which block steps a run from x can undo (none in practice, since a block step needs a block at the slot, but that is not proved here). This reports no defect.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L8385-L8389",
+      "relationship": "States the gap closed here: no run from x can reach a state before x on the chain, and no theorem derives it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/FfgAccountableSafety.lean#L132",
+      "relationship": "accountable_safety_slack_of_runs, whose premise runTo (L169-L171) is the run premise discussed; WindowState (L37) is used unchanged in part (3)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/FfgWeightChange.lean#L312",
+      "relationship": "change_le_forkDrift_of_chainSteps, the change bound whose tail run from x to the state is the premise part (1) speaks to. Not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/Hashes.lean#L151",
+      "relationship": "Run.slot_le: the slot never decreases along a run. Used unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/RootLinks.lean#L252",
+      "relationship": "advanceSlotAcross_cases: a slot step adds one to the slot. Used with applySignedBlock_steps (StateTransition.lean L630), processBlock_slot (Slot.lean L25), chainSteps_and (Chain.lean L64) and getCurrentEpoch_toNat (Proofs/Accessors.lean L780)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4546",
+      "relationship": "Open record splitting a run at a state it contains (positive side of the same premise). Different result; not used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: run premises of the FFG accountable-safety bounds",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines chains, runs and the accountable-safety window, and proves the slot lemmas used here.",
+        "priority_evidence": "Those definitions and lemmas are upstream's and predate this work. Only the three parts over chains and runs are claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md lines 8387-8388 say no theorem derives that no run from x reaches a chain state before x."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chain-earlier-state-unreachable-by-run.json",
+    "reproduce": "Run pnp check research/submissions/chain-earlier-state-unreachable-by-run.json --lean (Policy v7, EthLib@e01e5968). The axioms of ChainEarlierUnreachable.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the three parts and their proofs, and the submission, written with Claude (Anthropic). The chain, run, window and slot lemmas are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
