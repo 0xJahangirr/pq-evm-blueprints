@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Prove exact fork-split closed forms for EIP-2930 access list pricing",
+  "claim": "For EthLib access lists at every fork: the byte size is exactly 20 per address plus 32 per storage key; before Glamsterdam the total access-list price is exactly 2400 per address plus 1900 per key with no data price; from Glamsterdam the total combining EIP-8038 repricing (2900/2000) with the EIP-7981 64-gas-per-byte data price is exactly 4180 per address plus 4048 per key.",
+  "novelty": "Proves the exact three-mechanism closed forms for the pinned accessListBytes, accessListCost and accessListDataCost: byte count 20 per address + 32 per key, pre-Glamsterdam total 2400/1900, Glamsterdam combined total 4180/4048. EthLib Proofs has append homomorphisms, a 20-per-address lower bound, and the Glamsterdam data price as 64 times bytes, but no exact byte count in terms of addresses and keys and no fork-split numeric totals. Duplicate check 2026-12-21 over upstream/research: accessListBytes occurs in exactly one research artifact (ethlib-rpc-call-trace-feehistory-defects), only inside simp unfold lists for transactions with an empty access list; it proves no access-list closed form. Frontier neighbours #2389 (EIP-2930 profit frontier) and #2392 (EIP-7981 net frontier) closed unmerged and stated frontier comparisons, not these exact totals. Open access-list PRs on 2026-12-21 concern EIP-7928 block access lists, a different object. Different area and family from the credited PeerDAS laws (#985/#1146) and the deposit-tree sibling law (#3970).",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-2930",
+      "relationship": "Defines transaction access lists priced at 2400 per address and 1900 per storage key from Berlin."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7981",
+      "relationship": "Adds the Glamsterdam access-list data price of 64 gas per byte (20 bytes per address, 32 per key)."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8038",
+      "relationship": "Raises Glamsterdam access-list prices to 2900 per address and 2000 per storage key."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/Validity.lean#L147",
+      "relationship": "Pins the exact accessListCharges, accessListCost, accessListBytes and accessListDataCost definitions proved about, unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1146",
+      "relationship": "Credited computeMatrix_spec: PeerDAS matrix grid shape. Different area and result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3970",
+      "relationship": "Credited deposit-tree finalized-siblings exact law: consensus deposit tree. Different area and result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/artifacts/ethlib-rpc-call-trace-feehistory-defects.json",
+      "relationship": "Only research artifact mentioning accessListBytes (checked 2026-12-21); uses it in simp unfold lists for empty-access-list transactions inside an RPC defects bundle. Proves no access-list byte-count or pricing closed form."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2392",
+      "relationship": "Closed unmerged EIP-7981 access-list net-frontier neighbour; compares charge against cold-to-warm saving, not the standalone exact closed forms proved here."
+    }
+  ],
+  "research_direction": "Exact intrinsic-gas pricing invariants for EthLib transaction validity.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Original exact fork-split closed forms for the pinned access-list byte count and prices, proved by induction and gas-schedule evaluation; EthLib Proofs append/lower-bound neighbours and the credited PeerDAS laws are cited in prior_art and differ in result.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/Validity.lean#L147",
+        "title": "EthLib access list pricing",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The imported pricing functions supply the reference semantics used unchanged in the theorem.",
+        "priority_evidence": "Pinned upstream definitions predate this proof."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-2930",
+        "title": "EIP-2930 Optional access lists",
+        "authors": [
+          "Ethereum contributors"
+        ],
+        "relationship": "Specifies the access list and its Berlin prices.",
+        "priority_evidence": "Published EIP predates this proof."
+      }
+    ]
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/tx-access-list-exact-closed-forms.json",
+    "reproduce": "Run the official hosted six-checker preflight. Selected theorem: AccessListSpec.accessList_exact_closed_forms."
+  },
+  "limitations": "This prices the transaction access list alone under the pinned EthLib gas schedule; it does not prove total intrinsic gas, floor composition, or block access list (EIP-7928) pricing.",
+  "attribution": {
+    "wallet": "0x4e4e1cd94f804d1abe46dd62ff37e965de9ff7a9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "workflow": "Proved exact access-list pricing; verified in Lean 4.36.0."
+    },
+    "contributions": "Original Lean proof over the unchanged EthLib pricing functions, prepared with Muse assistance."
+  }
+}
