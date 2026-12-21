@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib JSON-RPC field-set gates exact: hasExactly/hasOnly/outsideField laws, duplicate-name strict-match boundary (Engine API newPayload step 1)",
       "targets": "EthLib.Serialization.JsonRpc.hasExactly EthLib.Serialization.JsonRpc.hasOnly EthLib.Serialization.JsonRpc.outsideField lambda",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4268-1a49359b7cf0-4ca6eb1e2997.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50706721525",
-      "updatedAt": "2026-12-21T01:46:35.346Z",
+      "updatedAt": "2026-12-21T01:46:40.255Z",
       "commentId": 7867540674,
       "githubAuthorId": 282213139,
       "prCreatedAt": "2026-12-19T13:05:13Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T01:46:40.255Z"
     },
     {
       "id": "pr-4267-63af30af6b9c-1019b68ee882",
