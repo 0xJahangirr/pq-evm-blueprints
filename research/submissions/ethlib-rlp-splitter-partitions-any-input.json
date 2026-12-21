@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib's RLP splitter cuts a faithful partition of any input, well formed or not",
+  "claim": "Over pinned EthLib@e01e5968, SplitterPartition.result proves that whenever listEncodings input succeeds with a list of encodings, those encodings laid end to end are exactly the final bytes of the input: their sizes add up to at most input.size, and the concatenation of their byte lists equals input.toList.drop (input.size - sum of sizes). The input is arbitrary. No hypothesis says it is the encoding of anything, which is the case that matters, because the devp2p decoders call listEncodings and payloadEncodings on bytes a peer chose. The consequence is that the slices are a partition of a suffix of the peer's own bytes, in order: no byte is invented, dropped, duplicated or reordered, so no slice can carry a byte belonging to a neighbouring item.",
+  "novelty": "Searched 2026-12-21 over every pq-evm-blueprints artifact and submission for listEncodings, splitItems, payloadEncodings and Encoded.zip: none appears in any submission. The pinned library does prove about them, and that is the honest comparison. Proofs/Rlp/Encodings.lean proves listEncodings_of_encode, zip_listEncodings_eq_ok_iff and payloadEncodings_of_encode, and the private splitItems_of_decodeItems. Every one of them assumes the input is already a successful encoding (encode (.list items) = .ok data) or already decodes (decodeItems = .ok xs). That assumption is exactly what a decoder reading from a peer does not have: Execution/Network/Message.lean and Snap.lean call payloadEncodings on raw message bytes and only afterwards decode each slice. For arbitrary input the pinned tree says nothing about what the returned slices are, and the module's own doc comment notes that the items themselves are not checked. This result supplies the missing fact at that call site: not that the slices are valid encodings, which they need not be, but that they tile the input's own bytes exactly.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Proofs/Rlp/Encodings.lean, listEncodings_of_encode and zip_listEncodings_eq_ok_iff",
+      "relationship": "The nearest pinned theorems. They characterize the splitter on inputs assumed to be encodings of a list, which is the well-formed case; this result assumes nothing about the input."
+    },
+    {
+      "reference": "EthLib@e01e5968 Proofs/Rlp/Encodings.lean, splitItems_of_decodeItems (private)",
+      "relationship": "The pinned induction over the same walk, conditioned on the range decoding successfully. The step lemma it rests on is reproved here as a private helper, since the pinned one is private and conditioned the same way."
+    },
+    {
+      "reference": "EthLib@e01e5968 Serialization/Rlp/Decode.lean, listEncodings and splitItems",
+      "relationship": "The definitions this is about. Their doc comments state that only the head of each item is read, so the items are not checked; that is the gap this result measures."
+    },
+    {
+      "reference": "EthLib@e01e5968 Execution/Network/Message.lean and Execution/Network/Snap.lean",
+      "relationship": "The consumers. They call payloadEncodings and Encoded.zip on bytes received from a peer, with no encode hypothesis available."
+    }
+  ],
+  "research_direction": "EthLib RLP: what the splitter guarantees about inputs that no one has validated, as distinct from inputs assumed to be well formed.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Screening Serialization for load-bearing hypotheses that the pinned theorems assume and the call sites cannot supply. Every theorem about the splitter carries an encode or decodeItems hypothesis; the devp2p decoders have neither. The question that follows is what survives without it, and the answer is the partition property, since each head carries proofs that it advances and stays within the range."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-rlp-splitter-partitions-any-input.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem SplitterPartition.result over pinned EthLib@e01e5968; #print axioms gives propext, Classical.choice, Quot.sound."
+  },
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "The slices are not claimed to be valid encodings, and they are not: the splitter reads only each head, so a slice may contain a malformed item. Nor does this say the walk covers the whole input; it covers the payload, which is the suffix after the list header, and the statement names that suffix by the sizes of the slices rather than by the header length. Failure is not characterized: it says nothing about which error a rejected input gets. payloadEncodings itself is covered only through listEncodings, since it is two calls to it.",
+  "dependencies": []
+}
