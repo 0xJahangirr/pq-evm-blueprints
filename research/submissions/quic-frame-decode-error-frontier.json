@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact QUIC frame decode error frontier: truncation, format and packet-type precedence with erratum 7365 witness (RFC 9000)",
+  "claim": "Exact decode frontier of EthLib QUIC frame decoding at the pinned revision, for Frame.decodeList and Frame.decode (RFC 9000 sections 12.4 and 19). (1) Truncation: decodeList fails with truncated 1 0 if and only if the input is empty; no nonempty input truncates. (2) Error census: every decodeList failure is truncated 1 0, frameEncoding, or protocolViolation k for some k. (3) Success iff: decodeList p input = ok (f, r) if and only if input = b :: body with b.toNat = f.type, decodeBody f.type body = ok (f, r), f.Valid, and f.allowed p = true; in particular the first byte of a successful decode is the frame type, at most 30. (4) frameEncoding iff: the type byte is at least 31, or the body reader fails, or the body parses to a frame that breaks the RFC 9000 section 19 format constraints. (5) protocolViolation iff: protocolViolation k occurs if and only if k is the first byte, the body parses to a valid frame, and Table 3 of section 12.4 forbids that frame in packet type p; format failures therefore take precedence over packet-type failures. (6) Wire-level witnesses at the decodeList entry: RETIRE_CONNECTION_ID (type 25) on the same wire bytes yields protocolViolation 25 in 0-RTT packets and decodes successfully in 1-RTT packets, matching verified erratum 7365 against the printed Table 3 entry; a NEW_CONNECTION_ID whose connection ID length byte is 21 parses and is then rejected with frameEncoding. (7) STREAM: a STREAM frame without the LEN bit leaves no trailing bytes and absorbs all following bytes into its data; with LEN it round-trips leaving the following bytes untouched. (8) ACK: the ranges reader returns exactly the counted ranges and fails at its first incomplete range; an ACK frame decodes if and only if its type byte is 2 or 3, the ACK fields parse, the ranges are valid, the packet is not 0-RTT, and ECN counts are present exactly for type 3. (9) Frame.decode on a ByteArray fails with e if and only if decodeList fails with e on its bytes, and it fails with truncated 1 0 if and only if the ByteArray is empty.",
+  "novelty": "The single hardest obstacle is the reverse direction of the success iff together with the error-side classification across three stacked layers (decodeBody's 31 type branches, Frame.Valid, and Frame.allowed): pinning the first byte to f.type requires inverting decodeBody branch by branch (type_of_decodeBody), and the frameEncoding-before-protocolViolation precedence is the statement that format failure is decided before packet-type failure. The protocol consumer is any QUIC stack or verifier built on EthLib's decoder: the frontier fixes exactly which wire bytes yield which RFC 9000 error, including the erratum-7365 RETIRE_CONNECTION_ID behaviour that the printed Table 3 entry contradicts. Two witnesses are checked at the top-level decodeList entry on concrete wire bytes: the RETIRE_CONNECTION_ID packet-type frontier, where the printed RFC 9000 Table 3 entry (__01) and verified erratum 7365 (___1) disagree and EthLib follows the erratum, and the NEW_CONNECTION_ID length-21 rejection, where parsing succeeds and validity fails. No credited result covers the QUIC frame decode error frontier: the nearest credited neighbour classifies ackRangesValid descent only, and the open wire-format classification proves only the one-directional success implications, and the open allowed-predicate classification (#4761) tabulates Frame.allowed over constructors without the decodeBody inversion, the Valid layer, or any byte-level error precedence. The three-gate equation for decodeList is used only as the proof skeleton; the claimed content is the bidirectional frontier, the precedence census, and the witnesses.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1906",
+      "relationship": "PR #1906 (closed, invalid: proof/bundle check failed, merit not judged): an earlier attempt at the QUIC frame decode error precedence classification. It was stopped by a packaging defect (an unstored generated splitter name from the decodeBody match) and a statement-size warning, not by a merit judgement, and its statement included a constructor census table for type/Valid/allowed. This package is a new proof and statement: it drops the census table and adds the truncation iff (empty input), the success iff pinning the first byte to f.type via a 31-branch decodeBody inversion, the format-before-packet-type precedence as a standalone component, the erratum 7365 and connection-ID-length-21 wire witnesses, the STREAM remainder absorption law, the ACK ranges first-failure frontier, and the Frame.decode error equivalence. The generated-name defect class is avoided by proving every equation lemma inside the bundle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3621",
+      "relationship": "PR #3621 (credited, 325): the exact frontier of ackRangesValid descent over ACK range lists. This package only uses ackRangesValid as one conjunct of Frame.Valid for ACK frames inside the decode iff; it does not reprove or extend the descent frontier, and its ACK content is the ranges reader first-failure law and the type-2/3 decode iff, which #3621 does not address."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1697",
+      "relationship": "PR #1697 (open): an exact classification of the EthLib QUIC wire format proving, among other things, that a successful decode yields a valid and packet-allowed frame, that decodeBody rejects type bytes at least 31 (and decodeList rejects the type byte 64), and the ACK Valid iff in terms of ackRangesValid. Those are one-directional success implications already present upstream. This package proves the converses and the error side: the success iff with the first byte pinned to f.type, the frameEncoding and protocolViolation iffs, the truncation iff, the precedence component, and the wire-level witnesses, none of which #1697 states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4761",
+      "relationship": "PR #4761 (open, claimed 2026-12-21): classifies the Frame.allowed predicate alone (every frame allowed in 1-RTT; Initial/Handshake and 0-RTT iff over frame constructors, including the erratum-7365 RETIRE_CONNECTION_ID 0-RTT exclusion at predicate level). This package classifies no allowed-predicate constructor table: its protocolViolation iff is conditional on wire bytes parsing to a Valid frame and quantifies over decodeList inputs, and its claimed content is the byte-level error precedence (truncated/frameEncoding decided before protocolViolation), the decodeBody branch inversion pinning the first byte to f.type, and decodeList-entry wire witnesses. The shared erratum fact appears here only as a wire-level decode outcome, not as a predicate classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3598",
+      "relationship": "PR #3598 (credited, 150): the error shape of the QUIC variable-length integer reader in isolation. This package classifies frame-level decoding built on top of the varint reader; it does not reprove the varint error shape, and its ACK ranges first-failure law is about the sequence of varint reads, not a single varint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3798",
+      "relationship": "PR #3798 (credited, 150): the QUIC packet number window law for packet header processing. Packet numbers and header protection are a different layer from frame body decoding; this package makes no packet-number claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4498",
+      "relationship": "PR #4498 (open): an exact frontier for EthLib devp2p active-session frame handling (receiveFrame over devp2p session frames). Different protocol, different Frame type and module (devp2p session layer, not Networking.Quic.Frame); it does not state any QUIC Frame.decodeList/decodeBody result. Listed because a decodeBody keyword search surfaces it."
+    },
+    {
+      "reference": "EthLib.Networking.Proofs.Quic.Frame (EthLib@e01e5968)",
+      "relationship": "Upstream EthLib@e01e5968, EthLib.Networking.Proofs.Quic.Frame: valid/allowed facts for successful decodes, the encode-decode round trip decodeList_encodeList, the ACK validity iff, and ok-direction characterizations. All are success-direction results; upstream proves no error classification, no truncation characterization, no first-byte pinning converse, no precedence census and no wire-level erratum witness. The frontier proved here is exactly that missing error side; the only upstream result reused is decodeList_encodeList for the STREAM-with-LEN round trip."
+    }
+  ],
+  "research_direction": "EthLib QUIC frame decoding (GoalEthLib_BugHuntAndCharacterization): exact decode error frontier, format/packet-type precedence and RFC 9000 erratum 7365 witness",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-21 (four gates, fresh rescan): novelty index (3213 merged records) has zero hits for every top-level function in the statement (decodeList, decode, decodeBody, ackFields, ranges, encodeList, ackRangesValid, Valid, allowed, Varint.encodeList, PacketType). GitHub open rescan: decodeList/decode/ackFields 0 open; decodeBody surfaces only #4498 (devp2p session frames, different module, distinguished in prior_art); #1697 (QUIC wire classification) proves one-directional success facts only; #2281 is TLS exports, #1117 Base64. Closed same-core scan: #1906 attempted this frontier and ended invalid on a packaging defect (unstored decodeBody match splitter) with merit not judged; its census-table statement is not reused. Nearest credited neighbour #3621 (ackRangesValid descent, 325) is used only as a Valid conjunct. Upstream EthLib@e01e5968 proves ok-direction decode facts only; the error-side frontier is new."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/quic-frame-decode-error-frontier.json",
+    "reproduce": "Reconstruct imports+source from the artifact, compile with Lean 4.36.0 --trust=0 in the EthLib@e01e5968 workspace; Contribution.result checks with axioms propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original formalization of the EthLib QUIC frame decode error frontier."
+  },
+  "limitations": "The classification is for single-frame decoding at the Frame.decodeList / Frame.decode entry points of the pinned EthLib revision; it does not classify multi-frame packet assembly, packet header parsing, or cryptographic packet protection. The RETIRE_CONNECTION_ID witness documents an inconsistency between the printed RFC 9000 Table 3 and verified erratum 7365; EthLib follows the erratum, and no EthLib implementation bug is claimed. Statement components that are logical consequences of the three main iffs (the error census, the standalone type-byte-at-least-31 rejection, and the Frame.decode equivalence) are included as explicit frontier entries because the jury-facing claim is the complete census, and each is proved from the same inversion core."
+}
