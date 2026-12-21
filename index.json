@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Committee window positions are a bijection onto the seed-lookahead window",
       "targets": "EthLib.Consensus.Preset EthLib.Base.Fork EthLib.Consensus.AccessorError EthLib.Consensus.BeaconState EthLib.Consensus.Preset.SLOTS_PER_EPOCH EthLib.Consensus.committeeWindowPosition EthLib.Consensus.Preset.MIN_SEED_LOOKAHEAD",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4603-48851744f932-545a38f6ba49.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50799558517",
-      "updatedAt": "2026-12-21T15:28:55.045Z",
+      "updatedAt": "2026-12-21T15:29:00.787Z",
       "commentId": 7891141652,
       "githubAuthorId": 137092403,
       "prCreatedAt": "2026-12-20T17:22:55Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T15:29:00.787Z"
     },
     {
       "id": "pr-4304-d7aeccd2e1ca-9dc80707590e",
