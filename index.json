@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib multihash read error exact: a varint failure in the code or the size, or a size that disagrees with the digest that follows it",
       "targets": "EthLib.Networking.Encoding.Uvarint.UvarintError EthLib.Networking.Encoding.Multihash.MultihashError EthLib.Networking.Encoding.Multihash.read EthLib.Networking.Encoding.Multihash.MultihashError.varint",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4532-7e7318a22dbf-3bd48f2b556c.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50743662207",
-      "updatedAt": "2026-12-21T12:21:31.308Z",
+      "updatedAt": "2026-12-21T12:21:36.885Z",
       "commentId": 7884956610,
       "githubAuthorId": 19184636,
       "prCreatedAt": "2026-12-20T10:23:35Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T12:21:36.885Z"
     },
     {
       "id": "pr-4383-c9b67af68f04-9035216e826e",
