@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Complete 5-branch EthLib ReqResp readPayloadHeader iff, error precedence, and ResponseCode bijection",
+  "claim": "Proves Contribution.result over EthLib.Networking.ReqResp.Encoding (ethereum/EthLib@e01e5968): (1) complete 5-branch iff partition of readPayloadHeader covering .ok hdr and all four header errors (.varint, .lengthOutOfBounds, .lengthBelowMinimum, .arith) with exact first-failure precedence showing upper-bound checks precede lower-bound checks even when typeMin > min typeBound maxPayloadSize; (2) ResponseCode.ofByte/toByte exact right-inverse and injectivity.",
+  "novelty": "Extends EthLib's ReqResp header proof (which covers only readPayloadHeader_eq_ok_iff) to a total 5-branch iff partition establishing exact error precedence across all four header error paths.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/EthLib/Networking/ReqResp/Encoding.lean",
+      "relationship": "Upstream pinned module defining ResponseCode, ReqRespError, PayloadHeader, maxCompressedLen, and readPayloadHeader."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/EthLib/Networking/Proofs/ReqResp/Encoding.lean",
+      "relationship": "Upstream proofs prove readPayloadHeader_eq_ok_iff and ResponseCode helpers; the four readPayloadHeader error branches and their exact precedence are unproved."
+    },
+    {
+      "reference": "https://github.com/google/snappy/blob/946606459314e55d029c85f9a8c46f8809467f0f/framing_format.txt",
+      "relationship": "Normative Snappy framing specification referenced for the worst-case compressed length bound 32 + n + n / 6."
+    }
+  ],
+  "research_direction": "Ethereum consensus Req/Resp ssz_snappy wire-header validation completeness in EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/EthLib/Networking/ReqResp/Encoding.lean",
+        "title": "EthLib.Networking.ReqResp.Encoding",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Upstream pinned module formalized here.",
+        "priority_evidence": "Pinned EthLib commit e01e5968 in pq-evm-blueprints."
+      },
+      {
+        "reference": "https://github.com/google/snappy/blob/946606459314e55d029c85f9a8c46f8809467f0f/framing_format.txt",
+        "title": "Snappy framing format specification",
+        "authors": [
+          "Google"
+        ],
+        "relationship": "Normative framing specification for compressed payload bounds.",
+        "priority_evidence": "Referenced by EthLib.Networking.ReqResp.Encoding."
+      }
+    ],
+    "discovery_basis": "Audited EthLib.Networking.ReqResp.Encoding and its proofs, finding all four readPayloadHeader error constructors and their precedence uncharacterized."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-reqresp-payload-header-complete-iff.json",
+    "reproduce": "open-agent check research/submissions/ethlib-reqresp-payload-header-complete-iff.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xea519eA79C7D5eE2Baa4111D659Ac56Bd327041D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved Contribution.result giving the complete 5-branch readPayloadHeader iff partition and ResponseCode bijection."
+  },
+  "limitations": "Covers the length-prefix header parser and response-code codec rather than Snappy frame decompression."
+}
