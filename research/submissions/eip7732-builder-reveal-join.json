@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7732: from timely reveal to the honest proposal's parent payment and the next attester's full-node vote",
+  "claim": "BuilderReveal.timelyReveal joins network duties to payment in pinned EthLib. Fix a reachable honest view at an event, a verified Gloas-or-later block with both PTC majorities, a viable full node and a head going through its pending node. For a next-slot ProposalAt on this view, with the revealed block distinct from the anchor, the theorem exhibits the stored parent state, the actual slot advance, the checked signed transition, successful processBlock and the stored child state. The latest bid and latest header slot in both the stored parent and advanced state are the revealed block's bid and slot. The child supplies requests with the committed root, applies the parent payload, adopts its block hash and sets the availability bit. With positive payment quorum, at least two slots per epoch, debt coverage at the anchor, both final registries bounded by 2^40 and the parent payment in the window with positive amount (or past the window with a positive bid), precisely the withdrawal of this bid joins the queue, the rest of the block releases nothing, and that payment is closed. For a next-slot VoteAt at an in-slot deadline under the same view conditions, the head either is the full node (data index 1), or is a direct child in that slot building on the revealed hash (index 0).",
+  "novelty": "SOUNDNESS.md:13465-13490 explicitly leaves the two steps unjoined. Instead of assuming a successful child processBlock or assuming a relationship between an arbitrary state and the parent bid, the proof follows the actual handler inserts at both roots. It derives debt coverage by induction on the store's parent transitions, pulling registry bounds backwards, and gives the queue equation in terms of the named block's bid rather than a state-relative open withdrawal. The attester case distinguishes having no newer head from voting for an already present child, using the one-slot bound on an ancestor walk and the two index rules. These are positive protocol results, not defect claims.",
+  "limitations": "Single-fork network execution. The votes, viability and pending ancestry are hypotheses, not conclusions about synchrony or majority stake. The anchor is externally supplied, not necessarily the output of processing its block. ProposalAt includes acceptance and freshness, not unconditional block production. An in-window payment cannot be inferred just from a positive bid if the payment was cancelled. Queueing is not a guarantee of eventual execution-layer transfer or canonical persistence. No claim about the security of signatures or hashes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13465-L13490",
+      "relationship": "States the missing link, the scope of the proposer result and the separate question for next-slot attesters. See also ethereum/EthLib issue 6515, part 3."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BuilderReveal.lean",
+      "relationship": "ProposalAt.extendsPayload_of_timely supplies the root and bid hash; the upstream result stops before identifying the processing state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PaymentReleaseBlock.lean",
+      "relationship": "processBlock_paymentRelease_of_full gives the singleton release given the state-relative premises. The new result connects it to the proposal and identifies the precise append."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockStates.lean",
+      "relationship": "Reuses blockStatesFromParents and blockState_induction. The hash alternatives in Reachable.lean's StatesKeepBidHashes do not determine the bid or header slot."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/PayloadReveal.lean",
+      "relationship": "Gives full ancestry. VoteDelivery.lean supplies VoteAt.data_head. Neither gives the vote index and exact parent/child alternatives under timely reveal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2847",
+      "relationship": "Matches queued builder withdrawals to distinct bids across a chain. Does not establish when a particular network proposal queues the revealed bid."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/905",
+      "relationship": "Settlement replay dichotomy on settleParentPayment alone, not the honest proposal or the full block's release and closure."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4474",
+      "relationship": "Concerns payload preparation on a full versus empty parent, not the link from a timely network proposal through acceptance to the payment queue."
+    }
+  ],
+  "dependencies": [],
+  "research_direction": "IV-G consensus: EIP-7732 builder reveal safety, fork choice to beacon-state payment release through PQ",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus",
+        "title": "EthLib Consensus: fork choice, duties and payment release",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned protocol, network and transition definitions and cited lemmas. The network assumptions follow BuilderReveal.lean. The new proofs combine and strengthen these results.",
+        "priority_evidence": "Pinned public EthLib commit e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "The unproved join and next-slot attester case in EthLib SOUNDNESS.md and the reveal goal of ethereum/EthLib issue 6515."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7732-builder-reveal-join.json",
+    "reproduce": "pnp check research/submissions/eip7732-builder-reveal-join.json --lean with Policy v7, EthLib e01e5968 and pnp.fun fb01d2c8."
+  },
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed and proved the stored-state bridge, backward bounds and debt induction, honest duty join and attestation classification. The baseline protocol and named lemmas are by EthLib contributors.",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "pi",
+      "effort": "xhigh"
+    }
+  }
+}
