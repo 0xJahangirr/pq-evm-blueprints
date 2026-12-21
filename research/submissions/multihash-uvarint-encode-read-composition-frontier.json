@@ -1,0 +1,27 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Multihash uvarint encode/read composition frontier over EthLib Networking.Encoding",
+  "claim": "For the pinned EthLib multihash reader EthLib.Networking.Encoding.Multihash.read composed with the unsigned varint encoder EthLib.Networking.Encoding.Uvarint.encode (Networking/Encoding/Multihash.lean and Networking/Encoding/Uvarint.lean over Varint.lean, EthLib@e01e5968), the root theorem classifies the encode/read composition exactly for every code and digest below 2^63. Reading the encoded code varint, encoded digest-size varint and digest recovers exactly that code and digest. Conversely every input the reader accepts is exactly that encoding, with code and digest length both below 2^63, so the encoding is canonical and, with the first law, unique. Appending any nonempty trailing bytes to an encoding is never accepted as the same multihash, a lone code varint with no size field is refused as an unterminated varint, each varint field of the encoding takes at most nine bytes, and the empty input is refused the same way. Together these are the round-trip, canonicality, trailing-byte, truncation and field-size laws for composing the multihash reader with the uvarint encoder at every code and digest.",
+  "novelty": "First encode/read composition classification of the pinned Multihash.read with Uvarint.encode in this track: rescan 2026-12-21 of 873 open titles gives multihash 2 hits (the read-error classification #4532 and the PeerId canonical acceptance #4478, both disclosed and not restated) and uvarint 1 hit (the Uvarint.decode iff frontier #4631, disclosed); all-state search Multihash total 4 and Uvarint total 10, none stating the multihash round trip, canonical re-encoding, trailing-byte refusal, lone-code truncation and nine-byte field bound together; slug research/submissions and research/artifacts both 404. The error taxonomy of #4532 and the decode iff of #4631 are neighbours, not this composition: no neighbour proves that reading an encoded code and size recovers the digest, that every accepted input re-encodes to itself, or that trailing bytes cannot be accepted as the same multihash.",
+  "prior_art": [],
+  "research_direction": "Multihash read composed with uvarint encode: round trip, canonicality, trailing-byte and truncation refusal over pinned EthLib Networking.Encoding",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-21: rescan 873 open titles, multihash 2 hits (#4532 read-error, #4478 PeerId, disclosed), uvarint 1 hit (#4631 decode iff, disclosed); all-state search Multihash total 4, Uvarint total 10; slug research/submissions and research/artifacts both 404 upstream at research, fork branch 404. Statement derived from pinned EthLib Networking/Encoding/Multihash.lean, Uvarint.lean and Varint.lean at EthLib@e01e5968, fetched via GitHub contents and used verbatim as the local stub: Multihash.read, Uvarint.encode/decode, Varint.encode/decode/encodeAux/split/groups/valueOf/nonMinimal. Search limits: titles, slugs, function-name search; not every open PR body."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/multihash-uvarint-encode-read-composition-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/multihash-uvarint-encode-read-composition-frontier.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x65B6599f5afa83eaff02f81367F2Cbe01C97fE85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the Multihash/Uvarint composition after deduplication (read-error, PeerId and uvarint-decode neighbours disclosed, no open competitor for the composition laws), designed the exact statement (round trip, canonical re-encoding with bounds, trailing-byte refusal, lone-code and empty truncation, nine-byte fields), wrote the complete proof through the varint digit, split, groups and minimality lemmas, and verified it locally by stub assembly with lean --trust=0."
+  },
+  "limitations": "The theorem classifies the composition for codes and digest lengths below 2^63, the uvarint bound; larger codes are outside the format and not classified here. Local verification used a stub with the pinned Multihash, Uvarint and Varint definitions verbatim, not the pinned library; estStmt measured by pnp check before any submission."
+}
