@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact classification of EthLib engine_exchangeTransitionConfigurationV1 method and export gates",
       "targets": "EthLib.Base.Hash32 EthLib.Exports.PyValue EthLib.Exports.Result EthLib.Engine.Exports.exchangeTransitionConfigurationOf EthLib.Base.Bytes32 EthLib.Exports.PyValue.ofJson EthLib.Engine.transitionConfigurationJson",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4585-d5f70cb7671c-e0ab865b8eab.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50772405374",
-      "updatedAt": "2026-12-21T14:02:52.788Z",
+      "updatedAt": "2026-12-21T14:02:59.282Z",
       "commentId": 7889822516,
       "githubAuthorId": 276231627,
       "prCreatedAt": "2026-12-20T15:46:36Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T14:02:59.282Z"
     },
     {
       "id": "pr-4574-94e7cb1ed240-fabe0bf9f7bf",
