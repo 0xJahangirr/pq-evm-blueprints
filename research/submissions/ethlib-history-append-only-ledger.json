@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib chain history is append-only and complete: on every run and fork each span of slots adds exactly one historical entry, whose position gives its slot",
+  "claim": "Over pinned EthLib@e01e5968, HistoryLedger.result follows the two historical lists of the beacon state (historicalRoots, and from Capella historicalSummaries) along any Run (slots, epochs, fork upgrades, accepted blocks) between any two states, for any preset, configuration and signature checks, with no hypothesis on the states. Let span be SLOTS_PER_HISTORICAL_ROOT / SLOTS_PER_EPOCH, in epochs. (1) Both lists only grow: the list of the first state is a prefix of that of the last. (2) If the first state is at Capella or later, historicalRoots never changes. (3) The two lists together grow by exactly floor(E_last / span) - floor(E_first / span) entries, E being the current epoch, across every upgrade, so no span is skipped or recorded twice. (4) Every entry that the run adds, at position i of either list, comes from a slot step of that run. The position determines the slot of the state y after that step: it is the first slot of the span that follows the recorded one, in closed form from i, the list sizes and E_first (from a genesis state with empty lists, SLOTS_PER_EPOCH * span * (n + 1) for the n-th entry overall). The entry is the hash tree root of the HistoricalBatch of the block roots and state roots of y, or from Capella the summary with the hash tree roots of those two vectors.",
+  "novelty": "Searched 2026-12-20 over all pq-evm-blueprints PRs for historicalSummaries, historical roots, historical batch, HistoricalSummary, append-only, accumulator and state roots. The nearest are about one epoch or one size: merged #1135 (within one PQ epoch, four updates can read one snapshot, and the summary count rises exactly at a span boundary), open #2683 and merged #2670 (stage order of processEpoch), closed #2134 (classification of one update), closed #3379 (capacity gate), closed #934 (the update applied repeatedly to one boundary epoch) and closed #2065 (vector census at the limit). None of them follows a chain of slots, blocks and upgrades. Upstream proves the normal form of one update (processHistoricalRootsUpdate_eq, processHistoricalSummariesUpdate_eq) and upper bounds on growth: one epoch adds at most one entry, and RunBounded bounds the sizes. No theorem was found that earlier entries survive a Run, that the number of entries is exact, that the two lists join without a gap at Capella, or that a position determines the slot and content of its entry.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 processHistoricalRootsUpdate_eq and processHistoricalSummariesUpdate_eq (Consensus/Proofs/Transition/EpochUpdates.lean)",
+      "relationship": "The normal form of one update. Used here as the only step that writes the lists."
+    },
+    {
+      "reference": "EthLib@e01e5968 processEpoch_historicalRoots_size_le and RunBounded (Consensus/Proofs/Transition/Totality)",
+      "relationship": "Upper bounds on the sizes. This result gives the exact count, the prefix law and the content."
+    },
+    {
+      "reference": "EthLib@e01e5968 processBlock_blockKept and EpochStage.Edge.slashingsHistory",
+      "relationship": "Blocks and the other epoch stages keep the lists. Both are used here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1135 (merged)",
+      "relationship": "Within one PQ epoch the summary count rises exactly at a span boundary. This result sums over a whole Run at every fork, and adds survival, slot and content of the entries. Not used here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#2683 (open), #2670 (merged), #2134, #3379, #934 and #2065 (closed)",
+      "relationship": "Stage order of one epoch, one-step classifications and capacity facts, not laws of a chain."
+    }
+  ],
+  "research_direction": "EthLib consensus: integrity of the historical accumulator along a chain, across fork upgrades",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Proofs of old blocks and the era archives index historical_roots and historical_summaries by slot. Asked what makes that indexing sound for a chain: that entries are never rewritten, skipped or doubled, also at the Capella switch between the two lists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-history-append-only-ledger.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem HistoryLedger.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "The content of an entry is stated as the roots of the two vectors of the state after the boundary slot; that each vector position holds the root of its own slot is not restated. Entries already in the lists of the first state are only shown to stay. Closed forms use truncated division, so with a span of zero epochs the count is zero, and the model rejects such an epoch transition. Nothing is claimed about the parsing of era files or about collision resistance. The last state is one between steps of the run."
+}
