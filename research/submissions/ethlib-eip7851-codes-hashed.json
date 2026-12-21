@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7851: code-table hash integrity from allocation through block execution and the exact IndicatorsStored premise",
+  "research_direction": "IV-H execution soundness: establish the pre-state code-key invariant in EthLib SOUNDNESS.md:2603 and derive indicator retention.",
+  "claim": "Contribution.result proves that each entry of the raw code map is keyed by the Keccak-256 hash of its bytes. This holds for the empty map and every successful ofAllocEntries allocation. The invariant checks pre-state code, block writes and transaction writes separately, including shadowed entries. It is preserved by StepRules and step (including APPROVE), lawful-meter processMessage and processCreateMessage, processTransaction, processFrameTransaction, stateTransition at any fork and BlockChain.Reaches for any admission predicate. These preservation results need no hash separation. For a state satisfying this invariant, every successful getCode returns bytes hashing to the query, and IndicatorsStored is equivalent to separation of readable non-indicators from all EIP-7851 indicators. Its failure identifies a delegate and the actual non-indicator returned under that indicator's hash, with IsCollision keccak256 for those two bytestrings. From Cancun, hash integrity and this initial separation replace IndicatorsStored in the block and run results: a held indicator stays held and a disabled key stays disabled across a block; a held indicator gives both properties throughout HoldsAlong. The original BlockOutputsApart or RunOutputsApart hypothesis remains. For any address and delegate, a singleton genesis allocation with that indicator has a correctly keyed table and HoldsIndicator, and its separation is equivalent to IndicatorsNotEmpty.",
+  "novelty": "SOUNDNESS.md:2603 leaves the own-hash condition on a pre-state unproved. Availability only supplies code for referenced accounts; code origin and deployment rules do not constrain the key of every stored value. The new proof establishes that stronger map invariant through rollback, creation, authorization, pending-code adoption, frame checkpoints, system calls and both layers of map overlay. It then characterizes the exact pre-state separation needed by IndicatorsStored, including implicit empty-code reads, rather than requiring all stored codes to be pairwise distinct in hash. A finite Boolean case distinction on addresses extracts a failing lookup from the negated universal predicate. The result also discharges the account-specific hash premise in stateTransition_ecdsaDisabled_of_ecdsaDisabled. Compared to unqueued open #4402 (EthLib@102cfcdc) and merged #1360 (EthLib@7e6e4b91), this submission compiles on EthLib@e01e59681b with EIP-7851 adoptCode and adds the exact IndicatorsStored <-> IndicatorsApartFromState biconditional, explicit IsCollision failure witness, ofAllocEntries base case, and concrete singleton genesis witness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L2598-L2605",
+      "relationship": "States the pre-block IndicatorsStored assumption, its conditional collision interpretation and the separate per-account code-hash premise. These are the obligations addressed here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/IndicatorsStored.lean",
+      "relationship": "Propagates indicator storage through messages under OutputsApart. The new message induction instead preserves correct keys for every raw entry without an output restriction."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/IndicatorsKept.lean",
+      "relationship": "Supplies the block and list-of-blocks indicator theorems used after deriving their initial premise. Its decomposition of the block body guides the new map-integrity proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/State/Alloc.lean#L150-L243",
+      "relationship": "A private allocation fold already proves own-hash placement during genesis construction. We reprove the map property with the same insertion lemma used for runtime stores and propagate it beyond allocation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/CodeRules.lean",
+      "relationship": "Tracks provenance of account hashes and fork-specific rules of written bytes. The invariant here relates each map key to its value even when no account references that key."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/ChainRunInvariants.lean",
+      "relationship": "Uses Reaches.invariant for availability of referenced code. We use it for integrity of the full persisted code table, independent of availability."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open #4402 (dharmanan, EthLib@102cfcdc, unqueued)",
+      "relationship": "Targets the same SOUNDNESS.md gap on retired EthLib@102cfcdc (no-signed-claim, incompatible with e01e59681b blockState/adoptCode/ofAllocEntries refactors). Exports only ofInput -> Reaches -> StateIntegrity; omits our exact IndicatorsStored <-> IndicatorsApartFromState biconditional, explicit IsCollision failure witness, ofAllocEntries base case, and concrete genesis witness."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints merged #1360 (eip8298-setcodefrom-free-code-immutable-on-chains, EthLib@7e6e4b91)",
+      "relationship": "Carried state.getCode hash consistency along BlockChain.Reaches as a sub-conclusion under BlockApart/unique hypotheses without a genesis base case, EIP-7851 adoptCode, or the IndicatorsStored <-> IndicatorsApartFromState collision equivalence."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Followed the explicit EIP-7851 qualification at SOUNDNESS.md:2603 through the pinned state tracker, message and transaction induction principles, and the block body decomposition.",
+    "sources": [
+      {
+        "title": "EthLib execution semantics and proofs at e01e59681b",
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "CC0-1.0 baseline imported unchanged. Adapts proof patterns from State/Alloc, Evm/Call/CodeRules, Transactions/FrameCodes and Blocks/IndicatorsKept to a new key-value invariant.",
+        "priority_evidence": "Pinned EthLib revision in the track Policy v7 configuration."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip7851-codes-hashed.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-eip7851-codes-hashed.json --lean with the reviewed Lean 4.36.0 Policy v7 image for EthLib@e01e59681b."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored the Lean proof of layered code-table integrity, the lookup and indicator equivalence, the conditional failure witness, and the allocation, block and chain consequences using EthLib's execution lemmas."
+  },
+  "limitations": "The base case is a successful EthLib ofAllocEntries construction, not arbitrary externally supplied State values. Integrity neither guarantees availability nor assumes injectivity. The failure theorem is conditional and does not exhibit an actual hash collision. The address case distinction is finite, not a practical enumeration. The empty-code hash always reads empty bytes, so even the singleton witness needs IndicatorsNotEmpty for separation. Indicator persistence uses the pinned Cancun-or-later fork and output/authorization separation conditions; no claim of unconditional key persistence or successful block production is made."
+}
