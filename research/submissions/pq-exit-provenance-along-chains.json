@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EIP-8530): from PQ, on any chain a validator starts to exit only by a slash, an ejection, or an execution-layer request for it (formal)",
+  "claim": "Theorem `PqExitProvenance.pq_exit_provenance` (dependencies [], no own definition in its statement, EthLib@e01e5968 names only: `Run`, `Run.Contains`, `Step.block`, `Step.slot`, `applySignedBlock`, `advanceSlotAcross`, `parentExecutionRequests`, `credentialAddress`, `requestPubkey`, `EJECTION_BALANCE`). For every preset, config and SignatureChecks, every state x at PQ or later (PQ, provisional), every EthLib run from x to y (any number of slots, blocks and epoch transitions) and every registry position i whose validator v at x has no exit epoch while its validator w at y has one: w is slashed; or some block of the run carries in its parent payload (a) a withdrawal request with v's key whose source address is the address of v's withdrawal credentials, or (b) a consolidation request with v's key as source, from that address, or (c) a voluntary exit request naming v's leanXMSS key; or (d) some slot step of the run starts at a state where the validator at i has effective balance at most EJECTION_BALANCE. So from PQ nobody can make a validator leave except its withdrawal-address owner, whatever the execution layer lets emit a voluntary exit request for its key, slashing evidence (#537), or the ejection rule; in particular no voluntary exit is signed to the consensus layer any more, and the consensus layer runs no address check on voluntary exit requests. Proof. An index-wise relation ExitR is kept by every step: position, key, withdrawal address and slash kept; an exit appears only with a slash or a reason. Blocks at PQ: the parent payload (deposit, withdrawal, consolidation, builder, registration and voluntary exit requests, by membership in the payload's lists, via WithdrawalAccepted, ConsolidationAccepted, VoluntaryExitAccepted and the first-key lookup), header, execution and RANDAO steps keep the registry, and the operations at PQ hold no voluntary exit, no credential change and no payload vote, so only slashings start exits (their validator ends slashed). Credential switches keep the address. Epoch transitions from Electra: every stage before the registry updates keeps the validators; the registry updates start an exit only for an active validator at or below the ejection balance (effective balances are kept until the effective-balance stage); later stages start none (pending deposits only append or top up). No fork follows PQ, so slot steps run no upgrade.",
+  "novelty": "Upstream EthLib proves that an assigned exit epoch stays (RegistryKept, RegistryLifecycle) and each request step's own checks; credited #537 traces every slashed flag along a run to evidence. No record and no upstream theorem traces the start of an exit along a run to its cause. New here: the provenance of exits on every PQ chain, over blocks and epoch transitions, closing the set of causes to slashing, ejection and three execution-layer requests whose authorization the theorem names (withdrawal-address match for withdrawal and consolidation requests; for PQ voluntary exit requests, only the key, since EthLib trusts the system contract's signature check). This is the exit-side companion of #537: together they say who can remove a PQ validator from the active set. Open #3186 classifies single exit operations (signed-exit taxonomy, PQ exit silent drop, duplicate-pubkey shadowing) and open #1608/#2720 replay single requests; none states a run-level cause (open-PR and corpus search 2026-12-17).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/537",
+      "relationship": "Credited: every slashed validator comes from evidence along any run (Run.slashed_evidence without PqUncrossed). This record is its exit-side companion: every exit that starts along a PQ run comes from a slash, an ejection or one of three execution-layer requests, which the statement names."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1295",
+      "relationship": "Credited: across the PQ upgrade an exit still to come follows activation by the seed gap. That record bounds when an assigned exit falls; this one says what can assign an exit at all along a PQ run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3186",
+      "relationship": "Open (bearbaba): per-operation exit taxonomy with PQ exit silent-drop and duplicate-key defects. Single steps; this record composes every block and epoch step of a run into a cause for each exit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1608",
+      "relationship": "Open (Poetry05): a replayed PQ voluntary exit request is a silent no-op. Single request; here every PQ voluntary exit request of a run is a possible cause, and the theorem shows the consensus layer checks only the key it names."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#execution-requests",
+      "relationship": "EIP-8530 execution requests: requests keep their formats and XMSS keys sit in the key field; EthLib's processVoluntaryExitRequest relies on the system contract's signature check, which the third alternative makes explicit."
+    }
+  ],
+  "research_direction": "IV-G / EthLib#5566: who can remove a PQ validator: chain-level provenance of exits (requests, slashing, ejection)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read EthLib@7e6e4b91 Transition/Requests.lean (processWithdrawalRequest, processVoluntaryExitRequest, processConsolidationRequest), Operations.lean (processOperationsGloas at PQ), EpochUpdates.lean (updateRegistryEntryElectra), Proofs/Transition/{ParentPayload,Requests,RegistryLifecycle,EpochDecomposition,Invariants}.lean; corpus and open-PR search 2026-12-17. Rebuilt 2026-12-19 for the pnp.fun 6789310b pin (EthLib@102cfcdc): the parent payload now runs the preregistrations after the builder exits, processOperationsGloas checks processStark at PQ, epochIfLast became processEpochIfLastSlot_cases, and the PQ upgrade step is processUpgrades_eq_of_pq_le. Statement text unchanged. Rebuilt 2026-12-20 for the pnp.fun fb01d2c8 pin (EthLib@e01e5968), statement text and statement_hash unchanged: EthLib removed the EIP-8205 preregistrations (state fields, requests 0x07/0x08 and the epoch expiry step), so the parent payload step lost its preregistration stage, and SlashValidatorRun.last/lastOk became whistleblowerPaid/whistleblowerPaidOk."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-exit-provenance-along-chains.json",
+    "reproduce": "pnp check research/submissions/pq-exit-provenance-along-chains.json --lean. Locally: pnp check --lean (pnp.fun fb01d2c8, isolated image 25ea569a, EthLib@e01e5968, policy 6504cc88) passes, production_verified, all 6 kernel checkers, axioms propext/Classical.choice/Quot.sound only, statement_hash 5ce0516db29ede1d7332d3fab0005976d49d3ec366907366d5847fc478e77df5, bundle b137fd4b8591017f103687adce1f44664876387d25c327ec89d6c2bd71429a3b."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent chose the statement and wrote and checked the Lean proof over EthLib's transition lemmas; the registry-walking structure follows EthLib's RegistryLifecycle and processParentExecutionPayload_step_of, extended with membership of each request in its block. Specification: EIP-8530 authors and EthLib contributors."
+  },
+  "limitations": "(1) From PQ only: runs start at a PQ state (no fork follows). Across the upgrade to PQ, unregistered validators exit at the fork by upgradeToPq, which is not covered. (2) Provenance, not authorization of the execution layer: the source address of a request and the signature that the voluntary-exit system contract checks are taken as the execution layer delivers them; EthLib does not model that contract. (3) The slash alternative is not traced here; credited #537 traces it to evidence. (4) The ejection alternative names a slot step whose start has the validator at or below EJECTION_BALANCE; it does not say which epoch transition ejected it, nor that it was active then. (5) Positions of the registry at x only; validators added during the run are not covered (a legacy deposit from PQ creates a validator that is already exited)."
+}
