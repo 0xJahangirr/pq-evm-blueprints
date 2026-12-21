@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib proposer duties fail only with code 400 along any chain from a pre-Fulu or assigned first state (SOUNDNESS L11214-11218, EthLib@e01e5968)",
+  "claim": "ProposerLookaheadChains.result, over ethereum/EthLib at the commit the track pins (e01e5968), with no definition of its own in the statement. Take any first state, at any fork, with no genesis and no run behind it, that is before Fulu or satisfies AssignedProposers (Proofs/Transition/AssignedProposers.lean L37: from Fulu, each entry of the lookahead names a validator of the registry with an assigned activation epoch). Take any state reached from it by ChainStep steps (Transition/Chain.lean L32: slots with the upgrades due, including the upgrades to Fulu and to PQ, and blocks with any engine, with or without the signature and state-root checks; every Run is such a chain). Then:\n(1) the reached state satisfies AssignedProposers;\n(2) from Fulu, under the two slot bounds of dutiesResponse_proposer_error_code (the slots of the epoch fit in 64 bits, and the state slot plus SLOTS_PER_HISTORICAL_ROOT is at most 2^64), every error of either proposer duties answer (proposerV1, proposerV2) of BeaconApi.dutiesResponse on the reached state has code 400, never 500;\n(3) at any fork, the proposer that getBeaconProposerIndex reads on the reached state names a validator of the registry with an assigned activation epoch.\n(4) Sharpness of the premise: at any state from Fulu, an entry of the lookahead at a slot of the current epoch that is past the registry makes the first proposer answer at the current epoch fail with code 500 (under the same slot bounds).\nSo the premise is needed once, at the first state, and it holds for free at every state before Fulu, so every chain from a genesis or a checkpoint state at any fork before Fulu is covered. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Closes EthLib SOUNDNESS.md lines 11214-11218 (e01e5968), on the code 500 of the proposer duties answer from a lookahead entry past the registry: \"`dutiesResponse_proposer_error_code_of_run` excludes such an entry only at a state that a run from the Phase 0 genesis state of deposits reaches. As for the sync committees answer, it covers neither a chain whose genesis is at a later fork nor a checkpoint state with no run behind it.\"\nNew:\n1. The invariant over chains, not runs: upstream's only carry, Run.assignedProposers (AssignedProposers.lean L200), needs a Genesis of deposits, which is at Phase 0, and its chain-step walk (L93-198) is private. Here the first state is arbitrary (any fork, no genesis, no run), and the relation is any ReflTransGen of ChainStep. The walk is rebuilt from public lemmas only (processEpoch_lookahead_cut, registryLifecycle_processEpoch, upgradeToPq_ok_iff, upgradeToPq_validator, upgradeNext_proposerLookahead, processUpgrades_induction, applySignedBlock_steps, processBlock_proposerLookahead), with a new lemma that the PQ migration keeps activation epochs read off PqMigrated by cases.\n2. The answer: no state of such a chain gets code 500 from a proposer duties answer, which dutiesResponse_proposer_error_code_of_run (BeaconApi/DutiesReachable.lean L26) gives only on runs from a Phase 0 genesis.\n3. The proposer read for the slot names a registry validator at every fork along the chain, which upstream states only along runs from genesis (Run.getBeaconProposerIndex_ok, L286).\n4. The premise is sharp: a lookahead entry of the current epoch past the registry gives code 500 on the first answer, from dutiesResponse_proposer_internal_iff.\nDifferent from open #4356 (SOUNDNESS L12145, sync committee keys along chains), which treats the sync committees answer and names this proposer gap as not covered. Searches of all PRs (AssignedProposers, proposer lookahead, dutiesResponse_proposer, 11217, proposer duties) found none on this gap.",
+  "limitations": "The premise is not proved for any concrete checkpoint state from Fulu: EthLib has no genesis at a later fork, so for a state decoded from bytes from Fulu it is a check on that state (part 4 shows it cannot be dropped). The two slot bounds of dutiesResponse_proposer_error_code are kept as hypotheses. The proof of the invariant is not a new technique: it follows the order of upstream's private walk, rebuilt from public lemmas, and the cases of each step are upstream's. The code 500 of a failed draw before Fulu (SOUNDNESS L11219-11225) is not covered. This reports no defect; the result is about EthLib's model at the pinned commit.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11213-L11218",
+      "relationship": "States the gap closed here: a lookahead entry past the registry gives code 500, and dutiesResponse_proposer_error_code_of_run excludes it only on runs from the Phase 0 genesis of deposits, not on chains from a later fork or checkpoint states."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/AssignedProposers.lean#L200",
+      "relationship": "Run.assignedProposers: AssignedProposers along a run from a Genesis of deposits. Its private walk (L93-198) is rebuilt here from public lemmas and lifted to any chain from any pre-Fulu or assigned first state; not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/AssignedProposers.lean#L37",
+      "relationship": "AssignedProposers (L37), AssignedProposers.transfer (L54), initializeProposerLookahead_assigned (L67), AssignedProposers.refresh (L80) and AssignedProposers.selected (L213), used unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/DutiesReachable.lean#L26",
+      "relationship": "dutiesResponse_proposer_error_code_of_run: code 400 on states of runs from genesis. Its chain analogue is part (2) here; not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Duties.lean#L1628",
+      "relationship": "dutiesResponse_proposer_error_code (L1628) and dutiesResponse_proposer_internal_iff (L1467), used unchanged for parts (2) and (4)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/SyncCommitteeProvenance.lean#L1328",
+      "relationship": "processEpoch_lookahead_cut (L1328) and processBlock_proposerLookahead (L1294), with registryLifecycle_processEpoch, registryLifecycle_processBlock and registryLifecycle_upgradeNext (RegistryLifecycle.lean), used unchanged in the walk."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Chain.lean#L32",
+      "relationship": "ChainStep, the steps over which the chains are stated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4356",
+      "relationship": "Open: the sync committee keys along chains (SOUNDNESS L12145), the twin of this gap for another answer. A different statement and answer; not used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: facts proved along runs from a Phase 0 genesis carried to chains from any first state",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the transition, the chains, the lookahead and the duty answers, and proves the step, lifecycle and answer lemmas used here.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work. Only the chain invariant from any first state, its public-lemma walk, the chain-level code 400 and the sharpness corollary are claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md lines 11217-11218 say dutiesResponse_proposer_error_code_of_run covers only states of runs from the Phase 0 genesis of deposits, not chains from a later fork or checkpoint states."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/proposer-lookahead-assigned-along-chains.json",
+    "reproduce": "Run pnp check research/submissions/proposer-lookahead-assigned-along-chains.json --lean (Policy v7, EthLib@e01e5968). The axioms of ProposerLookaheadChains.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the chain invariant from any first state and its walk from public lemmas, the code 400 and sharpness corollaries, and the submission, written with Claude (Anthropic). The transition, lifecycle, lookahead and duty-answer lemmas are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
