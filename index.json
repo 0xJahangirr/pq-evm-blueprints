@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib attestation data index exact frontier: committee, zero, and Gloas payload dichotomy, 0 hypotheses",
       "targets": "EthLib.Base.Fork EthLib.Consensus.Slot EthLib.Consensus.CommitteeIndex EthLib.Consensus.PayloadStatus EthLib.Consensus.ValidatorDutyError EthLib.Consensus.attestationDataIndex EthLib.Base.Fork.instLT EthLib.Base.Fork.pectra",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4267-63af30af6b9c-1019b68ee882.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50704603161",
-      "updatedAt": "2026-12-21T01:33:48.126Z",
+      "updatedAt": "2026-12-21T01:33:53.701Z",
       "commentId": 7867536878,
       "githubAuthorId": 280337075,
       "prCreatedAt": "2026-12-19T13:04:53Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T01:33:53.701Z"
     },
     {
       "id": "pr-4266-65746dd5084c-80bcde81b2aa",
