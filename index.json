@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EIP-7934 block size cap exact frontier: Fusaka gate, 8 MiB RLP limit, encoding and blockTooLarge fibers",
       "targets": "EthLib.Execution.Blocks.MAX_RLP_BLOCK_SIZE EthLib.Execution.Blocks.MAX_BLOCK_SIZE EthLib.Base.Fork EthLib.Serialization.Rlp.Codec EthLib.Execution.Blocks.Block GE.ge EthLib.Base.Fork.instLE EthLib.Base.Fork.fusaka",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4559-6d80ff6c4ce6-0d6eccacdbe3.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50770306350",
-      "updatedAt": "2026-12-21T13:02:30.912Z",
+      "updatedAt": "2026-12-21T13:02:36.532Z",
       "commentId": 7887448299,
       "githubAuthorId": 180000264,
       "prCreatedAt": "2026-12-20T13:15:39Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T13:02:36.532Z"
     },
     {
       "id": "pr-4553-b942beb19cf6-a4d2c1625dba",
