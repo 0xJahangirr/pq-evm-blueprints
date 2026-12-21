@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact balance-after-withdrawals aggregation: validator underflow versus builder saturation, batch replay, permutation invariance and two-index partition",
+  "claim": "Proves balanceAfterWithdrawals_aggregation_replay_exact in Lean 4.36.0 (imports EthLib.Consensus.Proofs.Transition.Withdrawals; no credited dependencies) over EthLib at the pinned fork, for every preset, every fork from Glamsterdam on, every beacon state, validator index, builder index and array of withdrawals. Write T for withdrawnFrom withdrawals index, the total amount of the withdrawals naming the validator, and B for the total naming the builder under its flagged index. The validator balance-after-withdrawals read getBalanceAfterWithdrawals succeeds exactly when the balance exists and T does not pass it, and then the balance left plus T is the balance; it fails with indexOutOfRange exactly when there is no balance, which is read first, else with an arithmetic overflow exactly when T reaches 2^64, else with the exact underflow of the balance by T. The builder read getBuilderBalanceAfterWithdrawals succeeds exactly when the builder exists and B is below 2^64, and then the balance left is the builder balance less B saturating at zero, reached exactly when B reaches the balance; it fails with an arithmetic overflow exactly when B reaches 2^64, which is summed before the builder is read, and otherwise with builderIndexOutOfRange exactly when there is no builder. Reading two batches in turn is the same accounting as reading their append: for a validator the second batch must fit in the balance the first leaves, and for a builder the two totals together must stay below 2^64 and the second total comes off the saturated balance the first leaves. Permuting the withdrawals changes neither read, error included. Two distinct indices together take at most the total amount of all the withdrawals, with equality exactly when every withdrawal of positive amount names one of the two.",
+  "novelty": "All 1,828 records listed by pnp list (1,024 credited) were searched for getBalanceAfterWithdrawals, getBuilderBalanceAfterWithdrawals and withdrawnFrom with no occurrence in any listed claim, and none of the 839 open pull request titles mentions any of them. EthLib upstream defines the named total withdrawnFrom, proves that a successful checked sum equals its start plus that total, that a successful validator read leaves a balance accounting for the total, and that the total over an append is the sum of the totals; a private lemma gives the analogous one-direction success accounting for a builder. It states no success iff for either read, no error taxonomy and no error precedence (the validator balance is read before the sum, the builder sum is taken before the builder is read), no underflow-versus-saturation contrast, no two-batch append replay for either read, no permutation invariance including errors, and no two-index partition of the total amount. The new content is that complete aggregation, replay and partition law for the two balance-after-withdrawals reads that the partial-withdrawal and builder sweeps rely on, uniform over arbitrary withdrawal arrays including amounts whose named total reaches 2^64.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/pq/EthLib/Consensus/Transition/Withdrawals.lean (getBalanceAfterWithdrawals, getBuilderBalanceAfterWithdrawals, getPendingPartialWithdrawals, getBuildersSweepWithdrawals)",
+      "relationship": "The definitions this result is stated over: the validator balance less the withdrawals naming it, checked by subtraction, and the builder balance less the withdrawals naming it, saturating at zero, as read by the withdrawal sweeps."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/pq/EthLib/Consensus/Proofs/Transition/Withdrawals.lean (withdrawnFrom, foldlM_withdrawnFrom, getBalanceAfterWithdrawals_ok, withdrawnFrom_append)",
+      "relationship": "Closest upstream results: the named total, the successful checked sum, one-direction success accounting for the validator read, and additivity of the total over an append. They leave the success iffs, error taxonomies and precedence, builder saturation, batch replay, permutation invariance and two-index partition unstated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints (records searched by pnp list; open pull request titles)",
+      "relationship": "No listed record or open title mentions getBalanceAfterWithdrawals, getBuilderBalanceAfterWithdrawals or withdrawnFrom. Credited neighbours classify applying a withdrawal batch to the state and reading the pending-partial queue; neither states the balance-after-withdrawals aggregation law, its error precedence, or its replay and partition consequences."
+    }
+  ],
+  "research_direction": "Exact aggregation, error-precedence, batch-replay and partition laws for validator and builder balance-after-withdrawals reads",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Track-pinned EthLib; definition file read for this submission.",
+        "reference": "https://github.com/ethereum/EthLib/tree/pq/EthLib/Consensus/Transition/Withdrawals.lean",
+        "title": "Exact balance-after-withdrawals aggregation: validator underflow versus builder saturation, batch replay, permutation invariance and two-index partition",
+        "relationship": "getBalanceAfterWithdrawals and getBuilderBalanceAfterWithdrawals, the definitions this result is stated over."
+      },
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Track-pinned EthLib; proof file read for this submission.",
+        "reference": "https://github.com/ethereum/EthLib/tree/pq/EthLib/Consensus/Proofs/Transition/Withdrawals.lean",
+        "title": "Exact balance-after-withdrawals aggregation: validator underflow versus builder saturation, batch replay, permutation invariance and two-index partition",
+        "relationship": "withdrawnFrom and its successful-sum and append lemmas, which leave the complete aggregation, error, replay and partition law unstated."
+      }
+    ],
+    "discovery_basis": "Searched the records listed by pnp list for getBalanceAfterWithdrawals, getBuilderBalanceAfterWithdrawals and withdrawnFrom with no occurrence in any listed claim, and all open pull request titles for the same names with no hit. Read the pinned EthLib withdrawal definitions and proofs: the two balance-after-withdrawals reads are what the pending-partial and builder sweeps consult before paying, upstream proves one-direction success accounting for the named total, but no complete law covering both reads, their opposite error precedence and underflow-versus-saturation behaviour, two-batch replay, permutation invariance and the two-index partition is stated."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-balance-after-withdrawals-aggregation-replay-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-balance-after-withdrawals-aggregation-replay-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2e79c242e8935125b38E130F50B4d55dE30e1991",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Formalized the exact aggregation law for EthLib's validator and builder balance-after-withdrawals reads: success iffs in terms of the named total withdrawnFrom, exact error taxonomies with the opposite precedence of the two reads, validator underflow versus builder saturation at zero, two-batch append replay for both reads, permutation invariance including errors, and the two-index partition of the total withdrawal amount, over the pinned EthLib library. Assistance: AI agent (Muse) wrote the Lean proof and submission text under the contributor's direction; all statements were checked against the pinned EthLib sources."
+  },
+  "limitations": "Covers the pinned EthLib getBalanceAfterWithdrawals and getBuilderBalanceAfterWithdrawals for arbitrary presets, forks from Glamsterdam on, states, indices and withdrawal arrays, including named totals reaching 2^64 and balances or builders that do not exist. It does not characterize the sweeps that consume these reads, the application of withdrawals to the state, or later EthLib revisions."
+}
