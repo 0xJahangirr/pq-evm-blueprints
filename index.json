@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact frontier of the KZG even/odd split: halves determine and realize every input",
       "targets": "EthLib.Cryptography.Kzg.everyOther Name getElem lambda NatLtSize ite",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4340-1388f84da964-263e1591b4a3.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50711799211",
-      "updatedAt": "2026-12-21T02:31:32.551Z",
+      "updatedAt": "2026-12-21T02:31:37.783Z",
       "commentId": 7883334094,
       "githubAuthorId": 346147193,
       "prCreatedAt": "2026-12-19T16:55:21Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T02:31:37.783Z"
     },
     {
       "id": "pr-4275-f36285fb68c8-1a91f04ac103",
