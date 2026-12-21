@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact EthLib req/resp protocol ID classification: membership iff version list, parser accepts status 99, 0 hypotheses",
       "targets": "EthLib.Base.Fork EthLib.Consensus.ProtocolId EthLib.Consensus.protocolIds EthLib.Consensus.ReqRespProtocol.versions EthLib.Consensus.ProtocolId.protocol EthLib.Consensus.ProtocolId.version EthLib.Consensus.ReqRespProtocol",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4295-537d23bbd009-01915ab8b23f.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50733361136",
-      "updatedAt": "2026-12-21T06:33:47.350Z",
+      "updatedAt": "2026-12-21T06:33:54.793Z",
       "commentId": 7903165477,
       "githubAuthorId": 279915499,
       "prCreatedAt": "2026-12-19T14:29:59Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T06:33:54.793Z"
     },
     {
       "id": "pr-4364-2998977b415f-2c27ddad8d4e",
