@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib Fulu->Gloas upgrade prepareExecutionPayloadGloas grandparent headBlockHash, empty withdrawals, and unbuildable full/pending defects (EthLib@e01e5968)",
       "targets": "EthLib.Consensus.Config EthLib.Consensus.BeaconState EthLib.Consensus.Preset.minimal EthLib.Base.Fork.fusaka EthLib.Consensus.BeaconBlock EthLib.Consensus.Root EthLib.Consensus.Store EthLib.Base.Fork.glamsterdam EthLib.Base.Hash32",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4627-95f4f7b827f1-cc8be95207f9.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50826618958",
-      "updatedAt": "2026-12-21T16:53:29.281Z",
+      "updatedAt": "2026-12-21T16:53:34.816Z",
       "commentId": 7892133314,
       "githubAuthorId": 10135872,
       "prCreatedAt": "2026-12-20T18:26:57Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T16:53:34.816Z"
     },
     {
       "id": "pr-4626-8361fb0fbb71-e2895bf90690",
