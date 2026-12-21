@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib BAL bug: Glamsterdam storage clear zeroing omitted from block access list (storageClears never recorded)",
       "targets": "EthLib.Execution.Blocks.BodyState EthLib.Execution.State.TransactionState EthLib.Base.Address EthLib.Base.Bytes32 EthLib.Base.U256 EthLib.Execution.Blocks.AccessListBuilder.positionStartStorage",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4475-09b90e720f3e-7c4482fc53e9.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50743662207",
-      "updatedAt": "2026-12-21T09:40:09.514Z",
+      "updatedAt": "2026-12-21T09:40:15.885Z",
       "commentId": 7881349525,
       "githubAuthorId": 129627255,
       "prCreatedAt": "2026-12-20T05:42:31Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T09:40:15.885Z"
     },
     {
       "id": "pr-4455-a3c6391c5a1a-a7cad5e19ae3",
