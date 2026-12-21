@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib yamux session step refusal frontier exact: nine refusal causes in first-failure order, crossing and backlog drops accepted (EthLib@e01e5968)",
+  "claim": "YamuxSessionFrontier.result (EthLib e01e5968, import EthLib.Networking.Libp2p.YamuxSession; no own definitions or hypotheses). For every remote, Session and Frame, Yamux.step: (1-9) returns each of the nine YamuxSessionError constructors exactly under its cause, in first-failure order (stream 0; SYN, parity and mark gates; missingAck; unexpectedAck, including any SYN|ACK; afterFin; windowExceeded with its exact length and window), so these partition every refusal, and only Data and Window Update are refused. (10) It accepts and drops a received non-SYN frame on an untabled ID at or below the mark (session unchanged) and a received new stream past the ACK backlog (only remoteMax rises). (11) An accepted frame on a tabled stream has no SYN and puts a stream whose acked, closed and reset flags gain exactly the frame's ACK, FIN and RST on the writer's side. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "The first exact classification of the error side of EthLib's yamux session step: which of the nine YamuxSessionError constructors step returns, for which inputs, and in which first-failure order. Upstream (Networking/Proofs/Libp2p/YamuxSession.lean) proves only the success direction: the private step_spec and apply_spec describe accepted frames, and step_parity, step_backlog, step_isClosedId and run_window are invariants of accepted runs; none says when step fails or which error it returns.\nNew here:\n1. An iff per error constructor with the precedence the source fixes (stream 0, the SYN, parity and mark gates, then missingAck, unexpectedAck, afterFin, windowExceeded, and FIN after FIN).\n2. Corners the source leaves implicit, now stated as sharp conditions: SYN|ACK on a new stream always fails with unexpectedAck, even past the backlog, because Stream.apply runs before the backlog check. Zero-length Data after FIN fails only when it carries FIN. Data after FIN fails with afterFin before the window is compared.\n3. The two accepted-and-dropped frame kinds. The backlog drop raises remoteMax, so it is not 'session unchanged'.\nOpen #4616 (xiaoyu7799, 2026-12-20) is a cross-function defect: for frames that Session.refuses accepts, reply's RST is discarded when receive fails with sessionStream, wrongParity or reusedId. This record claims no reply or receive defect. It is the complete refusal partition of step itself: all nine errors for every input, the ACK, FIN and window gates, and the accepted cases, not only the three gates under the backlog condition.\nIt is the yamux twin of credited #4155 (mplex). It is disjoint from the window accounting of merged #4193 and open #4375: windows appear only as the windowExceeded threshold. Stale open #1822 names the component, as #1823 did for mplex before #4155 was credited. PR searches (yamux, YamuxSession, go away, window update, missingAck) found nothing else on it.",
+  "limitations": "Covers only the pinned step over decoded frames and an arbitrary session; it makes no claim about frame encoding or decoding, receive's reply list, or reachability from the empty session. The window values of an accepted frame are left to #4193 and #4375. Part (11) states the six flags of the stream, not its windows. The success shape of a new stream (upstream's private step_spec, third case) is not restated. The scout's lead that a Window Update with RST reads its length as an error code is not a defect: the yamux spec, Length Field, says for a Window Update 'If RST flag is set: Contains an error code', and Message Flow says 'To provide an error code with the reset, use a window update frame with the RST flag set and set the Length field to the error code.' EthLib follows it. This reports no defect.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4155",
+      "relationship": "Credited mplex session step refusal frontier (Mplex.step). This is its yamux twin: different module, state, flags and nine-constructor error type, plus the ACK and window gates mplex lacks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1822",
+      "relationship": "Open stale bulk PR 'Exact classification of the EthLib yamux session state machine' (last updated 2026-12-15). Not credited or merged. This record is at e01e5968 and centres on the error precedence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4193",
+      "relationship": "Merged flow-control accounting for Yamux DATA segmentation. Disjoint: this record states no window arithmetic beyond the windowExceeded threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4375",
+      "relationship": "Open two-sided flow control and credit in transit (kimpers). Disjoint for the same reason."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Libp2p/YamuxSession.lean#L254",
+      "relationship": "Yamux.step, the classified function; YamuxSessionError at L151 and Stream.apply at L189 are used unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Libp2p/YamuxSession.lean#L207",
+      "relationship": "Private step_spec (L207) and apply_spec (L141), the success-side shape of step. Private declarations cannot be cited, so the bundle re-proves a closed form of Stream.apply (apply_eq) and per-branch reductions of step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4616",
+      "relationship": "Open reply/receive RST defect (cross-function). It uses three refusals of step under Session.refuses. This record states the full error partition of step and claims no defect in reply or receive."
+    },
+    {
+      "reference": "https://github.com/libp2p/specs/blob/dbb98ec63ed3e371e56151dfea694319ab65ed87/yamux/README.md#length-field",
+      "relationship": "Yamux spec at the commit EthLib cites. Checked for the RST Window Update lead: the spec agrees with EthLib (see limitations)."
+    }
+  ],
+  "research_direction": "Stateful consensus networking in EthLib: exact refusal rules of the libp2p stream multiplexer sessions",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the yamux session, step, Stream.apply and the error type; proves success-side invariants.",
+        "priority_evidence": "Upstream's and earlier; only the error-side classification, drops and flag effects are claimed."
+      }
+    ],
+    "discovery_basis": "PR search for the yamux session error constructors (missingAck, afterFin, unexpectedAck, wrongParity, sessionStream) found none; #4155 is the credited mplex twin."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/yamux-session-step-refusal-frontier.json",
+    "reproduce": "Run pnp check research/submissions/yamux-session-step-refusal-frontier.json --lean (EthLib@e01e5968). The axioms of YamuxSessionFrontier.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the closed form of Stream.apply, the per-branch reductions of step, the proofs, the spec check of the RST lead and the submission, written with Claude (Anthropic). The session model and its success-side lemmas are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
