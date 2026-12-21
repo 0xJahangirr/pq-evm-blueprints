@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib canonical decimal exact bound frontier: image, length thresholds, least bound (formal)",
+  "claim": "CanonicalDecimalFrontier.result proves, in Lean 4.36.0 importing EthLib.Base.Decimal at EthLib pin e01e59681bcd8bafc31f57d379922995829e2a2c, the exact bound frontier of the EthLib canonical decimal reader parseCanonicalDecimal. For every bound and value, some text reads as that value exactly when the value is below the bound; for every bound and k, some accepted text has length k + 2 exactly when 10 ^ (k + 1) is below the bound; every accepted text has length at most k + 1 exactly when the bound is at most 10 ^ (k + 1); every value has a least bound, namely one past the value, at which its decimal form reads back and below which it is refused; raising the bound by one admits exactly the boundary value in its decimal form and nothing else new; and some text is accepted exactly when the bound is positive. The statement references only the upstream EthLib declaration EthLib.Base.parseCanonicalDecimal plus stdlib; no candidate-defined declaration appears in it.",
+  "novelty": "Surveyed 2026-12-20 all 4,565 pq-evm-blueprints PRs (up to #4587) by title and body, open and merged. parseCanonicalDecimal returns 0 hits, as do canonical-decimal, decimal bound and least bound. The only canonical decimal hits are open #4367 (gossip subnet ID spelling through a different reader, parseSubnetId, with no bound, length-cap or least-bound law) and merged #3800 (EIP-3076 interchange JSON). Upstream EthLib Proofs.Decimal proves only that a text reads as a value exactly when it is that value's decimal form below the bound; it does not state the image, the length attainment and cap thresholds in powers of ten, the least bound for a value, the one-step bound increment, or the positive-bound acceptance criterion proved here.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.Decimal at e01e5968: parseCanonicalDecimal_eq_some_iff",
+      "relationship": "States only that a text reads as a value exactly when it is that value's decimal form below the bound. This bundle proves the bound frontier around it: image, length attainment and cap at powers of ten, least bound, one-step increment, and positive-bound acceptance, none of which the upstream lemma states."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #4367 (open): EthLib gossip subnet ID canonical frontier",
+      "relationship": "Classifies canonical decimal spelling through the gossip subnet reader parseSubnetId at a fixed 2^64 bound. It states no law about parseCanonicalDecimal, arbitrary bounds, accepted-length thresholds, or least bounds."
+    },
+    {
+      "reference": "EthLib Base.Decimal at e01e5968",
+      "relationship": "Defines parseCanonicalDecimal, accepting exactly the decimal form without a leading zero below a bound, whose exact bound frontier this bundle pins."
+    }
+  ],
+  "research_direction": "Exact bound frontier of EthLib canonical decimal reader: image, length thresholds, least bound.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Base/Decimal.lean",
+        "title": "EthLib canonical decimal numbers",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines parseCanonicalDecimal, whose exact bound frontier this bundle pins.",
+        "priority_evidence": "Pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c named in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Base/Proofs/Decimal.lean",
+        "title": "EthLib canonical decimal proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Upstream text-value characterization below the bound; the exact bound frontier proved here is not among them.",
+        "priority_evidence": "Same pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "parseCanonicalDecimal returns 0 hits in the full track corpus and upstream proves only the text-value characterization, so the candidate proves the exact bound frontier: decimal-form length bounds at powers of ten by strong induction through the quotient digits, image and acceptance from the characterization, length attainment at the matching power of ten, the length cap threshold, the least bound one past each value, and the one-step bound increment admitting exactly the boundary value. Surveyed 2026-12-20 all 4,565 pq-evm-blueprints PRs (up to #4587) by title and body, open and merged. parseCanonicalDecimal returns 0 hits, as do canonical-decimal, decimal bound and least bound. The only canonical decimal hits are open #4367 (gossip subnet ID spelling through a different reader, parseSubnetId, with no bound, length-cap or least-bound law) and merged #3800 (EIP-3076 interchange JSON). Upstream EthLib Proofs.Decimal proves only that a text reads as a value exactly when it is that value's decimal form below the bound; it does not state the image, the length attainment and cap thresholds in powers of ten, the least bound for a value, the one-step bound increment, or the positive-bound acceptance criterion proved here."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-canonical-decimal-bound-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 -DwarningAsError=true with imports [EthLib.Base.Decimal] (EthLib pin e01e5968; locally verified against that module compiled from the pinned source); zero sorry/admit/native_decide/axiom declarations, the axiom report for CanonicalDecimalFrontier.result lists only propext, Classical.choice and Quot.sound, the statement references no candidate-defined declaration, and its canonical rendered size measured by the verifier semantics is 4,072 of 32,768 bytes with 0 appended definitions."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD29C8D9A14baa2139C81fdBc5f458874302858C1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: identification of the parseCanonicalDecimal exact bound frontier at the pinned EthLib revision, decimal-form length bounds at powers of ten, image, length attainment and cap, least-bound and one-step increment characterizations, Lean formalization over pinned EthLib Base.Decimal, and full-corpus duplicate survey."
+  },
+  "limitations": "The frontier is about the bound, accepted lengths and least bound of the canonical decimal reader for every bound; it does not classify gossip subnet spellings or other decimal readers, which neighbouring records cover, and the length attainment part is stated for lengths k + 2 because the one-character text for zero is accepted already at bound 1."
+}
