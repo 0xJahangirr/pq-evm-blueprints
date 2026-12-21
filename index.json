@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Builder API block submission soundness, anti-DoS slot pinning, and slashing-safe proposal-source selection",
       "targets": "EthLib.Consensus.Preset EthLib.Base.Fork EthLib.Consensus.Config EthLib.Consensus.SignatureChecks EthLib.Consensus.ExecutionEngine EthLib.Consensus.BeaconState EthLib.Consensus.HasBuilderApi EthLib.Consensus.ExecutionPayload",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4556-4f3541fd2ce9-a296dc136d88.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50770306350",
-      "updatedAt": "2026-12-21T12:59:32.239Z",
+      "updatedAt": "2026-12-21T12:59:38.143Z",
       "commentId": 7887309768,
       "githubAuthorId": 30737582,
       "prCreatedAt": "2026-12-20T13:11:10Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T12:59:38.143Z"
     },
     {
       "id": "pr-4552-d620dceaaaca-64fd681d125d",
