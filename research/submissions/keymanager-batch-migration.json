@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Which signing histories and permissions survive a batch validator migration through the EthLib Keymanager API?",
+  "claim": "BatchMigration.migrate covers any two KeyStates, any DELETE key list and any equally long lists of keystore and password strings. It passes the slashing_protection value from the JSON DELETE response into the JSON POST request. Any reserialization preserving the parsed document or applying the pinned SameUpToCase relation gives exactly the same POST response and state. Both endpoints return 200. Requested keys held neither read-only nor remotely become inactive at the source. At the destination a key is active exactly if it was active before, or it decodes in the batch, was unknown locally and remotely, and the two genesis validators roots agree. Select source entries named by keys in this second group which were requested for deletion and are neither read-only nor remote at the source. With zero entries the whole destination record stays unchanged. Otherwise it is exactly the minimal import of this selection into the initial destination record. For every key and signing root, a block then passes precisely above every recorded slot across both inputs. A vote passes precisely when its source is at least every recorded source and its target exceeds every recorded target. The two maxima need not come from the same vote. Empty histories, repeated rows, invalid keystores, other-chain records and mixed outcomes are included.",
+  "novelty": "The existing move theorem takes a successful singleton and an already decoded interchange file, then proves necessity. This result starts at both JSON endpoints, allows the lists of requested and supplied keys to differ, and derives the exact record and both directions of the future checks. The data may be reserialized with mixed hexadecimal case under #3800. The key step separates the changing known-key test from the set of entries actually loaded. In the suffix, suppression of a later duplicate is accounted for by the first successful row. Each actual file has an entry, so an empty selection correctly avoids compaction. For a nonempty selection, #3992 collapses the trace. A coordinate-wise invariant through the limit map then proves sufficiency in addition to the library bounds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/SOUNDNESS.md#L11858-L11869",
+      "relationship": "The documented move is limited to one key and passes its record as a value. This proof includes the actual embedded document and multiple keys."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/KeymanagerApi/Move.lean#L36-L88",
+      "relationship": "The closest upstream result covers a singleton that was deleted and imported successfully with protection passed as a value. The new theorem handles arbitrary lists through JSON."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3800",
+      "relationship": "Credited dependency. Its SameUpToCase rule lifts the parsed protection record across changes to hexadecimal case. Here the entire POST response and KeyState are identical for all such transfers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3992",
+      "relationship": "Credited dependency. Its second conjunct compares nonempty importFile traces by entry membership. This proof determines those entries from the two API requests and distinguishes zero loads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4322",
+      "relationship": "The deletion-only result determines returned history and repeat behavior. Here the question is how much of that history the other client actually loads and what it may subsequently sign."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1578",
+      "relationship": "Analyzes keystore decoding and duplicate and error precedence. This proof uses decoded names to predict the whole destination record after both API calls."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1419",
+      "relationship": "Characterizes individual checks against an existing record. The new tests are stated on the two pre-migration histories before any compaction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4307",
+      "relationship": "Considers equivalence under concatenation of projections and log extension. Here keys are selected by actual calls and a minimal database is constructed."
+    }
+  ],
+  "research_direction": "IV-I • EthLib SOUNDNESS.md, Keymanager API. Extend the single-key move to JSON batches and exact EIP-3076 signing conditions.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/KeymanagerApi/DeleteKeys.lean#L95-L186",
+        "title": "Deletion and JSON export",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem uses deleteKeystores and reads the returned protection field. The proof uses the upstream index and deletion lemmas in Proofs/KeymanagerApi/DeleteKeys.lean.",
+        "priority_evidence": "Included at EthLib revision 102cfcdca98a8fd0979a0ca5d354147007f1ec96, the pinned Blueprints baseline."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/KeymanagerApi/LocalKeys.lean#L86-L234",
+        "title": "Keystore loading and JSON POST",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The proof tracks known and active keys across the sequential batch, using Proofs/KeymanagerApi/LocalKeys.lean for the one-row status, activation, chain, and record properties.",
+        "priority_evidence": "Included at EthLib revision 102cfcdca98a8fd0979a0ca5d354147007f1ec96, the pinned Blueprints baseline."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/KeymanagerApi/Types.lean#L163-L200",
+        "title": "Embedded text and object lookup",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses getObjVal?_mkObj_eq, Interchange.ofJson_canonical and the text round trip from Base.Json, with the Beacon API string-array round trip.",
+        "priority_evidence": "Included at EthLib revision 102cfcdca98a8fd0979a0ca5d354147007f1ec96, the pinned Blueprints baseline."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/SlashingProtection.lean#L1243-L1296",
+        "title": "Necessary bounds and per-record checks",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses the three importFile bounds and the public success characterizations. Proves the converse using independent coordinate predicates through Interchange.limits.",
+        "priority_evidence": "Included at EthLib revision 102cfcdca98a8fd0979a0ca5d354147007f1ec96, the pinned Blueprints baseline."
+      }
+    ],
+    "discovery_basis": "Compared the pinned move, key state, import, export and slashing protection definitions and proofs with SOUNDNESS.md. Checked the Blueprints research tree, the evidence and brick indexes, current open Blueprints submissions and EthLib PRs and issues. The closest convergence result is used directly. I found no earlier proof of the composed JSON batch or its two-input signing criterion."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keymanager-batch-migration.json",
+    "reproduce": "Run pnp check research/submissions/keymanager-batch-migration.json --lean on the pinned Blueprints verifier with the credited #3800 and #3992 artifacts available."
+  },
+  "dependencies": [
+    {
+      "id": "pr-3992-1ebbb90c5bfd-61e6338077eb",
+      "use": "Apply the equality of two nonempty sequences of Interchange.importFile calls with the same initial chain and the same set of entries. It identifies all per-key loads in the API with one import of the selected entries.",
+      "importance": "The batch changes which keys qualify as the calls proceed. The convergence theorem lets us compare those calls by the entries they load, including duplicates, independently of how the minimal database is represented."
+    },
+    {
+      "id": "pr-3800-daa33190bc0d-76d843b220dd",
+      "use": "Use the SameUpToCase preservation theorem for Interchange.ofJson when the actual slashing_protection field is reserialized between the two Keymanager clients.",
+      "importance": "This proves that consuming client text with different hexadecimal case preserves the complete POST result, including per-key statuses, all state fields and signing permissions. The library round-trip alone covers only the original serialization."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "Using Codex, proved the JSON composition, batch selection and file trace, empty-trace case, whole-record equality and converse signing bounds. Applied credited #3992 and #3800 directly via their verified bundle hashes. The API operations and supporting lemmas come from the pinned EthLib library."
+  },
+  "limitations": "Applies to the two Keymanager JSON body functions with canonical request fields, EthLib jsonText and equal keystore and password counts. HTTP 200 is the batch status. Individual keys can still fail. Exact signing bounds apply after at least one entry loads, including entries without messages. With no load the old record and its repeat rules are retained. The theorem concerns the record checks, not possession of a signing key, authorization, durable storage, concurrent operation or deployed client behavior."
+}
