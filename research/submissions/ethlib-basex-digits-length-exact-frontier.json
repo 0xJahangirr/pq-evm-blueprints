@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib BaseX digit length exact frontier: k+1 digits iff radix^k <= n < radix^(k+1), monotone, sharp endpoints",
+  "research_direction": "EthLib networking encoding refinement: exact digit-count frontier of BaseX.digits at pinned EthLib@e01e5968.",
+  "claim": "For every EthLib BaseX alphabet A (radix at least 2) and all naturals, over pinned EthLib.Networking.Encoding.BaseX.digits, the digit expansion behind the base58 and base36 byte encodings (0 hypotheses): (1) n has exactly k+1 digits if and only if radix^k <= n and n < radix^(k+1), so each digit length is attained exactly on one radix-power interval; (2) digit length is monotone: m <= n implies the digit length of m is at most that of n; (3) both endpoints are sharp at every scale: radix^k itself has exactly k+1 digits and radix^k - 1 has exactly k digits.",
+  "novelty": "New exact digit-count family for EthLib BaseX: upstream EthLib proves only the one-sided bound that a number below radix^k has at most k digits, plus encode/decode inversion for lawful alphabets, but never the converse lower bound, the iff interval for each digit length, monotonicity of digit length, or the sharp endpoints radix^k and radix^k - 1. Three-gate scan 2026-12-20: track PR search for BaseX and for basex digits returns zero hits; track code search for BaseX and BaseX.digits returns zero hits; the bricks index contains zero BaseX matches. Neighbouring base32, varint and uvarint classifications fix one radix or one byte format, while this result is the exact frontier for every alphabet radix at least 2.",
+  "limitations": "Digit length only: no claim about which characters an alphabet assigns, lawful-alphabet encode/decode inversion, or leading zero bytes in encodeList, which upstream proofs cover. Local verification is partial: EthLib itself is not installed locally, so the pinned Alphabet, digitsOnto and digits definitions (read at EthLib@e01e5968) were transcribed into a stub and the proof checked against that transcription with core Lean 4.36.0 --trust=0, axioms propext, Classical.choice and Quot.sound; the hosted checker against the real EthLib.Networking.Encoding.BaseX import is authoritative.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Encoding/BaseX.lean",
+      "relationship": "Upstream EthLib at the pinned commit defines Alphabet with radix at least 2 and digits/digitsOnto, the digit expansion behind base58 and base36; no digit-length frontier is stated there."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Encoding/BaseX.lean",
+      "relationship": "Upstream proofs give length_digits_le, the one-sided bound below radix^k, and lawful encode/decode inversion; they do not give the lower bound, the iff interval, monotonicity, or sharp endpoints proved here."
+    },
+    {
+      "reference": "https://datatracker.ietf.org/doc/html/draft-msporny-base58-03",
+      "relationship": "Normative Base58 draft whose section 3 encoding EthLib BaseX generalises to any radix; it fixes radix 58 and states no digit-length interval classification."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Encoding/BaseX.lean",
+        "title": "EthLib BaseX digit expansion, pinned",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Defines the pinned Alphabet, digitsOnto and digits whose exact digit-length frontier this submission classifies.",
+        "priority_evidence": "Pinned EthLib commit e01e5968 in the track Wave 2 policy; definitions read at that commit on 2026-12-20."
+      },
+      {
+        "reference": "https://datatracker.ietf.org/doc/html/draft-msporny-base58-03",
+        "title": "The Base58 Encoding Scheme, section 3",
+        "authors": [
+          "Manu Sporny"
+        ],
+        "relationship": "Normative source for the big-number digit encoding that EthLib BaseX generalises; digit length there is the text length of the encoded number.",
+        "priority_evidence": "Base58 draft as cited by the pinned EthLib BaseX module header."
+      }
+    ],
+    "discovery_basis": "Read the pinned EthLib BaseX module and its proofs, observed upstream proves only the one-sided length_digits_le bound and lawful inversion, and proved the exact iff interval, monotonicity and sharp endpoints for every radix at least 2 with 0 hypotheses by strong induction on the quotient recursion. Three-gate dedup (track PR search, track code search, bricks index) returned zero BaseX matches."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-basex-digits-length-exact-frontier.json",
+    "reproduce": "Import EthLib.Networking.Encoding.BaseX from pinned EthLib@e01e5968 and check Contribution.basex_digits_length_exact_frontier with Lean 4.36.0 --trust=0; axioms are propext, Classical.choice and Quot.sound only. Locally the same source was checked against a transcription of the pinned definitions in core Lean, exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x569C543DDF84726c5Ddc4623c4eABcBd8d072841",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the unclaimed EthLib BaseX digit-length family, ran the three-gate dedup scan, stated the exact frontier with 0 hypotheses, and proved it in Lean against the pinned definitions."
+  }
+}
