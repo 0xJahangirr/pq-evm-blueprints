@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact AES-GCM nonce-reuse frontier in EthLib: key-stream and tag-mask cancellation, known-plaintext recovery (formal)",
       "targets": "EthLib.Cryptography.Aes.Block EthLib.Cryptography.Aes.Gcm.Error EthLib.Cryptography.Aes.Gcm.encrypt EthLib.Cryptography.Aes.Gcm.ghash EthLib.Cryptography.Aes.Gcm.zeroBlock EthLib.Cryptography.Aes.Gcm.ghashInput",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4271-bab85d039bb0-acaa32caff45.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50711379954",
-      "updatedAt": "2026-12-21T02:20:57.411Z",
+      "updatedAt": "2026-12-21T02:21:02.731Z",
       "commentId": 7867666864,
       "githubAuthorId": 103346279,
       "prCreatedAt": "2026-12-19T13:12:29Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T02:21:02.731Z"
     },
     {
       "id": "pr-4282-1e4aad68cf95-4bf827ae4a01",
