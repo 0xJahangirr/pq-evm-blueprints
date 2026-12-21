@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact blinded-block frontier for EthLib: pre-Bellatrix identity, builder-range header swap, Gloas 400 (formal)",
       "targets": "EthLib.Consensus.Preset EthLib.Base.Fork EthLib.Consensus.SignedBeaconBlock EthLib.Consensus.HasBuilderApi EthLib.Consensus.SignedBlindedBeaconBlock EthLib.Serialization.Ssz.Err EthLib.Consensus.BeaconApi.blindedBlock",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4416-e03a4af6455b-3d18eb654361.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50715575535",
-      "updatedAt": "2026-12-21T05:10:00.494Z",
+      "updatedAt": "2026-12-21T05:10:05.622Z",
       "commentId": 7879663143,
       "githubAuthorId": 283516480,
       "prCreatedAt": "2026-12-20T00:43:38Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T05:10:05.622Z"
     },
     {
       "id": "pr-4414-575cdf3fa8a2-e4dd0a90a926",
