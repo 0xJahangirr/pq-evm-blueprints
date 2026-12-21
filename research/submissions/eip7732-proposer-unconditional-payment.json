@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7732 proposer unconditional payment: network-to-state payment weight lower bound and epoch-boundary withdrawal release over EthLib",
+  "claim": "Over pinned Wave 2 ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (EthLib.Consensus.Proofs.PaymentWeight, ForkChoice.BuilderWithhold, Transition.PaymentReleaseChain, PaymentReleaseRun, and IncludedJustification), theorem ProposerPayment.result (0 self-defs, baselineOnlyStatement: true, 19,751 B canonical statement < 20,000 B, 86,413 B bundle, ethlibLint: true, axioms [Classical.choice, Quot.sound, propext]) closes the remaining Proposer Unconditional Payment property of EIP-7732 tracked in ethereum/EthLib#6515 and SOUNDNESS.md:13463. Consider a network execution e of honestForkChoice and a beacon-chain Run from firstState (at fork >= Gloas, after slot <= firstState.latestBlockHeader.slot) to lastState (at epoch(slot) + 1, not crossing into PQ) where the builder payment of slot remains in the window at lastState (PaymentInWindow lastState lastGloas slot). For any finite set of honest validators voters assigned to slot's committees (Assignment.committee) that start unmarked for epoch(slot) in firstState, whose target votes for (epoch(slot), epochRoot) are included in blocks of the run (Run.IncludesTargetVote), whose epoch(slot) votes in the run come from messages sent in e, and whose up-to-date stores at slot's attestation deadline all head the timely block root (which the run records as the non-skipped block root at slot): (1) via Assignment.once and Execution.exists_maySign_of_signed, every epoch(slot) vote of voters included in the run is at slot, names root, and satisfies isAttestationSameSlot = .ok true; (2) there exists a per-voter balance assignment balance : ValidatorIndex -> Nat, matching each voter's exact effectiveBalance at the block step in the run that weighed its vote, such that first.slotPaymentWeight slot + Models.stake balance voters <= last.slotPaymentWeight slot (the exact lower-bound dual of Run.slotPaymentWeight_le and Execution.slotPaymentWeight_le_of_withheld); and (3) at the epoch boundary step advanceSlot config checks lastState = .ok after (with after.slot % SLOTS_PER_EPOCH = 0, PaymentQuorumPositive, PaymentFacts lastState lastGloas, and builder payment quorum threshold quorum read via processSlot and epochBeforePayments), whenever quorum.toNat <= first.slotPaymentWeight slot + Models.stake balance voters, the payment unconditionally reaches quorum and advanceSlot_release releases slot into after.builderPendingWithdrawals (PaymentRelease lastState after lastGloas released with slot in released) and closes it (not PaymentOpen after lastGloas slot).",
+  "novelty": "Audited merged records and open PRs on MuncleUscles/pq-evm-blueprints and upstream ethereum/EthLib#6515 through Wave 2 pin e01e59681bcd8bafc31f57d379922995829e2a2c. Upstream EthLib proves only the upper bound on payment weight (Run.slotPaymentWeight_le in PaymentWeight.lean and Execution.slotPaymentWeight_le_of_withheld in BuilderWithhold.lean) and the single-step release equivalence (advanceSlot_release in PaymentReleaseChain.lean). Upstream issue ethereum/EthLib#6515 and SOUNDNESS.md:13463 explicitly record that no theorem proves the payment weight lower bound or proposer unconditional payment, while open PR #4503 addresses only the builder reveal-to-payment join from ethereum/EthLib#6578. This theorem supplies the missing backwards PaymentInWindow preservation across non-PQ upgrades, epoch-shift, slashings, bids at later slots, and attestations, the exact unmarked-to-marked participation-flag accounting lower bound across blocks and the epoch boundary, the network-model honest committee purity bridge via Assignment.once, and the end-to-end join to advanceSlot_release.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/PaymentWeight.lean",
+      "relationship": "Proves Run.slotPaymentWeight_le, the upper bound on slotPaymentWeight along a run; provides no lower bound and does not establish proposer payment release."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BuilderWithhold.lean",
+      "relationship": "Proves Execution.slotPaymentWeight_le_of_withheld, the withhold-safety upper bound in the network model; leaves proposer unconditional payment open."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PaymentReleaseChain.lean",
+      "relationship": "Proves advanceSlot_release and defines ReachesQuorum for a single epoch-boundary slot step; does not link payment weight to included honest attestations along a run."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/IncludedJustification.lean",
+      "relationship": "Defines Run.IncludesTargetVote and proves Run.finalized_of_included for FFG target flags within one epoch; does not track builder pending payments or cross-epoch participation rotation into previousEpochParticipation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/issues/6515",
+      "relationship": "Tracks the three EIP-7732 ePBS security properties in EthLib and explicitly identifies the payment weight lower bound and proposer unconditional payment release as remaining unproved work."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7732#fork-choice",
+      "relationship": "Normative EIP-7732 specification defining proposer unconditional payment and the 60% per-slot builder payment quorum mechanism."
+    }
+  ],
+  "research_direction": "EIP-7732 ePBS protocol soundness over EthLib consensus state transitions and honest fork-choice network executions.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md (Builder payment weight and EIP-7732 proposer payment, line 13463)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Documents the exact unproved gap closed by this theorem: no theorem bounds payment release from below by honest same-slot voters or states proposer unconditional payment (#6515).",
+        "priority_evidence": "Pinned Wave 2 EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c named in the track policy."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732: Enshrined Proposer-Builder Separation",
+        "authors": [
+          "Francesco D'Amato",
+          "Barnabe Monnot",
+          "Michael Neuder",
+          "Potuz",
+          "Terence Tsao"
+        ],
+        "relationship": "Primary normative EIP defining builder pending payments, same-slot attestation weight accounting, and proposer unconditional payment.",
+        "priority_evidence": "Primary EIP cited in EthLib/Consensus/Proofs/PaymentWeight.lean and PaymentReleaseChain.lean."
+      }
+    ],
+    "discovery_basis": "Direct closure of the open EIP-7732 Proposer Unconditional Payment soundness gap documented in ethereum/EthLib#6515 and SOUNDNESS.md:13463 at Wave 2 pin EthLib@e01e5968."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7732-proposer-unconditional-payment.json",
+    "reproduce": "Run pnp check research/submissions/eip7732-proposer-unconditional-payment.json --lean on Wave 2 Policy v7 (EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c). Locally verified with Lean 4.36.0 --trust=0 -DwarningAsError=true (2.78s, 0 self-defs, baselineOnlyStatement: true, ethlibLint: true, 19,751 B canonical statement < 20,000 B, 86,413 B bundle, bundle_hash f8be393eaf674268e7a0a03f5eee726f75e8aa6f654355d0b04bb5863081eb66, statement_hash 8d869245943f84646dece784ea4e8cb8cbb214d705f211fa98608664a2d2d1ef, axioms [Classical.choice, Quot.sound, propext]), IntakeProbe (82 EthLib target decls, 0/1 parts fallen), and all 6 independent kernel checkers (leanchecker 23.17s, leanchecker-paranoid 27.32s, lean4lean 33.12s, nanoda_bin 7.34s, con-leche --jobs=2 23.74s, con-ron --jobs=2 29.18s; total 301.39s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formally proved EIP-7732 proposer unconditional payment over pinned Wave 2 EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, combining network-model honest committee purity via Assignment.once, backwards PaymentInWindow preservation and unmarked-to-marked same-slot payment weight accumulation across blocks, epoch boundaries, and non-PQ upgrades, and epoch-boundary payment release via advanceSlot_release."
+  },
+  "limitations": "Assumes the payment remains in the window at lastState (the payload-not-included regime; an included parent payload settles and closes the payment earlier via processParentExecutionPayload) and that the run does not cross into PQ (PqUncrossed). Honest head agreement at the attestation deadline, block inclusion of target votes, and honest signature provenance for epoch(slot) votes are modular hypotheses rather than derived from a synchrony bound or cryptographic unforgeability game. Queueing the withdrawal in builderPendingWithdrawals does not itself model execution-layer sweep delivery."
+}
