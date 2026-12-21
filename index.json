@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib QUIC v1 packet protection exact: unprotect undoes protect, acceptance iff, AEAD precedence, reserved-bits iff authenticated",
       "targets": "EthLib.Networking.Quic.CipherSuite EthLib.Networking.Quic.PacketKeys EthLib.Networking.Quic.Protection.PacketNumber EthLib.Networking.Quic.Protection.Error EthLib.Networking.Quic.Protection.reconstructNumber",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4438-d8356f739a93-21da5682f490.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50799558517",
-      "updatedAt": "2026-12-21T15:43:06.254Z",
+      "updatedAt": "2026-12-21T15:43:11.643Z",
       "commentId": 7916896581,
       "githubAuthorId": 280329908,
       "prCreatedAt": "2026-12-20T02:39:12Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T15:43:11.643Z"
     },
     {
       "id": "pr-4597-b07a72bfe163-d6897d68f63e",
