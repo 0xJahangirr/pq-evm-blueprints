@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Merkle multiproof positions exact: covers iff ancestor, helper order total and antisymmetric",
+  "claim": "Over pinned ethereum/EthLib@e01e5968 EthLib.Cryptography.Merkle.Multiproof (Position.covers, Position.helperBefore) and EthLib.Cryptography.Merkle.Tree (Position.ancestor, Position.IsAncestor), Contribution.result proves with zero hypotheses for all positions a b: (1) Position.covers a b = true iff Position.IsAncestor a b, so the boolean cover test used to select multiproof helpers decides exactly the ancestor relation on the opened nodes; (2) Position.helperBefore a b = true or Position.helperBefore b a = true, so the helper order compares every pair; (3) both directions hold iff a = b, so the helper order is antisymmetric and distinct helpers have a strict first. Together the helper selection predicate and the helper ordering of a multiproof are exact: no opened node is covered by a non-ancestor, and sorting helpers by helperBefore is a total order with no ties between distinct positions.",
+  "novelty": "The pinned modules define covers and helperBefore for multiproof helper selection and ordering, and IsAncestor separately in the tree module, with no upstream theorem connecting the boolean tests to the ancestor relation or proving the order total and antisymmetric. The frontier connection is multiproof verification: helpers are exactly the siblings of opened paths that no path holds, selected by covers, and emitted in helperBefore order; exactness of both tests is what makes the helper set and its order canonical for a verifier rebuilding the root.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Merkle.Multiproof covers and helperBefore definitions at EthLib@e01e5968",
+      "relationship": "Defines the boolean tests; states no characterization against IsAncestor and no order laws."
+    },
+    {
+      "reference": "EthLib.Cryptography.Merkle.Tree Position.ancestor and IsAncestor at EthLib@e01e5968",
+      "relationship": "Defines the ancestor relation; no lemma equates it with the multiproof cover test."
+    },
+    {
+      "reference": "Open PR #206 kernel-checked exact minimum Merkle multiproof sizes and #4722 Merkle climb siblings ancestor composition",
+      "relationship": "Multiproof size bounds and climb composition; neither characterizes covers or helperBefore."
+    }
+  ],
+  "research_direction": "EthLib Merkle multiproof helper selection and ordering exact frontier (bug-hunt spotlight)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-21: credited ledger, open+merged PR search; nearest distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-merkle-multiproof-position-exact-frontier.json",
+    "reproduce": "Bundle imports EthLib Merkle Multiproof (EthLib@e01e5968); theorem Contribution.result, zero hypotheses. Locally verified Lean 4.36.0 lean --trust=0 exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8904c297421c32d38B3035061a5aC55d69a866ca",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact characterization of the EthLib Merkle multiproof position tests: covers decides the ancestor relation, and the helper order is total and antisymmetric, with zero hypotheses."
+  },
+  "limitations": "Characterizes the position predicates only; helper generation, root rebuilding and hash collision resistance are out of scope. Positions are unrestricted naturals, so the laws also hold off the valid index range of any fixed tree height."
+}
