@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib discv4 endpoint-proof receive frontier exact: 12-hour window, proven-only FindNode/ENR answers (EthLib@e01e5968)",
       "targets": "EthLib.Networking.Discv4.PeerState EthLib.Networking.Discv4.Remote EthLib.Networking.Discv4.proven EthLib.Networking.Discv4.Peer.lastPongTime EthLib.Networking.Discv4.ENDPOINT_PROOF_SECONDS EthLib.Networking.Discv4.Packet",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4477-d060402d99c6-639e6a6bbf21.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50743662207",
-      "updatedAt": "2026-12-21T09:54:37.563Z",
+      "updatedAt": "2026-12-21T09:54:43.039Z",
       "commentId": 7881741001,
       "githubAuthorId": 283515511,
       "prCreatedAt": "2026-12-20T06:14:49Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T09:54:43.039Z"
     },
     {
       "id": "pr-4455-a3c6391c5a1a-a7cad5e19ae3",
