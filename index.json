@@ -1,6 +1,34 @@
 {
   "entries": [
     {
+      "id": "pr-4370-772ed416feee-05075701956c",
+      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
+      "chainId": 61999,
+      "repository": "MuncleUscles/pq-evm-blueprints",
+      "pr": 4370,
+      "head": "772ed416feeedffd522de8095cc4bf1248510a14",
+      "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+      "policy": "6504cc88f7cc8deded79537d689cf04199d62fd8b2262e92f6ae7ae0ff33160c",
+      "protocolCommit": "fb01d2c8930158000fdd49e9893efeef4b5f0326",
+      "evidenceKind": "formal",
+      "verification": "verified",
+      "title": "Reconstructing outstanding IWANTs and each peer’s exact P7 counter across scored router calls and reconnects",
+      "targets": "EthLib.Networking.Gossip.GossipsubParameters EthLib.Networking.Gossip.ClientChoices EthLib.Networking.Gossip.ScoringChoices EthLib.Networking.Gossip.PromisePick EthLib.Networking.Gossip.Select EthLib.Networking.Gossip.Message",
+      "status": "submitted",
+      "points": "0",
+      "impact": null,
+      "dependencies": [
+        "pr-3789-13f2b08378b0-580545e97291"
+      ],
+      "report": "reports/pr-4370-772ed416feee-05075701956c.json",
+      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50715575535",
+      "updatedAt": "2026-12-21T04:23:46.193Z",
+      "commentId": 7883071628,
+      "githubAuthorId": 5450545,
+      "prCreatedAt": "2026-12-19T18:48:10Z",
+      "needsResume": true
+    },
+    {
       "id": "pr-4363-7d45ec296349-6a5ea0cdf92d",
       "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
       "chainId": 61999,
@@ -50,34 +78,6 @@
       "commentId": 7889237641,
       "githubAuthorId": 280219669,
       "prCreatedAt": "2026-12-19T18:51:07Z",
-      "needsResume": true
-    },
-    {
-      "id": "pr-4370-772ed416feee-05075701956c",
-      "contract": "0xa066dD0c424FEc9dA22B9309dBabd57228d5114c",
-      "chainId": 61999,
-      "repository": "MuncleUscles/pq-evm-blueprints",
-      "pr": 4370,
-      "head": "772ed416feeedffd522de8095cc4bf1248510a14",
-      "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
-      "policy": "6504cc88f7cc8deded79537d689cf04199d62fd8b2262e92f6ae7ae0ff33160c",
-      "protocolCommit": "fb01d2c8930158000fdd49e9893efeef4b5f0326",
-      "evidenceKind": "formal",
-      "verification": "verified",
-      "title": "Reconstructing outstanding IWANTs and each peer’s exact P7 counter across scored router calls and reconnects",
-      "targets": "EthLib.Networking.Gossip.GossipsubParameters EthLib.Networking.Gossip.ClientChoices EthLib.Networking.Gossip.ScoringChoices EthLib.Networking.Gossip.PromisePick EthLib.Networking.Gossip.Select EthLib.Networking.Gossip.Message",
-      "status": "submitted",
-      "points": "0",
-      "impact": null,
-      "dependencies": [
-        "pr-3789-13f2b08378b0-580545e97291"
-      ],
-      "report": "reports/pr-4370-772ed416feee-05075701956c.json",
-      "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50715575535",
-      "updatedAt": "2026-12-21T04:20:19.925Z",
-      "commentId": 7883071628,
-      "githubAuthorId": 5450545,
-      "prCreatedAt": "2026-12-19T18:48:10Z",
       "needsResume": true
     },
     {
