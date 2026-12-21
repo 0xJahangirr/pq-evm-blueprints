@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib#5566: SSZ typed uint codec asymmetry frontier: ofUint refusal vs encoder truncation",
       "targets": "EthLib.Serialization.Ssz.Err EthLib.Serialization.Ssz.SszType.encodeUint EthLib.Serialization.Ssz.SszType.decodeUint EthLib.Serialization.Ssz.SszType.ofUint EthLib.Serialization.Ssz.Value.uint EthLib.Serialization.Ssz.Err.uintRange",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4619-c8d8b7a6e013-2417453966b5.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50826618958",
-      "updatedAt": "2026-12-21T16:24:59.404Z",
+      "updatedAt": "2026-12-21T16:25:06.730Z",
       "commentId": 7891829859,
       "githubAuthorId": 280340452,
       "prCreatedAt": "2026-12-20T18:07:02Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T16:25:06.730Z"
     },
     {
       "id": "pr-4615-a728dd0c40eb-50c9465eef2e",
