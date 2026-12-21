@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact EthLib SSZ SszString ofValue frontier: typeMismatch, overLimit precedence, notUtf8 and fiber iff",
       "targets": "EthLib.Serialization.Ssz.Value EthLib.Serialization.Ssz.Err EthLib.Serialization.Ssz.SszString EthLib.Serialization.Ssz.SszType.ofValue EthLib.Serialization.Ssz.instSszTypeSszString EthLib.Serialization.Ssz.Err.typeMismatch",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4427-e88047820cd2-cf4c0fcf0a5a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50826703781",
-      "updatedAt": "2026-12-21T15:58:15.650Z",
+      "updatedAt": "2026-12-21T15:58:22.006Z",
       "commentId": 7917639295,
       "githubAuthorId": 280568489,
       "prCreatedAt": "2026-12-20T01:50:47Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T15:58:22.006Z"
     },
     {
       "id": "pr-4610-bdcfc24d399e-7a36cfcd9aef",
