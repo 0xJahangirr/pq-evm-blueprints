@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact EthLib forkchoiceUpdated custody-parameter frontier: pre-V4 third parameter rejected, absent equals null, custody invisible iff decodable (formal)",
       "targets": "EthLib.Engine.Json.Decode EthLib.Engine.ForkchoiceState EthLib.Engine.forkchoiceUpdatedParamsWithCustody EthLib.Engine.EngineError EthLib.Engine.EngineError.invalidParams EthLib.Engine.forkchoiceUpdatedParams",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4573-d18d0f985a30-997971b04d03.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50772405374",
-      "updatedAt": "2026-12-21T13:44:11.234Z",
+      "updatedAt": "2026-12-21T13:44:16.781Z",
       "commentId": 7888301909,
       "githubAuthorId": 280564327,
       "prCreatedAt": "2026-12-20T14:17:35Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T13:44:16.781Z"
     },
     {
       "id": "pr-4571-fa86a90b8fee-90bf8d783a0d",
