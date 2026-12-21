@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib preserves every strict era file (SOUNDNESS.md L5518)",
+  "claim": "Every file admitted by the strict SlotIndex success relation decodes to the identical ordered groups in the EthLib era reader, with the same states, blocks, locations and indices.",
+  "novelty": "The proof applies record ordering to every group of a decoded file. It transports block matching and empty-slot checks through the complete reader and shows unconditional preservation of successful results.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4613",
+      "relationship": "Compares offset forms, rebasing and classification within accepted groups."
+    }
+  ],
+  "research_direction": "EthLib protocol invariants at SOUNDNESS.md L5518",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5518",
+        "title": "Pinned EthLib SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the gap addressed by the submitted theorem.",
+        "priority_evidence": "Compared pinned SOUNDNESS.md L5518, public evidence, open PRs and local queue. Reviewed PR #4613."
+      }
+    ],
+    "discovery_basis": "Compared pinned SOUNDNESS.md L5518, public evidence, open PRs and local queue. Reviewed PR #4613."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/era-strict-reader-compatibility.json",
+    "reproduce": "Run pnp check research/submissions/era-strict-reader-compatibility.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean model and proof for the protocol result in the claim."
+  },
+  "limitations": "The strict side is a success relation over file bytes and decoded groups. The theorem covers successful reads and leaves signature verification outside its scope."
+}
