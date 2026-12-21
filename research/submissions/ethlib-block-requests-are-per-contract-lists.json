@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib builds a block's requests as exactly its request contracts' own lists, in the order of the calls",
+  "claim": "Over pinned EthLib@e01e5968, RequestsRunShape.result proves that whenever readRequests succeeds for a block environment and body, the resulting requestLists are exactly the concatenation, in contract order, of requestList applied to each contract of requestContracts fork and one returned data each: there exist datas with datas.length = (requestContracts fork).length and out.requestLists = (List.zipWith (fun c d => requestList c.requestType d) (requestContracts fork) datas).flatten. The run therefore drops no contract's list, reorders none, and inserts nothing of its own, whatever the system calls return and however the body state evolves between them.",
+  "novelty": "Searched 2026-12-21 over every pq-evm-blueprints artifact and submission for readRequestsWith, RequestsOutput, requestContracts, requestList and readRequest: none of them appears in any submission, and EthLib/Execution/Blocks/SystemCall/Requests.lean has no proofs file of its own. The pinned library does reason about this run elsewhere, and that is the honest comparison for this result. Proofs/Blocks/SystemCall.lean proves readRequest_eq_ok, whose third part is exactly the per-step fact that one call appends requestList requestContract.requestType callOutput.returnData to the lists read so far; Proofs/Blocks/AccessListComplete.lean proves readRequests_covers and blockRequests_covers over the same fold, but about the access-list builder, through Extends and Covers, and about the prefix state before each contract. What no pinned theorem and no submission states is the shape of the finished list: that the requestLists of a successful run are exactly the per-contract lists concatenated in contract order, with one returned data per contract. This result is that run-level statement, one induction above the pinned per-step lemma, and the two nearest submissions (eip7685-engine-request-correspondence, ethlib-system-contract-set) are about the engine boundary and the static contract set respectively.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Proofs/Blocks/SystemCall.lean, readRequest_eq_ok",
+      "relationship": "The closest pinned theorem. Its third conjunct is the per-step append this result inducts over, so the step is not new; the run-level shape of the finished list is."
+    },
+    {
+      "reference": "EthLib@e01e5968 Proofs/Blocks/AccessListComplete.lean, readRequests_covers and blockRequests_covers",
+      "relationship": "Pinned theorems over the same fold, about the access-list builder extending and covering each call's state, not about the request lists the run returns."
+    },
+    {
+      "reference": "EthLib@e01e5968 Execution/Blocks/SystemCall/Requests.lean",
+      "relationship": "The definitions this is about: readRequests, readRequestsWith, readRequestWith, requestContracts, requestList and RequestsOutput. The module has no proofs file of its own."
+    },
+    {
+      "reference": "EIP-7685",
+      "relationship": "Requires one list per request type, in ascending type order, with empty-data lists left out. This result shows the run produces one list per contract in contract order, which is what carries that requirement into the requests hash."
+    }
+  ],
+  "research_direction": "EthLib EL block building: whether a block's request lists are the lists its own contracts returned",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The requests hash commits to a block's request lists, and EIP-7685 fixes their order and excludes empty ones. EthLib builds them with a monadic fold whose step both writes to the body state and appends to the list, so a failure in one call, or a write that carries across calls, could in principle disturb the list. Asked what the run guarantees about the list itself, independently of what the calls return."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-block-requests-are-per-contract-lists.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem RequestsRunShape.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "The theorem is about a successful run: it says nothing about which call fails first when one does, and nothing about the body state the run leaves behind beyond its existence. It does not establish that requestContracts fork is itself ascending by request type, which is a separate static fact about the system contract list, nor that the data a contract returns is well formed. Empty-data lists are excluded by requestList itself, so their absence is inherited rather than proved here. The per-step append is already pinned as the third part of readRequest_eq_ok; the contribution here is the run-level consequence, so the result should be weighed as that induction and not as a new fact about one call."
+}
