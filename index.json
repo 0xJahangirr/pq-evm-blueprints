@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib LightClient gossip validation falsely rejects honest period-ahead updates and makes the optimistic-repeats-finality branch unreachable",
       "targets": "EthLib.Consensus.Config EthLib.Consensus.Root EthLib.Consensus.LightClientStore EthLib.Consensus.Preset.minimal EthLib.Base.Fork.altair EthLib.Consensus.LightClientForwarded EthLib.Consensus.LightClientFinalityUpdate",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4363-7d45ec296349-6a5ea0cdf92d.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50715575535",
-      "updatedAt": "2026-12-21T04:28:07.474Z",
+      "updatedAt": "2026-12-21T04:28:14.186Z",
       "commentId": 7887054871,
       "githubAuthorId": 10135872,
       "prCreatedAt": "2026-12-19T18:30:12Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T04:28:14.186Z"
     },
     {
       "id": "pr-4371-5122e4d38be7-8744aae009e9",
