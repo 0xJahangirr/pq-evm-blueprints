@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib DNS discovery soundness: a lying resolver cannot place a node record in a list, because every record found sat at the name of its own text",
+  "claim": "Over pinned EthLib@e01e5968, DnsWalkSoundness.result proves that every node record a walk of a DNS node list finds, from any budget, any pending hashes and any already visited hashes, starting from nothing found, satisfies two things: it passes Enr.verifyV4, and there is a text that the lookup answered at the name of that text's own hash under the domain, which parses exactly to that record. The lookup is arbitrary, so this holds for a resolver that answers anything at all: to place a record in the list, a resolver must answer the name of the hash of the very text it returns, and must return a text whose signature verifies. The proof is an induction on the budget over the whole walk, so it covers hashes reached through any depth of branch entries.",
+  "novelty": "Searched 2026-12-21 over all pq-evm-blueprints artifacts and submissions for dnsdisc, enrtree, the walk of a node list and EIP-1459, and over the pinned library. No submission is about DNS discovery. Upstream proves walk_binds, that two lookups either find the same or the collision search finds a pair, and resolve_ok, that a resolved list comes from a signed root and from the walk. Neither says anything about the records a walk returns; in particular neither rules out a record placed at the name of another hash, which is the property a resolver is trusted not to break.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Networking/DnsDisc.lean",
+      "relationship": "The definition this is about: walk, with nameOf, hashOf and Entry.parse."
+    },
+    {
+      "reference": "EthLib@e01e5968 Networking/Proofs/DnsDisc.lean",
+      "relationship": "walk_binds and resolve_ok. Neither is used here, and neither bounds what a walk returns."
+    },
+    {
+      "reference": "EIP-1459",
+      "relationship": "The tree of TXT records, in which each entry sits at the name of its own hash, which is what makes a resolver unable to change an entry unseen."
+    }
+  ],
+  "research_direction": "EthLib DNS discovery: what a node can be made to accept by the resolver it asks",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "A node bootstraps from a list that any DNS resolver can answer, and the whole design rests on each entry sitting at the name of its own hash. Asked whether the walk really enforces that for every record it returns, at any depth of the tree."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-dns-walk-record-soundness.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem DnsWalkSoundness.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "The statement is about the records of a walk that starts with nothing found; it says nothing about the links a walk returns, about the budget a list needs, or about the root and its signature, which resolve checks and upstream covers. Enr.verifyV4 and hashOf are taken as given."
+}
