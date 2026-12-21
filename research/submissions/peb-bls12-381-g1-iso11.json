@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "BLS12-381 G1: RFC 9380 11-isogeny additivity, cyclic kernels, denominator factors and explicit dual",
+  "claim": "The RFC 9380 Appendix E.2 11-isogeny implemented by MapToCurve.isoMapG1 extends to a group homomorphism from E'(Fp), the short Weierstrass curve with coefficients Aprime and Bprime, to E(Fp), the curve Y^2 = X^3 + 4. The theorem identifies every affine image through G1.toPoint, relates addition and negation to G1.add and G1.neg, and characterizes exactly when the output triple is G1.zero. The monic denominators in Fp[X] are g^2 and g^3, where g is the product of five linear factors at the abscissas of the first five positive multiples of the given generator. An explicit unscaled Vélu map in the reverse direction is also additive. Both composites equal positive multiplication by 11, expressed by doubling and addition. In each direction the rational kernel is exactly infinity and the five indicated pairs of opposite multiples of a nonzero point of order 11. Every fiber is finite with size at most 11, and every nonempty fiber has size 11.",
+  "novelty": "The pinned G1 proof establishes curve membership. It does not give the addition law needed to move addition before the isogeny as in RFC 9380 section 6.6.3. Here the two maps are verified together. After factoring the denominators, the reduced curve identities have degree 33. A checked paired orbit segment seeds interpolation of translated abscissas: the cross product has weight at most 88, so 45 distinct abscissas with both signs suffice. A second translate resolves the sign, and a finite exclusion argument handles exceptional chords and poles. This first establishes translation along an auxiliary orbit of certified prime order 52437899, then arbitrary translation. For the composites, rational degree bounds and agreement on the orbit certify both coordinates without expanding the composed maps. Translation extends the result across the excluded points. The dual coefficients are identified with the sum over the five opposite pairs, not just fitted to sample values.",
+  "prior_art": [
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc9380#appendix-E.2",
+      "relationship": "Sections 6.6.3 and 8.8.1 and Appendix E.2 specify the G1 suite, curves, forward coefficients, pole convention and addition optimization. The group identities are verified here for the concrete base field."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-2537",
+      "relationship": "BLS12_MAP_FP_TO_G1 is the application of this mapping stage. The claim concerns the isogeny inside the map, not the complete precompile."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Bls/MapToCurve.lean",
+      "relationship": "Defines Aprime, Bprime, the four lists K1 through K4 and isoMapG1. The forward formula is related to these exact definitions, including the branch returning G1.zero."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Bls/MapToG1.lean",
+      "relationship": "Proves SSWU success and curve membership for the forward image. This proof instead uses the factored curve equation to obtain nonsingularity, then proves the two group laws, duality and fiber counts."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Bls/G1Group.lean",
+      "relationship": "Supplies the Jacobian representation and the addition and negation bridges for valid triples. These are applied after identifying the affine isogeny image and establishing validity."
+    },
+    {
+      "reference": "J. Vélu, Isogénies entre courbes elliptiques, C. R. Acad. Sci. Paris A 273 (1971), 238–241.",
+      "relationship": "The quotient formulas are classical. The contribution verifies the concrete reverse formula and its positive compositions with the RFC map on all rational points."
+    }
+  ],
+  "research_direction": "EIP-2537 BLS12-381 G1 mapping: algebraic correctness of the RFC 9380 Appendix E.2 isogeny",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "The pinned map uses the RFC coefficient lists. The proof connects those lists to the group law, using the supplied generator coordinates, explicit finite-field certificates and polynomial interpolation.",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc9380#section-8.8.1",
+        "title": "Hashing to Elliptic Curves, RFC 9380",
+        "authors": [
+          "A. Faz-Hernandez et al."
+        ],
+        "relationship": "Normative G1 suite and forward isogeny.",
+        "priority_evidence": "Published in August 2023."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Bls/MapToCurve.lean",
+        "title": "BLS12-381 mapping to G1",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned implementation whose coefficients and branch semantics are used in the theorem.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c predates the formalization."
+      }
+    ]
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peb-bls12-381-g1-iso11.json",
+    "reproduce": "Verify Contribution.result in the referenced artifact under Policy v7, digest 6504cc88f7cc8deded79537d689cf04199d62fd8b2262e92f6ae7ae0ff33160c, with the two pinned imports. Compare the statement digest with 6419257515e6a289f2fe82cbac3829fdacd068e86df2b745da55a7ab69ea1447."
+  },
+  "limitations": "The statement is about rational points over the BLS12-381 base field. It does not construct a scheme-theoretic dual over arbitrary extensions. It covers all ten affine poles of the forward map. Reachability of individual affine poles under MapToCurve.simpleSwuG1 is not proved here. The theorem does not verify cofactor clearing, input decoding, gas accounting or the complete EIP-2537 precompile.",
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization and verification with AI assistance."
+  }
+}
