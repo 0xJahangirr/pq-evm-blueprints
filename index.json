@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EIP-8141 exact bid and total fee cap for a target GASPRICE",
       "targets": "EthLib.Execution.FrameTransactions.FrameTransaction EthLib.Execution.Transactions.FrameFees EthLib.Execution.FrameTransactions.InsufficientMaxFee EthLib.Execution.Transactions.frameFees EthLib.Execution.Transactions.FrameFees.gasPrice",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4414-575cdf3fa8a2-e4dd0a90a926.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50715575535",
-      "updatedAt": "2026-12-21T05:08:03.292Z",
+      "updatedAt": "2026-12-21T05:08:09.278Z",
       "commentId": 7900461590,
       "githubAuthorId": 263133730,
       "prCreatedAt": "2026-12-20T00:34:51Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T05:08:09.278Z"
     },
     {
       "id": "pr-4397-090f0b2718af-89aaa3c77f72",
