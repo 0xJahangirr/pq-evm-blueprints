@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact EthLib block rewards total issuance frontier: forty-five sixteenths cap, equality iff two ommers aged one (formal)",
       "targets": "EthLib.Base.Fork EthLib.Execution.Blocks.minerReward EthLib.Execution.Blocks.ommerReward EthLib.Execution.Blocks.blockReward",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4605-2b90178cd491-1bcd42766554.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50772405374",
-      "updatedAt": "2026-12-21T14:44:38.201Z",
+      "updatedAt": "2026-12-21T14:44:46.822Z",
       "commentId": 7891181491,
       "githubAuthorId": 280330226,
       "prCreatedAt": "2026-12-20T17:25:27Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T14:44:46.822Z"
     },
     {
       "id": "pr-4594-a0d9d37a8462-f194b77e2373",
