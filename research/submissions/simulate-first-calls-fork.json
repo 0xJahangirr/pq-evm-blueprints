@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The first planned call block decides the simulation fork boundary (SOUNDNESS.md L10643)",
+  "claim": "For an accepted eth_simulateV1 plan, the first block with calls decides whether every block with calls is from Glamsterdam onward. If that check passes, changing traceTransfers preserves the complete RPC result.",
+  "novelty": "The proof obtains strict number and time order from the executable planner and derives the fork order of its blocks. The witness checks just the first block that runs calls, even when the base predates activation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3001",
+      "relationship": "Prior work addresses sequencing of the simulated blocks."
+    }
+  ],
+  "research_direction": "EthLib protocol invariants at SOUNDNESS.md L10643",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L10643",
+        "title": "Pinned EthLib SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the gap addressed by the submitted theorem.",
+        "priority_evidence": "Compared pinned SOUNDNESS.md L10643, public evidence, open PRs and local queue. Reviewed PR #3001."
+      }
+    ],
+    "discovery_basis": "Compared pinned SOUNDNESS.md L10643, public evidence, open PRs and local queue. Reviewed PR #3001."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/simulate-first-calls-fork.json",
+    "reproduce": "Run pnp check research/submissions/simulate-first-calls-fork.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean model and proof for the protocol result in the claim."
+  },
+  "limitations": "The fork check decides the sufficient condition on blocks with calls. A failed check does not imply that toggling the flag changes an individual response."
+}
