@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib DNS list frontier: a node checks the signature of a root before its sequence number, and reads no list whose root it cannot place",
+  "claim": "Over pinned EthLib@e01e5968, DnsResolveFrontier.result classifies what a node makes of the list at a domain, for every lookup, key, sequence number already seen and budget. A domain with no text of its own has no list. A text that is no entry fails exactly as the reading of that text fails. An entry that is not a root is refused as no root, whether it is a branch, a link or a record. A root that the given key did not sign is refused as a bad signature, before its sequence number is read, so a stale number is never reported for a root that nobody signed. A signed root whose sequence number is below the one already seen is refused with both numbers. Otherwise the list is exactly the walk of its two subtrees, from the record root and the link root, with no hash visited and nothing found yet, under the root's own sequence number. So the four checks apply in that order and no other outcome exists.",
+  "novelty": "Searched 2026-12-20 over all pq-evm-blueprints artifacts and submissions for dnsdisc, enrtree, resolve of a node list and EIP-1459, and over the pinned library. No submission is about DNS discovery. Upstream has the prefix lemmas and the round trips of the text forms; it has no theorem about resolve, about the order of its checks, or about the walk it hands the two subtrees to.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Networking/DnsDisc.lean",
+      "relationship": "The definition classified here: resolve, with Entry.parse, Root.verify and walk."
+    },
+    {
+      "reference": "EthLib@e01e5968 Networking/Proofs/DnsDisc.lean",
+      "relationship": "The prefix lemmas and the round trips of the text forms. None is used here."
+    },
+    {
+      "reference": "EIP-1459",
+      "relationship": "The root entry, its signature and its sequence number, and the two subtrees it names."
+    }
+  ],
+  "research_direction": "EthLib DNS discovery: which lists a node reads, and which it refuses",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "A node bootstraps from a list that any DNS resolver can answer, and the order of the checks on its root decides what an answer can make the node do. Asked which check each answer fails, and whether the signature is checked before the sequence number."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-dns-resolve-frontier.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem DnsResolveFrontier.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "The reading of an entry, the verification of a root and the walk over the subtrees are each taken as given in their clause, and are not classified here. Nothing is claimed about the records a walk yields or about the budget it needs."
+}
