@@ -14,17 +14,20 @@
       "verification": "verified",
       "title": "EthLib slasher recent-window exact frontier: outer surround lossless, inner surround sharp loss",
       "targets": "EthLib.Consensus.AttestationData EthLib.Consensus.Root EthLib.Consensus.Epoch EthLib.Consensus.Slasher.slashableWithRecorded EthLib.Consensus.Slasher.recent EthLib.Consensus.Checkpoint.epoch EthLib.Consensus.AttestationData.source",
-      "status": "verifying",
+      "status": "rejected",
+      "reason": "one active contribution per GitHub account; finish or expire the existing claim",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4455-be4d7a630249-2731b47ade31.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50733361136",
-      "updatedAt": "2026-12-21T07:33:18.608Z",
+      "updatedAt": "2026-12-21T07:33:22.580Z",
       "commentId": 7880100099,
       "githubAuthorId": 280566932,
       "prCreatedAt": "2026-12-20T03:56:31Z",
-      "needsResume": true
+      "failureKind": "state",
+      "needsResume": false,
+      "decidedAt": "2026-12-21T07:33:22.580Z"
     },
     {
       "id": "pr-4437-3128d963493e-a380203d25e4",
