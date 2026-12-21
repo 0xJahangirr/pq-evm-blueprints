@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exactly which Beacon API events can a client read at each cut in the stream?",
       "targets": "EthLib.Consensus.BeaconApi.EventTopic EthLib.Consensus.BeaconApi.ApiEvent EthLib.Consensus.BeaconApi.ErrorMessage EthLib.Consensus.BeaconApi.readEventTopics EthLib.Consensus.BeaconApi.eventStream EthLib.Base.Json.toText",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4352-24b07a6b8234-02bdffc7af6a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50715575535",
-      "updatedAt": "2026-12-21T04:16:17.923Z",
+      "updatedAt": "2026-12-21T04:16:23.683Z",
       "commentId": 7900026283,
       "githubAuthorId": 5450545,
       "prCreatedAt": "2026-12-19T17:31:57Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T04:16:23.683Z"
     },
     {
       "id": "pr-4371-5122e4d38be7-8744aae009e9",
