@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Whole-list RLP decoding agrees exactly with decoding its raw child slices",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, RlpSliceDecodeAgreement.result proves the following. When listEncodings succeeds, decoding the full RLP list to specified items succeeds if and only if independently decoding its returned raw child slices succeeds with those same items in order. A recursive failure of a returned slice therefore excludes successful decoding of the enclosing list.",
+  "novelty": "Pinned results split an already canonical encoding. The converse starts from a successful shallow splitter with unknown nested validity, proves byte conservation for splitItems, and derives full recursive decoding from independently classified child slices.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1398",
+      "relationship": "Classifies reachable errors of decoder entry points."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/3808",
+      "relationship": "Retains original transaction and header byte slices."
+    }
+  ],
+  "research_direction": "RLP deferred child validation and raw-slice interoperability",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned listEncodings, splitItems, decode, decodeItems_eq_ok_iff and listEncodings_of_encode.",
+        "priority_evidence": "Compared ETHPQ #1398 and upstream #3808, and searched RLP child slice and nested decoding claims."
+      }
+    ],
+    "discovery_basis": "Compared ETHPQ #1398 and upstream #3808, and searched RLP child slice and nested decoding claims."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rlp-slice-decode-agreement.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/rlp-slice-decode-agreement.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean proof developed with Codex for the wallet owner."
+  },
+  "limitations": "The outer list must already pass listEncodings. The equivalence compares successful values and shares no assumption about diagnostic offsets."
+}
