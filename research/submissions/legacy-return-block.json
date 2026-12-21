@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Prove the exact output of a Solidity legacy return block",
+  "claim": "On EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, normal_legacy_return_block proves that the exact bytecode block 60405180910390f3 halts without error and returns the entry-memory slice [start, end). The entry stack supplies end. The word at memory[64:96] supplies start. The proof assumes room for two additional stack slots, at least 18 gas, memory of at least 96 bytes, and an ordered in-bounds return interval.",
+  "novelty": "The statement connects a complete observed legacy bytecode block to its terminal output. It derives both RETURN arguments from the entry stack and the memory word at 0x40, then proves the exact slice returned. It does not add a new opcode rule. A keyword search across 4,497 PR titles and bodies found no matching approach. Semantic nonduplication remains unconfirmed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3895",
+      "relationship": "This merged result characterizes a single successful MLOAD, including the pushed word and memory growth and preservation. It does not connect that read to construction of the RETURN arguments and the terminal output of this block."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Rules.lean#L1581-L1588",
+      "relationship": "The existing RETURN rule assumes that start and length have already been placed on the stack. This theorem derives them from the block-entry state before applying that rule."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Rules.lean#L976-L990",
+      "relationship": "The single-instruction mload rule supplies the word at the requested address. The present block starts before PUSH1 and follows the loaded base through argument construction and termination."
+    }
+  ],
+  "limitations": "The theorem is limited to the exact byte sequence and its stated entry assumptions. Offline EthereumJS EVM observations used Solidity 0.8.30, Cancun, and two legacy configurations (81 matching cases each). The exact sequence was not observed in either tested via-IR configuration. The observations do not prove whole-compiler correctness or establish semantic nonduplication.",
+  "research_direction": "Upstream-ready bytecode refinement for exact return values of compiler-emitted EVM blocks.",
+  "attribution": {
+    "contributions": "AI-assisted contribution. Dot drafted and revised the Lean proof and compared upstream rules and prior work. Codex handled PC-side verification, packaging, and offline execution tracing.",
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "OpenAI Dot and Codex",
+      "workflow": "Dot proof and revisions, Codex packaging, Lean checks and EVM traces."
+    }
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/legacy-return-block.json",
+    "reproduce": "Run pnp check research/submissions/legacy-return-block.json --lean with the pinned pq-evm-blueprints configuration. The selected declaration is EthLib.Execution.Evm.Logic.normal_legacy_return_block."
+  },
+  "dependencies": [],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Rules.lean",
+        "title": "EthLib EVM program logic and opcode rules",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The proof applies the existing opcode rules in sequence, including mload and return. It derives the output interval from the offsets at entry and uses the bounds to discharge memory growth.",
+        "priority_evidence": "These rules are in the track-pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "The selected declaration is EthLib.Execution.Evm.Logic.normal_legacy_return_block, with Lean 4.36.0 and EthLib e01e59681bcd8bafc31f57d379922995829e2a2c. The representative measurements come from offline EthereumJS EVM runs on bytecode emitted by Solidity 0.8.30 with the Cancun target, using the legacy optimizer settings shown in the PR. The traces are reproduction evidence, separate from the Lean proof. The final packaging revision changes the SPDX header and public name, not the theorem’s assumptions or conclusion."
+  }
+}
