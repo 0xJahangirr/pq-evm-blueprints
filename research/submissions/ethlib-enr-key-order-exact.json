@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib ENR key order exact: checkKeys succeeds iff keys pairwise increasing, first repeated/unsorted error (formal)",
+  "claim": "In EthLib@102cfcdc, for every list of ENR key/value pairs, checkKeys succeeds exactly when the keys are pairwise strictly increasing in lexicographic byte order (EIP-778 sorting and uniqueness), success forces duplicate-free keys and bounds every later key below the head key, appending two pair lists succeeds exactly when both parts succeed and every key of the first precedes every key of the second, a two-pair list falls in exactly one of the increasing, repeated or unsorted regimes, and every failure is repeatedKey or unsortedKeys naming keys of the list with the unsorted pair not increasing and not equal. No other error arises from this check.",
+  "novelty": "checkKeys, unsortedKeys and the slug are zero-hit in all three dedup gates (914 credited slugs, 4513 PRs with 860 open, bricks); repeatedKey appears only in an unrelated keymanager PR title. The credited ENR result pins decode error precedence (size, RLP, shape, signature) and never mentions checkKeys; this is the EIP-778 key sorting and uniqueness check pinned as a two-sided pairwise iff plus append characterization, duplicate-freedom and exact first-failure error classification for all pair lists, not a record census.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdc EthLib.Networking.Enr.Record checkKeys/keyLt/EnrError, EIP-778 specification",
+      "relationship": "Upstream definitions and normative sorting/uniqueness rule the root statement pins exactly; no success/error iff, append characterization or duplicate-freedom theorem is stated there."
+    },
+    {
+      "reference": "pq-evm-blueprints credited ethlib-enr-decode-error-precedence-frontier",
+      "relationship": "Pins ENR decode failures before pair checking (size, RLP, shape, signature); its artifact never mentions checkKeys, repeatedKey or unsortedKeys, so the key-order classification is disjoint."
+    },
+    {
+      "reference": "pq-evm-blueprints credited EthLib exact classifications (participation flags, weak subjectivity, forkchoiceUpdated)",
+      "relationship": "Same exact-classification form on different EthLib functions and regimes; none states the ENR key-order success/error classification."
+    }
+  ],
+  "research_direction": "EthLib networking: exact EIP-778 ENR key sorting and uniqueness check",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Reserve rebuild 2026-12-20: the previous blueprints reserve ethlib-bal-address-order-exact imports EthLib.Execution.Blocks.BlockAccessList with no same-track merged artifact evidence for that module, so a replacement reserve was built on EthLib.Networking.Enr.Record, which the credited ethlib-enr-decode-error-precedence-frontier artifact imports. Three-gate scan 2026-12-20: 914 credited slugs, 4513 PRs (860 open), bricks; checkKeys/unsortedKeys/slug zero hits."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-enr-key-order-exact.json",
+    "reproduce": "lean --trust=0 (Lean 4.36.0) on import EthLib.Networking.Enr.Record plus source against EthLib@102cfcdc oleans compiled locally for the 12-module Enr.Record closure: exit 0, axioms propext/Classical.choice/Quot.sound only. Local reserve only; no PR opened."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x66471FaABEd41bB26F63511F709c7C2d817CdF92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original exact success/error classification, append characterization and duplicate-freedom statement over the pinned EthLib checkKeys function and its proof. No credited dependencies and no self-defined wrappers in the root statement."
+  },
+  "limitations": "Only the key-order check is pinned: record size, RLP shape, signature and identity-scheme validation, address/port entry rules and whether a record decodes at all are separate EIP-778 rules not claimed here. The order is EthLib's lexicographic byte order on keys."
+}
