@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact EIP-7732 PTC window initialization frontier: success iff and first-failure classification, no terminal guard (formal)",
       "targets": "EthLib.Consensus.Preset EthLib.Base.Fork EthLib.Consensus.Config EthLib.Consensus.BeaconState EthLib.Consensus.PayloadTimelinessCommitteeWindow EthLib.Consensus.AccessorError EthLib.Consensus.initializePtcWindow",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4266-65746dd5084c-80bcde81b2aa.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50703062922",
-      "updatedAt": "2026-12-21T01:18:50.539Z",
+      "updatedAt": "2026-12-21T01:18:56.298Z",
       "commentId": 7896170447,
       "githubAuthorId": 280339024,
       "prCreatedAt": "2026-12-19T13:04:14Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T01:18:56.298Z"
     },
     {
       "id": "pr-4263-8eee5bba1ac7-57d97dabcaf3",
