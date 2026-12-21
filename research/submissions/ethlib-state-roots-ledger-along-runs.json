@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib state roots along every run: each held stateRoots entry is the root of the state its one slot step left, tied to header, block root and block",
+  "claim": "Over pinned EthLib@e01e5968, StateRootsLedger.result follows the two circular buffers stateRoots and blockRoots of the beacon state along any Run (slot steps with their epoch transitions and fork upgrades, and accepted blocks) between any two states, for any preset, configuration and signature checks, with no hypothesis on the states. Fix a slot s that the last state still holds: s < S_last <= s + SLOTS_PER_HISTORICAL_ROOT, S being the slot of a state; entries are read with readCircular at position s mod SLOTS_PER_HISTORICAL_ROOT. (1) If s is below the slot of the first state, the last state has the first state's entries at s in both buffers. (2) Otherwise one slot step x -> y of the run leaves slot s, and it is unique: every slot step of the run from a state at slot s has the same two states. Then, with r the hash tree root of x: the stateRoots entry of the last state at s is r; the latest block header of y is that of x with state root r when that root was 32 zero bytes, and that of x otherwise; with b the hash tree root of that header, the blockRoots entry of the last state at s is b; and every validated signed block (applySignedBlock with the state root check) whose result is x carries r as its state root. So each state root that the last state holds was written once, by the run's own slot step, as the root of the state at the end of its slot, and survived every later slot, epoch transition, block and upgrade.",
+  "novelty": "Searched 2026-12-21 over all pq-evm-blueprints PRs (987 research submissions at c2245f7; open PRs up to #4813; closed PRs) for stateRoots, state_roots, state roots, state root, latestBlockHeader stateRoot, ring buffer and roots ledger. No PR proves anything about the stateRoots buffer along a run. The nearest: open #4530 (along a run, two states that read a block root at one slot read the same root), merged #4404 (historical accumulator along a run; its limitations say that each vector position holds the root of its own slot is not restated), closed #2337 and #3585 (one processSlot step classified) and closed #3991 (read window of one state). Upstream EthLib has no theorem on stateRoots besides field equalities of single upgrades; for block roots it has one-slot facts (processSlot_blockRoots, getBlockRootAtSlot_advanceSlot) and ChainRoots.of_run, which needs the full Invariant of the first state. New here: the content of every held stateRoots position along any run, its persistence across epoch transitions, blocks and upgrades, the uniqueness of the writing slot step, and its links to the filled header, the block root and the block's own state root.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 processSlot, processSlot_blockRoots, processSlot_latestBlockHeader and advanceSlot_cachedRoots (Consensus/Transition/StateTransition.lean, Consensus/Proofs/Transition/StateTransition.lean and BlockRoots.lean)",
+      "relationship": "The one-slot writes. Used for the slot step; the stateRoots write is proved here the same way."
+    },
+    {
+      "reference": "EthLib@e01e5968 SameSyncCommittees.processBlock (Consensus/Proofs/Transition/SyncCommitteeProvenance.lean)",
+      "relationship": "Its walk through the steps of a block is reused, for a relation that keeps the two buffers and the slot."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#4404 (merged, ethlib-history-append-only-ledger)",
+      "relationship": "Its private frame Same through the epoch stages and its upgrade walk are reused, with attribution. That result covers the historical lists, not the stateRoots positions."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#4530 (open)",
+      "relationship": "Agreement of block-root reads at one slot along a run. This result gives the content of the stateRoots and blockRoots entries and the writing step, not agreement of reads."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#2337, #3585 and #3991 (closed)",
+      "relationship": "One processSlot step and the read window of one state, not laws of a run."
+    }
+  ],
+  "research_direction": "EthLib consensus: integrity of the recent state and block root buffers along a chain, across epoch transitions, blocks and fork upgrades",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Light-client proofs, the historical accumulator and fork choice read stateRoots and blockRoots by slot. Asked what makes that reading sound along a chain: that each held state root is the root of the state its slot ended with, written once and never overwritten while the slot is in the window, and that it agrees with the header and the block."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-state-roots-ledger-along-runs.json",
+    "reproduce": "pnp check, then hosted 6-checker Lean 4.36.0 verification (Policy v7, ethlibLint). Theorem StateRootsLedger.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks. Frame helpers adapted from #4404 and upstream SyncCommitteeProvenance."
+  },
+  "limitations": "Only slots that the last state still holds are covered: s < S_last <= s + SLOTS_PER_HISTORICAL_ROOT. Entries for slots below the first state are only shown to stay; their content is not derived. Entries are read with readCircular, since EthLib has no accessor for state roots; getBlockRootAtSlot is not restated, because its addition can overflow for very large presets. The block clause holds for any validated block whose result is the state x; that such a block exists (the slot had a block) is not claimed. Nothing is claimed about collision resistance or about light-client proof parsing. This reports no defect."
+}
