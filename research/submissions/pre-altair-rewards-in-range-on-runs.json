@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Before Altair, EthLib's attestation rewards answer never fails rewardOutOfRange on states reached from genesis (SOUNDNESS L11636-11638, EthLib@e01e5968)",
+  "claim": "PreAltairRewardsInRange.result, over ethereum/EthLib at the commit the track pins (e01e5968), with no definition of its own in the statement; imports EthLib.Consensus.Proofs.BeaconApi.Rewards, EthLib.Consensus.Proofs.Transition.ValidatorCaps and EthLib.Consensus.Proofs.Transition.EpochJustification. For the presets Preset.mainnet and Preset.minimal (the two the exports read), two parts:\n(1) For every fork before Altair and every state whose effective balances are all at most MAX_EFFECTIVE_BALANCE, BeaconApi.attestationRewardsResponse config state epoch ids ≠ .error rewardOutOfRange, for every config, epoch and ids.\n(2) For every Run config checks g z from a state g with Genesis config checks g and z.fork < .altair, attestationRewardsResponse answer z.state epoch ids ≠ .error rewardOutOfRange for every configuration answer of the answer, epoch and ids. No bound on the number of validators, the epoch or the balances is assumed.\nThe proof: by attestationRewardsResponse_eq_rewardOutOfRange_iff the error needs an amount out of range in the ideal or the total rewards, read on the state after justification and finalization, which keeps the registry (processJustificationAndFinalization_eq). Under a total active balance of at least one increment, a pre-Altair base reward at 32 ETH is at most 32e9 * 64 / isqrt(1e9) / 4 = 16,191,259 Gwei. A matched vote earns at most that base times the increments of a 64-bit attesting balance, below 3 * 10^17 (as SOUNDNESS says), and pays at most one base; an inactivity penalty is at most four bases plus the checked 64-bit product of balance and finality delay over INACTIVITY_PENALTY_QUOTIENT, below 2^41. So every signed amount lies in [-2^63, 2^63). Part (2) gets the 32 ETH cap from Run.effectiveBalance_capped. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Closes EthLib SOUNDNESS.md lines 11636-11638 (e01e5968) on the pre-Altair rewardOutOfRange of the attestation rewards answer: \"Before Altair the transition caps each effective balance at MAX_EFFECTIVE_BALANCE, 32 ETH, so that case needs a state built by hand. No theorem states which states reach that case, and no Python vector reaches it.\" The argument is a per-part bound of the pre-Altair deltas under the 32 ETH cap that runs from genesis keep.\nNew:\n1. The pre-Altair twin of attestationRewardsResponse_ne_rewardOutOfRange_of_altair, which upstream has only from Altair: part (1) states exactly which states can reach the error (only those with an effective balance above 32 ETH), and part (2) that no state reached by a run from genesis does.\n2. A bound on each pre-Altair inactivity penalty from the checked product inside addInactivityPenalty: the public getInactivityPenaltyDeltas_getD_of_lt_altair states the penalty as an unbounded natural-number formula, which alone does not keep it below 2^63, so the fold is re-done here with that check.\n3. The pre-Altair base reward bound under a total of at least one increment, re-proved since upstream's getBaseReward_le_of_lt_altair (Totality/RewardsBeforeAltair.lean) is private.\nSearches of all PRs (rewardOutOfRange, attestationRewardsResponse, 11636-11638, pre-Altair, attestation rewards, reward range, phase0) found none on this gap; closed #4311, #1954, #2716 classify the endpoint for arbitrary states only.",
+  "limitations": "Only the presets mainnet and minimal are covered; the proof uses their MAX_EFFECTIVE_BALANCE, BASE_REWARD_FACTOR, EFFECTIVE_BALANCE_INCREMENT and inactivity penalty quotients. No hypothesis bounds the number of validators: the registry type and 64-bit totals suffice, so the 2^31-validator assumption one might expect is not needed. Part (2) covers states at the end of a Run (slots and signed blocks applied with the run's checks) from a genesis state built from deposits; a state built by hand with an effective balance above 32 ETH is outside both parts, and there the error can occur, as SOUNDNESS says. Only the rewardOutOfRange error is excluded: the answer can still fail with code 404 or with the internal error of a failed computation. The inclusion part is not range-checked by the answer and is not bounded here. This reports no defect.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11628-L11638",
+      "relationship": "States the gap closed here: before Altair no theorem states which states reach the out-of-range case of the attestation rewards answer."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Rewards.lean#L1477",
+      "relationship": "attestationRewardsResponse_eq_rewardOutOfRange_iff, used unchanged with attestationRewards_parts_of_lt_altair (L157), idealRewardsOf_parts_of_lt_altair (L879) and idealAttestationRewards_mem. Its Altair twin attestationRewardsResponse_ne_rewardOutOfRange_of_altair (L1622) is the model of part (1)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/RewardDeltas.lean#L638",
+      "relationship": "getAttestationComponentDeltas_getD bounds each component delta, used unchanged; foldlM_entry (L114), addInactivityPenalty_getD_of_ne and addDelta_getD_self are used to re-do the inactivity fold of getInactivityPenaltyDeltas_getD_of_lt_altair (L789) with the checked product."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ValidatorCaps.lean#L254",
+      "relationship": "Run.effectiveBalance_capped: along a run from genesis each effective balance is at most its cap, MAX_EFFECTIVE_BALANCE before Electra. Used unchanged for part (2), with CapOrder.mainnet and CapOrder.minimal."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/RewardsBeforeAltair.lean#L164",
+      "relationship": "Private getBaseReward_le_of_lt_altair, the same base reward bound in the totality proof; private declarations cannot be cited, so the bound is re-proved in the bundle (base_le)."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: Beacon API answers on states reached by runs from genesis",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the attestation rewards answer, the pre-Altair deltas, runs and genesis, and proves the iff of the error, the delta formulas and the effective balance cap used here.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work. Only the pre-Altair range result, the checked inactivity bound and the re-proved base bound are claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md lines 11636-11638 say no theorem states which pre-Altair states reach the out-of-range case of the attestation rewards answer."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pre-altair-rewards-in-range-on-runs.json",
+    "reproduce": "Run pnp check research/submissions/pre-altair-rewards-in-range-on-runs.json --lean (Policy v7, EthLib@e01e5968). The axioms of PreAltairRewardsInRange.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the per-part bounds of the pre-Altair deltas, the checked inactivity bound, the re-proved base bound and their proofs, and the submission, written with Claude (Anthropic). The answer, the delta lemmas and the run cap are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
