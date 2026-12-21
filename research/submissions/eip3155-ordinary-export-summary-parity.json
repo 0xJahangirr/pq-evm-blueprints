@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Successful ordinary runOf implies matching EIP-3155 trace output",
+  "claim": "For the same raw fork, transaction, prestate and block environment at pinned EthLib, if the transaction decodes as ordinary and runOf succeeds using the decoded environment’s verifier setting, then traceEip3155Of also succeeds. Its last emitted JSON line carries the same post-state root, post-refund gas and pass flag as runOf, including included transactions whose execution reverts.",
+  "novelty": "Upstream proves logger erasure on typed execution and the shape of typed trace fields. This result propagates successful raw-input runOf through the separate public trace export, proves that view cannot fail on this covered path, and ties the emitted last line to the actual independent run result rather than to an assumed trace result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Exports/Transactions.lean",
+      "relationship": "Defines both actual raw-input exports, their common inputs, and the ordinary versus frame execution split."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Trace.lean",
+      "relationship": "The internal logger erasure lemma identifies typed transaction execution results, not public export success or the emitted final line."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Eip3155.lean",
+      "relationship": "Field order and length properties of typed trace conversion. Does not relate the final line to the independent run export."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-3155",
+      "relationship": "Normative trace summary fields and encoded output/gas conventions."
+    }
+  ],
+  "research_direction": "Functional conformance at raw Ethereum execution-tooling interfaces for EIP-3155",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Exports/Transactions.lean",
+        "relationship": "Defines both actual raw-input exports, their common inputs, and the ordinary versus frame execution split.",
+        "title": "EthLib transaction exports",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Immutable EthLib source pin e01e59681bcd."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Trace.lean",
+        "relationship": "The internal logger erasure lemma identifies typed transaction execution results, not public export success or the emitted final line.",
+        "title": "EthLib typed trace erasure",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Immutable EthLib proof at pin e01e59681bcd."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-3155",
+        "relationship": "Normative trace summary fields and encoded output/gas conventions.",
+        "title": "EIP-3155: EVM trace specification",
+        "authors": [
+          "Martin Holst Swende",
+          "Marius van der Wijden"
+        ],
+        "priority_evidence": "Official EIP, created 2020-12-07."
+      }
+    ],
+    "discovery_basis": "Compared pinned export source, typed logger erasure and JSON proof modules, and public PR/title searches. No duplicate of the public export implication was found in those searches."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip3155-ordinary-export-summary-parity.json",
+    "reproduce": "Run pinned pnp check research/submissions/eip3155-ordinary-export-summary-parity.json --lean. The Lean theorem is TraceExportParity.traceEip3155Of_summary_matches_runOf over the raw inputs and actual exports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x02f41adcbe38ec1268b44bbc2f84ade008cf0db7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Buster Call directed the contribution. AI assisted with scope, Lean proof, local fixtures and checks. Existing EthLib definitions and typed trace theorems are cited and reused."
+  },
+  "limitations": "Ordinary, decodable transactions only, with successful runOf and the same verifier setting as the decoded environment. No claim about frame transactions, rejected raw inputs, the native Python ABI wrapper, every opcode line, cross-client consistency or cryptographic security."
+}
