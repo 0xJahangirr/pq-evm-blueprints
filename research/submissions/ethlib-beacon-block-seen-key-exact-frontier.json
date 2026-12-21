@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact beacon-block gossip seen-key frontier, 0 hypotheses",
+  "claim": "For the pinned EthLib beacon-block gossip seen keys, with zero extra hypotheses, recording is exact. Recording a valid signed block puts exactly its slot and proposer key at the head of Seen.proposerSlots. A key is present afterwards exactly when it was present before or it is that key, and its count grows by one exactly at that key and nowhere else. The contains test that both beacon-block gossip validators read first is true afterwards exactly for previously seen keys and for the recorded slot and proposer pair, so a second block of the same proposer at the same slot is masked whatever its root or body, while the same slot under another proposer and the same proposer at another slot are not masked by this recording. The voluntary-exit, sync-message and aggregate-bits seen keys are untouched, and two recordings stack their keys in reverse order.",
+  "novelty": "Upstream EthLib at the pinned commit records the slot and proposer of a valid beacon block in Seen.proposerSlots, and both beacon-block gossip validators ignore a block whose slot and proposer key is already seen, but states no law of what recording changes. GitHub search returns no pull request mentioning recordBeaconBlock or proposerSlots. Neighbours classify the Gloas and pre-Gloas validation gate orders for a given seen set and the gossip topic dispatch; none states the record transition. This result closes it as exact iffs: membership and count exactly at the recorded key, masking exactly of the same slot and proposer pair with the same-slot and same-proposer boundaries unmasked, cross-topic isolation, and the two-record stacking order.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdc EthLib/Consensus/Gossip/Block.lean (Seen.recordBeaconBlock, validateBeaconBlock, validateGloasBeaconBlock)",
+      "relationship": "Pinned definitions under study; no definition is changed or wrapped and the statement names only upstream definitions. Both validators read the proposerSlots contains test as their first gate, with the same ignore reason."
+    },
+    {
+      "reference": "ethereum/EthLib@102cfcdc EthLib/Consensus/Gossip/Seen.lean (Seen proposerSlots and the other topic seen keys)",
+      "relationship": "Pinned seen-key fields whose record transition this result classifies; upstream states no such law."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2062 (Gloas beacon-block gossip validation gate order, closed)",
+      "relationship": "Neighbour classifying the Gloas validator gate order for a given seen set; it does not mention recordBeaconBlock or proposerSlots and states no record transition, count law or masking frontier."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2639 (pre-Gloas beacon-block gossip sub-gates, closed)",
+      "relationship": "Neighbour classifying pre-Gloas sub-gates inside validateBeaconBlock; it does not state what recording a valid block changes in the seen keys."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1648 (gossip topics and message classification, open)",
+      "relationship": "Open neighbour on topic names, subnet parsing, size limits and message dispatch; it does not mention recordBeaconBlock or proposerSlots and states no seen-key record law."
+    },
+    {
+      "reference": "EIP-7732 as pinned in EthLib@102cfcdc",
+      "relationship": "Normative source of the Gloas beacon-block gossip topic whose seen key this result classifies, alongside the phase0 beacon-block topic."
+    }
+  ],
+  "research_direction": "EthLib beacon-block gossip seen keys: exact record transition, equivocation masking and cross-topic isolation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Collision check on 2026-12-20: GitHub PR search in MuncleUscles/pq-evm-blueprints returned 0 PRs mentioning recordBeaconBlock, proposerSlots or beaconBlockSeenKey, and the research submission slug is absent from the 882 merged submission slugs. Nearest neighbours are closed #2062 Gloas gate order, closed #2639 pre-Gloas sub-gates and open #1648 gossip topics and message dispatch, none stating the record transition. Rejected in the same sweep: column sidecar record (closed #2920), bid record (closed #3714), envelope record (open #4334), proposer-preferences record (open #2152 gate order), partial-header record (closed #3938), relay submission store (closed #2036), gossipsub seen cache (open #1521/#1802), keymanager delete and remote keys (open #4322/#4110). Read the pinned EthLib Gossip Block and Seen definitions at EthLib@102cfcdc and verified recordBeaconBlock and the Seen fields are unchanged from the local checkout; the validators differ only in the Store type and later gates, which the statement does not name."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-beacon-block-seen-key-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-beacon-block-seen-key-exact-frontier.json --lean. Locally verified with Lean 4.36.0 against the pinned EthLib definitions: lake env lean --trust=0 compiles clean and the axiom check shows only propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after GitHub collision checks on the beacon-block gossip seen keys, stated the exact record transition, equivocation masking frontier and cross-topic isolation over the pinned EthLib definitions with zero self-defined helpers in the statement, and proved it in Lean 4.36.0."
+  },
+  "limitations": "The result classifies only what recording a valid beacon block changes in the seen keys, and which slot and proposer pairs the recorded key masks. It says nothing about signature validity, the expected proposer, the clock, fork choice, or whether gossip accepts a block; those checks are classified by the validation gate neighbours."
+}
