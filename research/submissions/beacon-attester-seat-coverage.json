@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Attester duties count the active seats in the public committee response",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, BeaconAttesterSeatCoverage.result proves the following. For successful unfiltered committee and attester endpoints on the same Beacon state and epoch, the number of emitted duties for any requested validator equals its seat count across the public committee response. A validator absent from the request contributes no duty.",
+  "novelty": "Uses the proved permutation between all committee seats and the active registry, and registry indexability, to justify single-seat coverage at the two public endpoints. It establishes completeness and uniqueness of duty emission through the actual epoch partition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4190",
+      "relationship": "The earlier page-composition proof was rejected on merit. This result relates actual epoch seats to duty counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2285",
+      "relationship": "Prior per-endpoint committee or duty work."
+    }
+  ],
+  "research_direction": "Beacon API agreement with the consensus committee partition",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "EthLib epochCommittees_partition, registry ordering, typed attester lookup and the two API responses.",
+        "priority_evidence": "Compared ETHPQ #4190's rejected page append result and #2285. The proof targets cross-endpoint active-seat coverage."
+      }
+    ],
+    "discovery_basis": "Compared ETHPQ #4190's rejected page append result and #2285. The proof targets cross-endpoint active-seat coverage."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-attester-seat-coverage.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/beacon-attester-seat-coverage.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean proof developed with Codex for the wallet owner."
+  },
+  "limitations": "Both endpoints must succeed under the same indexable state, valid committee counts and epoch, with a duplicate-free validator request. The statement concerns coverage of returned duties."
+}
