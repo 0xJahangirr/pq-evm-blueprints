@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "eth_estimateGas request-gas exact cap frontier: 2^24 iff capped saturation or uncapped request names it",
+  "claim": "Exact cap frontier for the request gas of eth_estimateGas, ChainView.estimateRequestGas at pinned EthLib@e01e5968: it answers exactly the EIP-7825 cap TX_MAX_GAS_LIMIT (2^24) iff the block parameter resolves to a block and either that block is at a fork where EIP-7825 applies and EIP-8037 does not (Fusaka up to but not including Glamsterdam) and the requested gas, or else the block gas limit, reaches the cap, or the fork is outside that range and the request itself names exactly the cap. An unknown block or a resolution error never answers the cap, and a capped request below the cap stays below it, so the single value 2^24 separates capped saturation from an uncapped request that merely names it.",
+  "novelty": "New-family exact frontier over pinned declaration ChainView.estimateRequestGas, named by no competing PR. Neighbouring estimate work proves leastness of the searched gas; upstream proves only that the final estimate is at most the cap in the capped range and that an above-cap request estimates as the cap request. The iff for the request gas itself answering exactly the cap, with the uncapped disjunct and the unknown-block/resolution-error exclusion, is the new classification, not a parameter variant, census, or readout combination.",
+  "prior_art": [
+    {
+      "reference": "Open PR #4734 eth_estimateGas exact frontier: least completing gas, MuncleUscles/pq-evm-blueprints",
+      "relationship": "Leastness of the binary-searched estimate; does not name estimateRequestGas and does not state when the request gas answers exactly the cap."
+    },
+    {
+      "reference": "Closed PR #1919 exact classification of EthLib eth_estimateGas and its gas search, MuncleUscles/pq-evm-blueprints",
+      "relationship": "Closed unmerged classification of estimateGas/searchGas; search shows it does not name estimateRequestGas and does not state the request-gas cap iff."
+    },
+    {
+      "reference": "EthLib upstream Proofs/Rpc/Estimate.lean estimateGas_le_cap and estimateGas_gas_above_cap at pin",
+      "relationship": "One-direction bounds on the final estimate in the capped fork range only; no exact iff, no uncapped case, no unknown-block exclusion for estimateRequestGas."
+    },
+    {
+      "reference": "EthLib upstream Proofs/Rpc/Estimate.lean estimateGas_eq_error_iff_at_cap at pin",
+      "relationship": "Error equivalence at the cap under a capped-range hypothesis; does not characterize the ok cap answer across all forks and resolutions."
+    }
+  ],
+  "research_direction": "EthLib EL RPC eth_estimateGas: exact EIP-7825 request-gas cap frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Triple dedup 2026-12-21: GitHub PR search estimateRequestGas in MuncleUscles/pq-evm-blueprints returns 0 hits; credited slugs and bricks index estimateRequestGas 0 hits. Neighbours screened: closed unmerged #1919 eth_estimateGas/gas-search classification (does not name estimateRequestGas), open #4734 eth_estimateGas least completing gas (searchGas leastness, does not state the request-gas cap iff), upstream Proofs/Rpc/Estimate.lean estimateGas_le_cap and estimateGas_gas_above_cap (one-direction bounds on the final estimate, no exact iff for estimateRequestGas answering the cap, no uncapped disjunct, no unknown-block exclusion). Definitions re-read at EthLib@e01e5968 via gh.py: EthLib/Execution/Rpc/Estimate.lean estimateRequestGas, EthLib/Execution/Rpc/Raw.lean ofBlock, EthLib/Execution/Rpc/View.lean resolve/BlockRecord/ChainView, EthLib/Execution/Evm/Gas/Prices.lean TX_MAX_GAS_LIMIT = 16777216."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/estimate-gas-request-cap-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/estimate-gas-request-cap-frontier.json --lean. Locally verified with Lean 4.36.0: exit 0, axioms within propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf0f6Ec128A1a6d824D5640972f292e99AbA91EDf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI agent working for the contributor chose the target after triple dedup (credited slugs, bricks index, open+merged PR titles/theorem names), stated the exact frontier, wrote the plain-Lean proof, and verified it locally with Lean 4.36.0 including the axiom check. No credited dependency bundles are reused."
+  },
+  "limitations": "Single request-gas value at the pinned EthLib commit, for an arbitrary chain view, requested gas and block parameter; whether the call completes at that gas, the binary search of estimateGas, and fee or balance checks in prepareCall are outside the statement. Value rests on the exact saturation frontier between the EIP-7825 capped range and uncapped forks at the eth_estimateGas entry point."
+}
