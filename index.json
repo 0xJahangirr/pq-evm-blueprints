@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Attester-slashing directionality exact: both directions iff double vote, strict surround slashable in exactly one direction, 0 hypotheses",
       "targets": "EthLib.Consensus.AttestationData EthLib.Consensus.isSlashableAttestationData EthLib.Consensus.Epoch EthLib.Consensus.Checkpoint.epoch EthLib.Consensus.AttestationData.target EthLib.Consensus.AttestationData.source",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4361-c51947f0ab28-71e0fa5a9588.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50715575535",
-      "updatedAt": "2026-12-21T03:45:43.140Z",
+      "updatedAt": "2026-12-21T03:45:49.056Z",
       "commentId": 7889220880,
       "githubAuthorId": 280219669,
       "prCreatedAt": "2026-12-19T18:12:23Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T03:45:49.056Z"
     },
     {
       "id": "pr-4356-a953129d0631-30828ab9bed8",
