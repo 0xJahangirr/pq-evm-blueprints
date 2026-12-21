@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Preserve the public Ere archive readout and filename when rewriting",
+  "claim": "At pinned EthLib, for any accepted Ere archive whose internal writer succeeds and emits fewer than 2^63 bytes, the public writer accepts its reader-projected block and metadata arguments and emits those same rewritten bytes. Reading the rewrite through the public decoder gives exactly the original public result, including opaque genesis proof data, typed proof payloads, total difficulties and archive extras. The filename for the same network is unchanged.",
+  "novelty": "The upstream typed roundtrip operates on an already reconstructed Ere value. The new result proves the separate public writer accepts reader-derived arguments without assuming its argument checks pass, reconstructs the indexed genesis versus typed proof choice, and preserves the public reader output and filename even if the offsets change.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Exports/Ere.lean",
+      "relationship": "Public read, write and naming functions. This proof checks that their results agree across rewriting."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/History/EreWrite.lean",
+      "relationship": "Reuses the internal typed roundtrip with regenerated offsets, not a theorem about the public argument checks or public results."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/History/Ere.lean",
+      "relationship": "Reuses evidence that decoded parts match the archive profile, that extra records do not use reserved types, and that successful decoding preserves per-block indices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2800",
+      "relationship": "Related PR specifies decoder admission and filename output on a single input. It does not use the public Ere encoder or prove acceptance and unchanged output after a rewrite."
+    },
+    {
+      "reference": "https://github.com/eth-clients/e2store-format-specs/blob/09453d5c20b769042492a7a19bca9d73ada3d5ad/formats/ere.md",
+      "relationship": "Specifies the record ordering, index and profile-dependent filename reproduced by the public tool."
+    }
+  ],
+  "research_direction": "Functional interoperability of the pinned Ethereum history archive encoder, decoder and naming exports",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Exports/Ere.lean",
+        "title": "Ere archive exports",
+        "relationship": "Public read, write and naming functions. This proof checks that their results agree across rewriting.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Immutable EthLib baseline e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/History/EreWrite.lean",
+        "title": "Ere archive writer proofs",
+        "relationship": "Reuses the internal typed roundtrip with regenerated offsets, not a theorem about the public argument checks or public results.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Immutable EthLib baseline e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2800",
+        "title": "Exact classification of the EthLib EL era1/ere history export entries",
+        "relationship": "Related PR specifies decoder admission and filename output on a single input. It does not use the public Ere encoder or prove acceptance and unchanged output after a rewrite.",
+        "authors": [
+          "stephanbananine122-code"
+        ],
+        "priority_evidence": "Public PR #2800 and its statement scope."
+      },
+      {
+        "reference": "https://github.com/eth-clients/e2store-format-specs/blob/09453d5c20b769042492a7a19bca9d73ada3d5ad/formats/ere.md",
+        "title": "Ere archive specification",
+        "relationship": "Specifies the record ordering, index and profile-dependent filename reproduced by the public tool.",
+        "authors": [
+          "e2store format contributors"
+        ],
+        "priority_evidence": "Exact public spec revision cited by the pinned EthLib source."
+      }
+    ],
+    "discovery_basis": "Compared the pinned typed archive proofs and the actual public exports; searched the merged research branch and public PRs for the exact export names and archive roundtrip. This theorem is about archive tooling, not the security of the embedded proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ere-archive-export-rewrite-parity.json",
+    "reproduce": "Run the pinned PnP formal verification for research/submissions/ere-archive-export-rewrite-parity.json. The executable fixture runner calls the actual Lean encoder, decoder and filename functions; it covers all five typed proof forms, opaque genesis, mixed pre/post-Merge archives, absent optional parts, extra records and an accumulator."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x02f41adcbe38ec1268b44bbc2f84ade008cf0db7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Buster Call requested and directed this contribution. AI assisted with Lean proof, archive fixtures and validation. The unchanged EthLib implementation, typed roundtrip theorem and archive specifications are cited and reused."
+  },
+  "limitations": "Conditioned on successful decode and typed encode and signed index bounds; it neither promises all valid inputs rewrite nor preserves byte layout. It does not validate opaque proof payloads or make a claim about hash security, the C/Python FFI, or other clients."
+}
