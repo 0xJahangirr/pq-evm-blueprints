@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact SSZ length and minimum criterion for Gloas mainnet ExecutionPayload",
+  "claim": "For every typed Gloas mainnet ExecutionPayload successfully serialized by pinned EthLib, the exact byte length is 540 + extra-data bytes + 4 per transaction + total transaction bytes + 44 per withdrawal + block-access-list bytes. Equality at 540 is equivalent to all four variable fields being empty. In particular a single transaction whose body has zero bytes still contributes four bytes.",
+  "novelty": "The existing generic bounds leave room above the lower bound but do not identify either the exact excess or the cases that attain it. The existing payload serialization proof identifies the fork-specific field codec and round-trip but does not state either length property. The new theorem applies to the actual typed public serializer, with no restrictions on the content of fixed-size fields.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/Ssz/Codec/Bounds.lean",
+      "relationship": "Generic size lower and upper bounds; do not identify the exact excess above the lower bound or the minimum equality case for this codec."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Containers/Execution.lean",
+      "relationship": "Pinned fork-specific serializer and round-trip theorem. This is a new size characterization, not another round-trip."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7916",
+      "relationship": "ProgressiveList retains the list serialization format; explains offsets independently of merkleization."
+    }
+  ],
+  "research_direction": "Functional conformance of Ethereum mainnet Gloas SSZ framing and typed byte accounting",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Containers/Execution.lean",
+        "relationship": "Immutable implementation and schema used by the proof.",
+        "title": "EthLib ExecutionPayload codec theorems",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Exact pinned implementation at e01e59681bcd."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7916",
+        "relationship": "Normative source for progressive-list serialization layout.",
+        "title": "EIP-7916: SSZ ProgressiveList",
+        "authors": [
+          "Zsolt Felföldi",
+          "Cayman",
+          "Etan Kissling"
+        ],
+        "priority_evidence": "Official public Ethereum Improvement Proposal, created 2025-03-24."
+      }
+    ],
+    "discovery_basis": "Compared the pinned generic bounds, the typed ExecutionPayload codec properties, and public exact-title/size searches. This is not a bug report or a claim that an unpublished proof cannot exist."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gloas-execution-payload-ssz-size.json",
+    "reproduce": "Run the pinned pnp check research/submissions/gloas-execution-payload-ssz-size.json --lean. The selected theorem uses the actual typed SszType.serialize over pinned EthLib e01e59681bcd."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x02f41adcbe38ec1268b44bbc2f84ade008cf0db7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Buster Call directed the submission candidate. AI assisted with proof and fixture implementation, prior-art checks, and verification. The proof uses the pinned upstream SSZ definitions and lemmas."
+  },
+  "limitations": "This is conditional on successful serialization and applies only to Gloas with the mainnet preset. It concerns SSZ framing of typed payloads, not execution validity, transaction parsing, merkleization, or cryptographic security. Other forks appeared only in differential regression fixtures."
+}
