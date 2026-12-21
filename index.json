@@ -21,14 +21,38 @@
       "impactReserve": "95",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-4343-954911843fd9-dbea5b7ee7ca",
+        "status": "provisional",
+        "budget": 95,
+        "band_points": 31,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 2,
+            "id": "pr-3992-1ebbb90c5bfd-61e6338077eb",
+            "points": "62",
+            "reason_excerpt": "In the proof body, `collapse` applies ProtectionConverges.result.2.1 (`converge held held (load :: rest) [picked] ...`). This replaces an arbitrary nonempty trace of per-key importFile calls with one import of the selected entries. That step is needed for the whole-record equality and for the converse signing bounds. The calls load different entries as the known-key test changes, with duplicates and reordering. The convergence law is therefore a real structural ingredient, and a routine library lemma would not substitute for it. The downstream still had to prove the batch-trace characterizatio",
+            "reason_hash": "ad2316d8ec12a83457ffe2e3dcdb2987cfc172069abb38acfe229cf015293ba9"
+          },
+          {
+            "band": 1,
+            "id": "pr-3800-daa33190bc0d-76d843b220dd",
+            "points": "31",
+            "reason_excerpt": "In `post_wire`, the SameUpToCase preservation theorem for Interchange.ofJson (`Contribution.result.2.1 _ _ _ cased encoded`) shows that a reserialized slashing_protection document parses to the same file. This supports the claim that the POST response and state are identical under hexadecimal-case changes. It is a real use, but it is a single direct application at the JSON boundary and does not drive the main batch, selection or signing-bound arguments. It is useful, fairly replaceable infrastructure, so band 1.",
+            "reason_hash": "32de83efffaefc487fa4833ad1c6be1895ca8940e699ef690147b44f1e6da16a"
+          }
+        ],
+        "reason": "Both credited dependencies are used in the proof body: 3992 in `collapse` and 3800 in `post_wire`. The 3992 reuse is substantive and central to the nonempty-trace collapse, so it gets band 2. The 3800 reuse is a narrower, replaceable infrastructure step for case-insensitive reserialization, so it gets band 1. That is 3 bands in total, within the ceiling, and 32 points of the 95-point reserve stay unallocated. Allocation depends only on the mathematical use of each artifact, not on wallet or account arrangement."
+      },
       "dependencies": [
         "pr-3992-1ebbb90c5bfd-61e6338077eb",
         "pr-3800-daa33190bc0d-76d843b220dd"
       ],
       "report": "reports/pr-4343-954911843fd9-dbea5b7ee7ca.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50715575535",
-      "updatedAt": "2026-12-21T03:49:26.671Z",
+      "updatedAt": "2026-12-21T03:49:33.148Z",
       "commentId": 7900070809,
       "githubAuthorId": 5450545,
       "prCreatedAt": "2026-12-19T17:04:44Z",
