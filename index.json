@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib Beacon API submit exact frontier: failure indices shift and split exactly, first failure masks later reasons, 0 hypotheses",
       "targets": "EthLib.Consensus.Preset EthLib.Base.Fork EthLib.Consensus.BeaconApi.SubmitContext EthLib.Consensus.Seen EthLib.Consensus.BeaconApi.SubmitItem EthLib.Consensus.BeaconApi.submitFrom EthLib.Consensus.BeaconApi.validateItem",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4389-5360e24885c6-501fa80c1228.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50743662207",
-      "updatedAt": "2026-12-21T12:04:42.079Z",
+      "updatedAt": "2026-12-21T12:04:47.257Z",
       "commentId": 7910934551,
       "githubAuthorId": 280231445,
       "prCreatedAt": "2026-12-19T20:09:58Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T12:04:47.257Z"
     },
     {
       "id": "pr-4378-9153b39786ac-323259b09020",
