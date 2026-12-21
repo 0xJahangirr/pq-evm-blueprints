@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib DNS discovery is bounded work: a walk yields at most one entry for each unit of its budget, whatever a resolver answers",
       "targets": "EthLib.Networking.DnsDisc.Subtree EthLib.Networking.DnsDisc.Hash EthLib.Networking.DnsDisc.Found EthLib.Networking.DnsDisc.DnsError EthLib.Networking.DnsDisc.walk EthLib.Networking.Enr.Enr EthLib.Networking.DnsDisc.Found.records",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4554-91e9b081621a-3b811a2e286a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50770306350",
-      "updatedAt": "2026-12-21T13:15:12.012Z",
+      "updatedAt": "2026-12-21T13:15:18.474Z",
       "commentId": 7887149121,
       "githubAuthorId": 19184636,
       "prCreatedAt": "2026-12-20T13:00:08Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T13:15:18.474Z"
     },
     {
       "id": "pr-4429-58ba22eda551-af7e3e4366e8",
