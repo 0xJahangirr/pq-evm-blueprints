@@ -1,0 +1,46 @@
+{
+  "attribution": {
+    "contributions": "Formulated and proved the exact Ethash size frontier over imported EthLib cacheSize and datasetSize: at every block number each size is exactly its unit times the largest prime at or below the linear top count of its epoch. The proof shows the pinned trial division decides primality, the prime-size search stops at the first candidate with prime quotient, and the candidate with quotient 3 is always checked on the concrete parameters, so the search never exhausts its fuel there.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352"
+  },
+  "claim": "SELECTED THEOREM `EthashSizesExact.ethash_sizes_exact`. Directly over imported EthLib `EthLib.Cryptography.Ethash.Sizes` (ethereum/EthLib@7e6e4b91), for every block number: the Ethash cache size divided by HASH_BYTES (64) is prime, the cache size is exactly 64 times that prime count, that count is at most the linear top count 2^18 + 2^11 * epoch - 1, and every prime at or below that top count is at most the cache count, so the cache holds the largest prime number of items the linear size allows; the dataset size divided by MIX_BYTES (128) is prime, the dataset size is exactly 128 times that prime count, that count is at most 2^23 + 2^16 * epoch - 1, and every prime at or below that top count is at most the dataset count, so the dataset holds the largest prime number of mixes the linear size allows.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-ethash-sizes-largest-prime-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run `pnp check research/submissions/ethlib-ethash-sizes-largest-prime-frontier.json` and `pnp preflight PR_NUMBER --wait` on the pinned verifier; selected theorem is `EthashSizesExact.ethash_sizes_exact`."
+  },
+  "kind": "lemma",
+  "limitations": "States the exact prime counts of the two Ethash sizes and their maximality below the linear top counts. It does not bound the gap between the top count and the prime count found beyond maximality, does not address cache or dataset contents, and does not claim the sizes are monotone across epochs.",
+  "novelty": "No credited or open submission states that the concrete Ethash cache and dataset counts are the largest primes at or below their linear top counts, with each size exactly its unit times that prime. The credited primeSize frontier classifies the generic search and explicitly leaves open whether a prime quotient occurs among the checked candidates for the concrete cache and dataset parameters; this result closes that gap for both parameters, with maximality over every prime below the top count.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3711",
+      "relationship": "Credited Ethash primeSize exact frontier: the generic search stops at the first checked candidate with prime quotient under the pinned isPrime, or returns the unchecked fuel-exhausted candidate, and cacheSize and datasetSize never exceed their linear sizes. Its limitations state it does not prove a prime quotient occurs among the checked candidates for the concrete cache and dataset parameters. This submission proves that occurrence for both concrete parameters, identifies each count as the largest prime at or below its linear top count, and adds exact unit-multiple laws."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Ethash/Sizes.lean",
+      "relationship": "Upstream EthLib proof module (not imported here) proves trial division decides primality and, via Bertrand's postulate, that the cache and dataset quotients are prime. It does not state the largest-prime maximality over every prime below the linear top count, the exact unit-multiple form as a single frontier; this proof imports only the definition module and Mathlib prime basics and uses the always-checked quotient-3 candidate instead of Bertrand."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Audited primeSize, cacheSize and datasetSize in EthLib Cryptography/Ethash/Sizes.lean at the pinned commit and the limitations of the credited primeSize frontier, which leaves concrete prime occurrence open. The checked candidates step down by two units from an odd top count, so the quotient-3 candidate is always checked and the search stops at a prime quotient; candidates above the result have non-prime quotients, which gives largest-prime maximality. Collision-checked against credited research submissions and open pull requests on 2026-12-19; no credited or open piece states the concrete largest-prime cache and dataset counts.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib.",
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Ethash/Sizes.lean",
+        "relationship": "Directly imported upstream definitions (epoch, isPrime, primeSize, cacheSize, datasetSize) extended with the exact largest-prime frontier.",
+        "title": "EthLib Cryptography Ethash Sizes"
+      }
+    ]
+  },
+  "research_direction": "Exact Ethash cache and dataset prime-count frontier",
+  "schema_version": 3,
+  "title": "Exact EthLib Ethash sizes frontier: cache and dataset counts are the largest primes below their linear tops"
+}
