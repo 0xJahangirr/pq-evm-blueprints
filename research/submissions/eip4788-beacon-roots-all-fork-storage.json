@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-4788 beacon roots: exact storage and query results across full block transitions from Cancun",
+  "claim": "For a successful finite sequence of stateTransition and addBlock steps, possibly across forks from Cancun onward, the final beacon-roots storage function equals writeTrace on the initial storage and the headers' ordered timestamp and parent beacon root pairs. In particular, one block has exactly the effect of setRoot. The contract code and the empty code hash of SYSTEM_ADDRESS persist. This requires those initial code conditions, BlockApart, IndicatorsApartFrom from Hegotá, exclusions of the system address as recovered sender, recovered authority or frame sender, and trace-level exclusions of creation at that address. Ordinary calls to it are allowed. Under the query premises, processMessageCall on the final state yields exactly the error and output of queryResult applied to getRoot of this trace, using Nat before Glamsterdam and StateGasMeter thereafter. Separately, from Shapella the contract preserves the two-ring footprint for every lawful gas meter, and error-free non-system frame runs stop with unchanged account, code and storage reads. Thus BlockChain.Reaches from Cancun preserves code and zeros at slots 16382 and above given initial GoodAt and the separation premises, without any system-address exclusions.",
+  "novelty": "BeaconRoots.lean:531 identifies the missing step: the isolated system-call proof does not show that the rest of the block keeps storage. Here the first call fixes a particular storage function. A simultaneous call-tree invariant protects that function and the system account's empty code hash, tracking pending code through child calls, creation, authorization processing, frame checkpoints, rollback and commit. It survives ordinary and frame transactions, other system calls, withdrawals and block application. Induction over visited blocks then gives the entire function, not just the ring footprint or selected keys. The final query theorem loads deployed code and covers both meter regimes including Hegotá and later forks. A private counter simulation specialized to the contract's opcodes supports the frame proof; the result does not claim a general gas-meter lifting theorem.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-4788#beacon-roots-contract",
+      "relationship": "Defines the two-ring contract, privileged writer and timestamp-checked lookup. The contract and algorithm are not new here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/SystemCall/BeaconRoots.lean#L531",
+      "relationship": "Reuses CODE, setRoot, writeTrace, getRoot, systemCall_set and spec_get. The pinned isolated call and trace results leave preservation by the rest of the block open; its prepared query theorem is restricted to StateGasMeter before Hegotá."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/StorageInvariant.lean",
+      "relationship": "Provides BlockApart and BlockChain.Reaches.goodAt for the footprint result. The exact evolution proof additionally distinguishes the initial system write from all subsequent executions and preserves system code across blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1239",
+      "relationship": "Credited work on isolated committed EIP-4788 calls, sparse timestamp retention and queries. This proof connects the trace to full heterogeneous block transitions with intervening transactions. It does not claim the earlier retention criterion."
+    }
+  ],
+  "research_direction": "IV-H: EIP-4788 write exclusivity, cross-fork block execution and native beacon-root queries",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Compared the scope note at BeaconRoots.lean:531 and the isolated committed history result with the premises of the block storage invariant. Specialized a private 23-opcode counter-gas simulation to the beacon roots bytecode to support all lawful gas meters. The joint system-code and exact-storage argument addresses full block execution.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs",
+        "title": "EthLib execution proofs for system contracts, calls, transactions and blocks",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses the CC0-1.0 execution model and proof rules. Adapts the BeaconRoots bytecode traces and the storage and frame invariant inductions, strengthening them with the system-address and pending-code conditions.",
+        "priority_evidence": "Pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, Policy v7."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip4788-beacon-roots-all-fork-storage.json",
+    "reproduce": "Run pnp check research/submissions/eip4788-beacon-roots-all-fork-storage.json --lean with the pinned Policy v7 verifier and image. The sole selected theorem is Contribution.result, with two EthLib imports and no bundle dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization and verification with AI assistance."
+  },
+  "limitations": "The theorem assumes successful transitions and the stated separation and trace conditions; it does not authenticate header roots or prove that all blocks meet these conditions. The sender exclusions are explicit hypotheses, not consequences of signature security. ProtocolVerifiers.lean fixes SECP256K1_VERIFIER internally to secp256k1Verifier rather than selecting it from chain.verifiers. Arbitrary-meter safety is not liveness. Queries use a non-system caller, zero value, normal beacon target and precompile mapping, a non-pure environment, no authorizations and calldata length below 2^256. The 5100 gas bound inherited from spec_get is sufficient, not sharp; StateGasMeter queries additionally require gas < 2^256 for word fit. The pinned ChainConfig.mainnet schedule ends at BPO2. Later forks, including Glamsterdam, Hegotá and PQ, require custom schedules; no mainnet activation claim is made."
+}
