@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib discv5 WHOAREYOU encode/decode asymmetry: Packet.encode emits nonempty-message WHOAREYOU that Packet.decode rejects",
+  "claim": "At pinned EthLib e01e5968, EthLib.Networking.Discv5.Packet.encode does not enforce the discv5-wire WHOAREYOU rule that the message part is always empty. Existential witness: all-zero destId/maskingIv/nonce, whoareyou authdata (zero id-nonce, enr-seq 0), one-byte message. Packet.encode succeeds with 64 bytes (flag=1, message nonempty) and Packet.decode of exactly those bytes fails with PacketError.whoareyouMessage 1. Writer emits wire bytes its own reader refuses.",
+  "novelty": "First statement of the Packet-level WHOAREYOU nonempty-message writer/reader asymmetry at EthLib@e01e5968. Distinct from open #4857 (Discv5.Message protocol-message codec asymmetry, different module/entry points), credited #3852 WHOAREYOU acceptance frontier (opposite direction: bytes readWhoareyou accepts, older pin), and closed #1905 packet classification. Race re-grep 2026-12-21: whoareyouMessage only #1905 closed; WHOAREYOU encode only #4857/#1905.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4857 (open) EthLib discv5 message writer/reader asymmetry",
+      "relationship": "Closest open asymmetry claim but over Discv5.Message Message.encode/decode, not Packet.encode/decode WHOAREYOU message emptiness."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3852 (merged) discv5 WHOAREYOU frontier",
+      "relationship": "Acceptance frontier for readWhoareyou at older pin; does not state encode emits decode-rejected WHOAREYOU packets."
+    },
+    {
+      "reference": "ethereum/devp2p discv5-wire.md WHOAREYOU Packet",
+      "relationship": "Normative source: flag=1, authdata=id-nonce||enr-seq, message part always empty."
+    }
+  ],
+  "research_direction": "EthLib discv5 packet codec soundness: WHOAREYOU message-emptiness enforcement in Packet.encode vs Packet.decode",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "EthLib pinned EthLib.Networking.Discv5.Packet",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies pinned Packet.encode/decode, Authdata, PacketError.whoareyouMessage and AES-CTR masking.",
+        "priority_evidence": "pq-evm-blueprints pins EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c, Lean 4.36.0."
+      },
+      {
+        "reference": "https://github.com/ethereum/devp2p/blob/master/discovery/discv5/discv5-wire.md",
+        "title": "devp2p discv5-wire WHOAREYOU Packet",
+        "authors": [
+          "ethereum/devp2p contributors"
+        ],
+        "relationship": "Normative rule that WHOAREYOU message is always empty.",
+        "priority_evidence": "pq-evm-blueprints pins EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c, Lean 4.36.0."
+      }
+    ],
+    "discovery_basis": "Race grep of credited/open discv5 submissions (whoareyouMessage only #1905 closed classification; #4857 distinct Message codec; #3852 opposite direction), then manual audit of pinned Packet.encode/decode WHOAREYOU handling; witness verified by Lean kernel."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/discv5-whoareyou-encode-nonempty-message.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/discv5-whoareyou-encode-nonempty-message.json --lean with the pinned Policy v7 image; locally lake build Contribution under Lean 4.36 importing EthLib.Networking.Discv5.Packet at e01e5968 (clean, axioms propext/Classical.choice/Quot.sound only)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC823Ea6c8955B9185b7B5bE2B36996e62BBe9674",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found and formalized the WHOAREYOU nonempty-message encode/decode counterexample over pinned EthLib Packet definitions, with symbolic CTR keystream characterisation avoiding AES evaluation."
+  },
+  "limitations": "Packet-layer defect at Packet.encode/Packet.decode entry points; sealPacket shares the encode path but is not separately stated. Does not claim session/node layers call encode with a nonempty WHOAREYOU message in normal operation; the defect is that the public writer accepts and emits spec-invalid bytes its reader rejects."
+}
