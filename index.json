@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib keeps receipts no server could have sent: a flagged part that passes the EIP-7975 size checks is kept although the answer rule rejects its message",
       "targets": "EthLib.Execution.Network.EthVersion EthLib.Execution.Network.EthVersion.instLE EthLib.Execution.Network.EthVersion.eth70 EthLib.Base.Fork EthLib.Base.Hash32 EthLib.Serialization.Rlp.Item EthLib.Execution.Network.PartialReceiptsError",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4494-d39229a0ba70-576a471cf796.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50743662207",
-      "updatedAt": "2026-12-21T10:20:25.079Z",
+      "updatedAt": "2026-12-21T10:20:30.567Z",
       "commentId": 7882652443,
       "githubAuthorId": 19184636,
       "prCreatedAt": "2026-12-20T07:30:37Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T10:20:30.567Z"
     },
     {
       "id": "pr-4502-adfe520fc32c-07fcfa75a3a7",
