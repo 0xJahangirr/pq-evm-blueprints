@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EIP-2537 BLS12-381 ADD and MAP precompile first-failure exact: length masks gas, both paddings before decode, no subgroup check on ADD",
       "targets": "EthLib.Execution.Evm.Precompiles.Bls12381.Bls12381Error EthLib.Execution.Evm.Precompiles.Bls12381.bls12G1Add EthLib.Execution.Evm.Precompiles.Bls12381.unpadG1 EthLib.Cryptography.Bls.G1 EthLib.Cryptography.Bls.Fp",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4379-762457907dcb-eff6f27752bd.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50715575535",
-      "updatedAt": "2026-12-21T04:45:59.308Z",
+      "updatedAt": "2026-12-21T04:46:04.427Z",
       "commentId": 7882801149,
       "githubAuthorId": 280230258,
       "prCreatedAt": "2026-12-19T19:37:43Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T04:46:04.427Z"
     },
     {
       "id": "pr-4370-772ed416feee-05075701956c",
