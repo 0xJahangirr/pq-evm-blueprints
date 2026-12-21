@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact binary multiaddr codec frontier: canonical decode iff, injectivity, append, prefix-free components, length",
+  "claim": "For EthLib at the pinned revision, BinaryFrontier.result characterizes the binary multiaddr codec exactly: decode accepts a byte string as a multiaddr iff the multiaddr is non-empty, every p2p peer ID is valid (PeerIdsValid), and the bytes are exactly its binary encoding; the encoding is injective on non-empty multiaddrs with valid peer IDs; decoding the concatenation of two such encodings gives the appended multiaddr whenever the joined multiaddr has valid peer IDs; a component encoding is prefix-free, so equal concatenations of a valid component encoding with arbitrary tails force equal components and equal tails; and every component takes at least two bytes, with the total length equal to twice the component count iff every component is quic-v1.",
+  "novelty": "No credited or open result characterizes the binary multiaddr codec: GitHub search on the track for PeerIdsValid, peerIdOfMultihash, readComponent, BinaryFrontier and this slug returns no pull request (rechecked 2026-12-21), the slug files are absent from research, and no multiaddr or libp2p slug is credited. The nearest work is textual: closed PR #4518 (multiaddr text frontier), open PR #4650 and closed PR #4591 (IPv6 canonical text), closed PR #4520 (peer ID text) and open PR #4581 (ENR). None states binary decode canonicality, encoding injectivity, append composition, component prefix-freeness or the two-byte length frontier proved here.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Networking/Libp2p/Multiaddr.lean",
+      "relationship": "Defines Protocol, Component, Component.encode, encode, decode, readComponent and PeerIdsValid for the six consensus protocols; no upstream theorem in the imported module states this exact binary codec frontier."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4518 (closed) EthLib multiaddr text frontier",
+      "relationship": "Text form only: slash-separated fields and per-protocol text errors. It does not characterize binary decode/encode, peer-ID validity in binary form, injectivity, append or prefix-freeness."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4650 (open) EthLib IPv6 canonical text frontier",
+      "relationship": "IPv6 text writers/parser round-trip and injectivity for address text; not the binary multiaddr component codec or its length frontier."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4591 (closed) EthLib IPv6 dotted tail exact frontier",
+      "relationship": "Agreement of IPv6 text writers on dotted-tail addresses; no binary component encoding or decoding statement."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4520 (closed) EthLib peer ID text frontier",
+      "relationship": "Peer ID text bases and CID refusal; it does not state when a binary p2p component is accepted or how component encodings compose."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4581 (open) unauthenticated ENR addresses",
+      "relationship": "ENR record signature/sequence and endpoint gating; unrelated to the binary multiaddr codec frontier."
+    }
+  ],
+  "research_direction": "EthLib libp2p multiaddr binary codec",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Libp2p/Multiaddr.lean",
+        "title": "EthLib libp2p multiaddrs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the pinned binary codec declarations the theorem characterizes.",
+        "priority_evidence": "Pinned EthLib revision named in the track policy."
+      },
+      {
+        "reference": "https://github.com/multiformats/multiaddr/blob/7a0710a4a2a425f9280a148561a3ff5af80aa2f5/README.md",
+        "title": "Multiaddr specification",
+        "authors": [
+          "multiformats contributors"
+        ],
+        "relationship": "Normative multiaddr format: a sequence of protocol-code unsigned varints each followed by the protocol value.",
+        "priority_evidence": "Specification linked from the pinned EthLib module."
+      }
+    ],
+    "discovery_basis": "Searched GitHub track pull requests for PeerIdsValid, peerIdOfMultihash, readComponent, BinaryFrontier, multiaddr binary and this slug (0 matches for the declarations and slug), slug artifact and submission files 404 on research, and no multiaddr/libp2p slug among credited research submissions, on 2026-12-21. Nearest neighbours #4518, #4650, #4591, #4520 and #4581 are disclosed in prior_art. Fresh main config pin EthLib@e01e5968, targetRoots [EthLib]; proof compiled against fresh pinned EthLib source in assembled form with lean --trust=0, axioms propext/Classical.choice/Quot.sound, IntakeProbe triviality fallen 0/5."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-multiaddr-binary-codec-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-multiaddr-binary-codec-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x117287C246f2Db1dE3c521F6675f8c6268cE1aA6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact binary multiaddr codec frontier over the pinned EthLib declarations.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Covers the six protocols EthLib reads (ip4, tcp, udp, ip6, p2p, quic-v1) and multiaddrs whose p2p peer IDs are valid; it does not characterize text multiaddrs, ENR records, peer-ID text bases, or protocols outside the pinned EthLib table."
+}
