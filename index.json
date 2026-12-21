@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib eth/72 cell openings exact frontier: membership iff blob and marked index, count times blobs, empty and full-mask dichotomies",
       "targets": "EthLib.Execution.Network.CellMask EthLib.Cryptography.Kzg.Bytes48 EthLib.Execution.Network.CellBatchEntry EthLib.Execution.Network.cellOpenings EthLib.Execution.Network.CellMask.has EthLib.Execution.Network.CellBatchEntry.commitment",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4567-2e0c7737929b-1cc9f1049179.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50770306350",
-      "updatedAt": "2026-12-21T13:23:10.617Z",
+      "updatedAt": "2026-12-21T13:23:16.615Z",
       "commentId": 7887875115,
       "githubAuthorId": 282216830,
       "prCreatedAt": "2026-12-20T13:43:15Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T13:23:16.615Z"
     },
     {
       "id": "pr-4566-fbd943610183-b17bdc8de0fe",
