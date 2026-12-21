@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Beacon finality keeps the genesis checkpoint on reachable stores (SOUNDNESS.md L12106)",
+  "claim": "A state resolved by the Beacon API from a reachable fork-choice store reports a zero finalized root at epoch zero when the anchor has a chain history from deposit genesis.",
+  "novelty": "The proof preserves the checkpoint invariant through accepted fork-choice handlers, including block imports with their own signature checks, and applies it to the actual resolveStateId result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4080",
+      "relationship": "The nearby result covers bootstrap and state-root queries through invalidations. This theorem carries the genesis finality invariant to state-id resolution."
+    }
+  ],
+  "research_direction": "EthLib protocol invariants at SOUNDNESS.md L12106",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L12106",
+        "title": "Pinned EthLib SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the gap addressed by the submitted theorem.",
+        "priority_evidence": "Compared pinned SOUNDNESS.md L12106, public evidence, open PRs and local queue. Reviewed PR #4080."
+      }
+    ],
+    "discovery_basis": "Compared pinned SOUNDNESS.md L12106, public evidence, open PRs and local queue. Reviewed PR #4080."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-finality-from-genesis.json",
+    "reproduce": "Run pnp check research/submissions/beacon-finality-from-genesis.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean model and proof for the protocol result in the claim."
+  },
+  "limitations": "The anchor must be backed by a chain from deposit genesis. The handled store history uses ReachableAt at the anchor fork."
+}
