@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib runs record one block root per slot, so builder withhold needs the root from one state (SOUNDNESS L13459, EthLib@e01e5968)",
+  "claim": "WithheldRunRoots.result, over ethereum/EthLib at the commit the track pins (e01e5968), with no definition of its own in the statement; imports EthLib.Consensus.Proofs.ForkChoice.BuilderWithhold and EthLib.Consensus.Proofs.Transition.ChainRoots. Two parts:\n(1) Execution.slotPaymentWeight_le_of_withheld (Proofs/ForkChoice/BuilderWithhold.lean L51) with its premise atSlot (every state before a step of the run that reads a block root at the slot reads the root of the block) replaced by run.Records slot root: ONE state of the run (Run.Records, Proofs/Transition/ChainRoots.lean L423, for example its first or its last state) records the root at the slot. All other premises (MIN_SEED_LOOKAHEAD + 2 < EPOCHS_PER_HISTORICAL_VECTOR, slot ≠ 0, the withholding hypothesis, HonestVotesSent) and the conclusion (voters outside the honest set, each with a same-slot vote for the block carried by a block of the run and a committee seat of the slot on the state before it, and y.slotPaymentWeight slot ≤ x.slotPaymentWeight slot + Models.stake balance voters) are upstream's, unchanged.\n(2) For every run, any two of its states that read a block root at one slot with getBlockRootAtSlot read the same root: run.Records slot root → run.Records slot other → root = other. No window bound and no invariant is assumed.\nThe proof: a step changes a readable block root only at the slot of the state before it (a slot step writes only the entry of the slot it leaves, the upgrades keep the buffer, and a block keeps the slot and the buffer), and slots never decrease along a run. So a root that a later state reads at a slot below an earlier state's slot was already read, identically, in the earlier state; once the slot leaves the window of SLOTS_PER_HISTORICAL_ROOT the read fails, so no window condition is needed. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Closes EthLib SOUNDNESS.md line 13459 (e01e5968), on Execution.slotPaymentWeight_le_of_withheld: \"That says only that the chain of the run holds the block at the slot; no theorem yet derives it from one state, though each step keeps the roots of the past slots that it still records.\"\nNew:\n1. A theorem over every run that its states record at most one block root at each slot (part 2), by an induction over the run that compares each new state with every earlier one: a step can make a root readable at a slot only if that slot is the slot of the state before it, which no earlier state can read at. Upstream has only the per-step facts (advanceSlotAcross_cases in RootLinks.lean, getBlockRootAtSlot_advanceSlot in BlockRoots.lean, which needs the slot to stay in the window) and ChainRoots.of_run, which needs the full Invariant of the first state and two epochs of buffer and says nothing on two states agreeing.\n2. So the atSlot premise of the withheld-payment bound, a fact about every state of every step, follows from one state of the run recording the block's root at its slot, with no window or invariant hypothesis: the bound (part 1) holds with that premise.\nSearches of all PRs (withhold, withheld, slotPaymentWeight, SOUNDNESS.md:13459, 13459, block root at slot, getBlockRootAtSlot) found none on this gap; #3883 and #3991 are about the read window of a single state, not runs.",
+  "limitations": "The one state that records the root must be a state of the run (Run.Records): the first state, the last one or one between. A root recorded only before the run starts, at a slot the run's first state no longer reads, is not covered; then no state of the run reads that slot and upstream's atSlot holds vacuously anyway. Part 2 states agreement only for reads that succeed; it says nothing about which block the root is, nor that the chain of the run holds a block at the slot (an empty slot repeats the previous root). The other premises of upstream's theorem stay, in particular HonestVotesSent and the withholding hypothesis, and the bound is still not compared with the quorum. This reports no defect.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13458-L13459",
+      "relationship": "States the gap closed here: atSlot says only that the chain of the run holds the block at the slot, and no theorem derives it from one state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BuilderWithhold.lean#L51",
+      "relationship": "Execution.slotPaymentWeight_le_of_withheld, used unchanged; its atSlot premise is discharged here from Run.Records."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ChainRoots.lean#L423",
+      "relationship": "Run.states and Run.Records, the EthLib names over which the statement is written. ChainRoots.of_run (same file) relates the last state to the records under the full Invariant; not used. Its private Step.read_cases, Run.slot_le_last and Run.last_mem are re-proved in the bundle, since private declarations cannot be cited."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/RootLinks.lean#L252",
+      "relationship": "advanceSlotAcross_cases: a slot step keeps every readable block root except the one at the slot it leaves. Used unchanged, with processBlock_blockRoots (TargetVotes.lean L206), processBlock_slot, applySignedBlock_steps and getBlockRootAtSlot_read / getBlockRootAtSlot_congr (Proofs/Accessors.lean)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/BlockRoots.lean#L80",
+      "relationship": "getBlockRootAtSlot_advanceSlot: one slot keeps a root while the slot stays in the window (forward, with a window hypothesis). Cited for comparison; not used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: premises stated over every state of a run derived from one state",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines runs, the block-root buffer and the network model, and proves the per-step root lemmas and the withheld-payment bound used here.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work. Only the one-root-per-slot theorem over runs and the discharge of atSlot from one state are claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md line 13459 says no theorem derives the atSlot premise of the withheld-payment bound from one state, though each step keeps the roots of the past slots it still records."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/builder-withhold-same-block-root-from-run.json",
+    "reproduce": "Run pnp check research/submissions/builder-withhold-same-block-root-from-run.json --lean (Policy v7, EthLib@e01e5968). The axioms of WithheldRunRoots.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the one-root-per-slot theorem over runs, the discharge of atSlot and their proofs, and the submission, written with Claude (Anthropic). The run, root-buffer and withheld-payment lemmas are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
