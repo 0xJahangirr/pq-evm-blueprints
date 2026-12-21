@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Blob sidecar gossip seen/index exact frontier: already-seen ignore iff key seen, index reject iff unseen and out of range, 0 hypotheses",
       "targets": "EthLib.Consensus.Preset EthLib.Base.Fork EthLib.Consensus.Config EthLib.Consensus.SignatureChecks EthLib.Cryptography.Kzg.TrustedSetup EthLib.Consensus.Seen EthLib.Consensus.Store EthLib.Base.Fork.instLE EthLib.Base.Fork.dencun",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4328-477bafb46aa9-fb1466fbf012.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50743662207",
-      "updatedAt": "2026-12-21T11:10:12.888Z",
+      "updatedAt": "2026-12-21T11:10:17.504Z",
       "commentId": 7909659976,
       "githubAuthorId": 280220586,
       "prCreatedAt": "2026-12-19T15:54:42Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T11:10:17.504Z"
     },
     {
       "id": "pr-4530-271345a3d7a3-c8eaa4d3cd30",
