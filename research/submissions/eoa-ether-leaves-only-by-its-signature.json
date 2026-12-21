@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-H: on every EthLib chain from Cancun, incl. EIP-8141, an EOA loses ether or a pooled tx only via its signed tx/authorization or a frame tx naming it",
+  "claim": "Theorem `EoaSafe.eoa_ether_leaves_only_by_its_signature` (dependencies [], no definition in its statement; EthLib@e01e5968 names only: `BlockChain.Reaches`, `BlockChain.account`, `recoverSender`, `recoverAuthority`, `admitToPool`, `ENTRY_POINT`, `EMPTY_CODE_HASH`, `Transaction.frame`, `FrameTransaction.resolveTarget`, `TransactionState.ofBlock`). Take any rule `allowed` that admits only blocks at forks from Cancun on (Prague, Osaka, Glamsterdam, Hegota, PQ, provisional included), none of which contains a transaction whose signature recovers to the address A, an EIP-7702 authorization whose signature recovers to A, or an EIP-8141 frame transaction sent by A or with a frame whose resolved target is A. Take a chain on which the account at A has the empty code hash and a nonzero nonce, and A is not the EIP-8141 ENTRY_POINT. Then for every chain' that chain reaches through `BlockChain.Reaches allowed` (each block passing EthLib's `stateTransition`): (1) the balance of A at chain' is at least its balance at chain, its nonce is unchanged, and its code hash is still empty; (2) at every fork and chain id, every transaction that `admitToPool` accepts from A on the state of chain it still accepts on the state of chain'. Reading: whatever the blocks contain and whoever builds them, including other accounts' EIP-8141 frame transactions with their APPROVE payments, nonce consumption, PROOF claims, set-delegate operations and EIP-7851 SETSELFDELEGATE indicators, A loses ether, code or nonce only through (a) a transaction whose signature recovers to A, (b) an EIP-7702 authorization whose signature recovers to A, or (c) a frame transaction that names A, which the hypothesis excludes whether or not anything is signed. Outside EIP-8141, the only way to take an EOA's ether is a secp256k1 signature for it, which is what a quantum adversary computes; an EOA's pending pool transactions are equally protected. Proof: an EVM-wide induction over EthLib's run certificate `RunBurns` (every step, child message, call, creation, precompile): steps at other accounts keep A (StepRules instance), frames at A run empty code and only stop, value moves have senders other than A, creations never target A, APPROVE debits only the frame's resolved target after raising the sender's nonce (attemptApproval unfolded), and A never gets a pending code hash; then transactions (prepareFirstFrame, buyGas, settleGas, Cancun deletions, writePendingCode), frame transactions through EthLib's FrameSteps (claims, approvals, frame calls, rollbacks, credits), system calls, withdrawals and requests of a body, and induction over Reaches; (2) from (1) by admitToPool_eq_ok_iff (from Hegota the pool also reads the code of A, which stays empty).",
+  "novelty": "Known in EthLib (7e6e4b91, 102cfcdc, e01e5968): invariants of storage (Evm/Call/StorageAway: a run that reaches no frame at an address keeps its storage; Blocks/StorageInvariant: a contract's storage invariant along chains), of nonces (Blocks/Replay KeepsNonces, no replay) and of codes (CodeRules/CodeOrigin), and noninterference (a transaction depends only on what it reads). Credited: #448 (contracts stay contracts after Hegota: the ECDSA gates stay closed for accounts with code), #596 (our canonical EIP-8141 paymaster contract moves ether only by its pay path or its owner), #1069/#633 (codes during frames, SETCODEFROM). None states what can happen to the balance of an account that runs no code. New here: the balance-safety invariant of an EOA, proved through the whole EVM (every opcode via the certificate, including calls into the account itself, delegations of others and SELFDESTRUCT), every transaction step and every block step, and lifted to every chain run, with the exact escape hatches (its own transaction or authorization). It is the formal statement of the threat model behind post-quantum account migration. Corpus and PR search 2026-12-17 (balance decrease / drain / only by owner / unauthorized / forgery): no record or open PR.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/448",
+      "relationship": "Credited: after Hegota an account with code keeps code and EthLib's ECDSA gates stay closed for it, along every chain. This record is the complement for accounts without code, from Cancun on, including Hegota for frame transactions that do not name the account."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/599",
+      "relationship": "Credited end-to-end payer balance safety of one EIP-8141 frame transaction under ASSERT rollback. Here: an EOA that a frame transaction does not name keeps its balance through every frame transaction, and along chains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1762",
+      "relationship": "Open: EIP-8141 default authorization needs checked proofs for sender and payer (per transaction). This record does not use that fact; it excludes frame transactions naming the account."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/596",
+      "relationship": "Our credited record that EIP-8141's canonical paymaster contract moves ether only by its pay path or its owner's withdrawal. Same kind of property for one contract's code; here for every account that runs no code, through the whole EVM and along chains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1360",
+      "relationship": "Credited lift of code immutability to blocks and chains (EthLib's BlockApart). Here a different invariant (balance, nonce, empty code of one account) is lifted along BlockChain.Reaches with no premise on what the blocks run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1069",
+      "relationship": "Our credited record that held code is fixed while a top-level frame runs. Here: an account with no code never gets one, unless it signs an EIP-7702 authorization."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7702",
+      "relationship": "Authorizations: the only way for another sender's transaction to set the code of an EOA, which the theorem excludes by recovery to A."
+    }
+  ],
+  "research_direction": "IV-H / EthLib#5604: account security along EthLib chains (the ECDSA threat model behind PQ account migration)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read EthLib@7e6e4b91 Evm/Call/{BurnRun,StepRules,StorageAway,Fresh}, Transactions/{Process,Failed,FirstFrame,Deletion,NoAccount}, Blocks/{Transition,StorageInvariant,Replay,SystemCall}; corpus and PR search 2026-12-17. Rebuilt 2026-12-19 for the pnp.fun 6789310b pin (EthLib@102cfcdc): SETCODEFROM became SETSELFDELEGATE (StepRules.selfDelegate, selfDelegateState), FrameSteps gained setDelegate, frame transactions now delete their marked accounts (proved A is never marked via upstream frameSteps_createdFresh + markSteps_created), the _eq_ok lemmas became _steps runs (finishSelfdestruct, prepareFirstFrame, applyTransaction, checkInclusion), systemCall lost its created-set argument, and the EIP-8253 reset moved to the provisional fork (zeroNonceAccountsAt). Helper docstrings and redundant imports were dropped to keep the bundle under 64 KiB. Statement text unchanged. Rebuilt 2026-12-20 for the pnp.fun fb01d2c8 pin (EthLib@e01e5968): EthLib removed EIP-8253 (and keyed nonces, the nonce manager, EIP-8250), so the hypothesis that A is not an EIP-8253 reset account is gone from the statement (new statement_hash; the theorem is now stronger); APPROVE raises the sender nonce directly (incrementNonce), frame transactions no longer delete accounts at the end, a creation may adopt a pending code hash (third case of RunBurns.createKeep), TransactionState.parent became blockState, BodyState.join/block became joinCall/blockState, SystemCallOutput.state became postState, the requests return RequestsOutput, and from Hegota admitToPool also checks the code of the sender (still empty for A)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eoa-ether-leaves-only-by-its-signature.json",
+    "reproduce": "pnp check research/submissions/eoa-ether-leaves-only-by-its-signature.json --lean. Locally: pnp check --lean (pnp.fun fb01d2c8, isolated image 25ea569a, EthLib@e01e5968, policy 6504cc88) passes, production_verified, all 6 kernel checkers, axioms propext/Classical.choice/Quot.sound only, statement_hash 6e2953009fc299794f9ab89f3d2058d2aa5e918fe3628d0876219a53d2c53587, bundle 459883d43630a051f9e4a0549604495051ff0d0b3181fbbb69f2fa4ed9b45095."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent chose the statement and wrote and checked the Lean proof over EthLib's interpreter, transaction processing and block transition. Specification: EIP-7702, EIP-6780, EIP-4895 authors and EthLib contributors."
+  },
+  "limitations": "(1) Forks from Cancun on. Before Cancun, SELFDESTRUCT deletions and the DAO transfer would need more hypotheses. Frame transactions sent by A or with a frame whose resolved target is A are excluded by hypothesis, including harmless ones (a SENDER frame of another account that pays A). That EthLib's default code would approve such frames only with a SECP256K1 claim for A (defaultVerifyCode) is not proved here. (2) The account must have a nonzero nonce: a fresh address (nonce 0) could in principle receive a contract by a CREATE/CREATE2 address collision. (3) 'Signed by A' is stated as recovery to A; whether the owner actually signed (versus a forgery) is outside the theorem, which is the point: any loss implies a signature that recovers to A. (4) The balance bound is one-sided (credits are not counted) and says nothing about A's storage, which an account without code does not use. (5) A must not be the EIP-8141 entry point (a protocol address)."
+}
