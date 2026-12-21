@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 proof-frame claim admission frontier exact: validClaim iff length bytes 32..64, claim present, nonzero key; proof bytes cannot change admission",
+  "claim": "For every byte string, EthLib validClaim, the EIP-8141 proof-frame claim check that runs before the transaction is hashed, accepts exactly when the key length byte and the message length byte both lie in 32..64, the whole claim of 2+k+m bytes is present, and the key has a nonzero byte. Appending any suffix (the proof bytes after the claim) to data that already holds its claim never changes admission, so proof substitution cannot flip whether a claim is admitted. The lower length bound is attained by a valid 66-byte claim, and the nonzero-key guard is separately necessary: a 32-byte key length and 32-byte message length claim that fits but whose key is all zero is rejected.",
+  "novelty": "GitHub search in pq-evm-blueprints for validClaim, claimLength, wordClaim and claimKeyNonzero returned total 0 (2026-12-21), and the local novelty index likewise 0 hits. Open #1115 classifies the resolveClaim fiber and closed #2028 the claimWord window; neither states the validClaim admission iff, its append stability under proof bytes, or the separate necessity of each admission guard proved here.",
+  "prior_art": [
+    {
+      "reference": "Open PR #1115 EIP-8141 proof-frame claim resolution exact fiber",
+      "relationship": "Classifies when two data resolve to the same claim (zero-message alias). It does not state which claims validClaim admits, the 32..64 length frontier, or guard necessity."
+    },
+    {
+      "reference": "Closed PR #2028 claimWord exact window law; closed PR #3977 proof-frame elision bridge",
+      "relationship": "claimWord reads and elision of proof frames in the signature hash. Neither classifies the validClaim admission set or its stability under appended proof bytes."
+    },
+    {
+      "reference": "EIP-8141 proof frames (claim encoding k, m, key, msg; key and message lengths 32 to 64, nonzero key)",
+      "relationship": "Normative source for the claim format and admission guards. The exact EthLib admission frontier, append stability and necessity witnesses are proved here."
+    }
+  ],
+  "research_direction": "Exact EIP-8141 proof-frame claim admission frontier of EthLib validClaim",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/FrameTransactions/Types.lean",
+        "title": "EthLib frame transaction types at the pinned revision",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream validClaim, claimLength and claimKeyNonzero definitions formalized here.",
+        "priority_evidence": "Public pinned source predating this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/e20631d9bdb1971a07c4670519237f5477c8d6cf/EIPS/eip-8141.md#proof-frames",
+        "title": "EIP-8141 proof frames",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Normative claim encoding and admission rules.",
+        "priority_evidence": "Public EIP predating this submission."
+      }
+    ],
+    "discovery_basis": "Rescan 2026-12-21: novelty index validClaim/claimLength/resolveClaim 0 blueprints hits; GitHub pq-evm-blueprints validClaim total 0, claimLength total 0, wordClaim total 0, claimKeyNonzero total 0; closest open #1115 (resolveClaim fiber) and closed #2028 (claimWord) distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-valid-claim-admission-frontier-exact.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-valid-claim-admission-frontier-exact.json; imports EthLib.Execution.FrameTransactions.Types (EthLib pin e01e5968), Lean 4.36.0 --trust=0 against the real pinned EthLib source closure, axioms within propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x41562fea8d28f4Ae94410079733594E3FE1a44D6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5"
+    },
+    "contributions": "Selected the uncovered validClaim admission frontier, stated and proved its exact classification, append stability and guard-necessity witnesses in Lean, verified against the real pinned EthLib source, and prepared this submission."
+  },
+  "limitations": "Only the validClaim admission check is classified; resolveClaim message substitution, claimWord reads, verifier acceptance of an admitted claim, and frame-level static rules beyond claim admission are outside this result."
+}
