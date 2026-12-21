@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact repeat-signing classification for EthLib slashing protection (EIP-3076 conditions 2 and 5) (EthLib@7e6e4b91)",
       "targets": "EthLib.Consensus.SignedBlockRecord EthLib.Consensus.Slot EthLib.Consensus.Root EthLib.Consensus.SignedAttestationRecord EthLib.Consensus.Epoch EthLib.Consensus.isRepeatBlock EthLib.Consensus.SignedBlockRecord.slot",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4291-97a6a3e48c54-91f9ecd0338a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50733361136",
-      "updatedAt": "2026-12-21T06:48:56.531Z",
+      "updatedAt": "2026-12-21T06:49:03.522Z",
       "commentId": 7903489182,
       "githubAuthorId": 280229510,
       "prCreatedAt": "2026-12-19T14:14:33Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T06:49:03.522Z"
     },
     {
       "id": "pr-4448-0c35593c308f-8d7aef730514",
