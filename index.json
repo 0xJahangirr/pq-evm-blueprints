@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib's gas-limit growth rule has no ceiling: a valid chain reaches GASLIMIT's wordOverflow bound",
       "targets": "EthLib.Base.Fork EthLib.Execution.Evm.GasMeter EthLib.Execution.Fees.GasLimit.LIMIT_MINIMUM EthLib.Execution.Fees.GasLimit.checkGasLimit EthLib.Execution.Evm.Evm EthLib.Execution.Evm.BlockEnvironment.gasLimit",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4622-da2875d2f8fc-3b6e0791302c.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50826618958",
-      "updatedAt": "2026-12-21T16:28:52.040Z",
+      "updatedAt": "2026-12-21T16:28:58.527Z",
       "commentId": 7892013031,
       "githubAuthorId": 19184636,
       "prCreatedAt": "2026-12-20T18:18:41Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T16:28:58.527Z"
     },
     {
       "id": "pr-4621-a2ca03edf5ff-72e5d54daf19",
