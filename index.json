@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib gossip RPC repeated singular fields exact: partial last-whole, control wire merge, extensions last, malformed earlier rejects",
       "targets": "EthLib.Networking.Gossip.PartialMessagesExtension EthLib.Base.ArithError EthLib.Networking.ReqResp.maxMessageSize EthLib.Networking.Encoding.Protobuf.serialize EthLib.Networking.Encoding.Protobuf.Record",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4505-7653b6878cf4-1bb76100ae92.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50743662207",
-      "updatedAt": "2026-12-21T10:23:51.717Z",
+      "updatedAt": "2026-12-21T10:23:56.858Z",
       "commentId": 7883452708,
       "githubAuthorId": 280397649,
       "prCreatedAt": "2026-12-20T08:33:28Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T10:23:56.858Z"
     },
     {
       "id": "pr-4503-cfea799f122c-fa822cff19c6",
