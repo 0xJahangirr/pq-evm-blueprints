@@ -21,13 +21,30 @@
       "impactReserve": "65",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-4370-772ed416feee-05075701956c",
+        "status": "provisional",
+        "budget": 65,
+        "band_points": 21,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 1,
+            "id": "pr-3789-13f2b08378b0-580545e97291",
+            "points": "21",
+            "reason_excerpt": "Useful but replaceable known infrastructure. The eligible excerpt establishes that reconnecting peers recover their counters before the retention expiry and receive default counters at or after it. The downstream reconnect proof explicitly applies the earlier theorem's first conjunct to the state after disconnect departure events, establishing the exact P7 reset boundary subsequently composed across intervals. This is substantive use, not merely a citation or import, but the local retention calculation is replaceable infrastructure rather than the downstream occurrence-sensitive accounting inn",
+            "reason_hash": "8d26e07f517494dce76a1c46a9ce01996dee2e317fb61037070948043f1dcf2e"
+          }
+        ],
+        "reason": "Award one band, paying 21 points from the existing 65-point reserve; return the remaining 44 points to the downstream contributor without changing the upfront payout or fixed total budget. The evidence supports a distinct earlier retention result used within the later accounting proof, with no demonstrated artificial splitting, circular attribution, or duplicate award. It does not establish impact beyond replaceable infrastructure, so no additional bands or discovery credit are warranted."
+      },
       "dependencies": [
         "pr-3789-13f2b08378b0-580545e97291"
       ],
       "report": "reports/pr-4370-772ed416feee-05075701956c.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50715575535",
-      "updatedAt": "2026-12-21T04:32:34.103Z",
+      "updatedAt": "2026-12-21T04:32:40.354Z",
       "commentId": 7883071628,
       "githubAuthorId": 5450545,
       "prCreatedAt": "2026-12-19T18:48:10Z",
