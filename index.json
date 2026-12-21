@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib Beacon API latest-update event exact frontier: silent iff no update or view unchanged, event iff view changed, 0 hypotheses",
       "targets": "EthLib.Consensus.Preset EthLib.Base.Fork EthLib.Consensus.BeaconApi.EventTopic EthLib.Consensus.LightClientUpdate EthLib.Consensus.BeaconApi.ErrorMessage EthLib.Consensus.BeaconApi.ApiEnvelope EthLib.Consensus.AnyLightClientUpdate",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4440-581a3dca923e-e8ce24ab703b.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50715929727",
-      "updatedAt": "2026-12-21T05:58:43.742Z",
+      "updatedAt": "2026-12-21T05:58:50.652Z",
       "commentId": 7879296794,
       "githubAuthorId": 280231445,
       "prCreatedAt": "2026-12-20T02:45:32Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T05:58:50.652Z"
     },
     {
       "id": "pr-4407-84d4b5f495ca-b2ba9036662d",
