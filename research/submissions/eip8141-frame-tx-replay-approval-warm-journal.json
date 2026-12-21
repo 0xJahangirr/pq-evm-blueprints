@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141: replay rejection in mixed chains, approval persistence across atomic rollback and frame journal warmth at every fork",
+  "claim": "Contribution.result proves four properties at EthLib@e01e59681b. (1) After successful checkFrameInclusion and processFrameTransaction, the sender's account nonce n exceeds tx.nonce.toNat. Rechecking with the original chain ID, block environment and gas usage returns exactly .error (.transaction (.frameNonce (.tooLow n tx.nonce.toNat))). The same conclusions hold after successful applyTransactions or applyBody containing the frame transaction followed by KeepsNonces, using the block environment's chain ID and zero used gas. No fork, chain ID, environment or gas usage can admit that transaction on the specified post-state. In any ChainRun, for two transactionAt positions of one sender, the first position precedes the second lexicographically if and only if its nonce is strictly smaller. This covers ordinary transactions with a recovered sender and frame transactions with their explicit sender and nonce, in either combination. Thus equal nonces for one sender force the same position. (2) A successful runFrames starting without a batch preserves the implication from a present payer to sender approval. (3) An executeFrame result in proof mode or with failure status leaves the journal unchanged. A non-proof success retains the frameCall substate's warm addresses and storage keys in the output journal. From a loop with no open batch, every FramesVisit and successful runFrames result retains both initial journal sets. (4) Consider any FramesVisit along env.tx.frames from index zero and FrameLoop.start. If validateFrameTransaction and the full run succeed, sender approval and any particular payer already present at that visit persist to the final run, including across atomic rollback. Independently, at every fork, if framePrepare succeeds at the visit, the reached machine and every waiting caller in RunStack from first.start have warm access to the sender, coinbase, precompiles and resolved target, and retain all warm address and storage-key accesses of the frameCall start.",
+  "novelty": "The persistence proof resumes the actual checkpoint computed by the prefix at an arbitrary FramesVisit, even mid-batch. Unlike the paying prefix in merged #621, this prefix need not be batch-free or have a payer, and its suffix need not exclude VERIFY or PROOF. Validation rules out approval scope inside atomic batches. This keeps each live checkpoint synchronized with the current (senderApproved, payer) pair, so even rollback preserves sender approval alone or the identity of a payer. The loop invariant also tracks the initial FrameJournal through checkpoints. At a visit it transports the sender's warmth through frameCall and framePrepare to RunStack, together with the other starting accesses. This is the frame analogue of AccessListWarm.lean for ordinary transactions. For replay, installing a payer requires strict sender nonce growth. The same transaction-prefix decomposition supplies both the exact checkFrameInclusion error and a bound for comparing positions in a mixed ChainRun. The chain induction compares each occurrence with the incoming account and every earlier same-sender transaction. It extends the account-nonce argument of #597 to the explicit frame nonce at this pin and proves both directions of the order equivalence.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681b, Execution/Proofs/Blocks/Replay.lean and Transactions/FrameNonceLe.lean, FrameInclusion.lean, FramePaid.lean",
+      "relationship": "Reuses ChainRun, transactionAt, NonceAbove, KeepsNonces and the public block and settlement lemmas. Adapts the body decomposition of Replay.lean. Its ChainRun.nonce_lt requires recovered senders, whereas a frame transaction names its sender explicitly."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681b, Execution/Proofs/Transactions/AccessListWarm.lean, RefundStack.lean and Evm/Call/AccessesRun.lean",
+      "relationship": "AccessListWarm.lean treats ordinary transactions. Here frame preparation and stack reachability transport accesses from a frame journal. From Berlin the proof uses set inclusion; before Berlin the access operations return no cold flag."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681b, Execution/Proofs/Transactions/FrameStorageInvariant.lean, FrameValidity.lean, FrameSteps.lean; https://github.com/MuncleUscles/pq-evm-blueprints/pull/990",
+      "relationship": "EthLib provides FramesVisit, scope restrictions and frame execution rules. Merged #990 proves static batch isolation and validation error precedence. Here the proof recovers the loop at a visit and uses validation to show that runtime rollback preserves approvals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/621",
+      "relationship": "Merged #621 (eip8141-mempool-prefix-payer-finality) tracks senderApproved and payer through instruction dispatch, calls and creation. It proves mempool finality for a batch-free paying prefix and a body without VERIFY or PROOF. Here validation and a successful full run give persistence from any visit, even with a live checkpoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/597",
+      "relationship": "Merged #597 proves mixed-chain nonce growth and frame position uniqueness at EthLib@7e6e4b91 for tx.nonceKeys = []. This proof uses FrameTransaction.nonce without a key-list premise, relates chain order to nonce order in both directions and gives the exact frame inclusion error after transaction or block processing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3914",
+      "relationship": "Merged #3914 proves exact nonceTooLow rejection and rules out re-admission at the same fork for ordinary transactions immediately after processing. We treat checkFrameInclusion, exclude re-admission at any fork and also carry rejection through applyTransactions or applyBody and KeepsNonces."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/599; https://github.com/MuncleUscles/pq-evm-blueprints/pull/1139; EthLib@e01e59681b Execution/Proofs/Evm/FrameApproval.lean, Instructions/FrameData.lean and Call/StepRules.lean",
+      "relationship": "Merged #599 addresses payer origin and balance safety under failure and rollback. Merged #1139 shows that addRefund preserves both approval fields. Here the message relation couples these fields to the sender nonce and distinguishes successful returns from discarded child approvals."
+    }
+  ],
+  "research_direction": "IV-H: EIP-8141 replay in mixed chains, approval across batch rollback and FrameJournal to RunStack warmth at every fork",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "Frame execution, batch checkpoints and settlement",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the interpreter and journal. The proof factors its loop without changing its semantics.",
+        "priority_evidence": "Public CC0-1.0 definitions at the pinned revision."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs",
+        "title": "Execution layer proof library",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The proof reuses public lemmas and adapts case decompositions from the instruction, frame and block proofs identified in prior art.",
+        "priority_evidence": "Public CC0-1.0 proofs at the pinned revision."
+      }
+    ],
+    "discovery_basis": "Formalized a supplied lifecycle statement against the pinned definitions. Compared the listed merged results and the corresponding proof modules, without claiming an exhaustive priority search. No external proof bundle is imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-frame-tx-replay-approval-warm-journal.json",
+    "reproduce": "Verify Contribution.result under Policy v7 at EthLib@e01e59681b using the artifact's ordered imports and source, with no bundle dependencies. Expected statement_hash: 8a8af014dc730f3479b8e04ba2ad46b5d647978beae02d37ef9c480e0162d299."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization and verification with AI assistance."
+  },
+  "limitations": "The exact error concerns the same frame transaction on the specified post-state. Other inclusion contexts may fail before the nonce check. The block error cases require KeepsNonces. The order equivalence concerns positions within one ChainRun, not replay across chains. FramesVisit can include a skipped position; approval persistence requires validation and a successful full run, not just a successful prefix. Journal retention compares against the start of a loop with no open batch, not tentative accesses inside a reverted batch. Stack warmth assumes successful framePrepare and RunStack from first.start, not the separate proofSubstate verifier path. Before Berlin, warm means the cold flag is false. The all-fork statement does not imply that frame transactions can be included at every fork."
+}
