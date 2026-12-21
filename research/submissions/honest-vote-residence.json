@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "When an honest receiver holds the exact duty vote and why a replaced vote cannot return",
+  "claim": "In an EthLib honest fork-choice execution, start at any event where an honest receiver has a latest message for an honest voter. EpochResidence.latest_vote_residence supplies a signed and accepted origin for every subsequent read. Two reads agree exactly when their origins share a target epoch. On any interval, the first target epoch plus the number of record changes is at most the last target epoch, which is bounded by the epoch of the slot preceding the last receiver slot.\n\nTake an honest duty at its in-slot deadline and the signed slot floor of VoteDelivery at event i. The actual latestMessages entry equals the duty record exactly when the selected origin carries the full duty attestation data. From i these data persist forever, or there is a first event q where they differ. The data agree precisely before q on this suffix. Every origin from q onward has strictly greater target epoch. The first replacement can already be at i. A final receiver clock whose preceding slot is still in the duty epoch or earlier certifies the entire interval through that event, including the first slot of the next epoch.",
+  "novelty": "The pinned VoteDelivery theorem gives a signed slot lower bound or a collision. A newer vote can satisfy that bound. Here the honest voter’s signed-data agreement and an accepted origin at each read turn the lower bound into an exact statement about the contents of the receiver’s latestMessages map. Before Gloas a record omits the slot, so the proof recovers equality of witness slots from agreement in the recorded epoch. From Gloas it uses the stored slot. It also proves that equality of a stored duty record recovers the entire duty data even though the record omits fields. At the first disagreement the epoch has to increase strictly. Persistence of rank prevents a return. The same order bounds changes on arbitrary intervals, including jumps over multiple epochs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/VoteDelivery.lean#L1518-L1546",
+      "relationship": "Supplies the signed floor or a collision. Starting from the floor, the new theorem recovers the exact duty data through a clock boundary and characterizes the first permanent replacement or perpetual retention."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/VoteDelivery.lean#L1334-L1347",
+      "relationship": "Reuses equality of two honest signed data at one target epoch. Establishing that equality of epochs along a trace is part of the new proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestVotes.lean#L72-L94",
+      "relationship": "Reuses joint provenance at one read. Here the reads form a trace whose record equality and variation are characterized over arbitrary intervals."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/VoteRecords.lean#L87-L114",
+      "relationship": "Rank monotonicity applies to both rank representations. The proof converts it into a bound on changes of the whole record, including the payload bit."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/VoteOrigins.lean#L33-L49",
+      "relationship": "Uses the origin’s target epoch, slot and receiver clock to bound an entire interval from its last event."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4033",
+      "relationship": "Earlier submission on individual updates and folds of latest messages. The present result concerns signed, accepted origins across network events."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4022",
+      "relationship": "Earlier submission on updateLatestMessages and the Gloas epoch projection. Neither submission is used as a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4574",
+      "relationship": "Uses honest execution histories to justify the own-votes premise of a non-slashability result. This theorem tracks an honest receiver’s latestMessages entry over time, through the first permanent replacement of a duty vote."
+    }
+  ],
+  "research_direction": "IV-H • EthLib SOUNDNESS.md, retention and replacement of honest duty votes in fork-choice executions.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L6159-L6175",
+        "title": "Latest signed votes and conditional delivery",
+        "relationship": "Identifies the distinction between a slot floor and recovering the duty vote.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c is the pinned Blueprints baseline."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/VoteDelivery.lean#L1334-L1546",
+        "title": "Honest signed data and delivery",
+        "relationship": "Supplies signed-data uniqueness, the duty signature and the exact shape of the received floor.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c is the pinned Blueprints baseline."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/VoteRecords.lean#L87-L114",
+        "title": "Rank order across events",
+        "relationship": "Provides persistence and rank monotonicity in the actual model execution.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c is the pinned Blueprints baseline."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestVotes.lean#L72-L94",
+        "title": "Signed and accepted origins",
+        "relationship": "Connects reads in the receiver’s view to accepted attestations.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c is the pinned Blueprints baseline."
+      }
+    ],
+    "discovery_basis": "Read the delivery section of SOUNDNESS.md alongside the proof modules at the pinned revision. Compared current EthLib work, open Blueprints submissions, credited statements and earlier submissions on local record updates."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/honest-vote-residence.json",
+    "reproduce": "Run pnp check research/submissions/honest-vote-residence.json --lean with the pinned Blueprints verifier image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "Developed the trace, change count, duty-record equivalence, clock window and first-replacement argument using Codex. Applied EthLib’s signed-data, rank, origin and duty theorems to the existing execution and store types."
+  },
+  "limitations": "Assumes honest voter and receiver, a common initial anchor and positive slot duration in a fixed-fork execution. The duty result requires an in-slot deadline, a suitable anchor slot and the signed floor branch of the delivery theorem. It neither proves delivery nor excludes collisions. Replacement may occur at the floor event itself, or never. Equality of attestation data makes no claim about signature bytes or aggregation bits. Counts are at event boundaries. The theorem concerns the EthLib model and makes no claim about a live network."
+}
