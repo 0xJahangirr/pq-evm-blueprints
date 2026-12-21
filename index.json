@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Complete 3-branch EIP-2124/EIP-6122 EthLib ForkId validation iff and TIMESTAMP_THRESHOLD frontier",
       "targets": "EthLib.Networking.Devp2p.ForkSchedule EthLib.Networking.Devp2p.ForkId EthLib.Networking.Devp2p.ForkIdError EthLib.Networking.Devp2p.ForkSchedule.validatePeerForkId EthLib.Networking.Devp2p.ForkId.hash",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4628-7ef5a5d4a3b4-5ea395effe95.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50826618958",
-      "updatedAt": "2026-12-21T16:55:30.719Z",
+      "updatedAt": "2026-12-21T16:55:36.214Z",
       "commentId": 7892138067,
       "githubAuthorId": 200381500,
       "prCreatedAt": "2026-12-20T18:27:10Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T16:55:36.214Z"
     },
     {
       "id": "pr-4627-95f4f7b827f1-cc8be95207f9",
