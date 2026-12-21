@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib Fin.inverse non-unit exact frontier: gcd product, unit iff, zero iff, involution, reduced inverse, exact fiber",
       "targets": "EthLib.Cryptography.Fin.inverse NeZero",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4472-29ef1155e5b5-88f6d7fee488.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50733361136",
-      "updatedAt": "2026-12-21T09:22:29.689Z",
+      "updatedAt": "2026-12-21T09:22:35.084Z",
       "commentId": 7882492915,
       "githubAuthorId": 280226651,
       "prCreatedAt": "2026-12-20T05:33:50Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T09:22:35.084Z"
     },
     {
       "id": "pr-4362-1aca23adf621-99d91d674dc1",
