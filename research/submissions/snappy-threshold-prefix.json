@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact Snappy framed reader output at the first complete threshold chunk",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, SnappyThresholdPrefix.result proves the following. For positive output need, consecutive valid chunks below that need followed by the chunk that reaches it produce exactly those chunks' decoded bytes and leave all following bytes. Whole-chunk overshoot is preserved. An exhausted valid stream below the threshold returns its exact short output and an empty remainder.",
+  "novelty": "Pinned lemmas provide reader soundness and an encoder-produced case. This theorem gives an executable prefix rule and the underfilled case for arbitrary individually validated wire chunks and any suffix after the crossing chunk.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3708",
+      "relationship": "Studies zero need and the first identifier chunk."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/2012",
+      "relationship": "Uses the reader's remainder at the ReqResp boundary."
+    }
+  ],
+  "research_direction": "Snappy framed decoding and ReqResp handoff",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned readFrames, readChunk, and readChunks rewrite and append lemmas.",
+        "priority_evidence": "Compared ETHPQ #3708, #2647 and upstream #2012. Searched Snappy threshold, prefix, and carry-over results."
+      }
+    ],
+    "discovery_basis": "Compared ETHPQ #3708, #2647 and upstream #2012. Searched Snappy threshold, prefix, and carry-over results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/snappy-threshold-prefix.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/snappy-threshold-prefix.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean proof developed with Codex for the wallet owner."
+  },
+  "limitations": "The threshold is positive. Chunks before the stopping point must pass readChunk as complete standalone chunks, and the stream begins with the canonical identifier."
+}
