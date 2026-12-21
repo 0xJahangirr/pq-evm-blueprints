@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact byte-level characterization, X.690/X.680 validation gaps, and end-to-end X.509 Name propagation laws for EthLib DER BMPString and UniversalString (formal)",
       "targets": "EthLib.Serialization.Der.Value EthLib.Serialization.Der.Value.tag EthLib.Serialization.Der.Error EthLib.Serialization.Der.validate EthLib.Serialization.Der.validatePrimitive EthLib.Serialization.Der.Value.content",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4599-81cbc3b00990-f5c70a38a0b6.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50799558517",
-      "updatedAt": "2026-12-21T15:12:10.477Z",
+      "updatedAt": "2026-12-21T15:12:17.760Z",
       "commentId": 7890848192,
       "githubAuthorId": 39459650,
       "prCreatedAt": "2026-12-20T17:01:52Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T15:12:17.760Z"
     },
     {
       "id": "pr-4304-d7aeccd2e1ca-9dc80707590e",
