@@ -14,8 +14,13 @@
       "verification": "verified",
       "title": "Which signing histories and permissions survive a batch validator migration through the EthLib Keymanager API?",
       "targets": "EthLib.Consensus.KeymanagerApi.KeyState EthLib.Cryptography.Bls.BLSPubkey EthLib.Cryptography.Keystore.KdfLimits EthLib.Consensus.KeymanagerApi.Response EthLib.Consensus.KeymanagerApi.deleteKeystores EthLib.Consensus.KeymanagerApi.jsonText",
-      "status": "provisional",
-      "points": "0",
+      "status": "credited",
+      "points": "380",
+      "awardBudget": "475",
+      "initialPaid": "380",
+      "impactReserve": "95",
+      "reserveReturned": "0",
+      "reserveSettled": false,
       "impact": null,
       "dependencies": [
         "pr-3992-1ebbb90c5bfd-61e6338077eb",
@@ -23,11 +28,12 @@
       ],
       "report": "reports/pr-4343-954911843fd9-dbea5b7ee7ca.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50715575535",
-      "updatedAt": "2026-12-21T03:47:10.081Z",
+      "updatedAt": "2026-12-21T03:47:16.360Z",
       "commentId": 7900070809,
       "githubAuthorId": 5450545,
       "prCreatedAt": "2026-12-19T17:04:44Z",
-      "needsResume": true
+      "needsResume": true,
+      "decidedAt": "2026-12-21T03:47:16.360Z"
     },
     {
       "id": "pr-4339-11cfa0237fe1-57a677c67f45",
