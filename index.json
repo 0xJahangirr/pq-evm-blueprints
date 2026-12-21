@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "LeanDA dyadic variable-blob Kraft frontier exact: packing iff Kraft sum, sharp equality and first failure",
       "targets": "EthLib.Consensus.Preset EthLib.Consensus.Preset.MAX_BLOB_COMMITMENTS_PER_BLOCK lambda ite",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4269-1e1c0219870f-4b784250c7e0.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50708377943",
-      "updatedAt": "2026-12-21T02:01:02.147Z",
+      "updatedAt": "2026-12-21T02:01:06.965Z",
       "commentId": 7867543942,
       "githubAuthorId": 282217503,
       "prCreatedAt": "2026-12-19T13:05:31Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T02:01:06.965Z"
     },
     {
       "id": "pr-4268-1a49359b7cf0-4ca6eb1e2997",
