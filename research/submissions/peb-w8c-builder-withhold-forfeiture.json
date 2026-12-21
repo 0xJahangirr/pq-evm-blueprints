@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7732: fixed-committee bound for withheld blocks and exact epoch-boundary payment release",
+  "claim": "Contribution.result compares the payment weight of a withheld block with the quorum used at settlement in EthLib@e01e59681b. For a run that does not cross into PQ, the initial state and every step input agree with the final state on the slot's committees, their count and the concatenated members, provided the epoch is within the initial seed and activity bounds and its seed mix stays in the ring. Independently, successful slot caching and the epoch stages before payments preserve activity through the fixed epoch, effective balances at old indices, and the checked results for total active balance and payment quorum.\nFor a nonzero slot in the initial epoch, let the run end no later than the next epoch. Assume the mix ring bound, no crossing into PQ, root agreement at each successful read, withholding from up-to-date honest stores at the deadline, and HonestVotesSent. Payment weight at the end is at most initial weight plus the stake of a set of dishonest voters at the final state plus their summed positive drops in effective balance from start to end. Each voter belongs to a final-state committee at an index strictly below the slot's count.\nSuppose the initial weight is zero and the run ends one epoch after the slot's epoch. At a successful Gloas-or-later boundary advance with PaymentFacts and positive payment quorum, if a set covering the dishonest members has final stake plus those drops strictly below quorum, the slot fails ReachesQuorum and is absent from the release list. Its position disappears, it is outside PaymentInWindow, and its weight becomes zero. Independently of withholding, at such a boundary a previous-epoch slot reaches quorum and is released exactly when its pre-advance weight is at least the pre-advance threshold. At equality the withdrawal is in the resulting queue and the payment is closed.",
+  "novelty": "The pinned withholding result reads a committee and a balance at each block, whereas settlement reads a threshold partway through an epoch transition. This proof puts both sides on the final state. It tracks the RANDAO read through slots, blocks and upgrades and combines it with activity preservation on run suffixes. A successful committee lookup alone does not bound its index: the proof recovers the check at the attestation's position in the block and transports the count back to the block input. Final committee membership gives an initial registry position, so same-epoch preservation on either the prefix or suffix reduces each weight to one of two endpoint balances. The resulting bound charges only downward drift, once per distinct voter. Separately, a trace of the pre-payment stages handles registry updates and deposits without assuming an unchanged validator array. It identifies the actual settlement threshold with the pre-advance one, giving both the strict non-release criterion and the exact equality case.",
+  "limitations": "Arm 3 certifies epoch-boundary settlement non-release and payment-window exit, not unconditional economic forfeiture. If slot = y.state.latestBlockHeader.slot with a positive bid and skipped slots through window expiry, PaymentOpen next gloasY slot can remain true: a subsequent full child delivering the parent payload may trigger the separate late payment path. The theorem does not exclude an equal withdrawal from another source. It assumes rather than derives the network and root-read premises, the coverage and stake inequality, PaymentFacts and successful processing. The fixed-committee result excludes crossing into PQ; it permits runs already at PQ and earlier upgrades within its epoch bounds. No fork schedule, canonical chain, eventual transfer or proposer-payment liveness is asserted.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13457-L13464",
+      "relationship": "Identifies the per-block committee and balance reads and the missing comparison with the epoch transition's quorum. The result addresses that comparison under explicit window and fork hypotheses."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BuilderWithhold.lean#L51",
+      "relationship": "Execution.slotPaymentWeight_le_of_withheld supplies the dishonest voters and their individual vote sources. The new bound uses a single final committee view and endpoint balances."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/RunKept.lean",
+      "relationship": "The fixed-fork seed argument guides the ring calculation. Here the mix read survives fork upgrades as well, and agreement covers every step input and the full slot membership read."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/EffectiveKept.lean",
+      "relationship": "Uses total_active_congr, effectiveKept_epochBeforePayments and Run.effectiveKept_of_same_epoch. The proof supplies the accompanying activity trace and the voter-specific choice of prefix or suffix."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PaymentReleaseChain.lean",
+      "relationship": "advanceSlot_release characterizes release via an intermediate computation in ReachesQuorum. The new equivalence compares two reads on the state before the advance."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/6828",
+      "relationship": "Later upstream work on the pq branch adds a lower bound in PaymentWeight.lean and proposer payment at quorum. Those additions are not in the pinned e01e59681b revision, which contains the earlier upper bound. This result studies withholding and non-release."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4503",
+      "relationship": "Timely reveal connects an honest proposal to parent-payload payment. Here the question is whether the epoch transition releases a withheld block's payment, not whether its child pays it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4530",
+      "relationship": "Derives root coherence from one recorded root. This result retains the per-read premise and instead relates committees and balances to the settlement threshold."
+    }
+  ],
+  "dependencies": [],
+  "research_direction": "IV-G consensus: EIP-7732 builder withholding, committee stability across forks and epoch-boundary settlement",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs",
+        "title": "EthLib consensus transition and fork-choice proofs",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Uses the pinned definitions and theorems. Adapts upgrade case analysis from RootLinks, the mix separation argument from RunKept and the epoch trace method from EffectiveKept. The cross-fork committee, endpoint accounting and settlement comparison proofs extend these arguments.",
+        "priority_evidence": "The cited public revision predates this contribution and records the remaining comparison in SOUNDNESS.md."
+      }
+    ],
+    "discovery_basis": "The EIP-7732 withholding discussion in SOUNDNESS.md asks how a per-block voter bound compares with the quorum read by the payment step. The proof separates that step from late parent-payload settlement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peb-w8c-builder-withhold-forfeiture.json",
+    "reproduce": "Check the linked formal artifact under Policy v7 with EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, the four declared imports and no dependencies. Verify Contribution.result and its empty local statement closure."
+  },
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization and verification with AI assistance."
+  }
+}
