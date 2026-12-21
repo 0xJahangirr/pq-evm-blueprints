@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Run departure budgets preserve bounded slot progression (SOUNDNESS.md L13603)",
+  "claim": "For an accepted Electra-or-later run before PQ, a per-flag active reserve that covers the inherited and newly charged departures supplies the signer bound and makes the next bounded slot step succeed.",
+  "novelty": "The proof derives a departure stake bound from the accepted run and its churn and charge conditions. It compares that bound with active nonparticipation for every previous-epoch flag, transports the result through slot caching, and applies chain slot totality.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3780",
+      "relationship": "The prior result lifts slot-totality to PQ. This theorem supplies a different sufficient signer condition, based on the run's departure budget."
+    }
+  ],
+  "research_direction": "EthLib protocol invariants at SOUNDNESS.md L13603",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13603",
+        "title": "Pinned EthLib SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the gap addressed by the submitted theorem.",
+        "priority_evidence": "Compared pinned SOUNDNESS.md L13603, public evidence, open PRs and local queue. Reviewed PR #3780."
+      }
+    ],
+    "discovery_basis": "Compared pinned SOUNDNESS.md L13603, public evidence, open PRs and local queue. Reviewed PR #3780."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/epoch-signers-from-departure-budget.json",
+    "reproduce": "Run pnp check research/submissions/epoch-signers-from-departure-budget.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean model and proof for the protocol result in the claim."
+  },
+  "limitations": "The theorem needs an inherited-departure bound and a nonparticipating reserve. It also assumes the terminal chain facts and the remaining slot-budget, draw, size and payment conditions."
+}
