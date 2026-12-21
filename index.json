@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib Discv4 EIP-8 defect: list additional element in Ping/Pong is rejected as enr-seq",
       "targets": "EthLib.Networking.Discv4.Endpoint EthLib.Networking.Discv4.Discv4Error EthLib.Networking.Discv4.Packet EthLib.Networking.Discv4.Packet.ofItems EthLib.Serialization.Rlp.Item EthLib.Serialization.Rlp.Item.scalar",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4479-f24d5d714318-ace53f5063eb.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50743662207",
-      "updatedAt": "2026-12-21T10:06:34.319Z",
+      "updatedAt": "2026-12-21T10:06:40.826Z",
       "commentId": 7882195799,
       "githubAuthorId": 354910491,
       "prCreatedAt": "2026-12-20T06:52:54Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T10:06:40.826Z"
     },
     {
       "id": "pr-4462-b57c757a433c-ce5be8dfddd5",
