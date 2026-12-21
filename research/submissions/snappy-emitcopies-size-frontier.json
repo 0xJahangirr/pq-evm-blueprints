@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact size frontier of Snappy copy emission: chunk count, short-element discount, offset period",
+  "claim": "# The exact size frontier of Snappy copy emission EthLib's `EthLib.Networking.Snappy.emitCopies` appends copy elements of one offset that together copy `len` bytes, splitting the length as the reference compressor does: 64 bytes at a time, 60 when that would leave a tail below four, and the rest last. Upstream proves the emitted copies read back correctly and bounds their size, but does not pin the size exactly. The size is exact: there are `⌈len / 64⌉` elements of three bytes each, minus one byte exactly when a short two-byte element is written, which happens exactly when the offset fits the one-byte form and the final chunk has length 4 to 11 (for `len > 64` the final chunk length is `len % 64`, raised by four when that is 1 to 3, so the condition is `1 ≤ len % 64 ≤ 11`). The bytes appended do not depend on the output before them, the offset is read modulo `65536` once it reaches the two-byte form, and that threshold is sharp: below it, a short copy grows by exactly one byte when the offset is shifted by `65536`.",
+  "novelty": "Anti-duplicate search over credited and open contributions found no statement of this emission frontier: corpus and gh search for emitCopies and copyElement returned no covering statement (credited 0, open 0 for both); credited #1635 bounds Snappy compressed size for req/resp maxMessageSize and open #4059/#1682 cover frame decoding, none pins emitCopies exact size, short-element discount condition, or offset period. Upstream proves emitted copies read back and bounds size above, without the exact formula.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Networking.Snappy.Encode (pinned EthLib@102cfcdc)",
+      "relationship": "Upstream defines copyElement and emitCopies with the reference 64/60/rest split; this result pins exact emitted size, prior-output independence, offset period 65536 above the two-byte threshold, and sharpness below it."
+    },
+    {
+      "reference": "credited #1635 on this track",
+      "relationship": "Snappy compressed-size bound inside req/resp maxMessageSize; an upper bound for whole messages, not the exact emitCopies size formula or offset period."
+    }
+  ],
+  "research_direction": "Exact size frontier of Snappy copy emission: chunk count, short-element discount",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Networking/Snappy/Encode.lean",
+        "title": "EthLib Snappy copy emission definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines copyElement and emitCopies at the pinned revision named in the track policy.",
+        "priority_evidence": "Pinned EthLib revision 102cfcdca98a8fd0979a0ca5d354147007f1ec96 named in the track policy."
+      }
+    ],
+    "discovery_basis": "Exact characterization of pinned upstream definitions, checked against credited and open corpus."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/snappy-emitcopies-size-frontier.json",
+    "reproduce": "lake env lean on the artifact source with the pinned stack; #print axioms shows only standard axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409cEEd2bC0C6f3873D925CB417F620277E052A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and proof authored for this submission.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Characterizes pinned upstream emitCopies size and offset dependence for every offset and length; does not claim decoder acceptance, compression ratio, or legality of offset zero."
+}
