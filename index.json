@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "EthLib base36 digit frontier exact: lowercase codec bijection onto 0..35, uppercase refused, zero-run and head-error laws (formal)",
       "targets": "EthLib.Networking.Encoding.Base36.decodeDigit EthLib.Networking.Encoding.Base36.encodeDigit EthLib.Networking.Encoding.BaseX.Alphabet.radix EthLib.Networking.Encoding.Base36.alphabet EthLib.Networking.Encoding.BaseX.Alphabet.encodeDigit",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4625-4841ab7f872e-2e275adde1b6.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50826618958",
-      "updatedAt": "2026-12-21T16:49:32.614Z",
+      "updatedAt": "2026-12-21T16:49:37.596Z",
       "commentId": 7892126637,
       "githubAuthorId": 280564327,
       "prCreatedAt": "2026-12-20T18:25:08Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T16:49:37.596Z"
     },
     {
       "id": "pr-4624-bc5059e019b2-e748b66977d0",
