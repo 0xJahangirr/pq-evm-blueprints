@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact EthLib keystore JSON screen first-refusal frontier: sticky refusal, string masking, sharp 64/80/4096 caps, 0 hypotheses",
       "targets": "EthLib.Cryptography.Keystore.Exports.Screen EthLib.Cryptography.Keystore.Exports.Screen.refused EthLib.Cryptography.Keystore.Exports.Screen.step EthLib.Cryptography.Keystore.Exports.Screen.inString",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4589-6918f472cc02-74b580453c20.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50772405374",
-      "updatedAt": "2026-12-21T14:16:41.761Z",
+      "updatedAt": "2026-12-21T14:16:48.260Z",
       "commentId": 7890897016,
       "githubAuthorId": 283380729,
       "prCreatedAt": "2026-12-20T16:21:48Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T14:16:48.260Z"
     },
     {
       "id": "pr-4599-81cbc3b00990-f5c70a38a0b6",
