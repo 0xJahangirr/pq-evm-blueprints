@@ -1,0 +1,27 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Deposit tree push-leaves composition frontier over EthLib DepositTree.pushLeaves",
+  "claim": "For the pinned EthLib deposit tree functions EthLib.Consensus.DepositTree.pushLeaves and EthLib.Consensus.DepositTree.pushLeaf (Consensus/DepositTree.lean), which insert deposit roots into the depth-32 sparse Merkle tree, the root theorem classifies batched insertion exactly. Pushing a concatenated list of deposit roots is exactly pushing the first part and then the second, as an equality of Except values. A successful push of a list grows the deposit count mixInLength by exactly the list length, and preserves the finalized execution block. A successful nonempty push respects the deposit capacity: the resulting count is at most 2^32-1, one below the number of leaves. Failure and success split exactly at every list split: a failure in the first part is the failure of the whole concatenated push with the same error, and a successful concatenated push passes through the intermediate tree after the first part. Batched deposit insertion can therefore be chunked and resumed at any split without changing the resulting tree, count, or first error.",
+  "novelty": "First append-composition classification of the pinned DepositTree.pushLeaves in this track: search for pushLeaves over all blueprints PRs returns one export-classification neighbour (#2573 open) and no competitor for the composition law; pushLeaf neighbours are the getProof fiber (#3393 merged), error laws (#1324, #1278) and append persistence (#1301), all disclosed; the 811 open titles contain no pushLeaves or pushLeaf title and one deposit-tree error-precedence title (#1763, disclosed), and the slug is free upstream (2026-12-20). None of the neighbours states pushLeaves (first ++ second) = pushLeaves first then pushLeaves second with exact count growth, finalized-block preservation, the capacity bound, and prefix success/failure.",
+  "prior_art": [],
+  "research_direction": "Deposit tree push-leaves composition over pinned EthLib DepositTree.pushLeaves/pushLeaf",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-20: GitHub search pushLeaves total 1 open export neighbour #2573 disclosed, no composition competitor; DepositTree neighbours #3393 merged getProof, #1301 append persistence, #1324/#1278 error laws disclosed; 811 open titles scanned pushLeaves/pushLeaf 0, deposit tree 1 (#1763 disclosed); slug research/submissions and research/artifacts both 404 upstream at research. Statement derived from pinned EthLib DepositTree.pushLeaf/pushLeaves (Consensus/DepositTree.lean:398-410 at EthLib@102cfcdc, fetched and checked verbatim), DEPOSIT_CONTRACT_TREE_DEPTH=32 (Consensus/Constants.lean:72). Search limits: titles, slugs, function-name search; not every open PR body."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/deposit-tree-push-leaves-composition-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/deposit-tree-push-leaves-composition-frontier.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x65B6599f5afa83eaff02f81367F2Cbe01C97fE85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected DepositTree.pushLeaves after deduplication (export and error-law neighbours disclosed, no composition competitor), designed the exact statement (append composition, count growth, finalized preservation, capacity, prefix failure and success), wrote the complete proof by list induction, and verified it locally by stub assembly with lean --trust=0."
+  },
+  "limitations": "The theorem classifies batched deposit insertion for every tree and leaf list; it does not reprove proof generation, finalization, or snapshot reconstruction. Local verification used a stub of the pinned signatures and bodies, not the pinned library; estStmt measured by pnp check before any submission."
+}
