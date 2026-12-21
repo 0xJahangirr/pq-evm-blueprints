@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Protobuf scalar wire frontier exact: wire-type refusal iff, fixed-width consumption, error taxonomy, encode inverse (formal)",
       "targets": "EthLib.Networking.Encoding.Protobuf.ProtobufError EthLib.Networking.Encoding.Protobuf.Value EthLib.Networking.Encoding.Protobuf.readScalar EthLib.Networking.Encoding.Protobuf.ProtobufError.wireType",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4536-824ce1537e62-d23bea1f9499.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50743662207",
-      "updatedAt": "2026-12-21T11:45:23.637Z",
+      "updatedAt": "2026-12-21T11:45:29.762Z",
       "commentId": 7885567913,
       "githubAuthorId": 280390562,
       "prCreatedAt": "2026-12-20T10:51:35Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T11:45:29.762Z"
     },
     {
       "id": "pr-4535-c58e548635e2-818bf1c1f6b8",
