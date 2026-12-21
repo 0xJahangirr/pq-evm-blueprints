@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact EthLib e2store splitLast frontier: none iff empty, append-singleton reconstruction and length law",
       "targets": "EthLib.Serialization.E2store.Record EthLib.Serialization.E2store.splitLast",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4609-b51b0b15b8af-b82c755599cb.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50799558517",
-      "updatedAt": "2026-12-21T15:33:46.817Z",
+      "updatedAt": "2026-12-21T15:33:56.103Z",
       "commentId": 7891299599,
       "githubAuthorId": 283381782,
       "prCreatedAt": "2026-12-20T17:32:24Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T15:33:56.103Z"
     },
     {
       "id": "pr-4596-66e963811676-c9d9d42afbbc",
