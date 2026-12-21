@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib discv5 drops a live handshake challenge to the next unknown peer, so the one-second timeout is not what ends a handshake",
+  "claim": "Over pinned EthLib@e01e5968, ChallengeEvictedWhileLive.result proves a before-and-after fact about a node's store of WHOAREYOU challenges. At the moment a packet arrives from a peer the node has not met, the node still has a pending challenge for an honest peer, by its own challenge? reading, and immediately after storing the new one it has none for that peer. The hypotheses are only that the store is at MAX_CHALLENGES, that the honest challenge is the earliest in it, and that it is still live, which is to say still inside the one-second handshake timeout. The reason is that putChallenge evicts the challenge sent earliest, and since the honest peer's challenge is the earliest it goes first, whatever its own clock says. So the timeout does not govern a handshake: the arrival rate of unknown peers does, and a packet whose header is masked with the node's own public ID is enough to be an unknown peer, since the node answers it with a challenge before anything is decrypted.",
+  "novelty": "Searched 2026-12-21 over all pq-evm-blueprints artifacts and submissions for the discv5 node stores, putChallenge, MAX_CHALLENGES and SentChallenge: no submission touches them. Upstream, Proofs/Discv5/Node.lean proves putSession_full, the eviction behaviour of the session cache, and the size bounds of both caches, but has no counterpart for the challenge store's eviction and nothing that relates an eviction to the liveness of what it removes. The two upstream facts about liveness, challenge?_eq_some and challenge?_expired, are about a single challenge and the clock, never about being displaced.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Networking/Discv5/Node.lean",
+      "relationship": "putChallenge, MAX_CHALLENGES, SentChallenge.live and NodeState.challenge?."
+    },
+    {
+      "reference": "EthLib@e01e5968 Networking/Proofs/Discv5/Node.lean",
+      "relationship": "putSession_full and the two liveness lemmas, the nearest upstream facts."
+    },
+    {
+      "reference": "discv5 wire protocol, Handshake Implementation Considerations",
+      "relationship": "The one-second handshake timeout this displaces."
+    },
+    {
+      "reference": "discv5 wire protocol, Session Cache",
+      "relationship": "The limited store the eviction serves."
+    }
+  ],
+  "research_direction": "EthLib discovery: what actually ends a pending handshake",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "A node keeps a challenge for one second and bounds the store at 1024, evicting the earliest. Asked which of the two ends a handshake first, and whether a cheap stream of unknown peers can end one that the clock would have kept."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-discv5-challenge-evicted-while-live.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem ChallengeEvictedWhileLive.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "The statement is about one eviction step and the store around it: it assumes the store is full and the honest challenge is the earliest in it, and it does not count how many packets an attacker needs to bring the store to that state, nor claim that any particular client reaches it. It says nothing about the session cache, whose eviction the library already describes, and nothing about what the honest peer does after its challenge is gone."
+}
