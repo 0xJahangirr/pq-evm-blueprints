@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exact EthLib delegation fork-gate dichotomy: 7702 ungated, 7851 exactly from Hegota, reader none iff non-indicator, 0 hypotheses",
       "targets": "EthLib.Base.Fork EthLib.Execution.Evm.isDelegation EthLib.Execution.Evm.isValidDelegation EthLib.Base.Fork.instLE EthLib.Base.Fork.hegota EthLib.Execution.Evm.isEcdsaDisabledDelegation EthLib.Base.Address",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-4354-584ce0abb9a1-a965b79f841a.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50733361136",
-      "updatedAt": "2026-12-21T07:35:20.730Z",
+      "updatedAt": "2026-12-21T07:35:26.094Z",
       "commentId": 7904452218,
       "githubAuthorId": 279915499,
       "prCreatedAt": "2026-12-19T17:44:09Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-21T07:35:26.094Z"
     },
     {
       "id": "pr-4455-be4d7a630249-2731b47ade31",
