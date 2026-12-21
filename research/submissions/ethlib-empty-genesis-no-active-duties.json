@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An empty-deposit genesis reaches a no-active-validator state where both proposer duty answers return code 500 (SOUNDNESS L11299-11301, EthLib@e01e5968)",
+  "claim": "EmptyGenesisResult.result, over pinned ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, is a closed existential theorem with no hypotheses and no definition of its own in the statement. Using only pinned EthLib declarations, it constructs a ForkedBeaconState Preset.mainnet g such that: Genesis Config.mainnet SignatureChecks.acceptAll g holds; g.fork = .phase0; g.state.validators.data = #[] and g.state.balances.data = #[]; getActiveValidatorIndices g.state epoch = [] for every epoch; isValidGenesisState Config.mainnet g.state = false; and for every List ValidatorIndex and every Root genesisRoot, both dutiesResponse Config.mainnet g.state .proposerV1 and .proposerV2 at getCurrentEpoch g.state with those indices and root return some error e with e.code = 500. The genesis is obtained by initializeBeaconStateFromEth1 on the empty deposit array, which refuses no empty list; its empty validators registry makes the active set empty at every epoch, and the conditional theorem dutiesResponse_proposer_no_active then applies to both proposer answers. The witness is an invalid-launch genesis state admitted by the Genesis predicate, not a valid mainnet launch. Axioms: propext, Classical.choice and Quot.sound.",
+  "novelty": "Closes the gap stated in EthLib SOUNDNESS.md lines 11299-11301 at the track pin: \"Genesis does not require a state valid for launch, and initializeBeaconStateFromEth1 has no check that refuses an empty list of deposits. So no theorem excludes a reachable state with no active validator, where, before Fulu and with epochs of at least one slot, both proposer answers get code 500 by dutiesResponse_proposer_no_active.\" Prior art search on 2026-12-21 over the 848 open PRs, 4017 closed/merged/rejected titles, 981 accepted artifacts on origin/research, and upstream ethereum/EthLib through FETCH_HEAD found no PR or theorem mentioning dutiesResponse_proposer_no_active, a reachable no-active-validator duties answer, or a Genesis witness with proposer code 500. Closed PR #1303 (genesis-empty-boundary) classified empty-deposit genesis initialization and no-launch validity but was closed unmerged and never constructed a Genesis satisfying the predicate or proved any duties response; credited cl-genesis-exports-exact-classification classifies only the export entry. New content: the unconditional Genesis witness on mainnet, the all-epoch empty active set, and the code-500 answer for both proposer duty kinds and every indices/genesisRoot pair. The existing conditional dutiesResponse_proposer_no_active is discharged with actual hypotheses rather than left conditional.",
+  "limitations": "Only the mainnet preset and Config.mainnet with SignatureChecks.acceptAll are witnessed; the proof obtains the body and validators hash-tree roots by existence (hashTreeRoot_total), so it does not exhibit concrete root bytes. The constructed state has isValidGenesisState = false, so it is reachable only in the model's unrestrained Genesis predicate, not as a valid mainnet launch; no claim is made that a valid-launch chain can have no active validators. Only the current epoch (genesis epoch 0) and proposerV1/proposerV2 answers are covered, for both kinds with arbitrary indices and genesis root; the exact error message is not pinned beyond error.code = 500. Other code-500 cases in the duties endpoints and other forks are not covered. This closes a documented SOUNDNESS gap and reports no defect.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11295-L11301",
+      "relationship": "States the gap closed here: no theorem excludes a reachable state with no active validator where both proposer answers get code 500, and notes Genesis admits empty-deposit, invalid-launch states."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Genesis.lean#L80-L245",
+      "relationship": "Defines emptyGenesisState, emptyBody, initializeBeaconStateFromEth1 and isValidGenesisState; the initialization has no refusal for an empty deposit array, and isValidGenesisState separately tests MIN_GENESIS_ACTIVE_VALIDATOR_COUNT."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Duties.lean#L1158-L1190",
+      "relationship": "dutiesResponse_proposer_no_active: existing conditional theorem invoked for both proposer kinds at an early fork with positive slots per epoch and an empty active index list; the new contribution supplies a reachable Genesis state satisfying its hypotheses."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1303 (closed unmerged, genesis-empty-boundary)",
+      "relationship": "Prior attempted characterization of the empty-deposit genesis boundary and no-launch validity; closed without merge on artifact registration, and it contains no dutiesResponse statement, no Genesis existential witness and no code-500 result."
+    },
+    {
+      "reference": "research/submissions/cl-genesis-exports-exact-classification.json (credited)",
+      "relationship": "Classifies the CL genesis export entries and states isValidGenesisState behavior; it does not prove existence of a Genesis witness with no active validators or any duties response."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: Beacon API proposer duty code 500 on reachable no-active-validator genesis states",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines Genesis, initializeBeaconStateFromEth1, emptyGenesisState, isValidGenesisState, getActiveValidatorIndices, dutiesResponse and the conditional dutiesResponse_proposer_no_active used here.",
+        "priority_evidence": "Those definitions and the conditional duties theorem are upstream's and predate this work; only the unconditional reachable-mainnet Genesis witness discharging them is claimed."
+      }
+    ],
+    "discovery_basis": "Started from SOUNDNESS.md lines 11295-11301 at EthLib@e01e5968, which names the missing reachable no-active-validator case for dutiesResponse_proposer_no_active. Checked open/closed blueprints PR titles and bodies and accepted artifacts for dutiesResponse_proposer_no_active, no active validator, empty-deposit genesis and code-500 duties; verified the proof locally with Lean 4.36.0 --trust=0 against pinned EthLib."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-empty-genesis-no-active-duties.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-empty-genesis-no-active-duties.json --lean (Policy v7, EthLib@e01e5968). The axioms of EmptyGenesisResult.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfd809cF4e8059Ad575C5DA46E18236C1a9a2A812",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "DeepSeek-V4.1-Flash",
+      "harness": "opencode"
+    },
+    "contributions": "Formulated the SOUNDNESS gap closure, constructed the empty-deposit Genesis witness on mainnet, proved the empty active set for every epoch, discharged dutiesResponse_proposer_no_active for both proposer duty kinds, and wrote the Lean proof and submission record."
+  }
+}
