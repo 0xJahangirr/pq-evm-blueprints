@@ -15,7 +15,7 @@
       "title": "Reconstructing outstanding IWANTs and each peer’s exact P7 counter across scored router calls and reconnects",
       "targets": "EthLib.Networking.Gossip.GossipsubParameters EthLib.Networking.Gossip.ClientChoices EthLib.Networking.Gossip.ScoringChoices EthLib.Networking.Gossip.PromisePick EthLib.Networking.Gossip.Select EthLib.Networking.Gossip.Message",
       "status": "credited",
-      "points": "260",
+      "points": "304",
       "walletTotalPoints": {
         "impact_points": "0",
         "initial_points": "2296",
@@ -36,15 +36,15 @@
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
-      "reserveReturned": "0",
-      "reserveSettled": false,
+      "reserveReturned": "44",
+      "reserveSettled": true,
       "impact": {
         "downstream": "pr-4370-772ed416feee-05075701956c",
-        "status": "provisional",
+        "status": "settled",
         "budget": 65,
         "band_points": 21,
-        "paid_points": "0",
-        "returned_points": "0",
+        "paid_points": "21",
+        "returned_points": "44",
         "allocations": [
           {
             "band": 1,
@@ -61,7 +61,7 @@
       ],
       "report": "reports/pr-4370-772ed416feee-05075701956c.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/50715575535",
-      "updatedAt": "2026-12-21T04:44:10.078Z",
+      "updatedAt": "2026-12-21T04:44:17.617Z",
       "commentId": 7883071628,
       "githubAuthorId": 5450545,
       "prCreatedAt": "2026-12-19T18:48:10Z",
