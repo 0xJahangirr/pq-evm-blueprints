@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Which two-epoch reads determine every moving EthLib slasher window?",
+  "claim": "Take any vote history. At each epoch s, record the votes in the EthLib window of width two starting at s. Keep the minimum target read at s and the maximum target read at s+1. These samples reconstruct both raw distance vectors for any first epoch and width. At an epoch e the minimum uses the sample at max(e,first−1) with saturating subtraction. The maximum starts empty. From j to j+1 take the larger of the surviving previous maximum and the right sample at j, dropping targets ≤ j+1. Subtract e from each recovered target. Even positions whose computed epoch wraps are covered. Two histories agree on all such samples iff their stored spans agree for every window after any further votes. For windows contained in [a,b], the equivalence needs only the left samples on [a,b] and right samples on [a,b). Votes themselves may fall anywhere, including beyond b.",
+  "novelty": "The fixed-window proofs recover extrema from a list of votes. I invert that reduction across windows. A right read isolates just one source epoch. For every threshold, split witnesses crossing the next epoch into those starting earlier and those starting now. This proves a two-candidate recurrence despite expiring targets. Induction then reconstructs the vectors and localizes every dependency. The converse needs windows of width one and two only. The resulting criterion survives arbitrary further calls to record. It addresses the fixed first epoch in SOUNDNESS.md without assuming an ordering of votes or filtering the history to the queried interval.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Slasher.lean#L193-L500",
+      "relationship": "I use the recordAll distance and target theorems from ethereum/EthLib#6012. They hold for a fixed first epoch. I combine reads from other starts and prove the converse."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7764-L7812",
+      "relationship": "Identifies the fixed-first limitation, the accepted votes and the separate double-vote index."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4395",
+      "relationship": "Permutation invariance compares votes at a fixed start. My condition compares arbitrary histories using only selected reads, for every start and continuation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4455",
+      "relationship": "This list-level frontier describes reports lost by a cutoff. I reconstruct the actual distance vectors and isolate the observations for a bounded interval."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1307",
+      "relationship": "Earlier extrema and recent filters for vote lists. I derive a recurrence on width-two stored reads which removes the vote-list premise from reconstruction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1263",
+      "relationship": "Earlier windowed report dichotomy. I characterize storage, including unqueried vector positions, and the exact sufficiency of local observations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2102",
+      "relationship": "Earlier list-level report classification including double votes. My theorem concerns stored surround spans only, with explicit transitions between epochs."
+    }
+  ],
+  "research_direction": "IV-H • SOUNDNESS.md, Consensus, Slashers. Reconstructing stored spans across windows.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Slasher.lean#L193-L500",
+        "title": "Slasher stored spans and reads",
+        "relationship": "I use the recordAll distance and target theorems from ethereum/EthLib#6012. They hold for a fixed first epoch. I combine reads from other starts and prove the converse.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7764-L7812",
+        "title": "Slashers",
+        "relationship": "Identifies the fixed-first limitation, the accepted votes and the separate double-vote index.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4395",
+        "title": "Exact EthLib slasher stored-spans order freedom: record commutes, permutation invariance, verdict invariance (EthLib@102cfcdc)",
+        "relationship": "Permutation invariance compares votes at a fixed start. My condition compares arbitrary histories using only selected reads, for every start and continuation.",
+        "authors": [
+          "pspc74328527"
+        ],
+        "priority_evidence": "Public submission revision 07555d00993807b3938f00e0006cc1c145b2680f."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4455",
+        "title": "EthLib slasher recent-window exact frontier: outer surround lossless, inner surround sharp loss (formal)",
+        "relationship": "This list-level frontier describes reports lost by a cutoff. I reconstruct the actual distance vectors and isolate the observations for a bounded interval.",
+        "authors": [
+          "lijiayu4445"
+        ],
+        "priority_evidence": "Public submission revision be4d7a6302493f3ee9450f6cc154fdfa815c6d71."
+      }
+    ],
+    "discovery_basis": "Read the pinned slasher implementation, proofs and SOUNDNESS.md. Searched the live brick catalog for slasher and the open and closed EthLib and Blueprints PRs for related results. Compared the above local and list-level results. The catalog yielded no matching brick. I import the upstream module directly. This search may miss differently named results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rolling-spans.json",
+    "reproduce": "Run pnp check research/submissions/rolling-spans.json --lean with the pinned Blueprints checker."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "Using Codex, proved the two-epoch reconstruction and the global and localized equivalences in Lean over pinned EthLib, including wrapped positions and arbitrary continuations."
+  },
+  "limitations": "The statement concerns the EthLib Spans model and recordAll in its foldr order. It does not implement a moving client or prove resource bounds. The inputs to the reconstruction are per-epoch samples across starts. It does not claim that one old window determines the next. The root index for double votes, retrieval of evidence, validator selection and 16-bit compression are outside the statement."
+}
