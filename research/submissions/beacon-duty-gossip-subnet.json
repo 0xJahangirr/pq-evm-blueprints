@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Beacon duties and gossip agree on an aggregator's subnet (SOUNDNESS.md L11283)",
+  "claim": "An aggregator subscription built from an attester duty joins the subnet read by the gossip gate for that duty when the duty state and the gossip head share the epoch's fixed activity.",
+  "novelty": "The proof transports the duty epoch's active indices from a common state over both accepted chain histories. This reconciles the separate committee counts, the scheduled subnet rule and the position of the attester in the assigned committee.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4214",
+      "relationship": "The earlier proof classifies the epoch at which subnet parameters switch. This proof derives agreement between the two public consumers from their separate accepted states."
+    }
+  ],
+  "research_direction": "EthLib protocol invariants at SOUNDNESS.md L11283",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11283",
+        "title": "Pinned EthLib SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the gap addressed by the submitted theorem.",
+        "priority_evidence": "Compared pinned SOUNDNESS.md L11283, public evidence, open PRs and local queue. Reviewed PR #4214."
+      }
+    ],
+    "discovery_basis": "Compared pinned SOUNDNESS.md L11283, public evidence, open PRs and local queue. Reviewed PR #4214."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-duty-gossip-subnet.json",
+    "reproduce": "Run pnp check research/submissions/beacon-duty-gossip-subnet.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean model and proof for the protocol result in the claim."
+  },
+  "limitations": "Both histories must preserve the shared activity epoch. The scheduled fork of the duty must match the rule used by the gossip receiver. The result covers a successful gossip subnet read and the committee-index bound."
+}
