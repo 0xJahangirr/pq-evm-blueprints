@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib AES cipher inverse exact frontier: invCipher/ciphInv invert cipher/ciph at every round count and key (formal)",
+  "claim": "For pinned EthLib@e01e5968, the AES block cipher of EthLib.Cryptography.Aes.Block is an exact two-sided inverse pair at every round count and key schedule: for every Nr, every word vector w of 4*(Nr+1) words and every 16-byte input, invCipher Nr w (cipher Nr w input) = input and cipher Nr w (invCipher Nr w input) = input. In particular ciphInv inverts ciph and ciph inverts ciphInv for both supported key sizes (AES-128 and AES-256) and every key, with the key expansion shared. The MixColumns layer is likewise an exact inverse pair on every state: invMixColumns (mixColumns s) = s and mixColumns (invMixColumns s) = s, the coefficient words [02 01 01 03] and [0e 09 0d 0b] being inverse matrices over GF(2^8). No round count, key schedule or state is exceptional: the middle rounds telescope through the shared AddRoundKey, SubBytes and ShiftRows inverses even though invRound is not the inverse of round with the same key alone.",
+  "novelty": "AES correctness is standard, but no prior card states the inverse laws for EthLib's cipher, invCipher, ciph or ciphInv. New here: the two-sided inverse at every Nr and arbitrary key schedule w (not only the expanded schedules of AES-128/256), both key sizes, and the MixColumns/invMixColumns inverse pair, proved by telescoping the middle rounds through the shared round key rather than by inverting one round at a time.",
+  "prior_art": [
+    {
+      "reference": "closed PR #2805 (exact EthLib AES block cipher laws)",
+      "relationship": "Readout census of the block internals: xtimes/mulAux/mul values, sbox table values, pointwise subBytes/shiftRows column formulas, rcon values, nextWord cases, KeySize Nk/Nr. It states no inverse law: not sbox/invSbox as inverse functions in the root, not mixColumns/invMixColumns inverse, and not cipher/invCipher or ciph/ciphInv inverse at any round count."
+    },
+    {
+      "reference": "closed PR #3245 (AES-CTR counter period) and closed PR #1630 (AES-GCM frontier)",
+      "relationship": "CTR counter saturation/collision and GCM error precedence/decryption decision. Neither states that invCipher inverts cipher or that ciphInv inverts ciph for AES-128/256 keys."
+    },
+    {
+      "reference": "EthLib/Cryptography/Aes/Block.lean at e01e5968 (cipher, invCipher, ciph, ciphInv, mixColumns, invMixColumns)",
+      "relationship": "Defines the FIPS 197 cipher and inverse cipher and proves table-entry facts in comments/upstream proofs, but states no theorem that invCipher inverts cipher, ciphInv inverts ciph, or invMixColumns inverts mixColumns."
+    }
+  ],
+  "research_direction": "EthLib bug-hunting / SOUNDNESS: exact inverse frontier of the AES cipher and inverse cipher (objective 1).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib Cryptography/Aes/Block.lean at https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Aes/Block.lean : cipher folds middle rounds 1..Nr-1 between initial/final AddRoundKey, invCipher folds invRound in reverse, and invRound (InvShiftRows, InvSubBytes, AddRoundKey, InvMixColumns) is not the same-key inverse of round, so the inverse law needs the telescoping through neighbouring rounds. Three-gate dedup 2026-12-22: slug absent from research submissions/artifacts (404/404); pnp bricks (984 indexed) ciphInv 0, invCipher 0, Aes.cipher 0, mixColumns 0; PR search ciphInv 0, invCipher 0, AES inverse 0, slug 0, closest #2805/#3245/#1630 distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-aes-cipher-inverse-frontier-exact.json",
+    "reproduce": "Assemble imports + source and run lean --trust=0 (Lean 4.36.0); #print axioms Contribution.result gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8E1c15F099CD4Ad1Ae93d7467911023f446414C3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement, proof and sharpness witnesses authored for this submission."
+  },
+  "limitations": "Classifies cipher/invCipher for every Nr and key schedule and ciph/ciphInv for the two supported key sizes, plus the MixColumns inverse pair; it does not classify key expansion injectivity, AES-CTR/GCM modes, or constant-time behaviour, and the S-box inverse is used as a proof step rather than a root part."
+}
