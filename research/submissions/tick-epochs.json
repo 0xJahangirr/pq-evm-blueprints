@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Two clock reads determine the entire EthLib fork-choice tick across any slot gap",
+  "claim": "For every preset, configuration, store and requested UInt64 time, EthLib Store.onTick equals a nonrecursive computation of the whole Except result. Read the requested slot first and then the old slot. If either fails, return its exact arithmetic error in this order. If both succeed, set the time, clear the boost precisely on a strictly later slot, and promote each unrealized checkpoint only on a strictly later epoch and a strict improvement in that checkpoint. All other fields stay fixed. This includes zero duration, times before genesis, backward time, ties and transitions across any number of epochs. It needs neither reachability nor advance of the clock.",
+  "novelty": "A successful tick frame or a per-slot classification still leaves a recursive path to validate. This theorem removes every intermediate store from the public specification. The proof derives each checked successor time from the target clock, proves strict decrease in the actual slotsUntil measure and shows that an adjacent boundary test is exactly an epoch increase. A composition law for selecting newer checkpoints collapses repeated epoch changes into one comparison per field. It preserves the existing root on an epoch tie. The induction includes the final tick at the requested time, even if it moves backward. The equality of Except values simultaneously determines when a successful result exists and the order of failures.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/ForkChoice/Handlers.lean#L367-L413",
+      "relationship": "Prove an equation for this exact onTick, eliminating the well-founded tickToSlot recursion and its progress guard from the right-hand side."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/ForkChoice/Checkpoints.lean#L595-L720",
+      "relationship": "Prior induction takes a successful forward tick as an input. Here two endpoint reads suffice for success and determine the full output store, with no clock-order premise."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Time.lean#L371-L410",
+      "relationship": "Use nextSlotStart_le_of_slotAtTime for checked successor arithmetic and existence of each intermediate time. Compose it with strict progress in slotsUntil."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2037",
+      "relationship": "Earlier work on a version with catchUp reduces success of the outer handler to the loop and a final per-slot tick. It also treats separate one-step cases. Here no loop, per-slot call or success premise remains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4080",
+      "relationship": "Transports information about API responses along successful store steps. This proof determines the tick result itself and covers clock errors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1259",
+      "relationship": "Transports successful ticks through a vote substitution. It leaves the tick computation in place."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/ForkChoice/Handlers.lean#L459-L600",
+      "relationship": "The pinned frame and reachability lemmas describe parts of successful runs. Use the existing checkpoint update equation and distance formula to establish a total endpoint evaluator."
+    }
+  ],
+  "research_direction": "IV-H. Characterize the full EthLib.Consensus.Store.onTick rule from the consensus soundness coverage table.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/ForkChoice/Handlers.lean#L367-L413",
+        "title": "Fork-choice tick and slot loop",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Prove an equation for this exact onTick, eliminating the well-founded tickToSlot recursion and its progress guard from the right-hand side.",
+        "priority_evidence": "Pinned revision 102cfcdca98a8fd0979a0ca5d354147007f1ec96."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/ForkChoice/Checkpoints.lean#L595-L720",
+        "title": "Store.onTick_slot_induction and checkpoint realization",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Prior induction takes a successful forward tick as an input. Here two endpoint reads suffice for success and determine the full output store, with no clock-order premise.",
+        "priority_evidence": "Pinned revision 102cfcdca98a8fd0979a0ca5d354147007f1ec96."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Time.lean#L371-L410",
+        "title": "The next slot before a target time has a start",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Use nextSlotStart_le_of_slotAtTime for checked successor arithmetic and existence of each intermediate time. Compose it with strict progress in slotsUntil.",
+        "priority_evidence": "Pinned revision 102cfcdca98a8fd0979a0ca5d354147007f1ec96."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2037",
+        "title": "Exact classification of the EthLib fork-choice attestation/tick handlers and justification updates",
+        "authors": [
+          "stephanbananine122-code"
+        ],
+        "relationship": "Earlier work on a version with catchUp reduces success of the outer handler to the loop and a final per-slot tick. It also treats separate one-step cases. Here no loop, per-slot call or success premise remains.",
+        "priority_evidence": "PR head c10110ec6b62014cc7b0119b0ad37ed50268470a."
+      }
+    ],
+    "discovery_basis": "Read the pinned consensus rule coverage baseline, characterizes.txt and the tick and arithmetic proofs. Checked open upstream PRs and research submissions, including #2037 and both credited bricks matching onTick. Neither credited theorem supplies a clock transition, so use the pinned library lemmas directly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/tick-epochs.json",
+    "reproduce": "Run pnp check research/submissions/tick-epochs.json --lean with the pinned verifier and EthLib lint."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex",
+      "model": "gpt-6.3-astra",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, identified the coverage gap and proved the adjacent boundary equivalence, exact store composition law, loop progress and complete handler equation against pinned EthLib."
+  },
+  "limitations": "This is a characterization of the pinned Lean rule. It gives a specification for skipping intermediate updates when evaluating this isolated handler. It makes no claim about a stream with intervening non-tick events, actual client code, wall-clock speed, or protocol safety. The coverage manifest is unchanged."
+}
