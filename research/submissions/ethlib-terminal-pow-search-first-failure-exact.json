@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib terminal PoW search first-failure exact: first deciding block wins, unknown parent masks later qualifiers (EthLib@e01e5968)",
+  "claim": "Theorem Contribution.result gives the exact first-failure frontier of the pinned EthLib declaration EthLib.Engine.getPowBlockAtTerminalTotalDifficulty (ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Engine/PreparePayload.lean, imported through the bundle imports), the terminal proof-of-work block search behind EthLib.Engine.payloadHeadBlockHash and prepareExecutionPayload. Call a block clean when every earlier block that reaches config.TERMINAL_TOTAL_DIFFICULTY names a nonzero parent that EthLib.Engine.findPowBlock finds in the whole chain with isValidTerminalPowBlock false. (1) Forward: after a clean prefix, the first deciding block wins both ways: if it reaches the terminal total difficulty and either has parentHash = EthLib.Base.ZERO_HASH or a found parent with isValidTerminalPowBlock true, the search returns exactly that block; if it reaches the difficulty, names a nonzero parent and findPowBlock returns none, the search returns exactly ProposerError.unknownPowBlock of that parent hash. Corollary (masking): an unknown-parent block after a clean prefix makes the search fail even when a later block qualifies, and a qualifying block after a clean prefix is returned even when a later block names an unknown parent; the zero-parent branch needs no parent difficulty check. (2) Converse for success: every returned block sits after a clean prefix and qualifies as in (1), so it is the first deciding block. (3) Converse for failure: every unknownPowBlock error comes from the first deciding block after a clean prefix, which reaches the difficulty, names a nonzero parent absent from the chain, and the error hash is that parent hash. Dependencies []; axioms propext and Quot.sound only.",
+  "novelty": "Duplicate search 2026-12-19. Local novelty_index.sqlite (6231 docs): getPowBlockAtTerminalTotalDifficulty, findPowBlock, terminal-pow and unknownPowBlock have zero hits. GitHub issue search in MuncleUscles/pq-evm-blueprints for getPowBlockAtTerminalTotalDifficulty and for findPowBlock returns zero hits, so no merged or open competitor states this result. Nearest neighbours are different entry points: the open merge-gate classification (#2956) is EthLib validateMergeBlock, the fork-choice check of a beacon block parent hash, not the proposer terminal-block search; the open terminal crossing frontier (#4124) is the isTerminalPowBlock threshold pair, not the chain scan, its parent lookup or its error masking; the closed prepare-payload classification (#1779) does not name this search. Upstream EthLib proofs give membership of a found block, the ok-none condition and existence of an error block, but not firstness: neither masking direction nor the clean-prefix decomposition of success and failure. Essential difference: exact first-deciding-block frontier, both directions, baseline-only over pinned EthLib@e01e5968 declarations with no self definitions in the statement.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib @ e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Engine/PreparePayload.lean (findPowBlock, getPowBlockAtTerminalTotalDifficulty, payloadHeadBlockHash, prepareExecutionPayload); EthLib/Consensus/ForkChoice/Handlers.lean (isValidTerminalPowBlock); EthLib/Consensus/Containers/PowBlock.lean (PowBlock); EthLib/Consensus/HonestProposer.lean (ProposerError.unknownPowBlock); EthLib/Base/Hash32.lean (ZERO_HASH)",
+      "relationship": "The statement uses the pinned EthLib getPowBlockAtTerminalTotalDifficulty, findPowBlock, isValidTerminalPowBlock, Config, PowBlock and ZERO_HASH declarations directly (bundle import EthLib.Engine.PreparePayload). Upstream proofs state that a found block is in the chain and qualifies, when the search returns none, and that an error names an unknown parent of some reaching block; they do not state firstness, the clean-prefix decomposition, or either masking direction proved here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2956 (open), EthLib merge gate exact: validateMergeBlock acceptance and first-error law",
+      "relationship": "Nearest error neighbour: validateMergeBlock is the fork-choice gate on a beacon block whose payload parent hash must be the terminal block. This submission is the proposer-side search getPowBlockAtTerminalTotalDifficulty over a PoW chain list, a different function with a different outcome type; the masking of later qualifying blocks by an unknown parent is not a validateMergeBlock statement."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4124 (open), exact EthLib terminal proof-of-work block crossing frontier; PR #1779 (closed unmerged), exact classification of EthLib engine prepare-payload",
+      "relationship": "#4124 characterizes the isTerminalPowBlock difficulty-threshold pair of one block and its parent; it does not scan a chain, look parents up by hash, or state error precedence. #1779 is a closed prepare-payload classification that does not name getPowBlockAtTerminalTotalDifficulty or findPowBlock in search. Neither states the first-deciding-block frontier here."
+    },
+    {
+      "reference": "EIP-3675 definitions (normative): a terminal PoW block has total difficulty at least TERMINAL_TOTAL_DIFFICULTY and its parent below it; TERMINAL_BLOCK_HASH, when set, designates the terminal block",
+      "relationship": "Normative source of the two difficulty conditions that isValidTerminalPowBlock states and of the configured-hash override in getTerminalPowBlock, which is outside this statement. EIP-3675 does not define the chain scan order, the zero-parent branch, the unknown-parent error, or masking; those are the EthLib search behaviour characterized here."
+    }
+  ],
+  "research_direction": "Bug-hunting and rule characterization over pinned EthLib: exact first-failure frontiers of top-level entry points.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/PreparePayload.lean",
+        "title": "EthLib Engine.PreparePayload (EthLib@e01e5968)",
+        "relationship": "Pinned getPowBlockAtTerminalTotalDifficulty and findPowBlock declarations used directly in the statement: scan in list order, zero-parent acceptance, unknown-parent error, first qualifying block.",
+        "priority_evidence": "Pinned by this track's Wave 2 Policy v7 stack (EthLib@e01e5968, targetRoots=[EthLib]); imported through the bundle imports.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib Consensus.ForkChoice.Handlers (EthLib@e01e5968)",
+        "relationship": "Pinned isValidTerminalPowBlock declaration used directly in the statement: block difficulty at least TERMINAL_TOTAL_DIFFICULTY and parent difficulty below it.",
+        "priority_evidence": "Pinned by this track's Wave 2 Policy v7 stack (EthLib@e01e5968, targetRoots=[EthLib]); imported through the bundle imports.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-3675",
+        "title": "EIP-3675: Upgrade consensus to Proof-of-Stake",
+        "relationship": "Normative terminal PoW block definition behind isValidTerminalPowBlock and the configured TERMINAL_BLOCK_HASH override.",
+        "priority_evidence": "Cited by the pinned EthLib declarations themselves as their normative source.",
+        "authors": [
+          "EIP-3675 authors"
+        ]
+      }
+    ],
+    "discovery_basis": "Prior-art search 2026-12-19: local novelty_index.sqlite (6231 docs) zero hits for getPowBlockAtTerminalTotalDifficulty/findPowBlock/unknownPowBlock; GitHub issue search zero hits for getPowBlockAtTerminalTotalDifficulty and findPowBlock; nearest #2956 (validateMergeBlock), #4124 (threshold crossing) and #1779 (closed prepare-payload) distinguished. Policy pin re-verified live 2026-12-22 after rotation (cited declaration bodies unchanged): EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, ethlibLint/noSelfDefsInStatement/baselineOnlyStatement true. Declaration bodies re-read at the pin: scan order, zero-parent branch, unknown-parent error, isValidTerminalPowBlock conditions, PowBlock fields, ProposerError.unknownPowBlock, ZERO_HASH."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-terminal-pow-search-first-failure-exact.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/ethlib-terminal-pow-search-first-failure-exact.json with --lean; the artifact imports EthLib.Engine.PreparePayload from the pinned Wave 2 Policy v7 stack (EthLib@e01e5968) and its source contains no import lines. Axioms of Contribution.result are only propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x98a965C9a2390C075C9D130CbFDa4e9688b0a594",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the uncovered terminal PoW search family from the duplicate search and proved the first-deciding-block frontier in both directions, including unknown-parent masking of later qualifying blocks, directly over the pinned EthLib getPowBlockAtTerminalTotalDifficulty declaration. AI-assisted (Muse Spark via Muse harness, directed by the wallet owner).",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Scope is getPowBlockAtTerminalTotalDifficulty alone: the difficulty search over a PoW chain list, with parent lookup by hash in the whole list (first match wins, as findPowBlock states). The configured TERMINAL_BLOCK_HASH override in getTerminalPowBlock, payloadHeadBlockHash activation gating, validateMergeBlock, and whether a real PoW chain can contain a zero-parent or unknown-parent reaching block are outside the statement; the masking corollary is a property of the EthLib search on any list it is given, stated without a chain-validity hypothesis. Clean-prefix and qualifying conditions are stated with isValidTerminalPowBlock, whose two difficulty conditions are the EIP-3675 pair."
+}
