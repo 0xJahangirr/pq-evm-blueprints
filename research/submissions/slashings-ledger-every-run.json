@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Slashings vector along every run and fork: a block adds exactly the stake it newly slashes, and a per-validator ledger gives each entry processSlashings reads",
+  "claim": "SlashingsLedger.result, over ethereum/EthLib at the pinned commit e01e5968, for any preset, configuration and signature checks, with no definition of its own in the statement, no dependency and no hypothesis on the states. Write V for EPOCHS_PER_SLASHINGS_VECTOR and E for getCurrentEpoch.\n(A) Block law, at every fork. If applySignedBlock takes before to after, the slashings vector of after (as numbers) is that of before with entry (E before mod V) raised by the sum, over the registry positions of before, of effectiveAt before i for each i whose slashed flag is set after and not before; every other entry is unchanged.\n(B) Ledger. For any Run (slot steps with their epoch transitions and fork upgrades, and accepted blocks) from x to y there is a list L of (index, epoch, amount) with: indices without repeats; i is in L iff i is slashed at y and not at x; each entry comes from a step u -> w of the run (Run.Contains) that sets the flag of i, at epoch E u, with amount effectiveAt u i; and every step of the run that sets a flag of some i has (i, E u, effectiveAt u i) in L. For each epoch e that y still holds (e <= E y < e + V): if E x < e, readCircular of the vector of y at e is the sum of the amounts of L at epoch e; if e <= E x, it is the entry of x at e plus that sum.\n(C) Consumer. If E x + V <= E y, slashedBalanceSum y is the sum of the amounts of L whose epoch is held (E y < epoch + V): the stake that the run slashed in its last V epochs. slashingsSum y, which processSlashings reads, equals slashedBalanceSum y when it succeeds and succeeds when that is below 2^64, and if an epoch transition from y succeeds, its slashing stage runs processSlashings, with success, on a state with the vector of y (the statement gives that state existentially).\nAxioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "The correlation penalty (processSlashings, PROPORTIONAL_SLASHING_MULTIPLIER) prices a slashing by the stake slashed around it, read from the slashings vector. At the pin no theorem gives the content of that vector once blocks run: SlashedBlock.lean bounds the rise of a block from above only (processBlock_slashedBalanceSum_le, _le_count), and its frames are private. #680 (credited) treats block-free runs at one fork from Electra; open #1269 one slashing then empty slots at PQ; #3863 (closed, not judged) a lower bound inside one PQ epoch.\nNew here: (1) the exact block law at every fork, Gloas and PQ included. Checked first: only slashValidator sets a slashed flag, and both callers slash only a validator not yet slashed, on the current state, so a validator is never counted twice and none is skipped; the law holds with equality, so there is no defect. (2) A ledger along runs with blocks and upgrades, which names each validator slashed by the run once, with its slashing step, epoch and stake. (3) The window total, which turns the premise fits (slashedBalanceSum < 2^64) of processSlashings_total into a bound on the stake slashed in the window.\nDuplicate check on 2026-12-22 (all 5,227 PRs, records on research): beyond those above, #537 traces each slashed flag to evidence (who, not how much), #489 gives the set an attester slashing slashes, #1080 and #4014 the penalty of one call, #5212 the PQ upgrade's total balance. None states the vector along runs.",
+  "limitations": "The last clause of (C) names the input of the slashing stage only as some state with the vector of y. (C) needs the run to span the whole window, E x + V <= E y; for shorter runs (B) still gives each held entry, but the total is not restated. The window sum can reach 2^64, and then slashingsSum fails; no bound on it is proved. Amounts are the effective balance at the slashing step; L is pinned by its clauses up to order, but its uniqueness is not stated as a separate clause. The penalties themselves are not restated (processSlashings_total, #1080). Nothing is said about whether the window pricing is adequate, nor about the PQ upgrade's change of the total active balance (#5212).\nAdapted proofs, disclosed: the frames of the non-slashing steps of a block (same_*, Kept, processBlock_slashings) are restated from the private part of SlashedBlock.lean, and the flag frames from the private laws of SlashedFlagsBlock.lean. The slot-step reset follows #680 (keep, reset), and the upgrade copy follows carry_upgrade of #4816. The exact slashing step, the block law, the ledger induction and the window sum are new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/SlashedBlock.lean#L578",
+      "relationship": "processBlock_slashedBalanceSum_le (and _le_count, L718): a block raises the slashed balances by at most the stake not yet slashed. (A) is the exact form, per entry. Its private frames (L48-L252, processBlock_slashings L500) are restated here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/SlashedFlagsBlock.lean#L111",
+      "relationship": "slashedFlagAt_processBlock: a flag set by a block is named by one of its slashings. Its private EpochFrameLaws instance is restated for the flag frames."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/SlashingsHistory.lean#L26",
+      "relationship": "EpochStage.Edge.slashingsHistory: epoch stages other than the reset keep the vector; with processSlashingsReset_eq (EpochUpdates.lean L1808), used for the slot step and for (C)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/Slashings.lean#L210",
+      "relationship": "processSlashings_total, whose premise fits (slashedBalanceSum < 2^64) (C) identifies with the stake slashed in the window."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/680",
+      "relationship": "Credited: block-free runs at one fork from Electra, the surviving buckets and the correlated debit. Its keep and reset lemmas are adapted for slot steps; blocks, upgrades and the block law are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1269",
+      "relationship": "Open: at PQ, one slashing then empty slots; a narrow case of (B) and (C). Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3863",
+      "relationship": "Closed invalid: inside one PQ epoch, the entry gains at least the stake newly slashed. (A) gives equality at every fork. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4816",
+      "relationship": "Credited run ledger of stateRoots; its run induction pattern and carry_upgrade are followed for the upgrade step."
+    }
+  ],
+  "research_direction": "EthLib consensus: run and ledger invariants of the beacon state with no state hypotheses; the slashings vector and the correlation penalty",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The correlation penalty reads the slashings vector, but upstream bounds only the rise of a block and no theorem says what the vector holds along a chain. Asked whether the rise is exact at every fork (it is: only slashValidator sets a flag, and only on validators not yet slashed) and what each held entry is."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slashings-ledger-every-run.json",
+    "reproduce": "pnp check, then the hosted 6-checker Lean 4.36.0 verification (Policy v7, ethlibLint). Theorem SlashingsLedger.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the exact slashing and block laws, the slot-step law, the ledger induction and the window sum, with their proofs, and the submission, written with Claude (Anthropic). The restated frames are upstream's (EthLib contributors), as disclosed.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
