@@ -1,0 +1,104 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exactly which relay validator rows survive slot advances, blocks, upgrades and registration changes?",
+  "claim": "RelayWindow.result gives a reconstruction formula and a necessary and sufficient reuse test on EthLib validatorsResponse. Take any chain of slots, upgrades and blocks from a pre-Fulu state or a state with AssignedProposers, and two snapshots from Fulu on. Clip each two-epoch window to its actual lookahead. Rebuild the overlap using the earlier proposer schedule and the new registrations, then concatenate exactly the fresh suffix. Reuse the old validator key map unless the chain crosses into PQ, where the reconstruction reads the later keys. For any subset of slots in the overlap, the ordered old and new rows agree iff every selected duty has equal signed registration lookups at the old and new validator keys. This includes two absent lookups, repeated proposers, past slots in the current epoch, arbitrary registry contents and the UInt64 boundary.",
+  "novelty": "The existing relay proof gives membership and one occurrence per registered slot in one response. The public chain theorem follows a proposer up to its slot. I lift the stronger whole-lookahead relation across arbitrary chain edges and combine it with two applications of #4571 and the validator key prefix theorem. This yields the exact change criterion, including slots with no entry, and an ordered splice that needs no later proposer reads on the overlap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4571",
+      "relationship": "I use ProposerLookaheadChains.result at both snapshots. It ensures every covered proposer has an actual validator key even as the registry grows."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L12537-L12557",
+      "relationship": "Extend the one-response and future-slot results to ordered slices from two chain states."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ProposerLookahead.lean#L147-L211",
+      "relationship": "Use the public multi-slot lemma, with the upgrade and block frame laws, to transport the whole overlap, including past slots."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/RelayApi.lean#L334-L477",
+      "relationship": "Use mem_scheduledEntries in both directions and prove order-preserving cuts on the actual list."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3228",
+      "relationship": "Relates abstract window bounds to Sound for one schedule. I prove exact list equalities across chain states with arbitrary changes of registration."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1241",
+      "relationship": "Single-state effective lookahead width. The new proof uses that width to size a reusable overlap and a fresh suffix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4601",
+      "relationship": "One insertion into a registry. The criterion here compares arbitrary registries without assumptions on insertion order or distinct keys."
+    }
+  ],
+  "research_direction": "IV-I. Relay validator responses in SOUNDNESS.md, lines 12537–12557 of the pinned EthLib.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4571",
+        "title": "EthLib proposer duties fail only with code 400 along any chain from a pre-Fulu or assigned first state (SOUNDNESS L11214-11218, EthLib@e01e5968)",
+        "authors": [
+          "filipmm"
+        ],
+        "relationship": "I use ProposerLookaheadChains.result at both snapshots. It ensures every covered proposer has an actual validator key even as the registry grows.",
+        "priority_evidence": "Revision fa86a90b8fee419e588b523a72235a0ec84393b2."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L12537-L12557",
+        "title": "The relay list and the lookahead guarantee",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Extend the one-response and future-slot results to ordered slices from two chain states.",
+        "priority_evidence": "Revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ProposerLookahead.lean#L147-L211",
+        "title": "ProposerLookaheadShifted and slot advances",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Use the public multi-slot lemma, with the upgrade and block frame laws, to transport the whole overlap, including past slots.",
+        "priority_evidence": "Revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/RelayApi.lean#L334-L477",
+        "title": "Single-page entries and proposer agreement",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Use mem_scheduledEntries in both directions and prove order-preserving cuts on the actual list.",
+        "priority_evidence": "Revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Checked the pinned Lean files, SOUNDNESS.md, EthLib pulls, research queue, index and credited bricks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/relay-window.json",
+    "reproduce": "Run pnp check research/submissions/relay-window.json --lean. Inspect shift, page, selected_iff, align, replay and RelayWindow.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4571-fa86a90b8fee-90bf8d783a0d",
+      "use": "Apply ProposerLookaheadChains.result to the chain prefix to establish AssignedProposers at the earlier relay snapshot.",
+      "importance": "Every proposer cached at that snapshot has a registry key. Later validator appends cannot turn a previously missing validator into a newly listed old duty."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "I used Codex for the chain and page lemmas, ordered reconstruction, lookup equivalence and checks."
+  },
+  "limitations": "The source exports this endpoint at Fulu. Later forks here mean the underlying polymorphic Lean definition. No assumptions of valid signatures or distinct registrations, and no claim about a running relay, cache implementation or timing."
+}
