@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact result of resubmitting an Engine API proposal after arbitrary intervening calls",
+  "claim": "Start from a consistent EthLib node with valid parent links down to a root and no build under the requested ID. Reach a successful engine_getPayload, then take any further sequence of Node.Reachable steps. Both delays may include fork choice changes, validation, custody updates and repeated builds. All reads of that ID agree between the reader and later node for each choice of setup and version, including failed reads.\n\nIf the root stays unknown and the send version accepts the stored fork, send the returned payload back to the later node using the actual engine_newPayload parameters. A known valid hash gives VALID with its own hash. A known invalid hash gives INVALID with the model’s latest valid hash. An absent or merely accepted hash gives VALID with its own hash exactly when the built parent is the current head, and ACCEPTED with no hash otherwise. The theorem gives the entire answer, including the reason field, in all four cases.",
+  "novelty": "The pinned proposal theorem assumes the creating update is supplied and retrieval and validation both use its immediate successor. I recover that update from the successful read by tracing the first write to the ID. The resulting witness connects two independently delayed operations. The key reverse implication is that an unsettled hash at validation could not have had a settled status at creation. This lets the original immediate VALID response determine the on-chain execution on the creating node. I transport that execution through stable ancestry, total difficulty and transition configuration when the head returns. Off-head and settled cases use the node’s other public step equations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node/Proposal.lean#L265-L464",
+      "relationship": "I use build_of_forkchoiceUpdatedBuildStep and newPayloadStep_of_getPayloadStep and adapt the block round trip to establish the checks and parent equality before transporting execution."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node/Ancestry.lean#L262-L364",
+      "relationship": "Keeps.chainAt_eq transports the execution context even if fork choice moved away and back."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node.lean#L987-L1166",
+      "relationship": "I use the one-step lookup theorem and adapt the configuration induction to obtain transition stability and the first write along an arbitrary path."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node.lean#L205-L254",
+      "relationship": "I compare the execution answers at creation and validation and use the off-head equation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node.lean#L797-L842",
+      "relationship": "These settle validation if another operation has already resolved the payload hash."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Node.lean#L386-L474",
+      "relationship": "A build can fill only the advertised ID, and retrieval leaves the node unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L9882-L9897",
+      "relationship": "The theorem extends the documented immediate sequence to two arbitrary delays."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4245",
+      "relationship": "Classifies fork and version gates. My claim takes a compatible send version and determines the later operational response over reachable states."
+    }
+  ],
+  "research_direction": "IV-H • EthLib SOUNDNESS.md, stateful Engine API proposal and delayed validation.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node/Proposal.lean#L265-L464",
+        "title": "Immediate proposal validation",
+        "relationship": "I use build_of_forkchoiceUpdatedBuildStep and newPayloadStep_of_getPayloadStep and adapt the block round trip to establish the checks and parent equality before transporting execution.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib sources at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node/Ancestry.lean#L262-L364",
+        "title": "Stable chains at known valid blocks",
+        "relationship": "Keeps.chainAt_eq transports the execution context even if fork choice moved away and back.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib sources at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node.lean#L987-L1166",
+        "title": "One-step store and block persistence",
+        "relationship": "I use the one-step lookup theorem and adapt the configuration induction to obtain transition stability and the first write along an arbitrary path.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib sources at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node.lean#L205-L254",
+        "title": "Unresolved payload validation",
+        "relationship": "I compare the execution answers at creation and validation and use the off-head equation.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib sources at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Read the EthLib Engine API soundness notes, Node, Proposal, Ancestry and GetPayload at the pinned revision. Searched upstream and track PRs for Engine and proposal work. Checked indexed track results and searched bricks for newPayloadStep and payloadStore. Neither symbol search returned a match."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/engine-delayed-proposal.json",
+    "reproduce": "Run pnp check research/submissions/engine-delayed-proposal.json --lean with the pinned Blueprints policy and EthLib at e01e5968."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "Using Codex, proved the first write, stable retrieval, reverse status implication and delayed response classification, adapting the cited upstream inductions and round trip."
+  },
+  "limitations": "This proves the pinned EthLib Engine model. Reachability includes only its node steps. The initial store slot has to be empty to rule out a preloaded entry with no build history. The model keeps stored builds. A real client may evict them. The validation part assumes the final node has no block under the designated root hash, as in the ancestry proof. It does not require the parent to remain head during the delay or a previously unvalidated hash to stay unvalidated. A successful read and a fork-compatible send version are required."
+}
