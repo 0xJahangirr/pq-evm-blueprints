@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib consensus gossip never forgets a seen key, and a key whose epoch has left the window can no longer change any outcome",
+  "claim": "Over pinned EthLib@e01e5968, StaleSeenKeysInert.result proves that a key recorded for an epoch that is no longer current or previous is inert: with the key and without it, exactly the same single attestations are accepted. The node records one key for every attestation it accepts, through Seen.recordAttestation, and the Seen structure's twenty-one fields have no removal, no bound and no expiry anywhere in the library, while the library's own peer-to-peer caches do prune, through SeenCache.expire by lifetime and MessageCache.shift by window. So the keys that this proof shows can never affect an outcome again are exactly the keys the node keeps forever. The proof turns on the clock: an accepted attestation's slot must lie in the current or the previous epoch, so once the clock passes that window no attestation can match the stored key, and the only case where the key could mask an attestation is a case the clock already ignores.",
+  "novelty": "Searched 2026-12-21 over all pq-evm-blueprints artifacts and submissions for the consensus gossip seen keys. One submission, the beacon-block seen-key frontier, proves recording exactness for Seen.proposerSlots: a recorded key is present afterwards and the count grows by one. That is the recording side of a different field. No submission states that a stored key stops mattering, which is the fact that makes the missing removal a cost rather than a choice. Upstream, Proofs/Gossip/Attestation.lean proves that a seen key forces the ignore outcome, in validateSingleAttestation_of_seen and validateSingleAttestation_recordAttestation; neither says what a key does once its epoch has passed, and Proofs/Gossip/Seen.lean has two theorems, both about bit supersets.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Consensus/Gossip/Seen.lean",
+      "relationship": "The Seen structure, twenty-one insert-only fields with no removal."
+    },
+    {
+      "reference": "EthLib@e01e5968 Consensus/Gossip/Attestation.lean",
+      "relationship": "Seen.recordAttestation and validateSingleAttestation, whose first check reads the keys."
+    },
+    {
+      "reference": "EthLib@e01e5968 Networking/Gossip/Cache.lean",
+      "relationship": "SeenCache.expire and MessageCache.shift, the caches that do prune."
+    },
+    {
+      "reference": "Ethereum consensus specs, p2p interface",
+      "relationship": "The attestation propagation rule that bounds an accepted attestation to the current or previous epoch."
+    }
+  ],
+  "research_direction": "EthLib consensus gossip: what the seen keys still do after their epoch",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "A node records a key for every attestation it accepts and never removes one. Asked what a key is worth once the clock has left its epoch, and proved it is worth nothing, so the keys that accumulate are exactly the dead ones."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-stale-seen-keys-inert.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem StaleSeenKeysInert.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "The statement is about one recorded key and the acceptance of one attestation: it says the key cannot change acceptance, not that the ignore reason is the same, since a key at a dead epoch can still change which ignore the node reports. It does not count how many keys a node accumulates, which depends on the attestations it sees, and it covers the single-attestation validator from Electra, not the aggregate validators or the other twenty fields, whose own checks differ."
+}
