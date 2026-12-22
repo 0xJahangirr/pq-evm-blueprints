@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib deposit contract first-failure exact frontier, 0 hypotheses",
+  "claim": "Proves deposit_first_failure_exact directly over pinned ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib.Consensus.DepositContract.deposit, the execution-layer deposit contract entry point. For every storage and every call, with no hypotheses: the call errors exactly with the error of the first check it fails, in contract order (public key, withdrawal credentials and signature lengths with the observed length; value below one ether, not whole Gwei, and amount at least 2^64, each with the observed value; root mismatch carrying the computed and supplied roots; tree full at MAX_DEPOSIT_COUNT), and the noLevel error never occurs because the leaf climb always finds a level below capacity. Success holds exactly when every check passes and the tree has room, and then the deposit count grows by one and the event carries the amount and the index as 8 little-endian bytes each.",
+  "novelty": "Upstream EthLib proves only the successful call: deposit_eq_ok_iff and exists_of_deposit_eq_ok characterize when a deposit succeeds and what data stands behind it. No credited result and no upstream theorem classifies the revert side: which of the nine errors a failing call gets, that earlier checks mask later failures, that each error payload is the observed length, value or root pair, and that noLevel is unreachable for every storage. That exact first-failure frontier is the new step.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib Proofs/DepositContract/Deposit.lean at e01e59681bcd8bafc31f57d379922995829e2a2c: deposit_eq_ok_iff, exists_of_deposit_eq_ok",
+      "relationship": "Upstream success-side characterization only; it states when deposit succeeds and exhibits the deposit data, but never which error a failing call returns or that noLevel is unreachable. This bundle proves the complementary exact revert frontier without reproving the success data correspondence."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #4497 (closed unmerged 2026-12-21, author-closed, no verdict): deposit contract revert frontier",
+      "relationship": "Same topic, disclosed proactively. That claim was closed by its author with no Submission Tracker and no merit verdict, so the topic was not adjudicated. This bundle must not be claimed while a same-topic claim is open; recheck occupancy immediately before claiming."
+    },
+    {
+      "reference": "credited ethlib-deposittree-calculate-root-exact and ethlib-deposittree-getproof-fiber",
+      "relationship": "Deposit tree root and proof fiber results over DepositTree; neither touches the deposit contract entry point, its nine errors, or the event and count update proved here."
+    }
+  ],
+  "research_direction": "EthLib deposit contract entry point: exact first-failure revert frontier",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Searched credited submission slugs on the research branch (945 submissions, no deposit-contract slug), GitHub pull requests by function name and plain-word forms (DepositContract, deposit contract revert, first failure, revert order), and the pinned upstream Proofs tree; the only same-topic claim found is the disclosed author-closed #4497 with no verdict.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "EthLib Consensus.DepositContract at the pinned revision",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "DepositContract, DepositCall, DepositEvent, DepositContractError, depositDataNode, insertFrom, pushLeaf and deposit are the pinned declarations the theorem is about; the classification and its proof are new.",
+        "priority_evidence": "The pinned EthLib tree at the commit above contains DepositContract.lean and its success-side proofs; no priority is claimed over those definitions, only over the revert classification proved here."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-evm-deposit-contract-first-failure-exact.json",
+    "reproduce": "Lean 4.36.0: prepend the artifact import (EthLib.Consensus.DepositContract) to the artifact source and compile with lean --trust=0 -DwarningAsError=true; exit 0 and #print axioms deposit_first_failure_exact gives [propext, Classical.choice, Quot.sound]. Locally verified both with only the declared import (faithful stub of the pinned declarations) and at Mathlib.Tactic strength."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdfcaF7fA80a9565FcCE3AC2F3373BB7a8463211a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact first-failure classification of every deposit call over the pinned EthLib declarations, including masking order, exact error payloads, unreachability of noLevel, the success frontier, and the event and count update."
+  },
+  "limitations": "Characterization of the EthLib model, not a defect claim: the check order and errors are the contract design as modeled, and no counterexample is asserted. The statement covers one call from arbitrary storage; it does not reprove deposit root correctness, the SSZ data root correspondence, or ABI decoding."
+}
