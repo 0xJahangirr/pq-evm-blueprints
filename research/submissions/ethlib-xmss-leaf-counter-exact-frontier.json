@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "leanXMSS leaf counter exact frontier in EthLib: 2^32 leaves, keyExhausted exactly at or past the count, no leaf reuse",
+  "claim": "One theorem, XmssLeaf.xmssLeaf_exact, classifies the EthLib.Cryptography.Xmss.Leaves leaf draw that a leanXMSS signer uses to pick each one-time leaf exactly once. XMSS_KEY_LEAVES is exactly 2^32; getNextXmssLeafIndex succeeds exactly when the counter is below 2^32, returning the counter itself as the leaf and a counter moved exactly one past it; it fails with keyExhausted carrying the counter exactly when the counter is at or past 2^32; and two successive successful draws return leaves exactly one apart, hence distinct, with the counter exactly two past the first leaf.",
+  "novelty": "Searched fresh 2026-12-22: all 1029 credited submission slugs on research (no xmss-leaf-counter or leaf-counter slug; adjacent credited xmss slugs classify aggregate signature selection, duty domain separation, duty leaf indices and slashing protection at the duty level, none states the counter draw frontier), 845 open PR titles (0 hits for getNextXmssLeafIndex, xmss leaf, leaf counter or XMSSLeafCounter), and GitHub PR search on pq-evm-blueprints by function, type and theorem name (getNextXmssLeafIndex, xmssLeaf_exact, XMSSLeafCounter, Xmss.Leaves and the slug: 0 open and 0 merged each). No credited or open result states this exact success/exhaustion frontier of the leaf draw.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints credited pq-duty-leaf-indices-no-leaf-index-reused and xmss-leaf-one-root-slashing-protection (research submissions)",
+      "relationship": "Duty-level results about leaf indices across duties and slashing protection; neither mentions getNextXmssLeafIndex, XMSSLeafCounter, XMSS_KEY_LEAVES or the 2^32 exhaustion frontier of the counter draw proved here."
+    },
+    {
+      "reference": "ethereum/EthLib EthLib/Cryptography/Xmss/Leaves.lean at e01e59681bcd8bafc31f57d379922995829e2a2c (pinned source): XMSSLeafCounter, XMSS_KEY_LEAVES, XmssLeafError, getNextXmssLeafIndex",
+      "relationship": "Upstream defines the counter, the 2^32 leaf count and the draw, noting a leaf that signs two messages exposes the key, but states no success/exhaustion iff, no exact counter step and no successive-draw no-reuse law; the proof is over these pinned definitions, fetched fresh and checked against the pinned revision (the locally checked-out EthLib revision differs in this file, so the proof was verified against the pinned definitions)."
+    }
+  ],
+  "research_direction": "EthLib leanXMSS leaf counter (EthLib.Cryptography.Xmss.Leaves): exact 2^32 success/exhaustion frontier and successive-draw no-reuse",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Xmss/Leaves.lean",
+        "title": "EthLib.Cryptography.Xmss.Leaves at the pinned commit",
+        "relationship": "Defines XMSSLeafCounter, XMSS_KEY_LEAVES, XmssLeafError and getNextXmssLeafIndex for the leanXMSS one-time leaf draw; the exact frontier is proved over these pinned definitions.",
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c is the Policy v7 EthLib revision for pq-evm-blueprints (EthLib is in this track's allowed library table, targetRoots EthLib).",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Formalization and exact frontier classification of the pinned EthLib leanXMSS leaf counter draw over every counter value. Prior-art search documented in the novelty field; assembled Lean form compiles exit 0 with --trust=0 against the pinned definitions, axioms propext/Classical.choice/Quot.sound, triviality probe 0/1, pp.all rendering 6733B."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-xmss-leaf-counter-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-xmss-leaf-counter-exact-frontier.json with OPEN_MATH_PROBLEM_DIR at pq-evm-blueprints main config and the pinned verifier da044c0f; assembled Lean form is import Init + EthLib.Cryptography.Xmss.Leaves + bundle namespace + artifact source, compiles with Lean 4.36.0 --trust=0, axioms propext, Classical.choice and Quot.sound only; triviality probe 0/1 components fall to fixed tactics."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x557232ea598CcA1Ae955cA6aa286536c5CE39D60",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after three-way dedup, stated the exact leanXMSS leaf counter frontier, and proved it in Lean over the pinned EthLib definitions."
+  },
+  "limitations": "Classifies the leaf counter draw only; it makes no claim about XMSS signatures, Merkle paths, key generation or duty scheduling."
+}
