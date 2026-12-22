@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib storage wipe frontier: recorded reads are earlier reads plus written keys, wipes commute",
+  "claim": "Over the pinned EthLib transaction state (EthLib@e01e5968, EthLib.Execution.State.TransactionState.destroyStorage, the storage wipe a self-destructed or recreated account applies), the wipe is an exact frontier in three parts. Every key of the wiped address reads back zero, hiding the transaction, block and pre-state layers alike, and a key of that address is a recorded storage read after the wipe if and only if it already was one or the transaction had written that key: the wipe records precisely the written keys for the block access list, no more and no fewer. At every other address both the storage word and the recorded reads are exactly unchanged. And the wipe is a closure operation on transaction states: wiping the same address twice gives the same state as wiping it once, and wipes at two addresses commute as states, recorded reads included.",
+  "novelty": "No credited slug, brick or PR classifies the storage wipe's recorded-reads frontier or its closure laws: GitHub PR search in this track returns 1 closed broad state-tracker classification mentioning destroyStorage and 0 for the slug. Upstream proves only that wiped keys read zero, other addresses read unchanged, and written keys are among the recorded reads; it never states that those are all the recorded reads, that other addresses gain no recorded reads, or that wipes are idempotent and commute as states. The new step is the exact reads iff together with the wipe closure laws.",
+  "prior_art": [
+    {
+      "reference": "Upstream EthLib Execution.Proofs.State.Tracker getStorage_destroyStorage, getStorage_destroyStorage_of_ne, mem_storageReads_destroyStorage, mem_storageReads_destroyStorage_of_mem",
+      "relationship": "Wiped keys read zero, other addresses read unchanged, written and earlier-read keys are recorded after the wipe. No converse for recorded reads, no other-address reads law, no idempotence or commutation of wipes."
+    },
+    {
+      "reference": "PR #1782 (closed): exact classification of the EthLib state tracker",
+      "relationship": "Broad tracker classification mentioning destroyStorage; does not state this wipe recorded-reads iff or the wipe closure laws."
+    }
+  ],
+  "research_direction": "EthLib storage wipe exact frontier: recorded reads are exactly earlier reads plus written keys, wipes idempotent and commuting",
+  "provenance": {
+    "discovery_basis": "Searched 2026-12-22 before writing: 562 research-branch slugs, novelty_index.sqlite, and GitHub PR search (open and closed) in MuncleUscles/pq-evm-blueprints by complete function name for destroyStorage (1 closed broad tracker classification). Adjacent occupied families checked and rejected during selection include hex-prefix encoding (upstream complete), RLP scalar/codec taxonomies, log-entry codec (#3786/#3998 closed), moveEther/debit-credit (#1255/#3578 closed), trie range lookupNode (#3095 closed), stack push/pop capacity (#3414 open), writeSlots/applySlots merge (#4242 closed), adoptCode pending code (#4610 closed) and storeCode (#4303 open). Search is limited to this track records and keyword variants, not proof of global priority.",
+    "mode": "extension",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-destroy-storage-wipe-exact-frontier.json",
+    "reproduce": "Build the EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c import closure of EthLib.Execution.State.Tracker with Lean 4.36.0 (local closure at ~/workspace/ethpq/state/tmp-bp/closure-e01e/build), then run lean --trust=0 on the proof file with LEAN_PATH at the closure build directory; assembled form (import Init plus imports field plus source without import lines, wrapped in a namespace) also exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x21Ec313ec0fcD2E91593f5F2Eae9577e12c0112F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact storage-wipe frontier for pinned destroyStorage: wiped keys read zero at every layer, recorded storage reads after the wipe are exactly the earlier reads plus the transaction-written keys (iff), other addresses are unchanged in word and reads, and wipes are idempotent and commute as transaction states, in one conjunction with no self-defined wrapper in the statement."
+  },
+  "limitations": "Only the transaction-state storage wipe is classified: account deletion itself (destroyAccount), the block-layer incorporation of wipes, and block-access-list encoding of the recorded reads are not reclaimed. The reads law is stated for the transaction storageReads record the wipe maintains."
+}
