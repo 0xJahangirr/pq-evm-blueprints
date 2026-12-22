@@ -1,0 +1,64 @@
+{
+  "attribution": {
+    "contributions": "Proved the exact price frontier for an arbitrary sequence of EIP-2929 account accesses over EthLib accountAccessCost: the foldl total is 100 per access plus a cold premium of 2500 before Glamsterdam (2900 from Glamsterdam, EIP-8038) times the number of distinct accounts not already in the accessed list, with sharp all-warm and all-cold attainment characterizations. Root statement names no self-defined definitions and contains no let/match.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e"
+  },
+  "claim": "account_access_sequence_distinct_frontier. Over EthLib accountAccessCost, for every fork, every initial accessed list and every finite account-access sequence, with total the foldl accumulation of accountAccessCost fork (cold iff the account is not yet accessed) and newCount the foldl count of first-time accounts: total = 100 * length + premium * newCount, where premium is 2500 before Glamsterdam and 2900 from Glamsterdam (EIP-8038). Also newCount <= length, newCount = 0 iff every accessed account was already accessed, newCount = length iff the sequence is repetition-free over new accounts, 100 * length <= total <= coldPrice * length (coldPrice 2600, resp. 3000), and each extreme is attained exactly in the corresponding case above.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-account-access-sequence-distinct-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/ethlib-account-access-sequence-distinct-frontier.json --lean under Policy v7. Select account_access_sequence_distinct_frontier; its eight conjuncts are the closed-form total by distinct new accounts, the new-count bound and attainment characterizations, and the all-warm/all-cold price frontier with exact attainment."
+  },
+  "kind": "lemma",
+  "limitations": "Account accesses priced by EthLib accountAccessCost only (the BALANCE/CALL-family base price from Berlin); storage-slot accesses (sloadCost, cold 2100) and access-list intrinsic charges are separate mechanisms not priced here, and pre-Berlin the ungated accountAccessCost price is used as EthLib defines it.",
+  "novelty": "Single-access cold/warm prices and access-list economics are known on this track, but no result prices an arbitrary access sequence with an evolving accessed set: the total collapses to 100 per access plus the cold premium (2500, resp. 2900 at Glamsterdam) times the number of distinct accounts not already accessed, so order and repetitions matter only through that count. This submission proves that closed form for every fork, initial accessed list and sequence over the EthLib accountAccessCost foldl, together with the sharp all-warm (100n) and all-cold (2600n, resp. 3000n) attainment iff characterizations, by induction over the sequence.",
+  "prior_art": [
+    {
+      "reference": "EthLib access prices exact at every fork: six cold/warm functions, pre-Berlin temperature independence, ungated 2600/100 account price (open on this track, PR 1050)",
+      "relationship": "Single-access price classification for accountAccessCost and its sibling functions; the present result iterates accountAccessCost over an arbitrary access sequence with an evolving accessed set and solves the total exactly by distinct new accounts."
+    },
+    {
+      "reference": "EIP-7981 access-list net frontier: pre-Glamsterdam lists save 100 per touched entry/key (open on this track, PR 2392)",
+      "relationship": "Intrinsic access-list charge versus saved cold-access premium for listed entries; the present result prices the accesses themselves for any sequence and initial accessed set and does not price the access list."
+    },
+    {
+      "reference": "Glamsterdam access lists strictly dominated: EIP-7981/8038/7976 exact frontier (open on this track, PR 2378)",
+      "relationship": "Access-list domination economics at Glamsterdam; the present result is the sequence-level cold/warm total and its sharp extremes at every fork, including the 2900 Glamsterdam premium."
+    },
+    {
+      "reference": "Exact classification of EthLib block access list generation (open on this track, PR 1914)",
+      "relationship": "Generation of block access lists from execution; the present result is the gas total of an access sequence given an accessed set, not list generation."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Searched open and closed PRs on pq-evm-blueprints 2026-12-21 via authenticated GitHub search: slug (0), theorem name (0), account access sequence (0), cold warm sequence (0), accessSeqCost (0), EIP-2929 sequence (0), accountAccessCost (9, nearest closed-unmerged PR 1050 single-access prices; open PRs 417/1365 are EIP-8141 frame gas, not sequence pricing), distinct accounts access gas (1, open PR 4551 block access list check). No sequence-level distinct-account frontier was found. Search is not exhaustive.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "Vitalik Buterin",
+          "Martin Holst Swende"
+        ],
+        "priority_evidence": "Normative source for cold/warm account access pricing and the accessed-addresses set.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-2929",
+        "relationship": "EIP-2929 sets the 2600 cold and 100 warm account access prices that EthLib encodes as accountAccessCost, and the rule that the first access in a transaction is cold.",
+        "title": "EIP-2929: Gas cost increases for state access opcodes"
+      },
+      {
+        "authors": [
+          "Ethereum Foundation"
+        ],
+        "priority_evidence": "Normative source for the Glamsterdam cold account price increase.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-8038",
+        "relationship": "EIP-8038 raises the cold account access price to 3000 at Glamsterdam, giving the 2900 premium in the closed form.",
+        "title": "EIP-8038: State-access gas cost update"
+      }
+    ]
+  },
+  "research_direction": "IV-H: EVM access gas over EthLib, exact distinct-account frontier for cold/warm account access sequences",
+  "schema_version": 3,
+  "title": "EIP-2929 account access sequence frontier over EthLib: total = 100n + cold premium per distinct new account, sharp extremes, order-free"
+}
