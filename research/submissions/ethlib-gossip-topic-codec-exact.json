@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib gossip topic codec frontier: parses iff topic string of a slash-free name, unique split",
+  "claim": "Over the pinned EthLib gossip topic codec (EthLib@e01e5968, EthLib.Networking.Gossip.Topic parseTopic and topicString, the wire name every gossip message travels under), acceptance is classified exactly in one iff: a topic string parses to a fork digest and a name if and only if it is the topic string of that digest and name and the name contains no slash. So the eight characters after the eth2 prefix are exactly the lowercase hex of the fork digest, no uppercase or other spelling parses, the ssz_snappy suffix is forced, and the split between digest, name and encoding is unique: no other digest or name parses from the same string, and every slash-free name roundtrips.",
+  "novelty": "No credited slug or brick classifies parseTopic acceptance: novelty_index and research slugs return 0 for parseTopic/topicString/parseForkDigest, topicString returns 0 GitHub PRs in this track, and the 2 parseTopic PRs give concrete examples, error codes and subnet-ID spelling, not the quantified ok-iff. Upstream defines topicString and parseTopic with no theorems. The new step is the exact acceptance frontier and uniqueness of the split.",
+  "prior_art": [
+    {
+      "reference": "Upstream EthLib Networking.Gossip.Topic definitions topicString, parseTopic, parseForkDigest, forkDigestChars",
+      "relationship": "Definitions only, no theorems: no acceptance iff, no roundtrip, no uniqueness."
+    },
+    {
+      "reference": "PR #1648 (open): exact gossip topics and message classification",
+      "relationship": "Topic census with concrete parseTopic examples and the four error codes; does not state the quantified ok-iff or split uniqueness."
+    },
+    {
+      "reference": "PR #1625 (closed, unmerged): exact gossip topic parsing and error precedence",
+      "relationship": "Broad multi-block parsing/error classification; closed without merging, and its ok-branch content is error precedence rather than this single topicString iff."
+    },
+    {
+      "reference": "PR #4367 (closed): gossip subnet ID canonical frontier",
+      "relationship": "parseSubnetId/parseSubnetTopicName decimal spelling; different function, no parseTopic acceptance classification."
+    }
+  ],
+  "research_direction": "EthLib gossip topic codec exact frontier: parseTopic ok iff topicString of slash-free name, unique split",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Searched 2026-12-22 before writing: 562 research-branch slugs, novelty_index.sqlite, and GitHub PR search (open and closed) in MuncleUscles/pq-evm-blueprints by complete function name for parseTopic (2), topicString (0), parseForkDigest (1). Adjacent occupied families checked and rejected during selection include ENR consensus entries (open #3220/#1652), gossip caches (open #1802/#1521), gossip clock/seen (merged slugs), slot/time conversion (closed #901) and epoch slots (merged slug)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gossip-topic-codec-exact.json",
+    "reproduce": "Fetch ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c import closure of EthLib.Networking.Gossip.Topic via GitHub API, build oleans with Lean 4.36.0, then run lean --trust=0 on the proof file with LEAN_PATH at the closure build directory; assembled form (import Init plus imports field plus source without import lines) also exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x21Ec313ec0fcD2E91593f5F2Eae9577e12c0112F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact ok-iff frontier for pinned parseTopic/topicString in one conjunction-free iff: parse succeeds with (digest,name) iff the string is topicString digest name and the name is slash-free, with no self-defined wrapper, match or if-let in the statement."
+  },
+  "limitations": "Only the ok branch is classified: the four TopicError first-failure cases and subnet-name parsing are not reclaimed, and which topic names a fork lists is out of scope."
+}
