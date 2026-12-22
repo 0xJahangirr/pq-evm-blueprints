@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The post-quantum signature path's aggregate-soundness assumption, reduced to single-signature soundness for EthLib's own claim-set construction",
+  "claim": "Over ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, Contribution.claimSet_aggregateSoundOn discharges EthLib.Cryptography.Xmss.XMSSChecks.AggregateSoundOn for the claim-set aggregate check, from the single-signature assumption XMSSChecks.VerifySoundOn alone. Precisely: for any set of aggregate calls and any relation recording which key signed which message, if the single-signature check is sound on exactly the calls that checking those claim-set proofs makes -- each entry that a called proof's bytes decode to, as a key, a message and a signature -- then checks.claimSet.AggregateSoundOn calls signed holds, so every statement of every accepted call has each of its keys signing its own message. The pinned repository defines both assumptions (EthLib/Cryptography/Proofs/Xmss/Checks.lean) and proves only that they have content, by refuting them for the check that accepts everything; no pinned theorem anywhere derives the aggregate assumption from the single-signature one, or supplies it for the claim-set construction that XMSSChecks.claimSet actually builds. The proof goes through the two halves of verifyClaimSet: coverage gives every claim of the statements an entry, and per-entry acceptance gives that entry's signature to the single-signature check.",
+  "novelty": "For the BLS path, SignatureChecks.AggregateSoundOn is the load-bearing hypothesis of the accountability and safety proofs (EthLib/Consensus/Proofs/LightClient/Accountable.lean, LightClient/Authenticate.lean, DirectSafety/SignedCallsForgeryStep.lean all take it as an assumption). The post-quantum path has the same vocabulary for XMSS, but a repository-wide grep for XMSSChecks.AggregateSoundOn finds it in exactly two places: its own definition and not_aggregateSoundOn_acceptAll, the proof that it is not vacuous. Nothing supplies it, and nothing relates it to XMSSChecks.VerifySoundOn, although EthLib's own claim-set check is built from a single-signature check by XMSSChecks.claimSet. The pinned theorems about that construction run the other way: claimSet_mergeSoundWith and claimSet_proveCompleteWith are about the prover merging and producing proofs, and verifyClaimSet_empty rejects one specific empty proof. So an argument for the post-quantum fork had to assume aggregate soundness outright, where the BLS argument assumes it of a primitive; this reduces it to the single-signature assumption, which is where a hash-based signature's security argument actually lives.",
+  "prior_art": [
+    {
+      "reference": "EthLib/Cryptography/Proofs/Xmss/Checks.lean (pinned): XMSSChecks.AggregateSoundOn, XMSSChecks.VerifySoundOn, not_aggregateSoundOn_acceptAll, not_verifySoundOn_acceptAll, rejectAll_verifySoundOn.",
+      "relationship": "The two assumptions and the pinned proofs that they have content. They establish that the assumptions are not vacuous; none of them derives the aggregate one from the single-signature one, and none supplies either for the claim-set construction."
+    },
+    {
+      "reference": "EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean (pinned): XMSSProver.claimSet_mergeSoundWith, claimSet_mergeSoundOn, claimSet_proveCompleteWith, claimSet_proveCompleteOn, verifyClaimSet_empty, claimSet_verifyAggregates_empty.",
+      "relationship": "Everything the repository proves about the claim-set construction: that the prover's merge preserves the claims, that the prover proves the signatures it is given, and that a proof with no entries is rejected for a non-empty statement. All are about the prover or one empty case; none bounds what an accepted proof implies about an arbitrary verifier."
+    },
+    {
+      "reference": "EthLib/Consensus/Proofs/SignatureChecks.lean (pinned): SignatureChecks.AggregateSoundOn, SignatureChecks.AggregateSound.on, and its consumers in EthLib/Consensus/Proofs/LightClient/Accountable.lean, LightClient/Authenticate.lean and DirectSafety/SignedCallsForgeryStep.lean.",
+      "relationship": "The BLS analogue and the proofs that consume it, which show what the assumption is for. AggregateSound.on only weakens a global assumption to a set of calls; it does not reduce aggregate soundness to single-signature soundness, and it is about BLS fast aggregate verification, not the XMSS claim-set check."
+    }
+  ],
+  "research_direction": "The post-quantum signature path: which assumptions a safety argument over XMSS has to make that the BLS argument does not",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "EthLib's XMSS checks, claim-set aggregation, and the assumptions stated about them",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions proved about: XMSSChecks.AggregateSoundOn, XMSSChecks.VerifySoundOn (EthLib/Cryptography/Proofs/Xmss/Checks.lean), verifyClaimSet, XMSSChecks.claimSet, decodeClaimEntries and XMSSAggregateStatement.claims (EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean).",
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c named in the claim; a repository-wide grep for XMSSChecks.AggregateSoundOn returns only its definition and not_aggregateSoundOn_acceptAll, and a grep for XMSSChecks.VerifySoundOn returns only its definition and the two content proofs, so neither assumption is supplied or related anywhere in the pinned tree."
+      }
+    ],
+    "discovery_basis": "Screened the pinned Cryptography tree for a stated assumption that nothing discharges, after a module screen by declaration names rather than imports. The XMSS checks define aggregate and single-signature soundness and prove only that each has content, while the BLS analogue in Consensus is consumed as a hypothesis by the accountability and direct-safety proofs. Reading verifyClaimSet showed its two halves, per-entry acceptance and claim coverage, are exactly what a reduction from the single-signature assumption needs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-xmss-claimset-aggregate-sound.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-xmss-claimset-aggregate-sound.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: original Lean proof reducing the XMSS aggregate-soundness assumption to the single-signature one for EthLib's claim-set construction."
+  },
+  "limitations": "This is a reduction, not a security proof: it discharges the aggregate assumption from the single-signature assumption, which itself still has to be assumed of leanXMSS, as the pinned repository's own comments say. It covers the claim-set construction (XMSSChecks.claimSet), which is EthLib's model of a STARK proof of signatures, not the leanVM-backed aggregate check. The call set in the hypothesis is the one that checking the named proofs makes, so a consumer must supply single-signature soundness for exactly those calls, which an oracle log of a run does."
+}
