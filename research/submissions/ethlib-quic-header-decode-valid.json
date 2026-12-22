@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Every QUIC header EthLib reads off the wire is one it can write back: the reader supplies the validity hypothesis of decode_encode, for all six forms",
+  "claim": "Over pinned EthLib@e01e5968, QuicHeaderDecodeValid.result: if decode shortConnectionIdLength input returns a header and the bytes after it, then that header is Header.Valid and encode accepts it, so some byte array is its encoding. Header.Valid is the conjunction of field bounds that encodeList tests before it writes anything, and it is a hypothesis of both round-trip theorems at this pin, decodeList_encodeList and decode_encode. Nothing upstream supplies it for a header that came off the wire, so neither theorem applies to a header a peer sent; this result supplies it for every one of the six header forms. The reader's checks line up with the writer's bounds one by one: a short header takes its connection-ID length from the connection and requires it at most 20, a long header reads each connection ID behind a length byte it requires at most 20 in version 1 and at most 255 otherwise, a token is read behind a QUIC integer so its length is below 2^62, lengthAndNumber requires the Length field to be at least the bytes of the packet number, every packet number is read from that many bytes so it is below 256 to that power, and a Retry packet is required to carry more than 16 bytes, so its token is not empty. The second clause follows because the only fallible step of encodeList after its validity guard is the token length, which validity bounds.",
+  "novelty": "Searched 2026-12-22 over the research artifacts and submissions on origin/research (head b69e1473) and over the pull requests of MuncleUscles/pq-evm-blueprints for the QUIC packet header. The nearest is the open PR 1807, ethlib-quic-packet-header-exact, which classifies when decodeList fails and proves the converse implication for the writer, encodeList h = .ok out implies h.Valid; it does not state that a header the reader accepts is valid, which is the direction the round-trip theorems need. ethlib-quic-header-gate-exact is about the post-authentication checks of Quic.Protection, a different module. Upstream at this pin has the encode-then-decode direction for each form and for whole headers, always with validity as a hypothesis, and has no theorem concluding Header.Valid. The sibling framing modules do have this shape: Libp2p/Yamux.lean and Libp2p/Mplex.lean each prove that a decoded frame is Valid and re-encodes to the bytes it was read from.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 EthLib/Networking/Proofs/Quic/Packet.lean: decodeList_encodeList, decode_encode",
+      "relationship": "The two round-trip theorems whose validity hypothesis this result supplies. Both take Header.Valid, and nothing upstream concludes it."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Networking/Proofs/Quic/Frame.lean: valid_of_decodeList, valid_of_decode",
+      "relationship": "The same statement for QUIC frames, in the neighbouring module: a frame the reader accepts is Frame.Valid. Packet headers had no counterpart, which is the asymmetry this closes."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Networking/Proofs/Libp2p/Yamux.lean and Mplex.lean: decode_encode",
+      "relationship": "The same shape again for the two stream-multiplexer framings: a decoded frame is Valid and re-encodes to the bytes it came from."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints pull/1807 (ethlib-quic-packet-header-exact)",
+      "relationship": "Classifies the reader's errors and proves the writer's direction, encodeList ok implies Valid. It does not prove that an accepted header is valid, so it does not supply the hypothesis."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research/submissions/ethlib-quic-header-gate-exact.json",
+      "relationship": "The post-authentication header gate of Quic.Protection: fixed bit, reserved bits and the Initial suite. A different module and a different question."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc9000#section-17",
+      "relationship": "The header formats whose field bounds these are, including the zero-length Retry token that a client must discard, which the reader rejects and validity forbids."
+    }
+  ],
+  "research_direction": "EthLib networking soundness: the hypotheses of the pinned round-trip theorems, and which of them the readers already establish",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scanned the Networking proofs for hypotheses that no theorem concludes. Header.Valid came up as a hypothesis of both QUIC round-trip theorems with no producer, while the sibling framing modules prove the same thing for their own frames."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-quic-header-decode-valid.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem QuicHeaderDecodeValid.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "This is the validity and encodability of the header, not canonicality: a header read from non-minimal QUIC integers re-encodes to the minimal form, so re-encoding does not always reproduce the input bytes, and this result does not claim it does. It covers the authenticated header through the packet-number field, as decodeList does, and says nothing about the payload, about header protection, or about the packet-number expansion. The short-header connection-ID length is the caller's, so the 20-byte bound on a 1-RTT destination connection ID comes from the reader's own check on that argument."
+}
