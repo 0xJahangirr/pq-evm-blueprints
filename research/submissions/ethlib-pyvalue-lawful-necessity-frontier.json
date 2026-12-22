@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib PyValue lawful necessity frontier: Option never-none, Except never-failure, nested alias (formal)",
+  "claim": "For pinned EthLib@e01e5968, the Python-boundary codec of EthLib.Base.Exports.PyValueCore has an exact lawfulness frontier. LawfulPy (Option a) holds iff LawfulPy a and no value of a writes PyValue.none, so PlainPy a (never none and never a failure) is strictly stronger than Option lawfulness needs: Except (UInt32 x String) Nat is not PlainPy, yet its Option is lawful. LawfulPy (Except (UInt32 x String) a) holds iff LawfulPy a and no value writes a failure; Option Nat is not PlainPy, yet its Except is lawful. Both nestings alias and are unlawful: none and some none write the same value and read back as none, and an outer error and an ok inner error write the same failure.",
+  "novelty": "Pinned upstream EthLib/Base/Proofs/Exports/PyValue.lean proves only sufficiency: LawfulPy (Option a) from LawfulPy a plus PlainPy a, and LawfulPy (Except e a) from LawfulPy a plus NoFailurePy a. It does not state either necessity direction, that PlainPy is strictly stronger than Option lawfulness requires (with the Except-Nat and Option-Nat witnesses), or the nested Option/Except aliasing and unlawfulness. Those necessity and aliasing laws are the new content here.",
+  "prior_art": [
+    {
+      "reference": "EthLib/Base/Proofs/Exports/PyValue.lean at e01e5968 (LawfulPy Option/Except instances)",
+      "relationship": "Sufficiency only, under PlainPy for Option and NoFailurePy for Except; no necessity, no strictness witness, no nested aliasing frontier."
+    },
+    {
+      "reference": "closed PR #2293 (EthLib PyValue JSON lossy exact)",
+      "relationship": "Lossiness of PyValue.toJson/ofJson and the echo entry (failure/None, tuple/list, bytes/hex in JSON); does not characterize LawfulPy necessity for Option/Except or the PyValue readers themselves."
+    },
+    {
+      "reference": "closed PR #3915 (EthLib hex readers exact frontier)",
+      "relationship": "The unchecked hexDigit/natOfHex reader against the checked hex reader, with natToHex writer laws; no LawfulPy/PlainPy/NoFailurePy characterization."
+    },
+    {
+      "reference": "open export-classification PRs whose bricks mention LawfulPy (e.g. honest-proposer, Relay delivered-payload, EL transaction check exports)",
+      "relationship": "Gate-order classification of single export entries that happen to use the lawful codec; none states the codec-level necessity frontier for Option/Except or its sharpness witnesses."
+    }
+  ],
+  "research_direction": "EthLib repo-wide bug-hunting / SOUNDNESS characterization: exact necessity frontier of the PyValue Python-boundary lawful codec (objective 1).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib Base/Exports/PyValueCore.lean and Base/Proofs/Exports/PyValue.lean: upstream proves sufficiency of PlainPy/NoFailurePy for Option/Except lawfulness, with no necessity or strictness statement. Three-gate dedup 2026-12-21: slug absent from research submissions/artifacts (404/404); pnp bricks pq-evm-blueprints (894 indexed) PlainPy 0, NoFailurePy 0, LawfulPy only in export-entry classifications; PR search LawfulPy/PlainPy/NoFailurePy all 0, near neighbors distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pyvalue-lawful-necessity-frontier.json",
+    "reproduce": "Assemble imports + source and run lean --trust=0 (Lean 4.36.0); #print axioms Contribution.result gives propext only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8E1c15F099CD4Ad1Ae93d7467911023f446414C3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement, proof and sharpness witnesses authored for this submission."
+  },
+  "limitations": "Characterizes the PyValueCore codec instances as pinned; the C-layer conversion of PyValue to Python objects and the JSON representation are out of scope."
+}
