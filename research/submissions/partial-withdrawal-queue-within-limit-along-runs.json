@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Gloas withdrawals pass along runs from genesis: partial-withdrawal queue within its limit, withdrawal index bounded; WithdrawalsReady discharged",
+  "claim": "Theorem M7PartialQueue.withdrawals_ready_along_runs over EthLib@e01e5968 (no own definition in the statement), nine parts, for every preset, config and signature checks; L = PENDING_PARTIAL_WITHDRAWALS_LIMIT (2^27 mainnet), M = MAX_WITHDRAWALS_PER_PAYLOAD (16), B = MAX_BUILDER_DEPOSIT_REQUESTS_PER_PAYLOAD (64), D = PENDING_DEPOSITS_LIMIT (2^27), b = run.blockCount. (1) Every Run first last (slot steps with all upgrades phase0..PQ, checked block steps) keeps 'pendingPartialWithdrawals has at most L entries' (from Electra). (2) Every state reached from Genesis has at most L queued partial withdrawals. (3) Along every Run from Capella on, nextWithdrawalIndex(last) <= nextWithdrawalIndex(first) + M*b. (4) From genesis, nextWithdrawalIndex <= M*b. (5) From Gloas, at a state reached from genesis, with PaymentQuorumPositive, SLOTS_PER_EPOCH >= 2 and M*(b+1) < 2^64: validators <= 2^40 and builders <= 2^40 give WithdrawalsReady. (6) From Gloas, at a state reached from genesis, the builder registry has at most D + B*b entries. (7) From Gloas, at a state reached from genesis, WithdrawalsReady holds with no assumption on the state: it suffices that the run has room in the validator registry (registryLoadFactor g.fork * registryLoad g + run.loadBound <= registryLoadFactor fork * VALIDATOR_REGISTRY_LIMIT, EthLib's own Run.registryWithinLimit condition), VALIDATOR_REGISTRY_LIMIT <= 2^40, D + B*b <= 2^40 and M*(b+1) < 2^64 (on mainnet every run of fewer than about 1.7*10^10 blocks within the registry room). (8) Hence, with Preset.WithdrawalsFit and a nonempty registry, for every block whose parent payload carries no request, processWithdrawals passes on the state after processParentExecutionPayload and processBlockHeader: EthLib's honest-block-of-Gloas assumption 'its withdrawals must pass after the parent payload and the header' holds along every such run (via upstream withdraws_of_ready). (9) Mainnet: for any config and signature checks, at a Gloas+ state reached from genesis by a run of at most 2^33 blocks with validator-registry room and a nonempty registry, both WithdrawalsReady and (8) hold, with no condition on the preset, builders, queue or index. Mechanism: from Gloas the queue is a progressive list; its only appender processWithdrawalRequest skips a non-full-exit request at exactly L entries, a full exit never touches it, a partial request appends at most one entry, payload withdrawals drop a prefix, every other step and upgrade keeps it. The index is written only by updateNextWithdrawalIndex, to last.index + 1 over at most M expected withdrawals counted from it. Builders grow only by the parent payload's builder deposits (at most B, one builder each) and at the Gloas upgrade (at most the pending deposits, at most D).",
+  "novelty": "EthLib SOUNDNESS.md (honest-block liveness, Gloas conditions) lists as assumptions 'with no proof of preservation yet': 'each registry has at most 2^40 entries, the next withdrawal index leaves room for one payload, and the queue of partial withdrawals has fewer than 2^64 entries' (hypotheses indexRoom, partialsFit, validatorsFit, buildersFit of WithdrawalsPass, WithdrawalsReady and Invariant.withdrawalsReady). New here: the partial-queue bound (no EthLib proof file mentions PENDING_PARTIAL_WITHDRAWALS_LIMIT; the EffectiveFall queue frames are private and omit the limit guard), the withdrawal-index bound (nothing bounds nextWithdrawalIndex along a run), and their assembly into WithdrawalsReady (7), the mainnet form (9) and the honest-block withdrawal premise (8). Credit for the registry side: open #3773 (playfaculty, 08:06Z) part (4) already proves, along any Run crossing into Glamsterdam, that builderRoom at the start bounds builders by 2^40 - the same object as part (6), and it came first; upstream registriesFit_of_chainSteps / registriesFit_of_upgradeToGloas (PaymentReleaseRoom.lean) give the room for chains from Gloas. Part (6) differs only as an explicit count D + B*b from genesis with no builderRoom hypothesis at the start, and is used here as an ingredient of (7), not claimed as an independent result. No pq-evm-blueprints PR (searched: partial withdrawal, PENDING_PARTIAL_WITHDRAWALS_LIMIT, WithdrawalsReady, partialsFit, withdrawal index, queue limit, SOUNDNESS.md:7994) states parts (1)-(5) or (7).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/SOUNDNESS.md",
+      "relationship": "Lists the queue-size bound as an assumption with no proof of preservation yet (the gap closed here)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/WithdrawalsPass.lean",
+      "relationship": "WithdrawalsPass/WithdrawalsReady.partialsFit and Invariant.withdrawalsReady, whose partialsFit argument part (3) supplies."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Transition/Requests.lean",
+      "relationship": "processWithdrawalRequest limit check and requestPartialWithdrawal (the object)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/EffectiveFall.lean",
+      "relationship": "processSlots_pendingPartialWithdrawals and the private QueueAppend ledger, mirrored with the size relation; BlockStep laws and PartialWithdrawalQueue frames are reused too."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/PaymentFactsRun.lean",
+      "relationship": "Run.paymentFacts (QueuedWithdrawalsFunded, BuilderDebtCovered along runs), reused in part (5)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/Totality/RegistryLoadChain.lean",
+      "relationship": "Run.registryWithinLimit (validator registry room), reused in part (7)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3773",
+      "relationship": "Open, earlier: Run-level builders <= 2^40 from builderRoom across the Glamsterdam upgrade; overlaps part (6)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/PaymentReleaseRoom.lean",
+      "relationship": "registriesFit_of_chainSteps / registriesFit_of_upgradeToGloas (l.165/197): registry room for chains from Gloas."
+    }
+  ],
+  "research_direction": "Discharging EthLib's stated chain-level assumptions by run invariants",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The agent read EthLib@102cfcdc SOUNDNESS.md's list of unproved assumptions of the Gloas honest block, traced partialsFit to WithdrawalsPass.lean, found no proof file using PENDING_PARTIAL_WITHDRAWALS_LIMIT, and proved the bound from the limit check of processWithdrawalRequest along runs. Rebuilt 2026-12-20 for the pnp.fun fb01d2c8 pin (EthLib@e01e5968), statement text and statement_hash unchanged: EthLib removed the EIP-8205 preregistrations, so the three parent-payload steps and epoch laws lost their preregistration parts; deprecated if_pos/if_neg replaced; to keep the bundle at most 65,536 B the helper docstrings were dropped, the root docstring condensed, two local relations and a few helper lemmas renamed, and two Mathlib tactic linters (unusedTactic, unreachableTactic) switched off for the robust try/first combinators."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/partial-withdrawal-queue-within-limit-along-runs.json",
+    "reproduce": "pnp check research/submissions/partial-withdrawal-queue-within-limit-along-runs.json --lean. Locally: pnp check --lean (pnp.fun fb01d2c8, isolated image 25ea569a, EthLib@e01e5968, policy 6504cc88) passes, production_verified, all 6 kernel checkers, axioms propext/Classical.choice/Quot.sound only, statement_hash 220bb2cab6af876687848ca084b91b25bd6cccc640165241cd7cd13d26775d7d, bundle db0abecbf88b11c424861e30810c3ce6effdeb33d3f8ef805e93fa526fba8086."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found that EthLib assumes, without proof, the registry sizes, the room of the withdrawal index and the size of the partial-withdrawal queue before a Gloas block, and proved bounds on all three along every run from genesis, so that WithdrawalsReady holds from run-length and registry-room conditions alone."
+  },
+  "limitations": "(1) Runs are EthLib's Run (checked blocks, slot steps with upgrades); parts (1) and (3) need the bound at the start for states not reached from genesis. (2) Part (7) keeps conditions on the run, which cannot be dropped: the index and the builder registry grow with the chain, and the validator registry needs EthLib's Run.registryWithinLimit room, stated in its terms (registryLoad, loadBound). (3) The bounds L, M*b and D+B*b are not shown to be attained. (4) PaymentQuorumPositive and SLOTS_PER_EPOCH >= 2 are preset premises (mainnet and minimal meet them upstream). (5) A statement about EthLib's model of the consensus specs at e01e5968, not about client implementations."
+}
