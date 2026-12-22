@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib allocation first-failure frontier: first repeated address named, storage slot last occurrence wins",
+  "claim": "Over the pinned EthLib genesis allocation builder (EthLib@e01e5968, EthLib.Execution.State.ofAllocEntries, the state a genesis allocation or test account list holds), repeated addresses and repeated storage slots are treated in exactly opposite ways, and both frontiers are sharp. The builder refuses with repeatedAddress a if and only if the account list splits at a first repeated entry: a repeat-free prefix, then an entry with address a that already occurs in the prefix, then any tail; so the error always names the first repeated address and no other error value occurs on this path. Inside a single account, a repeated storage slot is instead silently overwritten: in the built state, a slot of an entry reads back a value if and only if that value is the entry's last occurrence of the slot, with no later occurrence of the same slot.",
+  "novelty": "No credited slug, brick or PR classifies the allocation builder's error identity or its storage overwrite law: GitHub PR search in this track returns 0 for addAllocEntry and AllocEntry, 1 open PR mentioning ofAllocEntries (EIP-7851 code-table integrity, a different statement), and 1 closed export-classification PR mentioning repeatedAddress. Upstream proves only that the builder succeeds iff addresses are distinct and that storage holds the ofList map; it never states which address the refusal names, that the named address is the first repeat, or what a repeated slot reads back. The new step is the exact first-failure decomposition together with the last-occurrence storage readback.",
+  "prior_art": [
+    {
+      "reference": "Upstream EthLib Execution.Proofs.State.Alloc ofAllocEntries_isOk_iff, ofAllocEntries_storage, mem_accounts_ofAllocEntries",
+      "relationship": "Success iff distinct addresses, storage equals the ofList map, account membership. No error-value identity, no first-repeat decomposition, no slot-level readback for repeated keys."
+    },
+    {
+      "reference": "PR #4525 (open): EIP-7851 code-table hash integrity from allocation through block execution",
+      "relationship": "Mentions ofAllocEntries for code-table integrity; does not state the repeatedAddress first-failure frontier or storage last-occurrence law."
+    },
+    {
+      "reference": "PR #2768 (closed): exact classification of EthLib EL state input entry export",
+      "relationship": "Export-entry classification mentioning repeatedAddress; not the allocation builder's error frontier."
+    }
+  ],
+  "research_direction": "EthLib allocation first-failure frontier: first repeated address exact, storage last occurrence wins",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Searched 2026-12-21 before writing: 562 research-branch slugs, novelty_index.sqlite, and GitHub PR search (open and closed) in MuncleUscles/pq-evm-blueprints by complete function name for addAllocEntry (0), AllocEntry (0), ofAllocEntries (1 open, different statement) and repeatedAddress (1 closed export classification). Adjacent occupied families checked and rejected during selection include address masking, U256 signed conversion, SSZ packBits, ceil32/wordPrice, hex readers, uvarint/varint/base32, DER, canonical decimal bound frontier (open #4588) and EIP-7934 block size (open #4559). Search is limited to this track records and keyword variants, not proof of global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-alloc-first-repeat-storage-exact.json",
+    "reproduce": "Fetch ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c import closure of EthLib.Execution.Proofs.State.Alloc via GitHub API, build oleans with Lean 4.36.0, then run lean --trust=0 on the proof file with LEAN_PATH at the closure build directory; assembled form (import Init plus imports field plus source without import lines, wrapped in a namespace) also exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x21Ec313ec0fcD2E91593f5F2Eae9577e12c0112F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact first-failure frontier for pinned ofAllocEntries: the repeatedAddress error names the first repeated entry after a repeat-free prefix (iff decomposition), paired with the opposite storage law that a repeated slot silently reads back its last occurrence, in one conjunction with no self-defined wrapper in the statement."
+  },
+  "limitations": "Only the allocation list builder is classified: code-hash collisions between entries, account contents beyond storage readback, and downstream genesis or test-state consumers are not reclaimed. The storage law is stated for entries of a successfully built state."
+}
