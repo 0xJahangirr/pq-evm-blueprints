@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib ChaCha20 crypt exact: counter bound iff, involution, key-stream XOR (formal)",
+  "claim": "In EthLib@e01e5968, for every ChaCha20 key, counter, nonce and input, crypt succeeds exactly when the counter plus the number of started 64-byte blocks is at most 2^32, equivalently exactly when the input fits in 64 times the remaining counters; every failure is counterExhausted naming the counter and input length with the bound exceeded; a successful output has the input length, equals the input XOR the key stream byte by byte, encrypting it again under the same counter returns the input, and the output determines the input; the key stream holds exactly 64 bytes per started block (RFC 8439 sections 2.3 and 2.4). No other error arises.",
+  "novelty": "crypt, counterExhausted, chacha20-crypt and the slug are zero-hit in all three dedup gates (1057 credited slugs, 5013 PRs with 833 open, bricks, 2026-12-22 scan). The credited ChaCha20 result pins the quarter-round bijection and never mentions crypt, keyStream or counterExhausted; this is the RFC 8439 encryption operation itself pinned as a two-sided counter-bound iff plus involution, byte-wise key-stream equation, exact key-stream length and input determination for all inputs, not a round census.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e5968 EthLib.Cryptography.ChaCha20Poly1305 crypt/keyStream, RFC 8439 sections 2.3 and 2.4",
+      "relationship": "Upstream definitions and normative counter limit the root statement pins exactly; no success/error iff, involution or input-determination theorem is stated there."
+    },
+    {
+      "reference": "pq-evm-blueprints credited ethlib-chacha20-quarter-round-bijection-frontier",
+      "relationship": "Pins the quarter-round permutation; its artifact imports the same module and never mentions crypt, keyStream or counterExhausted, so the encryption-operation classification is disjoint."
+    },
+    {
+      "reference": "pq-evm-blueprints credited EthLib exact classifications (ENR key order, participation flags, weak subjectivity, forkchoiceUpdated)",
+      "relationship": "Same exact-classification form on different EthLib functions and regimes; none states the ChaCha20 counter-bound success/error classification."
+    }
+  ],
+  "research_direction": "EthLib cryptography: exact RFC 8439 ChaCha20 crypt counter bound and involution",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Reserve rebuild 2026-12-22: blueprints reserve depth fell to zero when the gas-limit reserve was claimed as PR #5037 after the ENR key-order credit. Replacement built on EthLib.Cryptography.ChaCha20Poly1305, which the credited ethlib-chacha20-quarter-round-bijection-frontier artifact imports. Three-gate scan 2026-12-22: 1057 credited slugs, 5013 PRs (833 open), bricks; crypt/counterExhausted/slug zero hits, keyStream hits only an unrelated AES-CTR PR title."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-chacha20-crypt-counter-exact.json",
+    "reproduce": "lean --trust=0 (Lean 4.36.0) on import EthLib.Cryptography.ChaCha20Poly1305 plus source: exit 0, axioms propext/Classical.choice/Quot.sound only. Compiled against locally built oleans for the 4-module ChaCha20Poly1305 closure; ChaCha20Poly1305.lean and the byteAtOrZero/xorByteArray definitions in Base/Bytes.lean are byte-identical between the pinned EthLib@e01e5968 and the local checkout. pnp check syntax-pass on the pinned da044c0 runner."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x66471FaABEd41bB26F63511F709c7C2d817CdF92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original exact counter-bound success/error classification, involution, byte-wise key-stream equation and input-determination statement over the pinned EthLib crypt function and its proof. No credited dependencies and no self-defined wrappers in the root statement."
+  },
+  "limitations": "Only the ChaCha20 crypt operation is pinned: Poly1305 authentication, the AEAD encrypt/decrypt composition, nonce reuse across messages and constant-time behaviour are separate; the key stream bytes themselves are taken as EthLib computes them, with no claim about their pseudorandomness."
+}
