@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Six independent queue reads reproduce EthLib block requests, consensus slots and final storage",
+  "claim": "QueueBridge.result compares the actual blockRequests operation with six checkedSystemCall invocations on the same initial body. It covers every EthLib fork from Hegotá and both mainnet and minimal presets. Assume available account codes, the six specified bytecodes, Bounded counters for the first four queues, and ordered head and tail for the two PQ queues. Take any successful run of deposit calls and any log stream with exactly their filtered event data.\n\nThe block step succeeds and preserves storage outside the six addresses. Its entire request list decodes by getExecutionRequests iff 192 times the number of deposits is below 2^32. For every successful decode, each queue slot has the exact bytes returned by its independent checked call, with count min(tail minus head, cap) for caps 16, 2, 64, 16, 1024, 1024 in contract order. Each contract’s final storage equals what its independent call leaves. This includes empty lists omitted on the wire. The deposits carry the original data, consecutive indices and submitted roots. The voluntary exit slot is empty.",
+  "novelty": "Show that the checked call, body join and later calls preserve exactly the facts needed to read each queue in isolation. Prove this for arbitrary distinct address lists under a local storage and byte determinacy property. Discharge it from the pinned code at all six addresses. The first four codecs accept arbitrary records of the proved widths. The last two use SSZ injectivity on every field to show that different surrounding blocks yield identical typed arrays. Relate the resulting ordered fold to the consensus parser including omission of empty entries and the extra type at PQ.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4464",
+      "relationship": "Credited direct dependency. PqDequeue.systemCalls proves the two EIP-8483 calls individually. I use its field equations twice per contract to identify the whole typed array across two different block states and justify independent evaluation inside the six-call fold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4725",
+      "relationship": "My credited direct dependency. DepositStream.deposits gives ordered deposits and the size criterion in isolation. I prove that it is the exact criterion after the execution block combines deposits with all six queues, including the two PQ lists."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/922",
+      "relationship": "Prior work on FIFO service over successive calls of EIP-7002 and EIP-7251. I compare the independent calls on one initial body with the ordered block operation and its consensus parser, including the four later contracts."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/SystemCall/Requests.lean#L35-L78",
+      "relationship": "The fold threads the block state and access-list builder through the calls. Empty byte arrays produce no entry. I prove the join succeeds, preserves the other queues and agrees with a snapshot at each read."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestProposer.lean#L1315-L1429",
+      "relationship": "The existing inverse theorem for a list of the right form and its slot lemmas are used to prove the entire execution output has that form and recover the deposit length restriction in reverse."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/SystemCall",
+      "relationship": "The four systemCall_dequeue proofs supply the raw records and storage effects of the individual contracts. I construct their typed arrays for every queue satisfying the counter bounds."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L3062-L3074",
+      "relationship": "States the code and counter preconditions for the execution side of this composition."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7362-L7363",
+      "relationship": "The consensus direction starts from a valid list. This result starts at the execution state and deposit calls."
+    }
+  ],
+  "research_direction": "EthLib end-to-end execution and consensus request correctness from Hegotá, especially the EIP-8483 registration contracts.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4464",
+        "title": "EthLib EIP-8483 registration system calls return up to 1,024 queued requests as SSZ",
+        "authors": [
+          "pyggie"
+        ],
+        "relationship": "Credited direct dependency. PqDequeue.systemCalls proves the two EIP-8483 calls individually. I use its field equations twice per contract to identify the whole typed array across two different block states and justify independent evaluation inside the six-call fold.",
+        "priority_evidence": "Revision 554a351215953c24d8fdf21a54470ab823290a12."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4725",
+        "title": "feat(ethlib): recover deposit calls and state from execution request bytes",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My credited direct dependency. DepositStream.deposits gives ordered deposits and the size criterion in isolation. I prove that it is the exact criterion after the execution block combines deposits with all six queues, including the two PQ lists.",
+        "priority_evidence": "Revision 691a63ca08c83321da209d29dd849d80bc1d3c83."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/SystemCall/Requests.lean#L35-L78",
+        "title": "Contract order and checked calls",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The fold threads the block state and access-list builder through the calls. Empty byte arrays produce no entry. I prove the join succeeds, preserves the other queues and agrees with a snapshot at each read.",
+        "priority_evidence": "Revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestProposer.lean#L1315-L1429",
+        "title": "Typed request slots and parser",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The existing inverse theorem for a list of the right form and its slot lemmas are used to prove the entire execution output has that form and recover the deposit length restriction in reverse.",
+        "priority_evidence": "Revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Checked the pinned EthLib source and SOUNDNESS.md, open upstream and track PRs, pnp list, verified bricks and the evidence index. I found the cited call and codec proofs separately. No general priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/queue-bridge.json",
+    "reproduce": "Run pnp check research/submissions/queue-bridge.json --lean. Inspect one, serial, decode, typed, validators, builders, prepare, connect and QueueBridge.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4464-554a35121595-f9eff7b3bc6e",
+      "use": "Prove successful validator and builder registration reads at the end of the actual sequence of checked contract calls.",
+      "importance": "This is the only proof used here of the two EIP-8483 bytecodes and their typed queue outputs. The execution context for each call comes from joining the preceding calls."
+    },
+    {
+      "id": "pr-4725-691a63ca08c8-ddad18c4030b",
+      "use": "Carry original deposit events across the first list of the block and into the complete consensus request parser.",
+      "importance": "This recovers the exact deposit data and indices, as well as the precise SSZ size criterion, from an arbitrary successful deposit run."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved the serial composition and storage result, built the four byte-to-list proofs, established cross-state equality of both PQ replies, and connected the block and consensus functions. Reused the credited theorems and EthLib results cited above."
+  },
+  "limitations": "This is a functional theorem for the pinned EthLib models. It compares storage reads, returned bytes and typed counts. The execution access-list builder still runs in order. It makes no timing, gas or parallel scheduling guarantee. The assumptions include agreement of filtered log data with the deposit events. Reachability of the initial body, full block validation, downstream consensus admission, signatures and preset changes are outside the theorem. The size threshold describes the codec, without assuming a block of that size is feasible."
+}
