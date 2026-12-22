@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Merkle-Damgard hash padding exact frontier in EthLib: least zero count, period and step law, least whole-block padded size",
+  "claim": "One theorem, HashPadding.paddingZeros_exact, classifies the EthLib.Cryptography.Hash.Padding zero count shared by SHA-256 and SHA-512 (FIPS 180-4) and MD4 (RFC 1320) for every positive block size, length-field size and message size. paddingZeros is strictly below one block, makes message plus the 0x80 byte plus zeros plus length field fill whole blocks, and is the least such zero count; it is zero exactly when no zeros are needed, repeats with period exactly one block in the message size, and steps down by one for each extra message byte, wrapping from 0 to blockSize - 1; and pad with a length field of the stated size always produces a whole number of blocks of the least such padded size.",
+  "novelty": "Searched fresh 2026-12-22: all 1028 credited submission slugs on research (no padding-zeros, hash-padding, merkle-damgard or damgard slug), the live bricks index for pq-evm-blueprints (984 indexed bricks; paddingZeros hash padding zeros and the slug each 0 matches), 846 open PR titles (0 hits for paddingZeros, padding zeros, merkle-damgard, damgard or hash padding), and GitHub PR search on pq-evm-blueprints by function and theorem name (paddingZeros, paddingZeros_exact, Hash.Padding and the slug: 0 open and 0 merged each). The only hash-padding-zeros search hit is merged #4465, a genesis-file reader result about zero-padding invariance of a storage reader, which never mentions paddingZeros or the Merkle-Damgard block padding. No credited or open result states this least-zero-count frontier.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4465 (merged): EthLib genesis file reader: exact frontier of its number reader and zero-padding invariance of its storage reader",
+      "relationship": "Classifies a genesis file number/storage reader and its invariance under extra leading zero padding in a file; it does not mention paddingZeros, pad, block sizes or the Merkle-Damgard whole-block padding law proved here."
+    },
+    {
+      "reference": "ethereum/EthLib EthLib/Cryptography/Hash/Padding.lean at e01e59681bcd8bafc31f57d379922995829e2a2c (pinned source): paddingZeros, pad",
+      "relationship": "Upstream defines the zero count and the padded message for SHA-256/SHA-512 (FIPS 180-4 sections 5.1.1 and 5.1.2) and MD4 (RFC 1320 section 3.1) but states no least-count, period, step or least-padded-size law; the pinned file is byte-identical to the locally compiled revision."
+    }
+  ],
+  "research_direction": "EthLib Merkle-Damgard hash padding (SHA-256/SHA-512/MD4): exact least zero count and least whole-block padded size frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Hash/Padding.lean",
+        "title": "EthLib.Cryptography.Hash.Padding at the pinned commit",
+        "relationship": "Defines paddingZeros and pad for the Merkle-Damgard padding of SHA-256, SHA-512 and MD4; the exact least-count frontier is proved over these pinned definitions, verified byte-identical to the locally compiled revision.",
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c is the Policy v7 EthLib revision for pq-evm-blueprints (EthLib is in this track's allowed library table, targetRoots EthLib).",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Formalization and exact frontier classification of the pinned EthLib Merkle-Damgard padding zero count over all block sizes, length-field sizes and message sizes. Prior-art search documented in the novelty field; assembled Lean form compiles exit 0 with --trust=0, axioms propext/Classical.choice/Quot.sound, triviality probe 0/1, pp.all rendering 5968B."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-hash-padding-zeros-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-hash-padding-zeros-exact-frontier.json with OPEN_MATH_PROBLEM_DIR at pq-evm-blueprints main config and the pinned verifier da044c0f; assembled Lean form is import Init + EthLib.Cryptography.Hash.Padding + bundle namespace + artifact source, compiles with Lean 4.36.0 --trust=0, axioms propext, Classical.choice and Quot.sound only; triviality probe 0/1 components fall to fixed tactics."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x557232ea598CcA1Ae955cA6aa286536c5CE39D60",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after three-way dedup, stated the exact Merkle-Damgard padding frontier, and proved it in Lean over the pinned EthLib definitions."
+  },
+  "limitations": "Classifies the padding zero count and padded size only; it makes no claim about the hash compression functions, the contents of the length field beyond its size, or any particular digest."
+}
