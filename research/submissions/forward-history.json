@@ -1,0 +1,104 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Minimum forwarding histories for all six EthLib light-client gossip checks",
+  "claim": "For any forwarded histories and any preset and fork, there are ordered sublists with at most two finality entries and one optimistic entry preserving both strict freshness functions and the latest finality projection filtered by optimistic freshness. These sublists simultaneously minimize the two lengths among all sublists preserving these three observations. One finality entry suffices exactly for the empty history or when a maximum-ranked entry has the same filtered projection as the original head. After prepending any identical sequences of records, agreement is preserved and the two common, two full-node and two light-client validators give equal Except values for all inputs. When a common validator accepts, recording the accepted update can replace that entire topic by the singleton containing it while preserving the observations.",
+  "novelty": "A single maximum on each topic misses a separate read. An optimistic message can repeat the head of the finality history even when that head does not have maximum finality rank. Only a projection that passes optimistic freshness can exercise this rule. Filtering twice proves stability under new optimistic records. A new finality record replaces the projection. For minimality, test any proposed singleton at every original rank. It must be a maximum, and it must realize the filtered projection. When none does, retaining the original head followed by a maximum always works.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2024",
+      "relationship": "Closest credited result. Its single-message classification supplies the stale verdict and both acceptance gates. I prove which records a node can forget while preserving complete outputs after any subsequent history."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Gossip/LightClient.lean#L38-L60",
+      "relationship": "The finality test uses a slot plus one bit. The repeat test uses the actual optimistic projection of the current finality head."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Gossip/LightClient.lean#L96-L206",
+      "relationship": "The optimistic freshness check runs before the repeat exception. A stale projection can therefore be omitted even if the finality head changes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Gossip/LightClient.lean#L37-L267",
+      "relationship": "The existing library describes validation of an individual update. Neither history is bounded there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3579",
+      "relationship": "Related open submission on the ordering and its replay consequences. Ranking alone leaves the cross-topic repeat read unresolved. My proof uses an integer rank and minimizes two retained sublists simultaneously."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4192",
+      "relationship": "JspIIV’s per-period result concerns full-node production of best updates across batches. Here the inputs are arbitrary forwarded histories and validation reads one topic while testing the other."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4316",
+      "relationship": "Addresses uniqueness of the update a full node derives from a chain at a signature slot. Here the local latest update is an arbitrary parameter."
+    }
+  ],
+  "research_direction": "Bound the history required to replay the full finality and optimistic gossip validators, including the cross-topic repeat rule.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2024",
+        "title": "Exact classification of EthLib gossip light-client update validation",
+        "authors": [
+          "stephanbananine122-code"
+        ],
+        "relationship": "Closest credited result. Its single-message classification supplies the stale verdict and both acceptance gates. I prove which records a node can forget while preserving complete outputs after any subsequent history.",
+        "priority_evidence": "PR head d6a5d86d7acfb86f11872edf0d201255efe2657a."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Gossip/LightClient.lean#L38-L60",
+        "title": "The two histories and the finality ordering",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The finality test uses a slot plus one bit. The repeat test uses the actual optimistic projection of the current finality head.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Gossip/LightClient.lean#L96-L206",
+        "title": "Light client gossip entry points",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The optimistic freshness check runs before the repeat exception. A stale projection can therefore be omitted even if the finality head changes.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3579",
+        "title": "EthLib light-client finality ranking exact strict order: asymmetry, transitivity, trichotomy, incomparability, replay frontier (formal)",
+        "authors": [
+          "rojinasharkar55-eng"
+        ],
+        "relationship": "Related open submission on the ordering and its replay consequences. Ranking alone leaves the cross-topic repeat read unresolved. My proof uses an integer rank and minimizes two retained sublists simultaneously.",
+        "priority_evidence": "PR head 0da0ff55039dfb437c7c85f10ab9339463a94a90."
+      }
+    ],
+    "discovery_basis": "Read the pinned EthLib validation code and proofs, upstream EthLib and Blueprints open PRs, the credit index and pnp list. The live LightClientForwarded brick search found #2024. I compared that theorem with #3579 and the full-node proofs #4192 and #4316."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/forward-history.json",
+    "reproduce": "Run pnp check research/submissions/forward-history.json --lean. See choose, liveMore, extend, minimal, forward and ForwardHistory.result. The theorem statement uses only baseline symbols. The proof imports #2024 by ID and bundle hash."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2024-d6a5d86d7acf-4baa3324b601",
+      "use": "Use the exact common acceptance criteria and stale optimistic verdict to prove that keeping only the winning ranks and the live repeat key preserves every future forwarding decision.",
+      "importance": "The common gossip gate lets us discard the finality head when its optimistic copy cannot pass. Accepted records can replace a whole topic history."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I designed the filtered repeat criterion, proved the optimal sublists, extension law, all six equality results and singleton replacement after acceptance. I used the credited per-message proof for the common gates."
+  },
+  "limitations": "Minimality is relative to ordered sublists preserving the specified freshness and live-repeat observations. It does not cover arbitrary encodings, or histories indistinguishable only because a particular clock or store rules out some messages. The theorem assumes the same future records and validation inputs on both sides. The memory bound counts update records, with no claim about a running client, serialized bytes, signature validity or chain safety."
+}
