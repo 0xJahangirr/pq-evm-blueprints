@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib BaseX alphabet exact frontier: both codec round trips hold iff the digit maps are inverse, and neither round trip alone suffices (formal)",
+  "claim": "For pinned EthLib@e01e5968, the generic BaseX codec in EthLib.Networking.Encoding.BaseX has an exact frontier: for every Alphabet A, the two round trips together -- decodeList A 0 undoes encodeList A on every byte string, and encodeList A writes back every text decodeList A 0 accepts -- hold iff the digit maps are inverse in both directions: every digit v below A.radix reads back (decodeDigit (encodeDigit v) = some v), and every character that reads as a value v has v below A.radix with encodeDigit v equal to that character. Each round trip alone is strictly weaker: a radix-2 alphabet with an extra alias character decoding to an existing digit still lets the decoder undo the encoder while violating the second condition, and a radix-2 alphabet whose digit 1 does not read back still writes back every accepted text while violating the first condition.",
+  "novelty": "Pinned upstream EthLib/Networking/Proofs/Encoding/BaseX.lean proves only the sufficient direction: an Alphabet.Lawful alphabet (the two digit-map conditions) makes decodeList undo encodeList and encodeList write back accepted texts. The necessity direction, the iff characterization over all alphabets, and the sharpness of each round trip separately are not stated upstream and are the new content here. The statement inlines the two conditions instead of naming Alphabet.Lawful, so it anchors only on the pinned Alphabet, encodeList and decodeList declarations.",
+  "prior_art": [
+    {
+      "reference": "EthLib/Networking/Proofs/Encoding/BaseX.lean at e01e5968 (Alphabet.Lawful, decodeList_encodeList, encodeList_of_decodeList)",
+      "relationship": "Sufficient direction only; this claim adds necessity, the iff over all alphabets, and single-round-trip sharpness witnesses."
+    },
+    {
+      "reference": "open PR #4541 (BaseX digit length frontier)",
+      "relationship": "Digit-length bounds for the codec; does not characterize when the round trips hold or relate them to the digit-map conditions."
+    },
+    {
+      "reference": "open PR #4625 (base36 digit frontier)",
+      "relationship": "One concrete base's digit behavior; this claim is about the generic Alphabet codec and all alphabets."
+    },
+    {
+      "reference": "closed PR #4590 (base58btc decode error)",
+      "relationship": "Error behavior of one concrete base; no round-trip characterization."
+    },
+    {
+      "reference": "open PR #4423 (base32 encodeQuint alias)",
+      "relationship": "A concrete base32 helper alias; unrelated to generic alphabet lawfulness necessity."
+    },
+    {
+      "reference": "open PR #1117 (Base64.encodeSextet saturation)",
+      "relationship": "Saturation of one concrete encoder helper; no generic codec frontier."
+    }
+  ],
+  "research_direction": "EthLib repo-wide bug-hunting / SOUNDNESS characterization: exact frontier of the generic BaseX codec contract (objective 1).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib Networking/Encoding/BaseX.lean and its Proofs module: Alphabet carries no laws, Lawful is defined in Proofs, and only sufficiency is proved. Three-gate dedup 2026-12-21: slug absent from research submissions/artifacts (404); pnp bricks pq-evm-blueprints (892 indexed) BaseX 0, Alphabet 0, encodeList 0, decodeList 1 unrelated (#3894 base32 length error); PR search Alphabet.Lawful / lawful alphabet / BaseX.Alphabet / alphabet necessity / digitsOnto all 0, near neighbors distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-basex-alphabet-lawful-necessity-frontier.json",
+    "reproduce": "Assemble imports + source and run lean --trust=0 (Lean 4.36.0); #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8E1c15F099CD4Ad1Ae93d7467911023f446414C3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement, proof and sharpness witnesses authored for this submission."
+  },
+  "limitations": "Characterizes the generic codec at start offset 0 only; concrete bases (base32/36/58) and error positions are out of scope."
+}
