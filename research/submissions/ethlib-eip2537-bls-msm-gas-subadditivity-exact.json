@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib EIP-2537 BLS12-381 MSM gas subadditivity exact: batching never costs more, equality iff empty, G2 singleton, or flat tail",
+  "claim": "Formal theorem over pinned EthLib bls12G1MsmGas and bls12G2MsmGas (EthLib.Execution.Evm.Precompiles.Bls12381, reached through the merged-proven import EthLib.Execution.Proofs.Evm.Precompiles.Table, zero dependencies), the EIP-2537 prices of the G1MSM (0x0c) and G2MSM (0x0e) precompiles. Batching is subadditive at every pair count: for all a and b, the price of a+b pairs is at most the sum of the prices of a pairs and b pairs, on both groups. The saving is strict except in exactly the classified cases: on G1 equality holds iff a=0, b=0, or both counts are at least 128, the flat maximum-discount tail; on G2 equality holds iff a=0, b=0, a=b=1 (the single undiscounted pair split in two), or both counts are at least 127. So splitting one MSM call into two never saves gas, and outside the flat tail and the G2 singleton it always costs strictly more. No sorry/native_decide/bv_decide; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Three-gate check 2026-12-22: GitHub PR search on this track for subadditive/subadditivity/MSM gas/bls12G1MsmGas/discountG1 finds no merged or credited subadditivity result and no equality classification. The nearest attempt, #2399, stated subadditivity with per-pair bands and marginals over a core transcription with imports [] and stopped at checker-limit with merit not judged; it did not classify equality. #1736 (discount fibers, cap-closed) and open #3604 (generic-table plateau) state discount regimes, not the batching inequality or its equality frontier. This bundle anchors on the pinned declarations through a merged-proven import and adds the exact equality iff on both groups, including the G2 singleton and the distinct 128/127 tails.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2399",
+      "relationship": "Closed, checker-limit, merit not judged. MSM subadditivity with per-pair band, plateau and marginals over a core transcription with imports []. No equality classification; this bundle anchors on pinned bls12G1MsmGas/bls12G2MsmGas and proves the exact equality iff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1736",
+      "relationship": "Closed, cap-close. BLS12-381 MSM gas discount fibers, no-rounding G1 price, half-exact G2 price, linear tails, strict monotonicity. Discount shape; not batching subadditivity or its equality cases."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3604",
+      "relationship": "Open. Generic-table plateau frontier of msmDiscount/msmGas: discount regimes, closed form past 128, zero frontier, monotonicity. Table regimes; not the G1/G2 batching inequality with exact equality frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1250",
+      "relationship": "Open. BLS12-381 MSM dispatch taxonomy at 0x0c/0x0e. Dispatch acceptance and errors; not the price batching law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2746",
+      "relationship": "Open. Exact classification of the G1MSM, G2MSM and pairing precompile entries. Entry classification; not subadditivity of the MSM prices or equality cases."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1158",
+      "relationship": "Closed unmerged. Fixed-gas BLS dispatch 0x0b/0x0d/0x10/0x11. The fixed-price entries, not the variable MSM prices."
+    }
+  ],
+  "research_direction": "EthLib EIP-2537 BLS12-381 precompile gas: MSM batching price frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://raw.githubusercontent.com/ethereum/EthLib/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Precompiles/Bls12381/G1.lean",
+        "title": "EthLib Execution.Evm.Precompiles.Bls12381.G1 (pinned EthLib@e01e5968)",
+        "relationship": "Defines GAS_G1MUL, the G1 discount table, discountG1 and bls12G1MsmGas, the G1MSM price whose batching law is proved here.",
+        "priority_evidence": "Pinned Policy v7 libraries for this track; theorem is over the pinned declarations named in the claim, zero dependencies.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://raw.githubusercontent.com/ethereum/EthLib/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Precompiles/Bls12381/G2.lean",
+        "title": "EthLib Execution.Evm.Precompiles.Bls12381.G2 (pinned EthLib@e01e5968)",
+        "relationship": "Defines GAS_G2MUL, the G2 discount table, discountG2 and bls12G2MsmGas, the G2MSM price whose batching law is proved here.",
+        "priority_evidence": "Pinned Policy v7 libraries for this track; theorem is over the pinned declarations named in the claim, zero dependencies.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-2537",
+        "title": "EIP-2537: Precompile for BLS12-381 curve operations",
+        "relationship": "The gas schedule sets the MSM price as pair count times multiplication price times the table discount over 1000, the formula whose batching behaviour is classified exactly here.",
+        "priority_evidence": "Normative EIP for the pinned precompile prices.",
+        "authors": [
+          "EIP-2537 authors"
+        ]
+      }
+    ],
+    "discovery_basis": "Scouted 2026-12-22 against GitHub open/merged/closed PR titles and symbol search on this track (subadditive, MSM gas, bls12G1MsmGas, discountG1); nearest neighbours distinguished in prior_art. Equality cases verified numerically over pair counts 0..400 before formalizing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip2537-bls-msm-gas-subadditivity-exact.json",
+    "reproduce": "Open-Mathematics-Check static preflight on the PR; hosted Lean verification (pinned Policy v7) after the signed claim. Locally core.lean (same source against a same-shape stub of the pinned declarations, discount tables verbatim) compiles Lean 4.36.0 --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide. Intake probe: both root conjuncts stay open under rfl/simp/simp_all/omega/decide/grind (fallen 0/2). pnp check static estimate in check.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof: finite discount-table checks (adjacent antitonicity, two-step strict drop, range, tail values) lifted by induction to discount antitonicity at every pair count; exact G1 price 12*k*discount and G2 price 45*k*discount/2; subadditivity from antitonicity, with strictness outside the empty, G2-singleton and flat-tail cases via the two-step drop. Stub-checked Lean 4.36.0 --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "limitations": "Price functions only: the batching law of bls12G1MsmGas and bls12G2MsmGas at every pair count. No claim about MSM dispatch acceptance, point decoding, subgroup checks, or the pairing price."
+}
