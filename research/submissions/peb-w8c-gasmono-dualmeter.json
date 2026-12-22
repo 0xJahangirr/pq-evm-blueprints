@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Gas monotonicity and stuck-state exclusion for EIP-8037 and EIP-8141 meters",
+  "claim": "For each of two native meter relations, Contribution.result proves a step alternative and two consequences for successful, error-free runs. The high state differs from the low state only in its meter. At a permitted instruction, either the low step fails (an exception or a stopped successor with an error), or both take next steps to related states. A high Reaches path then has a related low endpoint from which the same low run finishes. A high Triple ending in a halted postcondition or a running state where every related low step fails forces the halted alternative, with the final low state related to that endpoint. The step predicate enforces the opcode restrictions at every edge. For StateGasMeter, stateDom k r preserves the exact excess k in gasLeft + spill and k + r in gasLeft + reservoir, with gasLeft and reservoir ordered upwards and spill downwards. A cold Glamsterdam SSTORE of 1 to slot 0 shows why a reservoir increment is not simply carried through: adding 97920 units prevents 97920 units of spill and leaves 187900 rather than 89980 execution gas. For FrameGasMeter the execution and pool increments commute independently, with any fixed high baseline.",
+  "novelty": "The one-counter results do not provide a relation between two spilling meters. The two conserved differences let the proof track a charge paid partly from execution gas in one run but entirely from reservoir in the other, and the subsequent repayment of spill. At r = 0 the bounds force equal reservoirs and spills, recovering an exact execution shift. A common instruction proof covers the twelve dispatch groups, including the stipend guard, storage slot state-gas refills and frame ownership, and APPROVE: successful approval on the low pool incurs the same debit on the high pool. This connects the meter laws to Reaches and Triple without assuming a semantic simulation for the path or a word-sized bound on gas.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, SOUNDNESS.md:L2969; EthLib/Execution/Proofs/Evm/Logic/GasMono.lean and LessGas.lean",
+      "relationship": "The documented scope is the one-counter meter. The result develops the corresponding low-run reasoning for pairs of native state meters and pairs of native frame meters."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Execution/Proofs/Evm/Logic/Triple.lean, MeterSimulation.lean and MeterReach.lean",
+      "relationship": "Uses the baseline Step, Reaches and Triple. In contrast to a simulation from a single counter to a state meter, neither side here uses a single-counter proxy."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Execution/Evm/Gas/StateGas.lean, Machine/Frame.lean and Machine/FrameGas.lean",
+      "relationship": "These supply the charge and refill semantics. The paired invariants and the instruction-level spill witness are proved over them, not alternative implementations."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints #3162 and #3459 (credited contributions)",
+      "relationship": "Prior track work is acknowledged as context, not as an imported premise. The comparison here is specifically about same-message pairs of native meters, with the step and path obligations proved together."
+    }
+  ],
+  "research_direction": "Execution-layer EVM logic: transport of low-run safety across dual-meter gas shifts",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "EthLib execution logic and EVM gas accounting",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The CC0-1.0 definitions supply the step function, meters, frame runner and execution logic. This contribution formulates and proves dual-meter step preservation, low-run safety, and the Glamsterdam SSTORE spill-absorption witness directly over those pinned definitions.",
+        "priority_evidence": "The pinned revision contains the original one-counter theory and both meter implementations. SOUNDNESS.md:L2969 records the scope of the one-counter results."
+      }
+    ],
+    "discovery_basis": ""
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peb-w8c-gasmono-dualmeter.json",
+    "reproduce": "Verify Contribution.result from the paired artifact with the two listed imports at the cited EthLib revision under policy v7. The cold SSTORE witness is evaluated inside the proof."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization and verification with AI assistance."
+  },
+  "limitations": "liftRel permits only fixed-message meter perturbations. In particular FRAMEPARAM 0x01 and 0x09 read the execution and state limits from txEnv; changing those limits is not covered. stateDom k r is a shift-parametrized relational invariant family, not a reflexive preorder for k + r > 0. Its step discipline excludes GAS even when k = 0. Frame meters admit GAS when k = 0. Both disciplines exclude TXPARAM with top word 0x0B when r is positive, and exclude child instructions. The proof does not establish that additional gas preserves arbitrary transaction results, or cover child execution or settlement. Fork parameters are semantic inputs; no Hegotá or PQ scheduling on ChainConfig.mainnet is assumed."
+}
