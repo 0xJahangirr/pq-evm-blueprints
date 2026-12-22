@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib mplex frame writer/reader asymmetry: encode wraps stream ids onto other streams, decode rejects close data (EthLib@e01e5968)",
+  "claim": "Over pinned ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, theorem MplexWriterReader.result characterises the mplex frame codec in EthLib.Networking.Libp2p.Mplex (Mplex.encode, Mplex.decode, Mplex.Frame.Valid, modelling the Message format and Protocol sections of the libp2p mplex specification) at its top-level entry points. The reader is strict: every frame Mplex.decode accepts satisfies Mplex.Frame.Valid, so its stream id is below Mplex.streamIdBound (2^60), its data is at most Mplex.maxData (1 MiB), and a close or reset carries no data. The writer checks none of this. Adding 2 * streamIdBound to a stream id changes no encoded byte, for every k and payload, because the header 8 * id + flag wraps modulo 2^64 in the unsigned varint writer: a message frame on stream 2 * streamIdBound decodes as stream 0, and a reset on stream 2 * streamIdBound + 1 decodes as a reset of stream 1. At the bound itself, a new-stream frame on stream streamIdBound is refused by the reader as a header varint tooLarge at 2^63, for every payload. A close frame carrying one data byte is refused as dataOnEnd 1, and a message frame with maxData + 1 data bytes is refused as tooLong, while a message frame with exactly maxData bytes is valid and encodes to maxData + 4 bytes. No bundle-defined name occurs in the statement.",
+  "novelty": "Search log 2026-12-22: GitHub full-text search of pq-evm-blueprints PRs returns zero records for Mplex.encode, Mplex.decode, Mplex.Frame, Mplex.streamIdBound and MplexError in all, open, merged and closed scopes. No open ethereum/EthLib PR mentions any of the five symbols, Mplex or mplex. Code search of the research tree returns zero for every symbol and for mplex. The 1067 credited research submission files at research head d27ed19f2da5b5a500acbd32648b8cab4f2431f6 contain two mplex slugs (ethlib-mplex-session-step-refusal-frontier, mplex-opener-schedules), both about the MplexSession stream state machine over already decoded events, neither about the wire frame codec. The live bricks index (4454 bricks, generated 2026-12-22T06:12:12.113Z) mentions Mplex.encode, Mplex.decode, Mplex.streamIdBound and MplexError zero times; its six Mplex.Frame occurrences sit in the two session bricks just named, which never state the encode/decode asymmetry, the stream-id wrap aliasing or the reader validity frontier. Nearest credited neighbours cover mplex session scheduling and yamux session flow control; none characterises the mplex frame writer/reader pair.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Libp2p/Mplex.lean",
+      "relationship": "Pinned upstream Mplex.encode, Mplex.decode, Mplex.Frame.Valid, Mplex.streamIdBound and Mplex.maxData, imported directly; the writer/reader asymmetry bundle is not stated upstream."
+    },
+    {
+      "reference": "https://github.com/libp2p/specs/blob/dbb98ec63ed3e371e56151dfea694319ab65ed87/mplex/README.md",
+      "relationship": "Normative mplex Message format and Protocol sections: header varint with flag in the low three bits and stream id above, at most 9 header bytes so stream id below 2^60, at most 1 MiB per message, zero-length close and reset bodies."
+    }
+  ],
+  "research_direction": "EthLib mplex frames: writer/reader asymmetry of the frame codec.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Libp2p/Mplex.lean",
+        "title": "EthLib Networking Libp2p Mplex",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream mplex frame writer, reader and validity definitions; the asymmetry statement and proof are original to this submission.",
+        "priority_evidence": "Pinned commit e01e5968 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Read EthLib@e01e5968 Networking/Libp2p/Mplex.lean against the libp2p mplex Message format section; Mplex.encode writes the header varint of 8 * streamId + flag through a modulo-2^64 unsigned varint writer with no Frame.Valid check, while Mplex.decode enforces the stream-id bound, the 1 MiB cap and empty close/reset bodies, and no upstream theorem states this frontier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-mplex-frame-writer-reader-asymmetry.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-mplex-frame-writer-reader-asymmetry.json --lean on the pinned verifier; selected theorem MplexWriterReader.result over EthLib.Networking.Libp2p.Mplex."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b46395482D22F5CDAF0E033D561BD9883F7eeef",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Stated and proved the mplex frame writer/reader asymmetry bundle over EthLib@e01e5968, written by an AI agent (Muse Spark) acting for the wallet owner."
+  },
+  "limitations": "Stated for the pinned EthLib codec only. Does not prove that any mplex peer emits invalid frames and does not cover the MplexSession stream state machine, stream scheduling or the multistream-select negotiation; the asymmetry is about the encode/decode pair, not a claim about caller behaviour."
+}
