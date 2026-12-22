@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Proposer-shuffling dependent slot exact: overflow frontier, last-slot location, saturation, and epoch monotonicity",
+  "claim": "One theorem, ShufflingSlot.shufflingDependentSlot_exact, classifies EthLib computeShufflingDependentSlot for every preset and epoch. It returns the overflow arithmetic error exactly when the saturating lookahead epoch, epoch minus MIN_SEED_LOOKAHEAD, times SLOTS_PER_EPOCH reaches 2^64. On success the dependent slot value is exactly that product minus one in natural-number arithmetic; it saturates to slot 0 at or before the lookahead, and past the lookahead with a nonzero epoch length it is exactly the last slot of epoch MIN_SEED_LOOKAHEAD + 1 epochs back, as witnessed by computeEpochAtSlot and computeSlotsSinceEpochStart returning SLOTS_PER_EPOCH - 1. The dependent slot is monotone in the epoch whenever both epochs succeed.",
+  "novelty": "Searched 2026-12-20: all 872 credited submission slugs on research (no shuffling-dependent-slot slug), the bricks index generated 2026-12-19T17:16:01.041Z (3623 bricks; shufflingDependentSlot_exact, computeShufflingDependentSlot, and computeShufflingLookaheadStartSlot each 0 hits), 814 open PR titles, and GitHub PR search on pq-evm-blueprints (shufflingDependentSlot_exact 0; computeShufflingDependentSlot 2, one open gate classification that expressly does not classify the dependent-slot arithmetic and one closed proof-failed attempt; computeShufflingLookaheadStartSlot 1 closed). No credited or open result states this arbitrary-preset overflow, value, last-slot, saturation, and monotonicity frontier.",
+  "prior_art": [
+    {
+      "reference": "Exact EthLib proposer-shuffling lookahead frontier (closed PR #3811)",
+      "relationship": "A related lookahead and dependent-slot attempt with mainnet specialization; its tracker stopped at proof verification before merit review because an imported tactic module was unavailable. This submission uses no such import and adds the arbitrary-preset last-slot witnesses and epoch monotonicity."
+    },
+    {
+      "reference": "Exact classification of EthLib fork-choice block-attestation shuffling gate (open PR #2959)",
+      "relationship": "Classifies the fork-choice shuffling gate and dependent-root lookup error propagation, expressly without classifying dependent-slot arithmetic. This result classifies that arithmetic itself and does not classify the gate or ancestor walk."
+    },
+    {
+      "reference": "Proposer-shuffling stability exact frontier over EthLib (open PR #4335)",
+      "relationship": "Classifies the shuffling-stability and reorg gates at epoch starts. This result is about the dependent slot that fixes proposer shuffling, including its overflow frontier and monotonicity, not the stability gate."
+    },
+    {
+      "reference": "epoch-slots-exact and ethlib-slots-since-epoch-start-exact (credited submissions)",
+      "relationship": "Classify epoch slot ranges and slots since epoch start in isolation. Neither characterizes the proposer-shuffling dependent slot, its lookahead overflow frontier, saturation, or monotonicity."
+    }
+  ],
+  "research_direction": "EthLib consensus fork choice: exact proposer-shuffling dependent-slot arithmetic for arbitrary presets",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib.Consensus.ForkChoice.Handlers at the pinned commit",
+        "relationship": "Defines computeShufflingLookaheadStartSlot, computeShufflingDependentSlot, and computeSlotsSinceEpochStart. The pinned definitions match the locally compiled revision, and the frontier is proved over them.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 is the Policy v7 EthLib revision for pq-evm-blueprints.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Time.lean",
+        "title": "EthLib.Consensus.Time at the pinned commit",
+        "relationship": "Defines computeStartSlotAtEpoch and computeEpochAtSlot used to locate the dependent slot as the last slot of its epoch.",
+        "priority_evidence": "Same pinned Policy v7 EthLib revision as the Handlers source.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Formalization and exact dependent-slot classification of the pinned EthLib fork-choice shuffling arithmetic. Prior-art search documented in the novelty field."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-shuffling-dependent-slot-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-shuffling-dependent-slot-exact.json --lean; locally the assembled source compiles against EthLib.Consensus.ForkChoice.Handlers with Lean 4.36.0 --trust=0, axioms propext and Quot.sound only; triviality probe 0/3 components fall to fixed tactics."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x557232ea598CcA1Ae955cA6aa286536c5CE39D60",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after three-way dedup, stated the overflow, value, saturation, last-slot, and monotonicity frontier for arbitrary presets, and proved it in Lean over the pinned EthLib definitions."
+  },
+  "limitations": "Classifies dependent-slot arithmetic for an arbitrary preset; it does not classify proposer selection, committee shuffling, dependent-root lookup, ancestor walks, or fork-choice head choice."
+}
