@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib discv5 oldest-step exact frontier: minimum attainment and first-wins tie",
+  "research_direction": "EthLib discv5 session-cache refinement: exact frontier of the oldest-entry selector step at pinned EthLib@e01e5968.",
+  "claim": "For the pinned EthLib oldestStep, the step that folds a session or challenge cache to its oldest entry for LRU eviction (putSession and putChallenge evict through oldest, which folds oldestStep over the cache), with 0 hypotheses, for every key and value type, time function and entry list: (1) folding oldestStep from none gives none if and only if the list is empty; (2) if the fold gives some (k, t), then some entry (k, a) is in the list with t = time a and t is at most the time of every entry, so the selected key attains the minimum time; (3) first-wins tie: a head entry whose time is at most every later entry time is selected exactly, so on a tie the earlier entry keeps its place.",
+  "novelty": "New exact family for the discv5 oldest-entry selector step itself: upstream EthLib defines oldestStep, oldest, putSession and putChallenge and comments that the earlier key keeps its place on a tie, but states no frontier for the step. Three-gate rescan 2026-12-22: track PR search for oldestStep returns zero hits, code search for oldestStep on research returns zero hits, and the bricks index contains zero oldestStep hits, so no credited or bricks entry carries this statement. The nearest neighbour is open #1815, a whole discv5 node-state classification that states putSession and putChallenge evict an entry with no earlier stored entry; it does not state the selector step laws proved here: none iff empty, attainment of the minimum by a listed entry, the first-wins tie law.",
+  "limitations": "Selector-step level only: no claim about TreeMap key order, session cryptography, handshake steps, or the size bounds of putSession and putChallenge, which neighbouring results cover. The list fold here is the fold oldest performs over a cache in key order; the tie law is stated for list order, which is key order for that fold. Local verification is partial: EthLib itself is not installed locally, so the pinned oldestStep definition (read at EthLib@e01e5968) was transcribed into a stub and the proof checked against that transcription with core Lean 4.36.0 --trust=0, axioms propext and Quot.sound; the hosted checker against the real EthLib.Networking.Discv5.Node import is authoritative.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Discv5/Node.lean",
+      "relationship": "Upstream EthLib at the pinned commit defines oldestStep, oldest, putSession and putChallenge; no selector-step frontier is stated there."
+    },
+    {
+      "reference": "https://github.com/ethereum/devp2p/blob/master/discv5/discv5-wire.md",
+      "relationship": "Normative discv5 wire text whose session cache the oldest-entry eviction serves; it states no minimum, tie or monotonicity law for the selector."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Discv5/Node.lean",
+        "title": "EthLib discv5 node state, pinned",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Defines the pinned oldestStep whose exact selector frontier this submission classifies.",
+        "priority_evidence": "Pinned EthLib commit e01e5968 in the track Wave 2 policy; definitions read at that commit on 2026-12-22."
+      }
+    ],
+    "discovery_basis": "Read the pinned EthLib discv5 Node module, observed upstream comments the tie rule but proves no selector-step frontier, and proved none iff empty, minimum attainment, first-wins tie with 0 hypotheses. Three-gate dedup (track PR search, bricks index, research code search) returned zero oldestStep matches."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-discv5-oldest-step-exact-frontier.json",
+    "reproduce": "Import EthLib.Networking.Discv5.Node from pinned EthLib@e01e5968 and check Contribution.oldest_step_exact_frontier with Lean 4.36.0 --trust=0; axioms are propext and Quot.sound only. Locally the same source was checked against a transcription of the pinned definition in core Lean, exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x569C543DDF84726c5Ddc4623c4eABcBd8d072841",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the unclaimed EthLib discv5 oldestStep family, ran the three-gate dedup scan, stated the exact frontier with 0 hypotheses, and proved it in Lean against the pinned definition."
+  }
+}
