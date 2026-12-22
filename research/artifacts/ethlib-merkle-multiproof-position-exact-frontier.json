@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Merkle.Multiproof"
+  ],
+  "source": "-- Packaging: imports [EthLib.Cryptography.Merkle.Multiproof];\n-- theorem Contribution.result. Artifact source is the namespace\n-- Contribution ... end Contribution body below with no import lines.\n-- Local verification used a mirror of the pinned EthLib@e01e5968\n-- declarations (Position, ancestor, IsAncestor, covers, helperBefore)\n-- verbatim, proof body unchanged.\n\n\nnamespace Contribution\n\nopen EthLib.Cryptography.Merkle\n\ntheorem result (a b : Position) :\n    (Position.covers a b = true ↔ Position.IsAncestor a b) ∧\n    (Position.helperBefore a b = true ∨ Position.helperBefore b a = true) ∧\n    (Position.helperBefore a b = true ∧ Position.helperBefore b a = true ↔ a = b) := by\n  obtain ⟨al, ai⟩ := a\n  obtain ⟨bl, bi⟩ := b\n  refine ⟨?_, ?_, ?_⟩\n  · constructor\n    · intro h\n      simp only [Position.covers, Bool.and_eq_true, decide_eq_true_eq,\n        beq_iff_eq] at h\n      refine ⟨al - bl, ?_⟩\n      simp only [Position.ancestor, Position.mk.injEq]\n      rw [Nat.shiftRight_eq_div_pow] at h\n      omega\n    · rintro ⟨k, h⟩\n      simp only [Position.ancestor, Position.mk.injEq] at h\n      obtain ⟨rfl, rfl⟩ := h\n      simp only [Position.covers, Bool.and_eq_true, decide_eq_true_eq,\n        beq_iff_eq]\n      constructor\n      · omega\n      · rw [Nat.add_sub_cancel_left, Nat.shiftRight_eq_div_pow]\n  · simp only [Position.helperBefore, Bool.or_eq_true, Bool.and_eq_true,\n      decide_eq_true_eq, beq_iff_eq]\n    omega\n  · constructor\n    · intro h\n      simp only [Position.helperBefore, Bool.or_eq_true, Bool.and_eq_true,\n        decide_eq_true_eq, beq_iff_eq, Position.mk.injEq] at h ⊢\n      omega\n    · intro h\n      simp only [Position.mk.injEq] at h\n      obtain ⟨rfl, rfl⟩ := h\n      simp [Position.helperBefore]\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
