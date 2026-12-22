@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact CrossSeed batch import frontier: zero-subnet error, publish count and replay (EIP-7594)",
+  "claim": "Exact batch frontier of EthLib importBuiltDataColumnSidecars at the pinned revision (EIP-7594 PeerDAS cross-seeding of self-built data column sidecars). (1) Error iff: the import fails with error e if and only if e is zeroSubnetCount, DATA_COLUMN_SIDECAR_SUBNET_COUNT is 0, and some built sidecar is position-new: its key was unseen before the batch and no earlier built sidecar shares its key. Seen duplicates never trigger the error. (2) Seen-prefix irrelevance: importing a batch whose prefix keys are all seen equals importing the rest, and an all-seen batch succeeds publishing nothing with the seen set unchanged, including at zero subnet count. (3) Exact publish count: on success, published.length equals the number of zipIdx positions that are position-new and whose column subnet (index modulo the subnet count) is subscribed; in particular published.length is at most the batch length. (4) Append composition: importing a concatenated batch propagates the first error, propagates a second-batch error after a successful first batch, and otherwise publishes the concatenation of the two published lists with the composed seen set. (5) Replay: importing the same batch from the resulting seen set succeeds, publishes nothing, and leaves the seen set unchanged.",
+  "novelty": "The obstacle is the batch fold semantics of CrossSeed: the error frontier needs a first-occurrence argument lifted across seen-skip and record steps, the publish count needs zipIdx filter counting against the evolving seen set, and append/replay are multi-step state compositions. Upstream proves only success-side facts (seen-key iff, published membership, distinct published keys, success at nonzero count); none of the five laws follows by case split from those one-way lemmas. Cross-seeding nodes get exact publish/bandwidth accounting and replay safety under EIP-7594.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Consensus.Proofs.Gossip.CrossSeed (EthLib@e01e5968)",
+      "relationship": "Upstream EthLib@e01e5968 proves the success side of the same import: containsDataColumnSidecar_importBuilt (seen keys after a successful import), mem_importBuilt_published and mem_importBuilt_published_of_new (published membership), importBuilt_published_pairwise, importBuilt_exists_ok at nonzero subnet count, and gossip validation after import. It proves no error classification, no published-count formula, no append composition and no replay fixed point. This package proves exactly those missing batch-level laws and reuses only the record/contains key lemmas and the after-import seen-key iff (for replay)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1764",
+      "relationship": "PR #1764 (closed, invalid: proof/bundle check failed, merit not judged) attempted a CrossSeed exact frontier at an older EthLib pin, stating an error iff, replay, append composition and first-occurrence publication membership. It was stopped before merit review and its statement has no published-count formula. This package is a new proof at EthLib@e01e5968 whose counting core is the exact published.length zipIdx formula, with the error iff in position-new form and the unique-error clause; no statement text is reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2146",
+      "relationship": "PR #2146 (closed, invalid: proof/bundle check failed, merit not judged) attempted an exact classification of the same import at an older pin. Like #1764 it never reached merit review and states publication membership properties rather than a count. This package differs by the exact publish-count formula, the seen-prefix irrelevance law, and the three-law append composition (first error, second error, concatenated publication)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3964",
+      "relationship": "PR #3964 (credited, 475): the PeerDAS recovery admission exact frontier for sampled column recovery. Recovery admission and CrossSeed import are different entries: #3964 classifies when recovered columns are admitted, while this package classifies the import of self-built sidecars into gossip (seen-key recording, subnet publication, batch error and replay). No importBuiltDataColumnSidecars result is stated there."
+    },
+    {
+      "reference": "gossip-data-column-sidecar-validation-exact-classification (credited, pq-evm-blueprints research)",
+      "relationship": "The credited data-column sidecar gossip validation classification classifies the receive-side gates validateDataColumnSidecar and validateGloasDataColumnSidecar (already-seen ignore, inclusion/KZG proof rejection, wrong-subnet rejection, header validation), taking computeSubnetForDataColumnSidecar as a case split. It states no result about importBuiltDataColumnSidecars: no batch error frontier, no seen recording/publication count, no append composition and no replay law for self-built sidecars. This package classifies that producer-side import entry, a different top-level function from the validation gates."
+    },
+    {
+      "reference": "ethlib-gossip-seen-spec (credited, pq-evm-blueprints research)",
+      "relationship": "The credited gossip Seen specification classifies aggregate/contribution superset deduplication (isNonStrictSuperset iff, reflexivity, monotonicity, transitivity) over attestation seen sets. This package concerns data column sidecar keys (Seen.containsDataColumnSidecar / recordColumnSidecar) and the CrossSeed batch import built on them; the aggregate dedup order is a different seen-set mechanism and none of its results state a CrossSeed import law."
+    }
+  ],
+  "research_direction": "EthLib PeerDAS CrossSeed (GoalEthLib_BugHuntAndCharacterization): exact batch import frontier, EIP-7594",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-22 (four gates): credited-ledger scan by every top-level function in the statement (importBuiltDataColumnSidecars, Seen.containsDataColumnSidecar, Seen.recordColumnSidecar, computeSubnetForDataColumnSidecar, sameDataColumnSidecarKey) finds no credited CrossSeed import frontier; the nearest credited neighbours are the PeerDAS recovery admission frontier (#3964) and the gossip Seen aggregate-dedup specification, both different entries. Novelty index (3213 records) has zero hits for importBuilt, CrossSeed and zeroSubnetCount. GitHub rescan: no open CrossSeed PR on pq-evm-blueprints and no open ethereum/EthLib PR on CrossSeed (search total 0); closed attempts #1764 and #2146 ended at proof/bundle check with merit not judged. Corollary audit: the error iff needs a first-occurrence lift across skip/record steps, the count formula needs zipIdx filter counting, and append/replay are fold compositions, so the headline is not assembled from upstream one-way lemmas by case split."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/crossseed-built-sidecar-import-frontier.json",
+    "reproduce": "Reconstruct imports+source from the artifact, compile with Lean 4.36.0 --trust=0 in the EthLib@e01e5968 workspace; Contribution.result checks with axioms propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original formalization of the EthLib CrossSeed batch import frontier: zero-subnet error iff, seen-prefix irrelevance, exact publish count, append composition and replay."
+  },
+  "limitations": "Pinned EthLib revision, importBuiltDataColumnSidecars entry only. Zero subnet count is degenerate (deployed configs are positive); count, append and replay laws are config-general. Gossip validation, PeerDAS sampling/recovery and subscription selection are not classified."
+}
