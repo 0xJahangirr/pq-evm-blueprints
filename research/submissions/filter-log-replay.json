@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Reconstruct a block’s ordered log changes across any history of installed-filter polls",
+  "claim": "Install a log filter on an arbitrary table. Dispatch eth_getFilterChanges with its returned identifier across any sequence of views and transaction arrivals. Keep the actual successful JSON replies in order. Their cursor ends at the last successful view or the installation view if none succeeded. Their typed changes are precisely the transitions between consecutive views in that history, skipping errors.\n\nFix one hash whose canonical records at these views are absent or a single fixed block. Suppose its height is retained. Only a range ending in earliest needs a further condition that the upper bound keeps the same comparison with this height. The block’s subsequence of all changes is exactly one ordered copy of its selected logs per canonical status switch. The removed flag starts at the initial presence bit and alternates on each switch. The final presence bit is the initial bit toggled by the parity of the switch count. No other block requires an identity, availability or hash assumption.",
+  "novelty": "One-step membership facts do not fix order, multiplicity or behavior after failed reads. I commute restriction to a hash with EthLib’s fallible receipt traversal, preserving the complete list including repeated entries. Then I project both directions of the reorg onto that hash and prove stability of poll bounds, including the moving pruning boundary. A parity induction converts successive transitions to the alternating list. A separate induction over actual dispatch attempts, using the returned filter ID encoded as JSON, establishes the typed trace underlying every successful response and the final cursor. The argument needs no common chain prefix and no assumption that every poll succeeds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/FilterChanges.lean#L83-L161",
+      "relationship": "I use changes_eq_ok to recover the two lists and derive an ordered subsequence over many reports."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/FilterChanges.lean#L245-L292",
+      "relationship": "I adapted the private lookup_map_atLastPoll induction to prove the cursor invariant for the full run."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Receipt.lean#L358-L375",
+      "relationship": "I use this to prove that block selection commutes with a successful receipt traversal."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/FilterChanges.lean#L195-L234",
+      "relationship": "The trace runs the public JSON-RPC method on the encoded ID. Failures leave its table unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/JsonRpc.lean#L509-L513",
+      "relationship": "This decodes the installed filter ID for each dispatch."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L10298-L10332",
+      "relationship": "Records EthLib’s decisions on pruning, canonical changes and moving tags."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4491",
+      "relationship": "Studies the reorg partition and domains of poll and dispatch. I derive ordered per-hash replay, switch parity and the last successful cursor over arbitrary dispatch histories."
+    }
+  ],
+  "research_direction": "IV-H • EthLib stateful execution JSON-RPC, installed log filters and reorganization history.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/FilterChanges.lean#L83-L161",
+        "title": "Correctness of a single change report",
+        "relationship": "I use changes_eq_ok to recover the two lists and derive an ordered subsequence over many reports.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib sources at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/FilterChanges.lean#L245-L292",
+        "title": "Moving a cursor after a poll and polling twice",
+        "relationship": "I adapted the private lookup_map_atLastPoll induction to prove the cursor invariant for the full run.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib sources at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Receipt.lean#L358-L375",
+        "title": "A receipt log carries the hash of its block",
+        "relationship": "I use this to prove that block selection commutes with a successful receipt traversal.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib sources at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/FilterChanges.lean#L195-L234",
+        "title": "Installed filter method dispatch",
+        "relationship": "The trace runs the public JSON-RPC method on the encoded ID. Failures leave its table unchanged.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib sources at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Read SOUNDNESS.md, the pinned RPC methods, filter, installed-filter, receipt and JSON quantity proofs. Compared with #4491. Searched EthLib PRs, the research ledger and the open queue for poll, installed-filter and reorganization work. The FilterTable brick search had no match."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/filter-log-replay.json",
+    "reproduce": "Run pnp check research/submissions/filter-log-replay.json --lean under the pinned Blueprints policy with EthLib at e01e5968."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "Using Codex, derived the receipt projection, tag stability, change alternation, parity, and public dispatch history arguments, adapting the cited cursor lookup induction."
+  },
+  "limitations": "The theorem describes EthLib at the cited pin. A sequence uses the same installed log filter and no intervening uninstall. It counts changes between successfully observed views. A reorganization entirely between observations is invisible. The block-specific conclusion requires the stated hash identity and retention assumptions on successful views and the initial view. Failed attempts have no such restriction. The JSON statement yields the exact typed trace that generates the replies and does not claim a general JSON parser inverse."
+}
