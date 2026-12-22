@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A discv5 message packet shorter than the GCM tag opens under no session, so it drives the challenge path even where the peer it names has one",
+  "claim": "Over pinned EthLib@e01e5968, Discv5ShortMessageChallenge.result: if bytes decode at a node's own ID to an ordinary message packet from a source ID, the packet's message is shorter than TAG_SIZE, and the WHOAREYOU for that source is written, then the node stores that challenge and sends it where none is pending, and resends the pending one otherwise. NoOpen, which states that no session of a peer at an endpoint opens a packet, is the hypothesis of five theorems of Networking/Proofs/Discv5/Node.lean, and the only way the pinned library establishes it is state.session? key = none, a peer with no session at all; so the two theorems about an established peer apply to nothing. This supplies it from the packet alone: AES-GCM rejects a tag whose size is not the size the caller asks for, before it touches the cipher, and decryptMessage reads the last TAG_SIZE bytes as the tag, so a message under 16 bytes leaves a short tag and opens under no key whatever. The result then holds whatever the session cache holds, an open session for that very peer at that very endpoint included, so the challenge path of discv5 is reachable with 15 bytes of body and no key material.",
+  "novelty": "Searched 2026-12-22 over the research artifacts and submissions on origin/research (head b69e1473) and over the pull requests of MuncleUscles/pq-evm-blueprints for discv5. The submissions cover the WHOAREYOU codec (ethlib-discv5-whoareyou-canonical-exact), the packet, session and handshake error precedences, the node state classification, the session nonce limit and the logDistance laws. None supplies NoOpen, and none is about what a short message does. Upstream at this pin has NoOpen as a hypothesis in five places and concludes it nowhere: receivePacket_endpoint, the only theorem that discharges it, does so from state.session? key = none. No theorem of the pinned tree says anything about a message shorter than the tag.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 EthLib/Networking/Proofs/Discv5/Node.lean: NoOpen, receiveMessage_pending, receiveMessage_new, receiveMessage_resend, receivePacket_pending, receivePacket_endpoint",
+      "relationship": "The predicate this result supplies and the five theorems that assume it. receivePacket_endpoint discharges it only for a peer with no session, so no pinned theorem reaches the challenge path of a peer that has one."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Cryptography/Aes/Gcm.lean: decrypt, checkLengths",
+      "relationship": "The tag-size check that makes a short message unopenable under every key, before the cipher runs."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Networking/Discv5/Packet.lean: decryptMessage, TAG_SIZE",
+      "relationship": "The reader that takes the last 16 bytes as the tag, whose own comment says a shorter message gives a shorter tag, which GCM rejects. No theorem had stated that."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research/submissions/ethlib-discv5-whoareyou-canonical-exact.json",
+      "relationship": "The WHOAREYOU codec: which bytes the reader accepts. A different question; it says nothing about when the node sends one."
+    },
+    {
+      "reference": "https://github.com/ethereum/devp2p/blob/master/discv5/discv5-wire.md",
+      "relationship": "The wire protocol: a node that cannot decrypt an ordinary message answers with WHOAREYOU, which is the behaviour this result reaches without any key."
+    }
+  ],
+  "research_direction": "EthLib networking soundness: hypotheses that pinned theorems assume and no theorem concludes, and what supplies them from the wire",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "A scan of the whole pinned library for predicates that appear in hypothesis position and in no conclusion put NoOpen among the top of the networking tree, with five consumers and no producer."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-discv5-short-message-challenge.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem Discv5ShortMessageChallenge.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "This is about a message shorter than the authentication tag, which is the one unopenable class that needs no assumption on the cipher. It says nothing about a message of 16 bytes or more, whose failure to open is an authentication property, and nothing about whether the challenge store grows: the pinned bound size_receivePacket_le holds in either branch. The result reads receivePacket, so it covers a packet that decodes at the node's own ID with an ordinary message authdata."
+}
