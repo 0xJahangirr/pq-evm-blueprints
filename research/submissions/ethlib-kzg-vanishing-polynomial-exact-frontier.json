@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib KZG vanishing polynomial exact: sharp 8190 frontier, size, product evaluation and root set (formal)",
+  "claim": "Over ethereum/EthLib@e01e5968 (pinned), for every array xs of BLS12-381 scalar-field elements, vanishingPolynomialcoeff xs has an exact classification with no extra hypotheses. (1) It fails with polynomialProductTooLong 8191 2 iff 8190 < xs.size: the fold multiplies by one linear factor at a time, each successful step grows the coefficient array by exactly one, and the multiply gate (factor sizes summing to more than 8192) first trips at current size 8191 against the size-2 linear factor, so 8190 roots is the sharp maximum. (2) On success with result p, p.size = xs.size + 1. (3) For every z, evaluatePolynomialcoeff p z equals the product over xs of (z - x), with multiplicity, including the empty product 1 for xs = #[]. (4) Consequently evaluatePolynomialcoeff p z = 0 iff z occurs in xs: the root set of the computed vanishing polynomial is exactly the input list, no more and no fewer.",
+  "novelty": "Adjacent work classifies KZG polynomial division (credited), Lagrange interpolation evaluation (closed #2562), polynomial multiplication convolution (closed #4425) and cell recovery via a different vanishing-polynomial construction (closed #1811). None classifies vanishingPolynomialcoeff itself: its sharp error frontier at 8190 roots, the exact output size, the product evaluation identity, or the exact root-set characterization. The statement is not a convolution readout: the content is the fold-level frontier plus the semantic product/root classification of the resulting polynomial.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints credited slug kzg-polynomial-division-exact-classification (merged).",
+      "relationship": "Classifies polynomial division, a different operation. It does not state the vanishing-polynomial fold, its 8190-root frontier, or its root set."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#4425 (closed, not merged): KZG polynomial multiplication exact classification.",
+      "relationship": "Convolution-level classification of multiplyPolynomialcoeff. This submission does not restate convolution coefficients; it classifies the iterated linear-factor fold, its sharp failure threshold, and the evaluation/root semantics of the result."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1811 (closed, not merged): KZG cell recovery.",
+      "relationship": "Concerns recovery through a higher-level vanishing-polynomial construction, not the coefficient fold vanishingPolynomialcoeff or its exact error frontier and root set."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#2562 (closed, not merged): Lagrange interpolation.",
+      "relationship": "Uses evaluatePolynomialcoeff for interpolation. It does not classify vanishingPolynomialcoeff, its frontier, or the root set of its output."
+    }
+  ],
+  "research_direction": "EthLib KZG coefficient polynomials: vanishing-polynomial fold frontier, product evaluation and exact root set for PeerDAS cell recovery inputs",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate collision scan on 2026-12-22: (1) credited ledger: 1031 research-branch submission slugs, no vanishing/addPolynomial slug (only adjacent kzg-polynomial-division-exact-classification); (2) bricks index generated 2026-12-21: vanishingPolynomialcoeff 0 hits, addPolynomialcoeff 0, multiplyPolynomialcoeff 0, evaluatePolynomialcoeff only in closed #2562; (3) PR search over pq-evm-blueprints: vanishingPolynomialcoeff 0, addPolynomialcoeff 0, vanishing polynomial only Groth16 QAP / FRI folding / cell-recovery items, none this fold; ethereum/EthLib open PRs and vanishingPolynomialcoeff search: no occupied defect or same target. Definitions verified byte-identical for add/multiply/vanishing/evaluate between local EthLib checkout and pinned e01e5968 (pin diff touches only polynomialEvalToCoeff/rootsOfUnityBrp signatures)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-kzg-vanishing-polynomial-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-kzg-vanishing-polynomial-exact-frontier.json --lean; locally compiled with Lean 4.36.0 --trust=0 -DwarningAsError=true, axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbC480bc18a15f4e3dBf35B923FB731222a536619",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-slug, bricks and open/closed PR collision scans, stated the sharp-frontier, size, product-evaluation and root-set classification, and proved it in Lean against the pinned EthLib definitions."
+  },
+  "limitations": "The classification is about vanishingPolynomialcoeff for an arbitrary root array; it does not reprove cell recovery, interpolation, division or multiplication convolution, which are adjacent work. The 8190 frontier is a consequence of the pinned 8192 multiply gate and the size-2 linear factor, stated exactly as implemented."
+}
