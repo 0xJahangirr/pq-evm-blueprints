@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib trace methods never disagree: debug_traceTransaction answers exactly what debug_traceBlock shows for that transaction",
+  "claim": "Over pinned EthLib@e01e5968, TraceMethodAgreement.result proves that for every chain view, every tracer choice, every transaction hash the node holds and every successful block trace, the transaction method returns exactly the JSON that the block method carries for that transaction, and the pair the block method returns for its index carries that same hash. It holds for both tracers the node offers, the opcode tracer of EIP-3155 and the call tracer, because the proof is generic in the tracer and its renderer. Two things make it more than plumbing. The two methods guard block hashes differently, the block method over every transaction and the transaction method over the prefix up to the one asked for, so the proof needs a new lemma that an abort from the shorter run would also abort the longer one. And the block method pairs traces with hashes by position through a zip, so agreement also pins the index at which a hash appears.",
+  "novelty": "Searched 2026-12-21 over all pq-evm-blueprints artifacts and submissions for TraceView, traceBlockRecord, traceTransactionByHash and checkHashes, and over the pinned library. No submission touches the trace methods. Upstream proves the tracer-level agreement, traceBlockWith_eq_ok and callTraceBlock_eq_ok, but has no theorem about EthLib/Execution/Rpc/TraceView.lean at all: that module holds twenty-four definitions and no proofs. The step from the tracer to the method is not a corollary, because the method adds the chain lookup, the two different block-hash guards, the JSON rendering and the zip with transaction hashes. Nothing upstream relates a run of a prefix of a block's transactions to a run of all of them; that lemma is proved here from the fold over the block's transactions.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Execution/Rpc/TraceView.lean",
+      "relationship": "The definitions this is about: traceBlockRecord, traceTransactionByHash and checkHashes."
+    },
+    {
+      "reference": "EthLib@e01e5968 Execution/Proofs/Rpc/Trace.lean",
+      "relationship": "traceBlockWith_eq_ok, the tracer-level agreement this builds on."
+    },
+    {
+      "reference": "EthLib@e01e5968 Execution/Proofs/Rpc/TransactionInfo.lean",
+      "relationship": "findTransaction_some, which places a hash at its index in a canonical block."
+    },
+    {
+      "reference": "Ethereum JSON-RPC debug namespace",
+      "relationship": "The two methods whose answers must agree: debug_traceTransaction and debug_traceBlockByNumber."
+    }
+  ],
+  "research_direction": "EthLib JSON-RPC: whether two methods that trace the same transaction can answer differently",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "A node answers the same question through two methods that take different paths: one runs a whole block, the other runs up to one transaction. Asked whether anything forces their answers to match, and found that nothing upstream does."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-trace-methods-never-disagree.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem TraceMethodAgreement.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "Nothing is claimed about the content of a trace, about a transaction the node does not hold, about a block whose trace fails, or about the opposite direction, where the transaction method succeeds and the block method is refused by its wider block-hash guard. That asymmetry is by design and is what the prefix lemma isolates. This result is not an installment of any earlier one of ours: it concerns a different module, a different invariant, agreement between two public methods rather than a property of one, and a different consumer, the JSON-RPC debug namespace."
+}
