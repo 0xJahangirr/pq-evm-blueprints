@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib TLS CertificateVerify signed-content exact frontier: role and digest injectivity and exact image",
+  "research_direction": "EthLib QUIC TLS 1.3 refinement: exact frontier of the CertificateVerify signed content at pinned EthLib@e01e5968.",
+  "claim": "For the pinned EthLib certificateVerifyInput, the TLS 1.3 CertificateVerify signed content (64 spaces, the server or client context string, a zero separator, then the transcript hash) that domain-separates a handshake signature by role and transcript, with 0 hypotheses: (1) injectivity iff: two signed contents are equal if and only if the roles are equal and the transcript digests are equal, so a server signature content can never alias a client one or another transcript; (2) exact image: a byte array is a CertificateVerify signed content if and only if it is 130 bytes, its first 64 bytes are spaces, bytes 64 to 96 are exactly the server or the client context string, and byte 97 is the zero separator, the last 32 bytes being the digest.",
+  "novelty": "New exact family for the CertificateVerify signed content itself: upstream EthLib defines certificateVerifyInput and uses it in the QUIC TLS handshake, but states no frontier for it. Three-gate rescan 2026-12-22: track PR search for certificateVerifyInput returns zero hits, code search for certificateVerifyInput on research returns zero hits, and the bricks index contains zero certificateVerifyInput hits, so no credited or bricks entry carries this statement. The nearest neighbour is closed #4368, the transcript append and HelloRetryRequest replacement classification; it does not state the signed-content laws proved here: role-and-digest injectivity, the exact 130-byte image.",
+  "limitations": "Signed-content level only: no claim about signature verification, the transcript hash computation, or handshake message order, which neighbouring results cover. The digest is an arbitrary 32-byte vector, as the caller supplies the transcript hash. Local verification is partial: EthLib itself is not installed locally, so the pinned certificateVerifyInput definition (read at EthLib@e01e5968) was transcribed into a stub and the proof checked against that transcription with core Lean 4.36.0 --trust=0, axioms propext and Quot.sound; the hosted checker against the real EthLib.Networking.Quic.Tls.Transcript import is authoritative.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Quic/Tls/Transcript.lean",
+      "relationship": "Upstream EthLib at the pinned commit defines certificateVerifyInput; no signed-content frontier is stated there."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc9846#section-4.5.2",
+      "relationship": "Normative TLS 1.3 CertificateVerify signed-content construction that EthLib implements; it states no injectivity or image law."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Quic/Tls/Transcript.lean",
+        "title": "EthLib QUIC TLS transcript, pinned",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Defines the pinned certificateVerifyInput whose exact signed-content frontier this submission classifies.",
+        "priority_evidence": "Pinned EthLib commit e01e5968 in the track Wave 2 policy; definitions read at that commit on 2026-12-22."
+      }
+    ],
+    "discovery_basis": "Read the pinned EthLib QUIC TLS Transcript module, observed upstream defines the CertificateVerify signed content but proves no frontier for it, and proved role-and-digest injectivity and the exact image with 0 hypotheses. Three-gate dedup (track PR search, bricks index, research code search) returned zero certificateVerifyInput matches."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-certificate-verify-input-exact-frontier.json",
+    "reproduce": "Import EthLib.Networking.Quic.Tls.Transcript from pinned EthLib@e01e5968 and check Contribution.certificate_verify_input_exact_frontier with Lean 4.36.0 --trust=0; axioms are propext and Quot.sound only. Locally the same source was checked against a transcription of the pinned definition in core Lean, exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x569C543DDF84726c5Ddc4623c4eABcBd8d072841",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the unclaimed EthLib certificateVerifyInput family, ran the three-gate dedup scan, stated the exact frontier with 0 hypotheses, and proved it in Lean against the pinned definition."
+  }
+}
