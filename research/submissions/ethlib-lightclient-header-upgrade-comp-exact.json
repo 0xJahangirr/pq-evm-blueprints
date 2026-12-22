@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib light-client header upgrade composition: upgrading in two fork steps equals the direct upgrade",
+  "claim": "Contribution.result proves the exact composition law for the pinned EthLib LightClientHeader.upgrade (EthLib.Consensus.LightClient.Upgrade): for every preset, forks pre <= mid <= post, configuration and header at pre, upgrading the header to mid and then to post gives exactly the direct upgrade to post, as an Except value, so success, failure and the resulting header all agree. This covers every fork position in one statement: before Gloas the execution payload header and its branch carry over with fields the earlier fork lacks set to zero, crossing Gloas the execution block hash and its branch are read from the Electra form of the header, and from Gloas the header carries over. The statement names no artifact-defined helper; it is stated directly over LightClientHeader.upgrade.",
+  "novelty": "Function-name search on MuncleUscles/pq-evm-blueprints (open and merged PRs, 2026-12-22) for LightClientHeader.upgrade, LightClientStore.upgrade, upgradeFields, toGloas and normalizeMerkleBranch returned 0 each; the research tree (1063 submissions) has no lightclient upgrade-composition slug and no open PR title combines light-client with upgrade. Pinned EthLib proofs characterize validity of an upgraded header (isValidLightClientHeader_upgrade) and the beacon field of an upgrade, but no upstream theorem states that two-step and direct upgrades agree; the upgrade definitions state this only in prose ('the rule adds those nodes one fork at a time, which gives the same branch'). This is the parallel rule characterization of the fork-upgrade boundary for light-client data, in the direction of the EthLib exemplar parallel-rule spotlight, and it is the coherence law a store needs when it upgrades stored headers one fork at a time.",
+  "prior_art": [
+    {
+      "reference": "Merged ethlib-light-client-store-init-exact and cl-lightclient-header-validity-frontier-exact (pq-evm-blueprints research)",
+      "relationship": "Store initialization and header validity frontiers; neither mentions LightClientHeader.upgrade composition or states that stepwise and direct upgrades agree."
+    },
+    {
+      "reference": "Pinned EthLib theorem LightClientHeader.isValidLightClientHeader_upgrade (EthLib/Consensus/Proofs/LightClient/Upgrade.lean)",
+      "relationship": "Validity preservation of a single upgrade step only; it does not compare a two-step upgrade with the direct upgrade, and validity alone would allow the two paths to produce different valid headers."
+    },
+    {
+      "reference": "Open PR #4811: EthLib fork-upgrade boundary exact (activeFork is the greatest reached fork)",
+      "relationship": "Fork selection boundary for the active fork; it does not state the light-client header upgrade composition law proved here."
+    }
+  ],
+  "research_direction": "Consensus light client and fork-upgrade boundary: exact composition law of pinned EthLib LightClientHeader.upgrade across Capella, Electra and Gloas",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Read pinned EthLib@e01e5968 LightClientHeader.upgrade: before Gloas it carries fields over with upgradeFields, crossing Gloas it first brings the header to Electra and reads the block hash with toGloas, and from Gloas it carries the header over; the surrounding definitions state in prose that upgrading one fork at a time gives the same branch and header, but no theorem states the composition law. Proved by case analysis on the Gloas position of pre, mid and post, with execution-header upgrade composition and branch cast composition as private lemmas. Dedup 2026-12-22 against blueprints merged submissions/artifacts and open PRs by slug, title and function name.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/LightClient/Upgrade.lean",
+        "title": "EthLib Consensus.LightClient.Upgrade at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions of LightClientHeader.upgrade, upgradeFields and toGloas whose composition law this result characterizes; the source states in prose that upgrading one fork at a time gives the same header and branch, but no theorem there states the composition law.",
+        "priority_evidence": "Read at the live pinned commit e01e59681bcd8bafc31f57d379922995829e2c on 2026-12-22; LightClientHeader.upgrade is defined there by the Gloas position of the earlier and later forks."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-lightclient-header-upgrade-comp-exact.json",
+    "reproduce": "pnp check research/submissions/ethlib-lightclient-header-upgrade-comp-exact.json; locally lake build EthLib.Consensus.LightClient.Upgrade at EthLib@e01e5968, then lean --trust=0 with import EthLib.Consensus.LightClient.Upgrade prepended to the artifact source exits 0 and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x84E033762a0386dF7F2434aA27ad071Bb03ba708",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: light-client header upgrade composition formalization, render measurement, triviality self-check and duplicate check."
+  },
+  "limitations": "The law is about the header upgrade function as modeled in pinned EthLib, for headers at any earlier fork including ones no reachable chain would produce; it does not by itself prove validity of the upgraded header or the corresponding composition for bootstraps, updates or stores, which additionally normalize sync-committee and finality branches."
+}
