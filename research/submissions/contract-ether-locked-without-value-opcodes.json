@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-H: ether sent to a contract whose code has no CALL-family, CREATE or SELFDESTRUCT byte is locked on every EthLib chain before Hegota, any blocks",
+  "claim": "Theorem `EoaSafe.contract_ether_locked` (dependencies [], no definition in its statement; EthLib@e01e5968 names only: `BlockChain.Reaches`, `BlockChain.account`, `Op` and `Op.ofByte`, `delegatedAddress` (now per fork: C is no delegation indicator at any fork), `keccak256`, `EMPTY_CODE_HASH`, `TransactionState.ofBlock`/`getCode`). Take a contract at A whose code hash is not the empty hash, whose state holds the code C under that hash, where C is not empty, is the only code with that hash, is not an EIP-7702 delegation indicator, and has no byte that decodes, at any fork, to CALL, CALLCODE, DELEGATECALL, STATICCALL, CREATE, CREATE2 or SELFDESTRUCT. Take any rule `allowed` that admits only blocks from Cancun to before Hegota, with no other condition on what they hold. Then along every run `chain.Reaches allowed chain'` of EthLib blocks: A's balance never falls, A keeps its code hash, and the state still holds C under it. Reading: such a contract (a payable contract that never sends: plain storage or bookkeeping code, a token with no ether withdrawal) holds every wei it receives forever, whoever builds the blocks; the byte test is a static check on deployed code. Proof: a code-store invariant (no step writes code; a creation writing under the hash must write C, by uniqueness) and an EVM-wide induction over EthLib's run certificate RunBurns in which frames at A really run C: a step at A is never SELFDESTRUCT (the byte at pc would decode to it) and never sends a message (new lemma: a step that sends a message runs a CALL-family or CREATE opcode), and every other step keeps A's balance and code hash; calls into A run C (step_eq_child_callsCode with the stored code); value moves into A only credit; creations never target A (not deployable); SETSELFDELEGATE (EIP-7851) does not exist before Hegota. No signature hypothesis is needed: EthLib's inclusion check rejects A as a sender (its code is neither empty nor an indicator, EIP-3607), and every EIP-7702 authority A refuses (authorityAccepts_of_code), so authorizations only touch other accounts. Then the first frame of a transaction to A runs C, buyGas, settleGas, the Cancun deletions, system calls, withdrawals, requests, and induction over Reaches.",
+  "novelty": "Known in EthLib (7e6e4b91, 102cfcdc, e01e5968): code availability (HasCodes), storage invariants of a contract (StorageInvariant, with BlockApart premises), message-level storage locality (StorageAway), and no per-account balance invariant. Credited: #1360 (code with no SETCODEFROM byte is immutable along chains, with a keccak-uniqueness premise of the same form as ours), #596 (our canonical EIP-8141 paymaster moves ether only by its pay path or owner: one fixed contract), #448 (contracts stay contracts after Hegota). None states that a contract's ether can be locked, or gives a code criterion for it. New here: a static, byte-level criterion on deployed code that makes every wei it receives permanent along any EthLib chain, proved through the whole EVM with the contract's own frames executing (not only frames elsewhere), plus a reusable lemma that a step sending a message runs a CALL-family or CREATE opcode. The second and third conjuncts (A keeps its code hash; the state still holds C under it) are credited #1360's code conclusion restricted to Cancun..<Hegota under the same uniqueness premise; the new conjunct is the balance, with the C-runs-at-A step argument that needs them. It shares the per-step, settlement and state-readback lemmas of our separate record on codeless accounts (Safe, stepRules_safe, safe_moveEther, safe_settleGas, fields_prepareFirstFrame, getAccount_join and similar), but none of its message-, transaction- or chain-level safety theorems; this record is about accounts with code, whose own frames run. Corpus and PR search 2026-12-17 (locked / frozen / stuck ether, balance never falls): no record or open PR.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1360",
+      "relationship": "Credited code immutability along chains for code with no SETCODEFROM byte, with a keccak-uniqueness premise. Here the code-store invariant uses the same kind of premise, and the result is about the balance: ether the contract receives is locked."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1367",
+      "relationship": "Credited (filipmm): the pc stays at an opcode position for any code, so push data can hold a forbidden byte. Not used here; it would sharpen the byte test to opcode positions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/620",
+      "relationship": "Our credited per-message code holding (the dependency of #1360). Here the code under A's hash is kept by an own invariant through every certified run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/596",
+      "relationship": "Our credited record that EIP-8141's canonical paymaster moves ether only by its pay path or its owner. That is one fixed contract with value-moving code; here every contract whose code has no value-moving opcode, along chains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/448",
+      "relationship": "Credited: after Hegota, contracts stay contracts. Complementary; this record is before Hegota and about balances."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-6780",
+      "relationship": "SELFDESTRUCT only moves the balance of the running account, which the byte test excludes at A."
+    }
+  ],
+  "research_direction": "IV-H / EthLib#5604: account security along EthLib chains (permanently locked ether, static code criterion)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read EthLib@7e6e4b91 Evm/Interpreter (step), Evm/Call/{BurnRun,StepRules,Instructions}, Create (messageInstruction), State/Tracker (getCode, setCode), Transactions/{Process,FirstFrame,FirstFrameRel,Deletion}, Blocks/Transition; corpus and PR search 2026-12-17. Rebuilt 2026-12-19 for the pnp.fun 6789310b pin (EthLib@102cfcdc): delegatedAddress now takes the fork, so the hypothesis reads `∀ f, delegatedAddress f C = none` (new statement hash; before Hegota it is the same EIP-7702 indicator test as before); SETCODEFROM became SETSELFDELEGATE (StepRules.selfDelegate, kept by the code-uniqueness premise), the _eq_ok lemmas became _steps runs, systemCall lost its created-set argument, the EIP-8253 reset moved to the provisional fork. Rebuilt 2026-12-20 for the pnp.fun fb01d2c8 pin (EthLib@e01e5968), statement text and statement_hash unchanged: APPROVE raises the sender nonce directly (the nonce manager and EIP-8253 are removed), a creation may adopt a pending code hash (third case of RunBurns.createKeep, which keeps every code under its hash), BodyState.join/block became joinCall/blockState, SystemCallOutput.state became postState, the requests return RequestsOutput, and the zero-nonce bump step of the body is gone."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/contract-ether-locked-without-value-opcodes.json",
+    "reproduce": "pnp check research/submissions/contract-ether-locked-without-value-opcodes.json --lean. Locally: pnp check --lean (pnp.fun fb01d2c8, isolated image 25ea569a, EthLib@e01e5968, policy 6504cc88) passes, production_verified, all 6 kernel checkers, axioms propext/Classical.choice/Quot.sound only, statement_hash e728f042aa237c1f75070ff68e2ad5e9d0a27cd44d1548294bbc6209201e708d, bundle 07fbbc4d7ee66f16fb6094b0f2cb94249292967c5733c98576a65ec18b2fa4d3."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent chose the statement and wrote and checked the Lean proof over EthLib's interpreter, transaction processing and block transition. Specification: EIP-6780, EIP-7702 authors and EthLib contributors."
+  },
+  "limitations": "(1) Forks from Cancun to before Hegota. From Hegota, SETSELFDELEGATE and EIP-8141 APPROVE add ways to change code or pay; not covered. (2) The byte test is conservative: PUSH data containing one of the seven opcode bytes excludes a contract that could not actually run it; #1367's opcode-position invariant (PcBoundary.OnB) would admit these bytes in push data, not done here. (3) STATICCALL is excluded for simplicity, although it moves no value. (4) Uniqueness of the code under its hash is a hypothesis (a Keccak-256 second preimage would break it), as in #1360. (5) Credits are not counted. (6) The code hypothesis is now `∀ f, delegatedAddress f C = none` (since 102cfcdc delegatedAddress takes the fork): before Hegota it differs from the old EIP-7702 test only for 23-byte codes starting 0xef0101, which EIP-3541 already makes undeployable."
+}
