@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib SOUNDNESS.md:10449 (Gloas): exact classification of getHead failures at or after Gloas",
+  "claim": "SOUNDNESS.md:10449 at EthLib@7e6e4b91 says no theorem states exactly when getHead fails. Contribution.result gives the Gloas branch (every fork at or after .glamsterdam), for every preset, configuration and store, with no invariant and no balance bound. (1) On Gloas, the node tiebreaker is exactly the payload-status tiebreaker (getPayloadStatusTiebreaker), not the pre-Gloas constant-0 tiebreaker. (2) getHead fails with error e iff getFilteredNodeTree fails with e, or the viable-node tree is non-empty and getHeadFrom from the justified pending node fails with e. (3) getHead returns .ok head iff the viable-node tree is empty and head is the justified root with empty payload status, or the tree is non-empty and getHeadFrom from the justified pending node returns .ok head. (4) A getHeadFrom step fails with e iff its first failing subcall in evaluation order fails with e: heaviestChild fails, or heaviestChild returns some child whose nodeRank is not lower (parentSlotNotLower), or the recursive step on that child fails. (5) heaviestChild fails iff getNodeChildren fails or weighing a filtered child fails. (6) weighNode fails iff getWeight fails or tiebreaker fails; on Gloas that tiebreaker is getPayloadStatusTiebreaker.",
+  "novelty": "Credited #4028 (ethlib-head-fails-at-first-comparison, merged) classifies getHead failures before Gloas by a monotonicity argument: counts only shrink down the tree, so the first comparison at the justified block decides every later step. #4028 states this limitation explicitly: from Gloas a payload node of the previous slot weighs zero without a count, so a later comparison can fail after the first one returned and that argument does not apply. This result closes that named Gloas gap with a different argument: a structural evaluation-order decomposition of getHead/getHeadFrom/heaviestChild/weighNode on the Gloas branch, plus the exact Gloas differences that the empty viable tree returns the justified root with empty payload status and that tiebreaker is getPayloadStatusTiebreaker (which can fail). It does not re-run #4028's monotonicity proof; it gives the Gloas-side first-failing-subcall classification. Searched 2026-12-21 (start/end) over all 4844 pq-evm-blueprints PRs for getHead/getHeadFrom/fork choice/Gloas/head failure; no open or merged PR covers a Gloas getHead failure classification (only #4028 pre-Gloas merged, #4348 different invalidation defect).",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#4028 (merged, credited pr-4028-371bd9d14b59-cf110816bfc0)",
+      "relationship": "Pre-Gloas exact getHead failure classification. This result extends that gap to Gloas with a different structural argument; it cites #4028 as the credited predecessor whose limitation names the Gloas case."
+    },
+    {
+      "reference": "EthLib@7e6e4b91 SOUNDNESS.md:10449 area / EthLib.Consensus.ForkChoice.Head.Store.getHead",
+      "relationship": "Names the missing theorem for getHead failure conditions; this result states the Gloas branch."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#4348 (merged)",
+      "relationship": "Different defect (optimistic invalidation bricks getHead). Not a failure classification of getHead's evaluation order."
+    }
+  ],
+  "research_direction": "SOUNDNESS.md gap: exact failure conditions of fork-choice getHead on the Gloas payload-status branch",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read #4028's credited pre-Gloas proof and limitation, then inspected EthLib@7e6e4b91 getHead/getHeadFrom/heaviestChild/weighNode/tiebreaker/getPayloadStatusTiebreaker to identify the Gloas-only branches (empty viable tree returns justified empty node; tiebreaker delegates to getPayloadStatusTiebreaker) and proved a structural evaluation-order classification that does not rely on #4028's pre-Gloas monotonicity argument."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gloas-gethead-failure-exact.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem Contribution.result over pinned EthLib@7e6e4b91; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: gap selection from #4028 limitation, duplicate checks, statement and Lean proof."
+  },
+  "limitations": "Classifies getHead/getHeadFrom/heaviestChild/weighNode failures by evaluation order on Gloas; it does not classify the internal errors of getFilteredNodeTree, getNodeChildren, getWeight, or getPayloadStatusTiebreaker themselves, and it does not prove the pre-Gloas first-comparison monotonicity property (that is #4028). It does not cover getCurrentSlot/processSlots named near the same SOUNDNESS.md area. No defect is reported."
+}
