@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Fulu partial sidecars admit independent prefix checks with exact output and cache lookups",
+  "claim": "For every starting list of partial headers and every finite schedule of decoded Fulu sidecars and explicit header records, a parallel specification agrees with sequential calls to validatePartialDataColumnSidecar. Each event may have its own configuration, signature checks, KZG setup, store, column, clock, and group. At each root take the latest explicit record in the prefix, otherwise the initial lookup, otherwise the first header returned for that root by testing earlier sidecars separately on an empty cache. Each sidecar can then be checked with at most one header. Collecting these results in order gives the exact first ForkChoiceError or the ordered list of ValidationResult values and the final lookup at every root.",
+  "novelty": "Prove that the entire observable result of a call depends only on one lookup and that no successful return can change an existing association, even for duplicate keys. An accepted header can persist when its cells yield a nonaccepting validation result. A typed error instead stops the sequence. These facts give an update by left-biased choice with the empty-cache result. Explicit records may overwrite and suppress every such insertion. Combine a backward search for the latest explicit header with a forward search for the first deposit, then prove the indexed collection law by induction on the remaining messages. Neither the probes for empty caches nor the subsequent single-header checks consume the results of earlier single-header checks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Gossip/Sidecar.lean#L309-L431",
+      "relationship": "Use the complete cache transition, header checks and cell checks, including every error. Prove an exact batch equation for the decoded rule."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Gossip/Sidecar.lean#L1291-L1313",
+      "relationship": "Reuse both lookup lemmas for arbitrary caches, even with duplicate keys. The folded schedule requires an additional no-replacement invariant."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Gossip/Sidecar.lean#L1900-L1986",
+      "relationship": "Use four upstream case equations. They describe one call given the relevant checks. This proof eliminates the cache dependence between different calls."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Exports/GossipValidation.lean#L292-L338",
+      "relationship": "The decoded Fulu operations follow the two kinds used by this loop. This submission covers their composition after decoding, retaining the full typed results and final lookup function."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2385",
+      "relationship": "The credited predecessor classifies counts, header and cell stages. It uses the former two-argument Store. This theorem proves a history law for the current single-argument Store and the whole entry point."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3938",
+      "relationship": "An earlier submission on recording a header covers one update and subsequent first-gate behavior. The present result determines the outputs for a whole schedule, including overrides, conflicting headers, and cell errors."
+    }
+  ],
+  "research_direction": "IV-H. Characterize the touched Fulu rule EthLib.Consensus.validatePartialDataColumnSidecar by its exact behavior across a decoded message history.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Gossip/Sidecar.lean#L309-L431",
+        "title": "Fulu partial column sidecar validation",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Use the complete cache transition, header checks and cell checks, including every error. Prove an exact batch equation for the decoded rule.",
+        "priority_evidence": "Pinned revision 102cfcdca98a8fd0979a0ca5d354147007f1ec96."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Gossip/Sidecar.lean#L1900-L1986",
+        "title": "Outcomes of one partial data column message",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Use four upstream case equations. They describe one call given the relevant checks. This proof eliminates the cache dependence between different calls.",
+        "priority_evidence": "Pinned revision 102cfcdca98a8fd0979a0ca5d354147007f1ec96."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Exports/GossipValidation.lean#L292-L338",
+        "title": "Partial message loop in the gossip validation export",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The decoded Fulu operations follow the two kinds used by this loop. This submission covers their composition after decoding, retaining the full typed results and final lookup function.",
+        "priority_evidence": "Pinned revision 102cfcdca98a8fd0979a0ca5d354147007f1ec96."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2385",
+        "title": "Exact classification of the EthLib gossip partial data-column sidecar check stages",
+        "authors": [
+          "stephanbananine122-code"
+        ],
+        "relationship": "The credited predecessor classifies counts, header and cell stages. It uses the former two-argument Store. This theorem proves a history law for the current single-argument Store and the whole entry point.",
+        "priority_evidence": "PR head 7ffbd35356609505170762cd927357e5e9df1670."
+      }
+    ],
+    "discovery_basis": "Read the pinned proof coverage baseline, characterizes.txt, the partial-input loop and the sidecar source and proofs. Checked open EthLib and research PRs, the evidence index, pnp list and credited bricks. The previous per-stage brick uses Store preset fork at EthLib 7e6e4b9. Reuse the compatible proof lemmas in pinned EthLib directly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/partial-cache.json",
+    "reproduce": "Run pnp check research/submissions/partial-cache.json --lean with the pinned verifier and EthLib lint."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex",
+      "model": "gpt-6.3-astra",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved one-root locality, preservation of an existing header, the independent empty-cache deposit rule, the competing first and last write laws, and the batch equality including exact error selection."
+  },
+  "limitations": "The schedule contains decoded operations at Fulu. Given headers denote explicit records, as in kind 1 of the export. No theorem about byte decoding, the wrapper error conversion, Gloas, concurrent writes to the store, or measured speed is claimed. The final state is observed by lookup, including the first match on a duplicate key. The physical order of the cache is outside the claim. The coverage manifest is unchanged."
+}
