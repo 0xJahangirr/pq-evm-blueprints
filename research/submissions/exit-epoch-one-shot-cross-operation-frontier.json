@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "One exit epoch, spent once across operations: exit and consolidation queueing exclude later exit, consolidation and withdrawal requests",
+  "claim": "Over ethereum/EthLib pq @ 102cfcdca98a8fd0979a0ca5d354147007f1ec96 (self_defs = 0, standard axioms only). Contribution.result, from Electra with a nonzero MIN_VALIDATOR_WITHDRAWABILITY_DELAY, composes the exit-epoch freshness guard across operations. After a successful processVoluntaryExit of a validator, and after an accepted consolidation request queues its source (ConsolidationAccepted plus queueConsolidation, which is exactly the queueing branch of processConsolidationRequest), that validator cannot exit voluntarily again under any signed exit naming its index, and every consolidation request naming it first by key as source or as target and every withdrawal request naming it first by key either fails or returns the successor state unchanged. The consolidation clauses cover both the same-key switch-to-compounding branch and the distinct-key queueing branch.",
+  "novelty": "The credited replay results cover replaying the same voluntary exit on its own successor and the same consolidation request on its own successor; their limitations exclude different requests and intervening operations. EthLib classifies single operations (consolidationRequest_cases, withdrawalRequest_cases, processVoluntaryExit_checks/exited) but states no cross-operation exclusion. The new step is that the exit epoch set by either first operation is a one-shot guard for all the others: a queued consolidation source is thereafter refused by voluntary exit, by consolidation as source or as target (including the switch branch), and by withdrawal requests, and a voluntarily exited validator is refused by the same three, for arbitrary different requests identified only by first-key lookup. In particular a consolidation target that has already started to exit can never be consolidated into, and a queued source cannot be withdrawn or exited through a second channel.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib-voluntary-exit-replay-rejected.json",
+      "relationship": "Credited: replaying the same signed voluntary exit on its own successor is rejected; its limitations exclude replays separated by other operations. This result covers different signed exits and the consolidation and withdrawal operations after a voluntary exit, and voluntary exit after a consolidation queueing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/consolidation-request-replay-frontier.json",
+      "relationship": "Credited: replaying the same consolidation request on its own successor is an exact no-op; its limitations exclude a different request and intervening transitions. This result covers different consolidation requests naming the queued source as source or target, and the voluntary-exit and withdrawal operations after queueing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/process-withdrawal-request-normal-form.json",
+      "relationship": "Credited: single withdrawal-request intake normal form. It does not compose a withdrawal request after a voluntary exit or a consolidation queueing; here such a request naming the exited validator first by key cannot change the state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/Requests.lean",
+      "relationship": "Pinned upstream single-operation classifications (consolidationRequest_cases, withdrawalRequest_cases, canRequestWithdrawal characterization, queueConsolidation run) and Operations voluntary-exit checks, used as the step facts composed here; the cross-operation statement is not in EthLib."
+    }
+  ],
+  "research_direction": "CL block operations: exit-epoch freshness as a cross-operation one-shot guard",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/consolidation-request-replay-frontier.json",
+        "title": "A replayed consolidation request is an exact no-op at every fork from Electra",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited same-request replay frontier generalized here across different requests and operations.",
+        "priority_evidence": "Merged and credited on the research branch before this submission (PR #3886)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/Requests.lean",
+        "title": "EthLib proofs: withdrawal and consolidation requests",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned one-step classifications composed here, not transcribed as the result.",
+        "priority_evidence": "Pinned EthLib revision 102cfcdc of the Wave 2 policy stack."
+      }
+    ],
+    "discovery_basis": "Collision check 2026-12-19: credited research-branch submissions (770 files) contain the same-operation replay results ethlib-voluntary-exit-replay-rejected and consolidation-request-replay-frontier and the single-operation withdrawal/consolidation normal forms, none composing different operations; open PRs on voluntary exit / consolidation / withdrawal requests are gossip and keymanager endpoints, churn-limit characterizations, parent voluntary exits (#2852, #2720 replay of the same parent exits), PQ voluntary-exit-request replay (#1608) and churn-queue commutation (#1512), none stating cross-operation exclusion; closed PRs include the merged consolidation replay #3886 and voluntary-exit classification/gossip pieces, no cross-operation one-shot result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/exit-epoch-one-shot-cross-operation-frontier.json",
+    "reproduce": "Run pnp check research/submissions/exit-epoch-one-shot-cross-operation-frontier.json (static, ethlibLint). Locally, the artifact source with import EthLib.Consensus.Proofs.Transition.Requests compiles in Lean 4.36.0 against EthLib@102cfcdc; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound; the compiled Contribution namespace has 9 declarations and no private, match-generated or splitter declarations."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Produced by the Muse2 agent (Muse Spark, Muse harness) for contributor TJC-66, who is the contributor of record. The one-step facts are EthLib's pinned operation classifications, cited in prior art and used directly. New: the cross-operation composition itself, namely that the exit epoch set by a voluntary exit or by a consolidation queueing excludes every later voluntary exit, consolidation request (as source or as target, switch branch included) and withdrawal request naming that validator first by key, with the queued source's exit epoch shown below FAR_FUTURE_EPOCH from the checked withdrawability-delay addition."
+  },
+  "limitations": "From Electra, with a nonzero MIN_VALIDATOR_WITHDRAWABILITY_DELAY, as on mainnet; with a zero delay a churn epoch of FAR_FUTURE_EPOCH could pass the freshness guard again. The second operations are applied directly on the successor state: intervening transitions that reset the exit epoch or the registry are not covered, and requests are identified by first-key lookup in the successor, so a duplicate-key registry entry behind the first is not named. Consolidation and withdrawal clauses say a successful second request returns the state unchanged; they do not rule out an error from an unrelated checked read, which carries no successor state. The queueing first step is stated through EthLib's ConsolidationAccepted plus queueConsolidation, the queueing branch of processConsolidationRequest. Nothing is claimed about slashing, pending-consolidation settlement, or gossip validation."
+}
