@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Fast confirmation FFG indicators conditionally imply beacon-chain justification and conflict exclusion",
+  "claim": "Theorem `Contribution.result` gives a conditional transition bridge for the two Ethereum Fast Confirmation Rule Casper FFG indicators in `EthLib@e01e5968` (`Store.willCurrentTargetBeJustified` and `Store.willNoConflictingCheckpointBeJustified`) across arbitrary `checks`, up to `HonestCollision`. Given an honest caller's up-to-date slot-start reads (`getCurrentSlot`, `computeTimeAtSlotMs`, `getHead`, `getCurrentTarget`, `getPulledUpHeadState`, `getBlockEpoch` of a same-epoch `origin`, and next-epoch boundary slot/time reads with `begin.toNat ≤ limit`) under `AnchorCtx`, `Invariant`, `MaxEffectiveBalancesAligned`, preset bounds, `TargetCountBounds` (`margin` is a count hypothesis, not a test parameter), `StaleHeadVotersInWindow`, `HonestStoreEpochsBounded`, fork-window safety (`horizon.toNat < next.2.toNat`), `AnchorRegistryRoom` from Glamsterdam, `DelayFits`, `Prompt`, `ValidatedDutyVotes`, `AssignmentWindowAgreement`, `CommitteeWindowsFit`, `HeldBlockStateRootsNonzero`, `HonestHeadsCover` from the call through `begin` inclusive, and `CallerHeadAt` at `begin` (slot-duration positivity and call-time head descent derived via `Store.slotDuration_pos` and `Store.isAncestor_getHead_root`), either `HonestCollision e limit` holds or both arms hold: (1) Liveness (Altair through PQ): when `willCurrentTargetBeJustified config fork head.root = .ok true` and `.altair ≤ fork`, for any single-epoch run `pre.append post` through `⟨fork, pulled⟩` ending at the last slot of `target.epoch` with `GENESIS_EPOCH + 1 < target.epoch`, `getBlockRoot last.state target.epoch = .ok target.root`, and any `missed` with `3 * stake (balanceAt pulled) missed ≤ margin` such that every active honest signer outside `missed` (`v ∈ activeVoters pulled`, `v ∈ J`, `v ∉ missed`, `SignsTarget e v target (begin.toNat - 1)`) satisfies `UnslashedAt last.state v` and `(pre.append post).IncludesTargetVote target v`, any successful `advanceSlotAcross config checks last = .ok after` yields `after.state.currentJustifiedCheckpoint = target`. (2) Conflict exclusion (Phase 0 through PQ): when `willNoConflictingCheckpointBeJustified config fork head.root = .ok true` on the numerical branch (`target ≠ store.unrealizedJustifiedCheckpoint`), for any state `s` at any `sFork` with `TargetFlagsVoted`, `PendingVoted`, honest `SignsTarget` provenance at some time in `e` (not necessarily by `limit`), successful `getTotalActiveBalance` reads `totalPulled` and `totalS`, `3 * EFFECTIVE_BALANCE_INCREMENT < 2 * stake (balanceAt s) (activeVoters s)`, and drift `3 * (stake (balanceAt s) Q + stake (fun v => balanceAt pulled v - balanceAt s v) (A ∩ Q) + stake (balanceAt pulled) (A \\ Q)) ≤ 2 * totalS + totalPulled + margin` (`A = activeVoters pulled`, `Q = quorumVoters s`, pointwise natural subtraction), any successful `processJustificationAndFinalization config s = .ok sAfter` changing `currentJustifiedCheckpoint` to `target.epoch` yields `sAfter.currentJustifiedCheckpoint = target`.",
+  "novelty": "In `EthLib@e01e5968`, `SOUNDNESS.md` line 6292 notes no theorem relates `willCurrentTargetBeJustified` or `willNoConflictingCheckpointBeJustified` to later-state justification, and lines 6489 and 6496 note `Execution.honestTargetVotes_signed_of_checked` does not show a later state counts those votes or justifies the target. This lemma gives a conditional transition bridge with no local definitions in the theorem statement: `Store.slotDuration_pos` and `Store.isAncestor_getHead_root` discharge slot positivity and call-time descent. Arm 1 converts `TargetCountBounds` to `HonestTargetVotes`, gets two-thirds honest signers via `Execution.honestTargetVotes_signed_of_checked`, transports active indices and effective balances along `post` (Altair through PQ) via `Run.effectiveKept_of_same_epoch` and `activeKept_of_chainSteps`, narrows unslashedness and inclusion to active honest signers outside `missed`, absorbs `missed` into `margin`, and applies `Run.currentJustified_of_included`. Arm 2 proves the one-third honest-signing lemma for `willNoConflictingCheckpointBeJustified`, bounds `quorumVoters s \\ voters` below two-thirds of `totalS` using the tightened `activeVoters pulled ∩ quorumVoters s` loss sum in `quorum_complement_lt_two_thirds`, extracts an honest voter via `processJustificationAndFinalization_exists_voter`, and excludes conflicting target roots via `Execution.data_eq_of_signed_of_target_epoch` (`ForkChoice/VoteDelivery.lean:1334-1344`, backed by `HonestEquivocators.lean:342`; `Transition/Block.lean:447` is a related double-vote lemma) across Phase 0 through PQ and arbitrary `checks`. Due to Lean 4.36 module encapsulation, Arm 2 locally reproduces four private helpers (`active_eq_of_common_origin`, `slot_at_later_start`, `duty_of_active`, `signs_of_duty`) and adapts the signing skeleton from `Execution.honestTargetVotes_signed_of_checked` in pinned `RootViability.lean`.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L6292",
+      "relationship": "Line 6292 records that no theorem relates `willCurrentTargetBeJustified` or `willNoConflictingCheckpointBeJustified` to justification in a later state; lines 6489 and 6496 introduce `Execution.honestTargetVotes_signed_of_checked` and note the same transition limitation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/RootViability.lean",
+      "relationship": "Provides `Execution.honestTargetVotes_signed_of_checked` (line 522, used directly in Arm 1) and the slot/duty/signing transport helpers adapted in Arm 2 to prove the one-third honest-signing lemma. Related fast-confirmation files (`IncludedVotes.lean`, `HonestHeads.lean`, `HistoricalCoverage.lean`) also treat vote inclusion, heads, and coverage."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/TargetCount.lean",
+      "relationship": "Provides `Execution.honestTargetVotes_of_byzantineStakeAtMost` (with `Indicators.lean` and `TargetVotes.lean`), converting `TargetCountBounds` and `StaleHeadVotersInWindow` into `HonestTargetVotes`; `Handlers.lean` (`Store.slotDuration_pos`) and `Ghost.lean` (`Store.isAncestor_getHead_root`) discharge slot positivity and call-time descent."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/PinJustified.lean",
+      "relationship": "Proves receiver-store `justifiedCheckpoint` agreement under `willNoConflictingCheckpointBeJustified` for honest stores pre-PQ under `checks = .bls`, `PinGuarded`, `ReservedTargetVotes`, and cross-store finality (or collision or cross-store justified evidence), with related complement arguments in `PinJustified.lean` and `HistoricalSigners.lean`; does not give this arbitrary-state transition implication."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/IncludedJustification.lean",
+      "relationship": "Provides `Run.currentJustified_of_included` (with `Transition/EffectiveKept.lean` and `ActiveKept.lean` in Arm 1); `Transition/FfgJustification.lean` (`processJustificationAndFinalization_exists_voter`) and `ForkChoice/VoteDelivery.lean:1334-1344` (`Execution.data_eq_of_signed_of_target_epoch`, backed by `HonestEquivocators.lean:342`; `Transition/Block.lean:447` is a related double-vote lemma) supply Arm 2."
+    },
+    {
+      "reference": "https://arxiv.org/abs/2405.00549v4",
+      "relationship": "Roberto Saltini, Mikhail Kalinin, Luca Zanolini, Francesco D'Amato, Aditya Asgaonkar and Chenyi Zhang, A Fast Confirmation Rule for the Ethereum Consensus Protocol. The paper motivates the two indicators. Its Theorem 2 concerns canonicality, not the transition theorem proved here."
+    },
+    {
+      "reference": "https://arxiv.org/abs/2003.03052v3",
+      "relationship": "Buterin, Hernandez, Kamphefner, Pham, Qiao, Ryan, Sin, Wang, and Zhang, Combining GHOST and Casper (arXiv:2003.03052v3), defining Casper FFG supermajority links and accountable safety."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#4208, #4488, #4527",
+      "relationship": "Merged records on consecutive fast confirmation calls (#4208), earlier justification required for finality (#4488), and recorded fork order (#4527); none proves the two submitted beacon-transition implications."
+    }
+  ],
+  "research_direction": "Fast Confirmation Rule soundness: conditional transition bridge from FFG indicators to beacon-chain justification and conflict safety.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/RootViability.lean",
+        "title": "EthLib Fast Confirmation RootViability proofs (Execution.honestTargetVotes_signed_of_checked)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Extends `Execution.honestTargetVotes_signed_of_checked` (line 522 of pinned `RootViability.lean`). Because Lean 4.36 module encapsulation hides private declarations across modules, Arm 2 locally reproduces four private helpers (`active_eq_of_common_origin` line 148, `slot_at_later_start` line 230, `duty_of_active` line 266, `signs_of_duty` line 373) and adapts the signing skeleton from `Execution.honestTargetVotes_signed_of_checked` to prove the one-third honest-signing lemma for `willNoConflictingCheckpointBeJustified`, then composes it with the tightened `quorum_complement_lt_two_thirds` bound and the two beacon-chain transition implications in `Contribution.result`.",
+        "priority_evidence": "Pinned ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c baseline under Policy v7."
+      }
+    ],
+    "discovery_basis": "Gives a conditional transition bridge for the two FFG indicator limitations noted in EthLib@e01e5968 SOUNDNESS.md (lines 6292, 6489, 6496), extending `Execution.honestTargetVotes_signed_of_checked` in pinned `RootViability.lean` and composing `TargetCount`, `IncludedJustification`, `FfgJustification`, and `VoteDelivery`."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-fast-confirmation-ffg-justification-liveness-safety.json",
+    "reproduce": "pnp check research/submissions/ethlib-fast-confirmation-ffg-justification-liveness-safety.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization and verification with AI assistance."
+  },
+  "limitations": "(1) Retains EthLib's fast-confirmation anchor, timing, committee, registry, fork-window, same-epoch origin, successful-read, and head-coverage premises (`TargetCountBounds`, `StaleHeadVotersInWindow`, `HonestStoreEpochsBounded`, `AnchorRegistryRoom` from Glamsterdam, `DelayFits`, `Prompt`, `ValidatedDutyVotes`, `AssignmentWindowAgreement`, `CommitteeWindowsFit`, `HeldBlockStateRootsNonzero`, `HonestHeadsCover`, `CallerHeadAt`); `margin` is a count hypothesis, not a test argument or output. (2) Arm 1 (liveness) requires `.altair ≤ fork` (Phase 0 pending-attestation inclusion is not bridged), `GENESIS_EPOCH + 1 < target.epoch`, successful `getBlockRoot` and `advanceSlotAcross`, and unslashedness plus inclusion for active honest signers outside `missed` (`3 * stake (balanceAt pulled) missed ≤ margin`). It does not prove run existence, block production, inclusion, or transition success. On the mainnet preset, inclusion delay is 1 slot at Glamsterdam vs 2 slots at PQ, so no final-committee-only claim at PQ is made; `Config.mainnet` also sets PQ to `FAR_FUTURE_EPOCH`, so generic PQ coverage is not a live mainnet activation claim. (3) Arm 2 (conflict exclusion) covers only the numerical branch (`target ≠ store.unrealizedJustifiedCheckpoint`), not the unrealized-justified shortcut. It requires a successful `processJustificationAndFinalization` changing `currentJustifiedCheckpoint` to `target.epoch`, `TargetFlagsVoted`, `PendingVoted`, same-execution honest `SignsTarget` provenance, `3 * EFFECTIVE_BALANCE_INCREMENT < 2 * activeStake`, and the sufficient drift bound on `activeVoters pulled ∩ quorumVoters s` and `activeVoters pulled \\ quorumVoters s`. It does not characterize unchanged checkpoints, competing-state provenance, finalization, or canonicality. (4) Both arms hold up to `HonestCollision (e := e) limit` (not an exclusive-or), and no full jointly witnessed execution instantiating both tests and transitions is supplied."
+}
