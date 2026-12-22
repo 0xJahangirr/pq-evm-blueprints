@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib SSZ assembly layout frontier: head/body widths, offset-overflow iff, decomposition, inert tails (formal)",
+  "claim": "Contribution.result proves the exact layout frontier of the pinned EthLib SSZ part assembly (EthLib.Serialization.Ssz.Codec.Serialize assemble / headWidth / bodyWidth / headOf / bodiesOf / bytesPerOffset): (1) for every list of inline flags and encoded parts, assemble refuses with the offset-overflow error naming the summed head and body width exactly when that sum reaches the four-byte offset range 2^(8*bytesPerOffset), and otherwise returns exactly the fixed part headOf at the head width followed by the bodies, of exactly the summed width; (2) flags past the last part and parts past the last flag name no slot and leave the assembly unchanged. This is the general struct/sequence layout every SSZ serialization through assemble inherits, at every part count and width.",
+  "novelty": "Duplicate sweep re-run 2026-12-22: credited submissions on research (1068 records) return 0 slugs for assemble/headWidth/bodyWidth/layout; bricks index (1016) returns 0 for headWidth and one assemble hit, the credited variable-sequence rebase distinguished in prior_art; GitHub PR search of this repo (open and closed) returns 0 for the exact slug, headWidth, bodyWidth, assembleSequence and assembleStruct, and the closest assembly hit is the closed special-case assembly-laws PR distinguished in prior_art. The general mixed-flag head/body width, refusal-iff, decomposition and inert-tail statements over the pinned declarations are the contribution.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints closed PR #2837 Exact EthLib SSZ assembly laws (ethlib-ssz-assemble-exact, merit-rejected)",
+      "relationship": "Special instances only: no parts, one inline part, one variable part, two inline parts, no flags, and a single oversized inline part refused. Here the general frontier at every slot list: head/body exact widths, refusal iff the summed width reaches the offset range with the sum named, success exactly the head-then-bodies decomposition at the summed width, and inert flag/part tails; no general statement is shared."
+    },
+    {
+      "reference": "pq-evm-blueprints credited PR #4189 ssz-variable-sequence-rebase (variable-width offset-table rebase)",
+      "relationship": "Only the all-variable case: joining two already-assembled variable-width encodings, rebasing their offset tables, with overflow exactly when the two total sizes reach the offset range. Here arbitrary mixed inline/variable flag lists: exact headWidth/bodyWidth, refusal iff head+body reaches the range with the sum named, success exactly headOf-at-headWidth followed by bodies at the summed width, and inert flag/part tails; no rebase or readOffsets claim is shared."
+    },
+    {
+      "reference": "pq-evm-blueprints closed PR #1796 EthLib SSZ offset-table deserialize exact and #1347 offsetSpans exact",
+      "relationship": "The reading side: slicing an offset table back into spans and its error law. Here the writing side: how assemble lays the fixed part and bodies out and exactly when it refuses; no deserialize claim is shared."
+    },
+    {
+      "reference": "pq-evm-blueprints open PR #4292 ethlib-ssz-packing-fiber-exact and closed #1346 packBits exact fiber",
+      "relationship": "Bit packing into bytes and its truncation/padding fiber. Here part assembly above packing: widths, offset-overflow threshold and head/body decomposition of encoded parts; no packing claim is shared."
+    }
+  ],
+  "research_direction": "SSZ assembly layout frontier: exact head/body widths, offset-overflow threshold, head-then-bodies decomposition and inert tails",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned Policy v7 EthLib commit e01e59681bcd8bafc31f57d379922995829e2a2c; Serialization/Ssz/Codec/Serialize.lean assemble/headWidth/bodyWidth/headOf/bodiesOf read from the pinned source compiled locally.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Ssz/Codec/Serialize.lean",
+        "relationship": "Defines SSZ part assembly: inline parts in the fixed part, four-byte offsets for the rest, bodies after, refused past the offset range.",
+        "title": "EthLib Serialization.Ssz.Codec.Serialize: SSZ assembly"
+      }
+    ],
+    "discovery_basis": "Three-gate sweep re-run 2026-12-22 (1068 credited submissions on research, 1016 bricks, GitHub name search open+closed for exact slug/headWidth/bodyWidth/assembleSequence/assembleStruct/ssz assemble, closest-PR review of #2837/#4189/#1796/#4292) found no general mixed-flag SSZ assembly layout result on this track; the pinned definitions were read at the current pin and the exact frontier formulated and proved directly over the imported declarations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ssz-assemble-layout-exact.json",
+    "reproduce": "Local Lean 4.36.0 --trust=0 against the pinned EthLib@e01e5968 Serialize module closure (6 modules): exit 0, axioms propext/Classical.choice/Quot.sound, no sorry/admit/native_decide/bv_decide. Hosted: pnp preflight PR_NUMBER --wait after opening the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf60c5bec42a8c2d5fbdcb4c49c7c79d2e006b051",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted (Muse Spark via Muse harness, directed by the wallet owner): chose the SSZ assembly layout target after the duplicate sweep, formulated the width, refusal-iff, decomposition and inert-tail statements, and proved and locally verified them over the pinned EthLib declarations.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Honest scope: the assembly layout itself (widths, refusal threshold, decomposition, inert tails) for arbitrary flag/part lists. No claim about which parts a given SSZ type produces, offset values inside the fixed part beyond the headOf decomposition, or the deserialize side."
+}
