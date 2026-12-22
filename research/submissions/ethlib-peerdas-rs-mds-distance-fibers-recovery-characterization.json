@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7594 PeerDAS Reed-Solomon exact MDS distance, affine cell fibers, and arbitrary-input recovery characterization in EthLib",
+  "claim": "Over pinned EthLib@e01e5968 (BLS12-381 scalar field Fr, blobs of 4096 field elements corresponding to polynomials with 4096 coefficients, degree below 4096, extended to 128 cells of 64 field elements), EthLib.Cryptography.Kzg satisfies three exact coding-theoretic and operational characterizations in Contribution.result: (1) Exact MDS minimum distance and universal simultaneous Singleton attainment: for any two distinct valid blobs b1 != b2 with computeCells b1 = .ok c1 and computeCells b2 = .ok c2, at least 4097 of the 8192 extended-domain field-element slices (fieldElementBytes) and at least 65 of the 128 cells differ; moreover, around every valid blob b1 there exists a valid blob b2 != b1 whose extended codeword differs from c1 on exactly 4097 field elements and exactly 65 cells simultaneously. (2) Exact surjective affine cell fibers and sharp below-64-cell separation: for every cell-index subset S of Fin 128 with S.card <= 64 and every target assignment whose values on S decode via cellToCosetEvals, the fiber of valid blobs whose computeCells output matches target on S has exact cardinality Fr.modulus ^ (64 * (64 - S.card)) (in particular, exact surjectivity for all |S| <= 64, total valid blob count Fr.modulus ^ 4096 at |S| = 0, and unique bijection at |S| = 64); whenever S.card < 64, around every valid blob b1 there exists a valid blob b2 agreeing with c1 on every cell in S while differing on every field element m : Fin 64 of every remaining cell j not in S. (3) Admitted-input characterization of recoverCellsAndKzgProofs: for every TrustedSetup (without validity assumptions) and every strictly ascending array cellIndices of length >= 64 with all entries < 128, every equal-length array cells of decodable cells maps under recoverCellsAndKzgProofs setup cellIndices cells to .ok out for some valid blob b with computeCellsAndKzgProofs setup b = .ok out; at cellIndices.size = 64, out.1 unconditionally matches cells on cellIndices; across all 64 <= cellIndices.size <= 128, out.1 matches cells on cellIndices if and only if cells is Reed-Solomon consistent (matches computeCells b' on cellIndices for some valid blob b'); and whenever 65 <= cellIndices.size, there exist decodable cells for which recoverCellsAndKzgProofs setup cellIndices cells succeeds with .ok out while returning a cell projection that disagrees with at least one supplied input cell.",
+  "novelty": "Extends pinned EthLib KZG recovery and standard Reed-Solomon coding to concrete byte-level blobs and cells: proves exact MDS minimum distance (4097 field-element chunks and 65 cells) with simultaneous attainment around every valid blob, exact Fr.modulus^(64*(64-|S|)) affine cell-fiber cardinalities with all-remaining-element separation below 64 cells, and the admitted-input preservation theorem for Kzg.recoverCellsAndKzgProofs. #3964 proves exact admission, error order, output lengths and realization by a 4096-coefficient polynomial. We lift that realization to a valid blob and prove exact distances, fiber sizes and the consistency criterion for preserving all supplied cells, including discrepancy witnesses for every admissible index array of size 65..128. Distinct from peerdas-sampling-sound (generic Mathlib threshold and sampling counts without EthLib encodings) and peerdas-row-order (matrix arrival-order permutations for recoverMatrix). Single-import proof (RecoveryRoundTrip only) reuses upstream Vector.toList_inj, Fr.powNat_eq_pow, Base.array_mapM_exists_ok, Base.array_mapM_ok, any_zip_extract_one_eq, and getElem_rootsOfUnityBrp_inj; local private helpers for byte-chunk extensionality, coset points, vanishing factors, executable interpolation, and guard-to-pipeline steps have non-imported or sibling upstream counterparts in CellVerifier.lean, CellBatchBinding.lean, CellBinding.lean, CellBatching.lean, CodeBinding.lean, PeerDasCodeword.lean, and Fk20Proofs.lean.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (EthLib/Cryptography/Kzg/{Constants,Cells,Recovery,Polynomials}.lean and EthLib/Cryptography/Proofs/Kzg/{RecoveryRoundTrip,RecoveryReconstruction,Fk20Proofs,ExtendedCells,Interpolation,Recovery,Domain}.lean)",
+      "relationship": "Defines the exact field dimensions and concrete API (computeCells, computeCellsAndKzgProofs, recoverCellsAndKzgProofs, cellToCosetEvals) and proves FK20 honest round-trip recovery (RecoveryRoundTrip.lean:83-96), matching-sample and direct recovery (Fk20Proofs.lean:1084-1105,1148-1177; RecoveryReconstruction.lean:278,294,330), inner recovery success/size (Recovery.lean:551-574), and distinct-node interpolation (Interpolation.lean:428-437). Does not prove exact MDS distance with simultaneous attainment, exact byte-level cell fibers, or the admitted-input preservation iff and >= 65-cell discrepancy family."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c helper counterparts (EthLib/Cryptography/Proofs/Kzg/{CellVerifier,CellBatchBinding,CellBinding,CellBatching,CodeBinding,PeerDasCodeword}.lean)",
+      "relationship": "Contains upstream counterparts for local private helpers used in this single-import bundle: byte-order and field-element extensionality (CellVerifier.lean:447,456,469), coset nodes and 64th powers (CellBatchBinding.lean:34,41; CellBinding.lean:51), vanishing factors and cell interpolation (CellBatching.lean:44,100,106,197-216; CodeBinding.lean:71-104), and blob-to-codeword readout (PeerDasCodeword.lean:90). Credited here as existing algebraic/decoding building blocks; none proves the full fiber count, simultaneous attainment, or arbitrary-input preservation characterization."
+    },
+    {
+      "reference": "EIP-7594: PeerDAS - Peer Data Availability Sampling (https://eips.ethereum.org/EIPS/eip-7594)",
+      "relationship": "Final EIP specifying the PeerDAS row extension and half-column reconstruction principle. Exact field dimensions and the concrete Lean recovery API (computeCells, computeCellsAndKzgProofs, recoverCellsAndKzgProofs) are defined by pinned EthLib/Cryptography/Kzg/{Constants,Cells,Recovery}.lean rather than an explicit API contract in the EIP text; inconsistent unauthenticated sample behavior is an API coding property, not a violated normative EIP requirement."
+    },
+    {
+      "reference": "pq-evm-blueprints merged PR #3964 (peerdas-recovery-admission-exact-frontier)",
+      "relationship": "#3964 proves exact admission, error order, output lengths and realization by a 4096-coefficient polynomial. We lift that realization to a valid blob and prove exact distances, fiber sizes and the consistency criterion for preserving all supplied cells, including discrepancy witnesses."
+    },
+    {
+      "reference": "pq-evm-blueprints merged peerdas-sampling-sound",
+      "relationship": "Proves the generic Reed-Solomon determined/underdetermined polynomial threshold (via Lagrange uniqueness and vanishing polynomials) and uniform distinct-column sampling counts in Mathlib without importing EthLib's concrete blob/cell byte encodings, bit-reversed domain, or Kzg recovery API."
+    },
+    {
+      "reference": "pq-evm-blueprints merged peerdas-row-order",
+      "relationship": "Characterizes arrival-order permutations preserving a fixed successful recoverMatrix call in EthLib/Consensus/DataAvailability/Column.lean, whereas this theorem characterizes MDS distances, exact byte-level cell fibers, and arbitrary admitted-input recovery and cell preservation on Kzg.recoverCellsAndKzgProofs."
+    },
+    {
+      "reference": "pq-evm-blueprints merged PR #3873 (peerdas-divisor-mask-rotation) and merged PR #3866 (ethlib-kzg-roots-of-unity-frontier)",
+      "relationship": "Establish cyclic rotation reuse of recovery divisor tables and basic roots-of-unity periodicity, orthogonal to MDS minimum distance, affine fiber counting, and admitted-input recovery characterization."
+    }
+  ],
+  "research_direction": "Formal algebraic and operational characterization of EIP-7594 PeerDAS Reed-Solomon coding and cell recovery in EthLib",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Kzg/RecoveryRoundTrip.lean",
+        "title": "EthLib KZG PeerDAS RecoveryRoundTrip proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Sole direct import of the artifact, providing recoverCellsAndKzgProofs_fk20 (lines 83-96) for FK20-computed samples of a polynomial with 4096 coefficients (degree below 4096) and transitively providing Recovery, Domain, ExtendedCells, Interpolation, FrZMod, and Base.MapM lemmas extended here to valid blobs, MDS distance, fibers, and arbitrary admitted inputs.",
+        "priority_evidence": "Pinned upstream ethereum/EthLib commit e01e59681bcd8bafc31f57d379922995829e2a2c predates this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Kzg/Fk20Proofs.lean",
+        "title": "EthLib KZG FK20 recovery and cell computation proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Provides recoverCellsAndKzgProofs_ok_eq (lines 1084-1105), direct-method recovery (lines 1148-1177), and fk20CellsAndProofs_fst; our guard-to-pipeline steps in arm3_arbitrary_input parallel lines 1116-1145 while dropping sample consistency to characterize arbitrary admitted decodable inputs.",
+        "priority_evidence": "Pinned upstream ethereum/EthLib commit e01e59681bcd8bafc31f57d379922995829e2a2c predates this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Kzg/CellVerifier.lean",
+        "title": "EthLib KZG cell decoding and byte-chunk extensionality helpers",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Not imported directly; local private helpers bytesToBlsField_eq_ok_iff, vector_ext_fieldElementBytes, cell_ext_fieldElementBytes, blob_ext_fieldElementBytes, and cellToCosetEvals_eq_ok_iff parallel blsFieldToBytes_of_bytesToBlsField, eq_of_fieldElementBytes, and cosetEvalsToCell_of_cellToCosetEvals (lines 447, 456, 469).",
+        "priority_evidence": "Pinned upstream ethereum/EthLib commit e01e59681bcd8bafc31f57d379922995829e2a2c predates this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Kzg/CellBatching.lean",
+        "title": "EthLib KZG coset nodes, vanishing polynomials, and cell interpolation",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Not imported directly; local extPoint/cVal, cosetVanish, and executable-interpolator helpers have mathematical counterparts in CellBatching.lean (lines 44, 100, 106, 197-216), CellBatchBinding.lean (lines 34, 41), CellBinding.lean (line 51), CodeBinding.lean (lines 71-104), and PeerDasCodeword.lean (line 90), extended here to exact byte-level fibers and MDS attainment.",
+        "priority_evidence": "Pinned upstream ethereum/EthLib commit e01e59681bcd8bafc31f57d379922995829e2a2c predates this submission."
+      }
+    ],
+    "discovery_basis": "Reviewed pinned ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c KZG proofs (RecoveryRoundTrip, Fk20Proofs, RecoveryReconstruction, Recovery, ExtendedCells, Interpolation, Domain, CellVerifier, CellBatching, CellBatchBinding, CellBinding, CodeBinding, PeerDasCodeword) and merged pq-evm-blueprints PeerDAS results (#3964, peerdas-sampling-sound, peerdas-row-order, #3873, #3866). #3964 proves exact admission, error order, output lengths and realization by a 4096-coefficient polynomial. We lift that realization to a valid blob and prove exact distances, fiber sizes and the consistency criterion for preserving all supplied cells, including discrepancy witnesses."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-peerdas-rs-mds-distance-fibers-recovery-characterization.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-peerdas-rs-mds-distance-fibers-recovery-characterization.json --lean against pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization and verification with AI assistance."
+  },
+  "limitations": "This result characterizes the algebraic Reed-Solomon coding properties of Kzg.computeCells and the admitted-input operational behavior of Kzg.recoverCellsAndKzgProofs in pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c. It does not identify which cell changes on inconsistent inputs, does not authenticate samples or prove cryptographic KZG commitment binding or pairing-based verification soundness of verifyCellKzgProofBatch (which require trusted-setup well-formedness and pairing laws proved elsewhere in EthLib; here computeCellsAndKzgProofs and recoverCellsAndKzgProofs are characterized for unrestricted TrustedSetup values), and excludes rejected inputs (out-of-bounds indices >= 128, mismatched lengths, non-ascending indices, or non-decodable cells, classified in #3964). Matrix wrappers (Consensus/DataAvailability/Column.lean), external FFI wrappers, and network-level PeerDAS custody/sampling protocols are outside the scope of this theorem."
+}
