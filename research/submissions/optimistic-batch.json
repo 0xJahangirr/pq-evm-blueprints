@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "One optimistic-root scan for mixed payload replies with exact error order and fork-choice agreement",
+  "claim": "For every preset, fork, optimistic store and ordered list of tagged roots, the actual fold of onValidPayload and onInvalidatedPayload equals a fused Except computation. With any invalidation, scan the original optimistic roots once against all first-invalid roots. Without one, skip this scan. Read valid paths and consult the shared scan result at the positions of invalid notices, in input order, then exclude valid ancestors. Equality preserves the exact error or the entire store, including repeated roots and their order. The fold succeeds iff each valid notice has a successful walk and either no invalid notice occurs or every initial optimistic root has a successful walk. A successful batch gives the same store for any sequence with the same set of tagged notices. Under ancestor closure, decreasing parent slots, known optimistic roots and linked bids from Gloas, after a successful corresponding fork-choice removal fold a root survives exactly if it was initially optimistic, the pruned store holds its block, no valid path includes it and, from Gloas, it was not itself named first-invalid.",
+  "novelty": "Mixed updates change the domain of later invalidation scans. I prove that filtering out valid ancestors removes only successful reads, using the payload-chain suffix theorem. This preserves the first failed walk even on stores with missing roots. A successful invalidation has already checked all remaining roots. Together these facts let an induction replace every invalidation by the same initial scan while retaining the relative order of failures against valid notices. A second induction identifies the valid paths returned by the ordered checks. This yields the exact success condition and full store equality across duplicate and reordered deliveries. I then factor the invalid-only projection through #4397 to relate both fork-choice pruning rules to the mixed output.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4397",
+      "relationship": "Closest prior and the one direct proof import. PowerVANO treats runs of invalidations with fork-choice premises. I use InvalidationRuns.result for the two removal rules and prove a mixed run with a single shared invalidation scan, exact errors and a necessary and sufficient success criterion on arbitrary optimistic stores."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/OptimisticSync.lean#L432-L471",
+      "relationship": "The two existing handlers are executed by the reference fold. The invalid handler walks each root remaining at the time of that notice."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/OptimisticSync.lean#L834-L862",
+      "relationship": "This justifies sharing an invalidation scan even across earlier valid notices. Deleting a root on a successfully read path cannot remove a failed walk."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7813-L7903",
+      "relationship": "Defines the scope of the one-event theorems, the ancestor-closure premises and the post-Gloas full-descendant distinction."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/OptimisticSync.lean#L1248-L1291",
+      "relationship": "The membership laws describe successful updates. The batch theorem also preserves the first error, list order and root multiplicities."
+    }
+  ],
+  "research_direction": "Extend the optimistic sync rules to a batch of valid and first-invalid notices on the pinned EthLib store.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4397",
+        "title": "EthLib optimistic sync: any run of invalid payloads keeps the optimistic and fork choice stores in agreement, whatever the order or repetition, at every fork",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Closest prior and the one direct proof import. PowerVANO treats runs of invalidations with fork-choice premises. I use InvalidationRuns.result for the two removal rules and prove a mixed run with a single shared invalidation scan, exact errors and a necessary and sufficient success criterion on arbitrary optimistic stores.",
+        "priority_evidence": "Revision 090f0b2718af35b4e8791d0585a4b4ca9e24073a."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/OptimisticSync.lean#L432-L471",
+        "title": "Valid and invalid payload updates",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The two existing handlers are executed by the reference fold. The invalid handler walks each root remaining at the time of that notice.",
+        "priority_evidence": "Revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/OptimisticSync.lean#L834-L862",
+        "title": "A payload chain starting at a member is a suffix",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "This justifies sharing an invalidation scan even across earlier valid notices. Deleting a root on a successfully read path cannot remove a failed walk.",
+        "priority_evidence": "Revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7813-L7903",
+        "title": "Optimistic sync and agreement between stores",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Defines the scope of the one-event theorems, the ancestor-closure premises and the post-Gloas full-descendant distinction.",
+        "priority_evidence": "Revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Compared the pinned functions, their proofs and SOUNDNESS.md with credited bricks, the research index and open PRs in Blueprints and EthLib. The closest match was #4397. No claim of priority beyond that search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimistic-batch.json",
+    "reproduce": "Run pnp check research/submissions/optimistic-batch.json --lean. The main proof uses scan, probe_filter, shape, gate, ready, reorder and bridge. The sole snapped dependency is #4397."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4397-090f0b2718af-89aaa3c77f72",
+      "use": "Transfer the invalid-only run to the actual fork-choice removal fold, including the different survival rule after Gloas.",
+      "importance": "This is the bridge from mixed execution replies in the optimistic store to the blocks retained in the pruned fork-choice store. The single-pass and error theorems require no fork-choice hypotheses."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I derived the mixed scan, first-error preservation, exact success criterion, delivery invariance and fork-choice projection. The imported invalidation-run theorem and the EthLib primitives are attributed above."
+  },
+  "limitations": "Each false tag supplies the already identified first invalid root. The block map and head stay fixed during the optimistic fold. There are no intervening imports, new optimistic marks or bid changes. Reordering is guaranteed for successful runs. Failed runs preserve the error of the given order only. The shared scan reduces calls to payloadChain for invalid notices. It still tests membership against the invalid list and makes no wall-clock or memory claim. The fork-choice projection assumes successful removal, ancestor closure, decreasing parent slots, coverage of optimistic roots and linked bids from Gloas."
+}
