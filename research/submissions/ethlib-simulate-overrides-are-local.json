@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib eth_simulateV1 state overrides are local: every address a block does not name keeps its account and its storage",
+  "claim": "Over pinned EthLib@e01e5968, OverrideLocality.result proves that applyOverrides, the state the overrides of an eth_simulateV1 block produce, changes nothing at an address the block does not name: for every state, every list of overrides and every address absent from their addresses, the account read back and the whole storage map read back are the ones the state had. So a simulated block cannot reach an account it did not ask for, however many overrides it carries and in whatever order. The proof is an induction over the fold, with a step that covers both branches of an override: one that sets no field leaves the state untouched, and one that sets a field inserts at its own address only, including the full and the diff forms of a storage override, which replace or merge the slots of that address.",
+  "novelty": "Searched 2026-12-21 over all pq-evm-blueprints artifacts and submissions for applyOverrides, applyAccountOverride and StorageOverride. One artifact mentions applyOverrides, inside the proof of a gas-allocation defect of prepareCall, and its statement says nothing about which addresses an override reaches. Nothing upstream in EthLib relates applyOverrides to addresses outside its list: the Simulate proofs cover the call and block paths, not the overrides. Our own pool result, filed the same day, is about the transaction pool rather than the simulated state.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Execution/Rpc/Simulate.lean",
+      "relationship": "The definitions this is about: applyOverrides, applyAccountOverride and StorageOverride.apply."
+    },
+    {
+      "reference": "Ethereum JSON-RPC eth_simulateV1",
+      "relationship": "The consumer: the method whose blocks carry these state overrides."
+    },
+    {
+      "reference": "EthLib@e01e5968 Execution/State/Root.lean",
+      "relationship": "The state the overrides write: accounts, storage and the content-addressed code map."
+    }
+  ],
+  "research_direction": "EthLib JSON-RPC: whether a simulated block can reach state it did not name",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "A simulation runs against overrides a caller supplies, and callers read its result as the chain plus exactly those changes. Asked whether an override of one address can move another, given that one branch creates a missing account, another replaces a whole storage map, and the code map is written by hash."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-simulate-overrides-are-local.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem OverrideLocality.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "The statement is about the state the overrides produce, not about the execution that follows, and it says nothing about the addresses the overrides do name, about the content-addressed code map, which an override with code does extend, or about the precompile moves, which are checked elsewhere and change no account."
+}
