@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "When do PeerDAS column replies admit a unique valid by-range join?",
+  "claim": "For a fixed slot window, take any inhabited family of nonempty column subrequests covering the original columns. Pick any requested column in each subrequest. SidecarJoin.result proves that a valid full reply whose order-preserving filters are exactly the given lists exists iff each list passes EthLib validation, the chosen columns give identical ordered lists of (slot, block root), and this common length times the number of distinct original columns fits the global response cap. It also determines every such reply as the same sorted row expansion, with an exact length. This allows overlaps and duplicate query indices, nonconsecutive served slots and empty replies. It uses the actual EthLib Boolean validator on the original request and each subrequest.",
+  "novelty": "The credited census counts one already valid response. Slot grouping identifies maximal runs. Neither gives a test on separate lists for existence of a common valid response. We prove that a single requested column recovers all served keys and that order and membership force the entire reply. Filtering preserves validity. In the reverse direction, coverage transfers column bounds from individual replies, strict slot order supplies the count bound, and the grouping theorem verifies completeness for the constructed rows. Only the global cap remains to check. This gives a two-way test even when no column is shared by all requests.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1765",
+      "relationship": "Use the by-range census to obtain the exact size equation on a valid reply. We extend the analysis to reconstruction from projected replies and a converse validation theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4177",
+      "relationship": "Use the maximal-run characterization to prove that the actual groupBySlot of the reconstructed reply equals its constructed rows. That result alone has no column-cover or joint validity test."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ReqResp/Validity.lean#L427-L452",
+      "relationship": "The theorem applies the pinned isValidDataColumnSidecarsByRangeResponse directly, including the count and configured caps."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ReqResp/Validity.lean#L447-L523",
+      "relationship": "Use the decomposition, strict order and column-existence lemmas for a single response. They do not synthesize a full response from subrequests."
+    }
+  ],
+  "research_direction": "IV-I. Compositional validation of PeerDAS by-range sidecar replies across overlapping column requests in EthLib.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1765",
+        "title": "PeerDAS by-range census: each served block carries each distinct requested column exactly once",
+        "authors": [
+          "taigedi123"
+        ],
+        "relationship": "Use the by-range census to obtain the exact size equation on a valid reply. We extend the analysis to reconstruction from projected replies and a converse validation theorem.",
+        "priority_evidence": "Merged 2026-12-15T16:25:59Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4177",
+        "title": "EthLib groupBySlot exact frontier: maximal slot runs are the unique grouping, reverse and append laws",
+        "authors": [
+          "Valeria758"
+        ],
+        "relationship": "Use the maximal-run characterization to prove that the actual groupBySlot of the reconstructed reply equals its constructed rows. That result alone has no column-cover or joint validity test.",
+        "priority_evidence": "Merged 2026-12-20T10:30:01Z."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ReqResp/Validity.lean#L427-L452",
+        "title": "PeerDAS by-range validator",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem applies the pinned isValidDataColumnSidecarsByRangeResponse directly, including the count and configured caps.",
+        "priority_evidence": "Pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ReqResp/Validity.lean#L447-L523",
+        "title": "PeerDAS by-range validity facts",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Use the decomposition, strict order and column-existence lemmas for a single response. They do not synthesize a full response from subrequests.",
+        "priority_evidence": "Pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Searched the Blueprints research history, open PRs, credited bricks, and EthLib PRs for by-range validation, column coverage and response grouping. Read the pinned validator and its proofs, the credited census and the slot-grouping theorem. This is a composition result for the model at the specified pin."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/column-join.json",
+    "reproduce": "Run pnp check research/submissions/column-join.json --lean with the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1765-f4a03b7a4cc6-d743b9616864",
+      "use": "Apply the census equation to relate reply lengths to the number of served slots and distinct requested columns.",
+      "importance": "It supplies the exact size of valid by-range responses including repeated column indices, used in the necessity of the joint capacity test."
+    },
+    {
+      "id": "pr-4177-2d7d6b29b8a2-af20da279ce3",
+      "use": "Apply the proved grouping equivalence to verify the grouping built for the combined response and extract nonempty single-slot runs.",
+      "importance": "It relates the constructed ordered block groups to the actual grouping used by the pinned EthLib validator, even for empty responses."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, designed the single-column criterion and proved reconstruction, restriction, sufficiency and the exact length for arbitrary overlapping covers using both credited dependencies."
+  },
+  "limitations": "The theorem concerns the metadata in EthLib ResponseSidecar. It does not establish availability, authenticity, payload or KZG validity, chain membership, or completeness of the set of served slots. It requires common request endpoints and at least one requested column per subrequest. It does not require the request count to be within the configured block cap. For compliant counts the global size inequality can be redundant. No network performance claim is made."
+}
