@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib snap range check fuel exact: budget |left|+2 never runs out, verifyRange never returns the fuel error, |left|+1 can",
+  "claim": "Theorem TrieRangeFuel.trie_range_check_fuel_budget_exact over EthLib@e01e5968 (no own definition in the statement). Object: the trie range proof check of devp2p snap (EthLib Execution/Trie/Range.lean): `checkSubtree hash nodes left right fuel reference pre entries`, the recursive walk over the proof nodes, whose fuel-0 branch returns `.proof (.missingNode none)`, and `verifyRange hash root start entries proof`, which calls it from the root with budget `left.length + 2`. The source comments claim: 'with ends of one length, a budget of two more than that length never runs out ... this error never occurs'. Proved, for every hash function: (1) for all proof nodes, first end `left`, last end `right` of the same length as `left` (or none), reference and entries, and every budget fuel >= left.length + 2, checkSubtree from the root never returns `.error (.proof (.missingNode none))`; (2) verifyRange never returns that error, for every root, start, entries and proof (also for adversarial proofs; lookupNode itself only reports missingNode (some hash)); (3) the budget is exact: for a first end of n zero nibbles, the error is unreachable for every input iff n + 2 <= fuel; with fuel n + 1 an inline chain of n + 1 one-nibble extension nodes exhausts it. Proof: an invariant on calls on the path of an end (pre a prefix of an end, so |pre| <= |left|, and |left| + 2 <= fuel + |pre|); every recursive call goes strictly deeper because decodeNode rejects an empty extension (`.emptyExtension`) and a branch child adds one nibble; non-boundary calls do not recurse; the error of a branch comes from one child (List.mapM in Except). Sharpness by an explicit witness evaluated by the kernel.",
+  "novelty": "EthLib proves the range check sound (RangeBinding) and complete for honest proofs (RangeComplete.verifyRange_complete, with the budget sufficient along honest proofs), but no theorem says the fuel-exhaustion error is unreachable for arbitrary, adversarial inputs, which the source asserts in comments; and no theorem shows the budget is exact. Closed #2252 classifies the top-level snap verifiers (verifyAccountRange/verifyStorageRanges) and their error codes with no fuel statement. New here: totality of the fuel (the dead error branch) for every input and every hash function, and the exact budget n + 2.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Trie/Range.lean",
+      "relationship": "Definitions checkSubtree, rangePlace, lookupNode, verifyRange (the object) and the fuel comment."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Trie/Proof.lean",
+      "relationship": "decodeNode, which rejects empty extensions (used through its definition)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Proofs/Trie/RangeComplete.lean",
+      "relationship": "Completeness for honest proofs; fuel only along honest proofs. No statement for adversarial inputs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Proofs/Trie/RangeBinding.lean",
+      "relationship": "Soundness of an accepted range. Says nothing about which error a rejected input gets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2252",
+      "relationship": "Closed: top-level snap range verifier classification. No fuel or budget statement."
+    },
+    {
+      "reference": "https://github.com/ethereum/devp2p/blob/9a2eb4d5b9f652063eb28e55753fb877a311e07d/execution/snap.md",
+      "relationship": "devp2p snap AccountRange/StorageRanges range proofs that the check verifies."
+    }
+  ],
+  "research_direction": "Totality and exact fuel bounds of EthLib's fuel-bounded checkers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The agent searched EthLib@102cfcdc for source comments asserting that an error branch never occurs, found the fuel comment of the range check, checked the upstream proofs (honest-proof completeness only) and BP PR titles for range/snap/fuel duplicates. Rebuilt 2026-12-20 for the pnp.fun fb01d2c8 pin (EthLib@e01e5968), statement text and statement_hash unchanged: compactToNibbleList returns the structure HexPrefixPath (path, isLeaf) instead of a pair (EthLib#6746), so the local two-item decoder matches on it; deprecated if_pos/if_neg/dif_pos/dif_neg replaced."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/trie-range-check-fuel-budget-exact.json",
+    "reproduce": "pnp check research/submissions/trie-range-check-fuel-budget-exact.json --lean. Locally: pnp check --lean (pnp.fun fb01d2c8, isolated image 25ea569a, EthLib@e01e5968, policy 6504cc88) passes, production_verified, all 6 kernel checkers, axioms propext/Classical.choice/Quot.sound only, statement_hash 51fbcde1d6e1983da132965ad7310dd9476b640ec6376b3af119f8929a075887, bundle c5ebe0a23c1158daefcb6105b9579edee8fbb85e76955b19bec5c8d5e0ac9b6f."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found that the fuel adequacy claimed in the source of EthLib's range check had no theorem, proved it for every input and hash function, and showed the budget is exact."
+  },
+  "limitations": "(1) Sharpness (3) is shown for first ends of zero nibbles with an inline witness that ignores the hash; for a 32-byte root reached by hash, the witness would need hash-linked proof nodes. (2) Says nothing about the other errors or the time the check takes (each level may visit 16 children). (3) Part (1) needs the two ends to have one length, which verifyRange guarantees (both are 64 nibbles)."
+}
