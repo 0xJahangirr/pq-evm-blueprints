@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7732 reveal safety joined to parent builder payment release (SOUNDNESS L13488)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, BuilderRevealPaymentRelease.honestProposal_paymentRelease_of_timely joins ProposalAt.extendsPayload_of_timely and processBlock_paymentRelease_of_full (closing the gap noted at SOUNDNESS.md line 13488). From an anchor store whose state holds the anchor block bid, header slot, and valued-bid invariant, when an honest proposer builds a fresh accepted block on a verified block with timely and available payload committee majorities and a viable full node, the pre-block state reached by processSlots holds that parent block bid as its latestExecutionPayloadBid and that parent block slot as its latestBlockHeader.slot, the proposal bid references that exact latest bid blockHash, and whenever the parent payment is open under the block payment hypotheses, processParentExecutionPayload succeeds, queues exactly [block.slot], the remainder of the block releases nothing, and block.slot is closed afterward.",
+  "novelty": "EthLib proves EIP-7732 builder reveal safety (ProposalAt.extendsPayload_of_timely) and parent payment release (processBlock_paymentRelease_of_full) separately, and Reachable.lean tracks only bid hashes (StatesKeepBidHashes) rather than the full latestExecutionPayloadBid. SOUNDNESS.md line 13488 explicitly notes that no theorem shows the honest proposal is processed on a state whose latest bid and latest block header slot match the parent block. This result proves those reachable-store invariants and slot-preservation laws, derives ValuedBidAtLatestBlock on the pre-block state directly from the anchor invariant, unpacks fresh onBlock execution into processSlots and processBlock, and invokes processBlock_paymentRelease_of_full end to end.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/6578",
+      "relationship": "Upstream EthLib theorem ProposalAt.extendsPayload_of_timely establishing the honest proposer fork-choice step used as the first half of the joined statement."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/1911",
+      "relationship": "Upstream chain invariant for valued bids at the latest block; here extended across ReachableAt stores and slot advancement to discharge ValuedBidAtLatestBlock automatically."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4793",
+      "relationship": "Open submission on EIP-7732 proposer payment weight lower bound and epoch-boundary release (SOUNDNESS L13463), orthogonal to reveal-to-parent-payment composition (L13488)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4841",
+      "relationship": "Open submission on EIP-7732 withheld blocks and epoch-boundary payment release, orthogonal to timely reveal parent-payment release."
+    }
+  ],
+  "research_direction": "EthLib EIP-7732 builder reveal safety and payment release composition",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13488",
+        "title": "Pinned EthLib SOUNDNESS.md gap at line 13488",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Names the unproved composition between ProposalAt.extendsPayload_of_timely and processBlock_paymentRelease_of_full.",
+        "priority_evidence": "Checked evidence-index.json (3097 entries), 500 newest open PRs and targeted GitHub searches on MuncleUscles/pq-evm-blueprints, local research/submissions/, and open/merged PRs on ethereum/EthLib; zero hits for SOUNDNESS L13488, BuilderReveal, extendsPayload, or PaymentReleaseBlock."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732#fork-choice",
+        "title": "EIP-7732: Enshrined Proposer-Builder Separation",
+        "authors": [
+          "Ethereum EIP-7732 authors"
+        ],
+        "relationship": "Primary specification defining builder reveal safety and parent execution payload payment release.",
+        "priority_evidence": "Primary EIP specification; no claim overlaps upstream EthLib PRs or open blueprint submissions."
+      }
+    ],
+    "discovery_basis": "Audited SOUNDNESS.md line 13488 on EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c and verified zero collisions across evidence-index.json, MuncleUscles/pq-evm-blueprints open PRs and research/submissions/, and ethereum/EthLib open and recent merged PRs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip7732-reveal-to-payment-release.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-eip7732-reveal-to-payment-release.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ec86ff8f90f8f4eaada553c4c8a5fc5189fcaf8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean 4.36.0 proof authored and locally audited for the wallet owner over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c."
+  },
+  "limitations": "Inherits the hypotheses of ProposalAt.extendsPayload_of_timely (including the proposer store holding the block, timely and available payload committee majorities, viable full node, and head passing through the pending node) and three anchor-state assumptions (anchorBid, anchorHeaderSlot, anchorValued). The payment-release conclusion remains conditional on preset.PaymentQuorumPositive, 2 <= preset.SLOTS_PER_EPOCH, BuilderDebtCovered on the pre-block state, registry size bounds <= 2^40 after the block, and block.slot having an open payment in the pre-block state. Does not prove synchrony delivery of payload committee votes or that the head goes through the block in the network model."
+}
