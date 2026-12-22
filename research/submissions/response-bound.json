@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "One-batch soundness bound for an entire adaptive eth/72 Cells response",
+  "claim": "ResponseSound.result proves two statements about the same list computed from any response mask, raw byte groups and ordered transaction inputs. For every setup, verifyCells returns .ok true iff the counts and exact cell bytes match and every computed outer batch passes verifyCellKzgProofBatch. In the random-oracle model let a producer make at most q queries before returning the whole reply. The verifier reads all batches in order in that same cache and reduces 32-byte answers big-endian into Fr. The probability that the layout holds, every batch accepts at its challenge, and a group of at most n openings has a nonzero error polynomial is at most (q+1) * 3*(n-1)/2^256, with natural subtraction. No cap on the number of groups, no size restriction on other groups and no freshness or distinctness premise. By the pinned cellOpeningValid_of_errorPoly_eq_zero this covers any invalid opening if all groups have size at most n.",
+  "novelty": "A union over verifier calls would pay for the number of groups. Instead choose a bounded group with a nonzero error polynomial from the producer output alone, before any verifier query. It must accept whenever the entire response accepts. The choice is mathematical and need not be efficient. The selected-key experiment and the real sequence of queries have different traces. tableMono compares their lazy-cache probabilities on a common finite set of possible keys, even for infinite key types. Acceptance forces the selected digest to give a root. #4294 supplies the single-key term. The network proof rules out truncation by zip or silent filtering of a malformed cell.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4294",
+      "relationship": "Credited dependency. KzgReduce.result bounds one adaptively chosen final input with the actual big-endian digest reduction. I transport that probability to the all-groups acceptance event on arbitrary network buffers."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5143-L5167",
+      "relationship": "The text gives the deterministic layout and a one-batch root bound. My two conclusions share a layout for the raw response and use one cache for all queries."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Kzg/PeerDasColumnGames.lean#L27-L108",
+      "relationship": "I adapt the list-of-challenges evaluation proof to digest answers. Its event concerns some root among boundedly many outputs. Here every group must pass. This permits preselection without a term for the group count."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/QueryTracking/RandomOracle/FreshQuery.lean#L327-L546",
+      "relationship": "I apply the finite-key construction twice on the union of the two possible-key sets and use DependentTable to compare distinct experiments on each table."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/CellProofs.lean#L285-L343",
+      "relationship": "I turn the groupwise existential into a unique computed list for the entire reply with an explicit byte and count test."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Kzg/PeerDasBatchGames.lean#L31-L81",
+      "relationship": "For a well-formed setup the upstream iff at the hash identifies each concrete verdict in the first conclusion with the same test used in the second. HonestCells supplies validity when the error polynomial vanishes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4502",
+      "relationship": "Describes a first failure and irrelevant suffix. I need the exact positive case for every raw buffer and a probability statement about those batches after adaptive queries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4372",
+      "relationship": "Single-batch accepting challenge counts. I use the same upstream degree lemma. The response theorem compares distributions even when keys repeat across groups and producer queries."
+    }
+  ],
+  "research_direction": "IV-H. EthLib execution network, the whole-response composition in SOUNDNESS.md for eth/72 verifyCells.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4294",
+        "title": "KZG batch challenge as EthLib's SHA-256 digest mod r: exact fibres (3 or 2 of 2^256 per Fr element) and root bound (q+1)*3d/2^256 with the real reduction",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Credited dependency. KzgReduce.result bounds one adaptively chosen final input with the actual big-endian digest reduction. I transport that probability to the all-groups acceptance event on arbitrary network buffers.",
+        "priority_evidence": "Revision 9577ed16e4f37c25bc0de1b2236b21b2e618af82."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5143-L5167",
+        "title": "eth/72 Cells and the response composition question",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The text gives the deterministic layout and a one-batch root bound. My two conclusions share a layout for the raw response and use one cache for all queries.",
+        "priority_evidence": "Revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Kzg/PeerDasColumnGames.lean#L27-L108",
+        "title": "Several batches in a random oracle",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I adapt the list-of-challenges evaluation proof to digest answers. Its event concerns some root among boundedly many outputs. Here every group must pass. This permits preselection without a term for the group count.",
+        "priority_evidence": "Revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/QueryTracking/RandomOracle/FreshQuery.lean#L327-L546",
+        "title": "Finite key support and query restriction",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "I apply the finite-key construction twice on the union of the two possible-key sets and use DependentTable to compare distinct experiments on each table.",
+        "priority_evidence": "Revision de1c84d6a948a3f7f6b379d94dd4358904188b34."
+      }
+    ],
+    "discovery_basis": "Compared the pinned EthLib sources and SOUNDNESS.md with upstream pull requests, research PRs, prior credited proofs, pnp list and the verified brick index."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/response-bound.json",
+    "reproduce": "Run pnp check research/submissions/response-bound.json --lean. Inspect decoded, atGroup and align for raw buffers, tableMono and digestBound for the common-cache argument, then result. Apply CellBatchInput.acceptsAt_challenge_iff pointwise under a well-formed setup to identify the concrete predicate. In the probability event, an invalid opening in any accepted pair implies nonzero error by cellOpeningValid_of_errorPoly_eq_zero."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4294-9577ed16e4f3-e2987ff9ca63",
+      "use": "Apply the cached-oracle, 32-byte big-endian reduction theorem to a selected batch of the response.",
+      "importance": "The proof uses its adaptive final-query bound and exact digest reduction without replacing the digest by a uniform field element."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "I used Codex to prove the common-table comparison, construct the projection, prove the network layout and soundness theorem, and check the concrete-challenge and invalid-opening corollaries."
+  },
+  "limitations": "The oracle is keyed by EthLib CellBatch values as in CellVerifier, with independent uniform digests for distinct keys. No random-oracle claim for concrete SHA-256, encoded-key injectivity, or KZG binding reduction. At the concrete hash the connection of AcceptsAt with the batch verifier uses the pinned CellBatchInput.acceptsAt_challenge_iff for a well-formed setup. Both this specialization and the invalid-opening corollary using HonestCells are compiled separately. The new probability conclusion directly bounds the nonzero-error event. The game queries every batch and tests the common acceptance condition. It does not model early return costs. The caller supplies transaction data and runs the separate request-shape check. Invalid means failure of CellOpeningValid at the stated secret."
+}
