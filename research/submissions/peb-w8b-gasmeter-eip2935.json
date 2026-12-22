@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Arbitrary-meter frame safety and the EIP-2935 storage ring across forks from Cancun onward",
+  "claim": "For any fork and any LawfulGasMeter, consider a startFrame whose message runs SupportedCode with no APPROVE at an opcode position. Suppose that for every Nat counter g above or equal to a threshold B, HoareG reaches a stopped frame satisfying Q on error-free completion, or a Stuck frame. Every error-free runFrame success under the chosen meter then stops and satisfies Q on its final state, output and substate. The concrete meter need only fit the supplied recursion bound: there is no minimum gas, positive pool or word-size assumption. The proof applies to any child runner. It yields FramesKeepCode for the EIP-2935 history contract under every lawful meter from Shapella. Consequently, along BlockChain.Reaches from Cancun onward, initial GoodAt for the deployed code and Ring implies final GoodAt: the code remains at the history address and every storage slot with index at least 8191 reads zero. Each block must satisfy BlockApart, and from Hegotá the indicator condition IndicatorsApartFrom is also required.",
+  "novelty": "The pinned single-counter low-gas argument does not cover arbitrary meters. The forward simulation for StateGasMeter needs a gas comparison and a word bound. Here the direction is reversed: for each concrete instruction on a successful path, any desired remaining counter budget can be met by sufficiently funding its Nat simulation. Carrying a family of arbitrarily well-funded HoareG traces through the concrete loop avoids relating the two starting gas amounts. The simulation handles frame slot ownership, state-gas refills and skipped calls. A genuine child request cannot be a StepG or Stuck, and two small counter runs of GAS force incompatible stack heads by gas monotonicity. This supplies the three meter obligations of the chain invariant, removing the pre-Glamsterdam upper bound on the EIP-2935 footprint. The ring predicate, chain induction and counter-level bytecode rules are prior work.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L3118-L3119",
+      "relationship": "Identifies the missing gas-meter proof for the history ring from Glamsterdam. The result supplies this proof without weakening the initial storage or code-separation assumptions."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/LessGas.lean",
+      "relationship": "The Nat-only low_of_halts_or_stuck is the starting safety rule. The new rule transfers observable postconditions to arbitrary lawful meters and permits reverts without Q."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/MeterReach.lean",
+      "relationship": "Reuses SupportedCode, step_meterReady and the TXPARAM pool-independence lemma. The new successful-step simulation goes toward sufficiently funded Nat executions rather than from Nat to StateGasMeter."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/SystemCall/HistoryRing.lean",
+      "relationship": "Defines Ring and proves the chain property only before Glamsterdam. The private counter trace and pure-context argument are adapted here from this CC0-1.0 file, using the public HistoryStorage rules."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/StorageInvariant.lean",
+      "relationship": "BlockChain.Reaches.goodAt already handles the fork transitions. The new frame proof instantiates it at Nat, StateGasMeter and FrameGasMeter."
+    },
+    {
+      "reference": "research/submissions/eip2935-history-trace.json",
+      "relationship": "That result tracks exact answers across isolated committed calls. This result instead preserves the footprint across full chain transitions, without computing in-window answers. No proof dependency."
+    },
+    {
+      "reference": "research/submissions/eip8298-setcodefrom-free-code-immutable-on-chains.json",
+      "relationship": "Discharges BlockApart for code without SETCODEFROM and removes the block premise from the pre-Glamsterdam EIP-2935 ring. This work keeps BlockApart and Hegotá IndicatorsApartFrom while lifting the ring and frame safety across all post-Glamsterdam gas meters."
+    },
+    {
+      "reference": "research/submissions/leansphincs-evm-m5-statement-unsound.json",
+      "relationship": "Shows LawfulGasMeter admits a meter that refuses every charge, ruling out unconditional execution liveness across arbitrary lawful meters. This explains why our polymorphic lifting theorem is stated as conditional safety on error-free completions."
+    }
+  ],
+  "research_direction": "IV-H: gas-meter-independent EVM safety and system-contract storage invariants across execution forks",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Compared the stated history-ring coverage limit with the three frame premises of the chain induction, the single-counter safety rule, the checked-code simulation and the committed history trace. The general lifting theorem and its application address the missing meter cases together.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution",
+        "title": "EthLib execution semantics, gas logic and history storage proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses the CC0-1.0 interpreter, gas logic and storage lemmas. Adapts the HistoryRing counter proof and follows the MeterReach table decomposition. Adds reverse simulation, trace transport and the all-meter application.",
+        "priority_evidence": "Pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c under Policy v7."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peb-w8b-gasmeter-eip2935.json",
+    "reproduce": "Run the full Policy v7 verification of research/submissions/peb-w8b-gasmeter-eip2935.json and replay Contribution.result with the two declared imports and no bundle dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization and verification with AI assistance."
+  },
+  "limitations": "This is conditional safety, not success, gas equivalence, exact hash retrieval or a proof of code separation. The APPROVE exclusion is a uniform sufficient syntactic restriction, not necessary for every program with an unreachable APPROVE. Dropping it admits a counterexample at frame level: at Hegotá, PUSH1 3; PUSH0; PUSH0; APPROVE in a non-pure frame targeting an absent sender, with both approval flags, fresh approval state and zero escrow. With enough execution gas and a FrameGasMeter pool covering the new-account charge, approval can succeed; Nat has zero reservoir and gets stuck at APPROVE regardless of funding, permitting even a false postcondition. This illustrates the restriction, not a separate formal claim about validated transactions. Only history storage is instantiated among the six existing symbolic-execution contract modules; the Hegotá system-contract registry contains eight contracts. Pinned ChainConfig.mainnet ends at BPO2. Later forks, including Hegotá and PQ, require custom activation schedules; no mainnet scheduling or deployment claim is made."
+}
