@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exactly which byte partitions of an EthLib era archive decode independently?",
+  "claim": "For every preset and configuration, take any accepted byte string and write it as a list of pieces. All pieces pass decodeEra independently iff every piece has positive length and its cumulative start is a versionAt in the decoded output. Conversely, every nonempty list of separately accepted files concatenates to an accepted file. Its exact output is computed from the separate group lists by a right fold. Each step prepends the current groups and shifts only the Version, optional block index and state index positions of the following groups by the current byte length. At a binary cut the positive internal group starts are exactly the independent cuts. The left result is the prefix below the cut and the right result is the remaining groups with those three positions decreased by the cut. For two pieces that pass only E2store file framing, the joined decoder preserves the first stable error code in left-to-right evaluation order, or returns the exact combined result.",
+  "novelty": "An ordinary record boundary does not identify a group boundary. Framing alone also says nothing about history checks in a moved group. I show that shifting the Version and index locations preserves both ways of identifying an empty slot. The nonempty positions and all located records shift together. This preserves block matching, the state pointer test, every empty-slot check and the error code even when an absolute diagnostic position changes. I lift that result over the pinned reader and group layout. In reverse, an output Version position locates a real record and determines the encoded size of the preceding records. Cancellation of equal-length byte prefixes reconstructs the two frame decodes. A header-size bound separates earlier positions from shifted positions. This gives exact inverse outputs and an induction over arbitrary partitions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5492-L5522",
+      "relationship": "The discussion says the group-relative convention survives concatenation. I prove a whole-file law for the pinned reader, plus a converse identifying every legal partition."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/History/Era.lean#L199-L386",
+      "relationship": "The indices contain relative pointers and the decoded output holds absolute positions. All the equations run the public decoder, including its checks of empty slots, block roots, states and indices."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/History/Era.lean#L529-L561",
+      "relationship": "I use decodeEra_versionAt to separate all positions in a prefix from all rebased positions in a suffix. Existing per-group facts begin with one accepted file."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/E2store.lean#L445-L499",
+      "relationship": "Reuse decode_append_iff, encode_decode, decode_encode and decodeFile_eq_ok_iff to cross the boundary between raw bytes and framed records in both directions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4806",
+      "relationship": "Closest lower-layer split result. E2store records can be split at record boundaries. Era partitions must start at Version records of decoded groups. The extra work transports readGroup, recovers the exact states, blocks and indices and handles lists of any number of files."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4909",
+      "relationship": "The strict-reader result derives public decoding from a certificate following the text for empty slots. Here both offset conventions are allowed and the inputs and outputs of the public reader are related under actual byte concatenation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4660",
+      "relationship": "Closed submission on group and error classification for a single input. Here the first stable failure code is related across three inputs, under the framing premises. No parallel implementation of the decoder is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4451",
+      "relationship": "Credited archive rewrite theorem for the execution-layer Ere format. This concerns the consensus-layer Era decoder, variable group boundaries and byte concatenation without re-encoding."
+    }
+  ],
+  "research_direction": "IV-I. Prove two-way split and concatenation laws for whole consensus Era files, preserving both empty-slot conventions and the decoded index positions.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5492-L5522",
+        "title": "Empty slots of an era file",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The discussion says the group-relative convention survives concatenation. I prove a whole-file law for the pinned reader, plus a converse identifying every legal partition.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/History/Era.lean#L529-L561",
+        "title": "Position of Version and block indices",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I use decodeEra_versionAt to separate all positions in a prefix from all rebased positions in a suffix. Existing per-group facts begin with one accepted file.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4806",
+        "title": "Prove the exact byte offsets for independently decoding two e2store chunks",
+        "authors": [
+          "mieayam9"
+        ],
+        "relationship": "Closest lower-layer split result. E2store records can be split at record boundaries. Era partitions must start at Version records of decoded groups. The extra work transports readGroup, recovers the exact states, blocks and indices and handles lists of any number of files.",
+        "priority_evidence": "PR head f646ba5a69a2e691d8ed224d3a3d82f56fe71384."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4909",
+        "title": "EthLib preserves every strict era file (SOUNDNESS.md L5518)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "The strict-reader result derives public decoding from a certificate following the text for empty slots. Here both offset conventions are allowed and the inputs and outputs of the public reader are related under actual byte concatenation.",
+        "priority_evidence": "PR head c29d6cf8d2197b6693d7c52c612d7e4d5677b88c."
+      }
+    ],
+    "discovery_basis": "Compared the pinned reader and proofs, the EthLib queue and issues, track PRs and the indexed proofs for decodeEra and E2store. The reusable lemmas here are in the pinned library. I found separate record, strict-reader and execution archive results, with no matching two-way partition criterion for the consensus Era decoder."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/era-splice.json",
+    "reproduce": "Run pnp check research/submissions/era-splice.json --lean using the pinned EthLib library. All public statement symbols come from the baseline."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I proved relocation through the group and whole-file readers, preservation of error codes, reconstruction at group boundaries, the inverse cut formula and the exact criterion and output fold for lists of files."
+  },
+  "limitations": "The theorem concerns the pinned EthLib consensus Era reader. No claims are made about whether the historical states form a canonical chain. Each separate input uses the same preset and configuration. The partition test assumes an accepted whole. The first-error equation assumes independently framed E2store files and preserves EraError.code, since detailed errors may contain relocated byte positions. No across-file check on the chain before the first slot or timing or memory bound is added."
+}
