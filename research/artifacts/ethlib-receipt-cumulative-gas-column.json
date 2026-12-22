@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Execution.Proofs.Blocks.Transition"
+  ],
+  "source": "namespace ReceiptGasColumn\n\nopen EthLib EthLib.Base EthLib.Execution EthLib.Execution.Blocks\nopen EthLib.Execution.Evm (BlockEnvironment)\nopen EthLib.Execution.Transactions (TxType Transaction)\n\n/-- The cumulative gas of the receipts of a body never falls and stays within its own gas. -/\ntheorem result {fork : Fork} {env : BlockEnvironment fork} {body : BodyState}\n    {transactions : List Transaction} {overrides : BodyOverrides} {output : BodyOutput fork}\n    (ran : applyTransactions env body transactions overrides = .ok output) :\n    (output.receipts.map (·.2.cumulativeGasUsed)).Pairwise (· ≤ ·) ∧\n      ∀ used ∈ output.receipts.map (·.2.cumulativeGasUsed), used ≤ output.cumulativeGasUsed := by\n  refine foldlM_ok_invariant\n    (fun b : BodyOutput fork => (b.receipts.map (·.2.cumulativeGasUsed)).Pairwise (· ≤ ·) ∧\n      ∀ used ∈ b.receipts.map (·.2.cumulativeGasUsed), used ≤ b.cumulativeGasUsed)\n    ?_ (by simp) ran\n  rintro before ⟨tx, index⟩ after ⟨sorted, capped⟩ step\n  obtain ⟨receipt, hr, hcum, -, hle, -, -⟩ := applyBodyTransaction_receipts step\n  constructor\n  · rw [hr]\n    simp only [List.map_append, List.map_cons, List.map_nil, List.pairwise_append,\n      List.pairwise_cons, List.mem_singleton]\n    refine ⟨sorted, ⟨by simp, List.Pairwise.nil⟩, ?_⟩\n    rintro a ha b rfl\n    exact Nat.le_trans (capped a ha) (hcum ▸ hle)\n  · rw [hr]\n    simp only [List.map_append, List.map_cons, List.map_nil, List.mem_append, List.mem_singleton]\n    rintro used (hused | rfl)\n    · exact Nat.le_trans (capped used hused) hle\n    · exact Nat.le_of_eq hcum\n\nend ReceiptGasColumn\n",
+  "theorem": "ReceiptGasColumn.result",
+  "dependencies": []
+}

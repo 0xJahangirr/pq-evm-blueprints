@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib receipt cumulative gas never falls across a block: the hypothesis the RPC gas sum assumes is a fact of every block a node runs",
+  "claim": "Over pinned EthLib@e01e5968, ReceiptGasColumn.result proves that whenever a body of transactions runs to an output, the cumulative gas recorded in its receipts is a nondecreasing column and no entry exceeds the gas the body itself used. This is exactly the hypothesis hmono that EthLib/Execution/Proofs/Rpc/Receipt.lean takes as given in sum_gasUsed_receiptInfos, the theorem that the per-transaction gasUsed values eth_getBlockReceipts reports add up to the gas of the last receipt. Nothing upstream discharged that hypothesis, so the RPC guarantee held only for records whose receipts were assumed well ordered; with this it holds for every block a node actually executed, since the RPC layer derives each gasUsed by differencing the column and a fall anywhere in it would make a reported gasUsed wrap. The proof is an invariant over the monadic fold of the body, carrying the bound by the body's own cumulative gas alongside the ordering, which is what makes the induction go through.",
+  "novelty": "Searched 2026-12-21 over all pq-evm-blueprints artifacts and submissions for cumulativeGasUsed, receiptInfos, sum_gasUsed and applyTransactions. One rival artifact classifies block-body transition facts about blockEnvironment fields and says nothing about receipts. Upstream, Proofs/Blocks/Transition.lean proves the receipt and result counts of a run and the per-step facts, and Proofs/Rpc/Receipt.lean proves the gas sum and the per-object gasUsed differencing, but both leave the ordering of the column as a hypothesis: no theorem in the pinned library establishes it for a run.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Proofs/Rpc/Receipt.lean",
+      "relationship": "The consumer: sum_gasUsed_receiptInfos and sum_gasUsed_receiptInfosFrom, which assume hmono."
+    },
+    {
+      "reference": "EthLib@e01e5968 Proofs/Blocks/Transition.lean",
+      "relationship": "The step facts this builds on: applyBodyTransaction_receipts, and the length laws beside it."
+    },
+    {
+      "reference": "EthLib@e01e5968 Execution/Rpc/Receipt.lean",
+      "relationship": "Where the differencing happens: receiptInfos derives each gasUsed from the column."
+    },
+    {
+      "reference": "Ethereum JSON-RPC eth_getBlockReceipts",
+      "relationship": "The method whose reported gasUsed values this makes sound for executed blocks."
+    }
+  ],
+  "research_direction": "EthLib receipts: whether the gas column the RPC layer differences is ordered",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The RPC layer reports a transaction's gasUsed as the difference of two cumulative figures, and its proof of the gas sum assumes the column never falls. Asked whether the block execution that produces the column actually guarantees that, or whether the assumption is load-bearing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-receipt-cumulative-gas-column.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem ReceiptGasColumn.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "The statement is about a body that runs to an output, so it says nothing about receipts a node received from a peer or read from a file, which the RPC layer also serves and which carry no such guarantee. It bounds and orders the column, and does not claim the last entry equals the block's gas used, nor anything about the receipts root or the bloom."
+}
