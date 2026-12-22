@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib deposit contract branch lifecycle exact frontier: lowest set bit rewrite, stale entries unread",
+  "claim": "For every deposit contract state and leaf node, the pinned EthLib deposit contract refuses a push as tree-full exactly when the deposit count reaches the capacity bound, and never refuses for a missing branch level. Below capacity the push succeeds, advances the count by one, and rewrites exactly the branch entry at the lowest set bit of the new count, leaving every other branch entry untouched. The deposit root depends only on the branch entries at set-bit levels of the count, so stale entries at clear-bit levels never affect it. The branch climb itself fails exactly when no level in range holds a set bit of the size it climbs with.",
+  "novelty": "Upstream defines the branch climb, the push and the root climb separately, with the stale-entry invariant only in a field comment. This proves the exact lifecycle as one frontier: capacity dichotomy with the no-level error unreachable, the single-entry rewrite pinned to the lowest set bit of the new count with a full frame for all other entries, root independence from every stale entry, and the exact failure condition of the climb. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4713",
+      "relationship": "Open first-failure classification of the deposit call checks. It does not state the branch lifecycle, the lowest-set-bit single-entry rewrite, stale-entry root independence, or climb failure condition proved here. No theorem used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4497",
+      "relationship": "Closed deposit contract revert frontier over the call checks. Different proposition: which error a call gets, not how the branch evolves or which entries the root reads. No theorem used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/DepositContract.lean",
+      "relationship": "Pinned EthLib defines insertFrom, pushLeaf, rootFrom and getDepositRoot; the lifecycle frontier composition is new. Definitions imported unchanged."
+    }
+  ],
+  "research_direction": "Stateful consensus deposit contract: exact branch lifecycle and stale-entry root frontier.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/DepositContract.lean",
+        "title": "EthLib Consensus DepositContract (pinned)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned definitions imported unchanged; exact branch lifecycle frontier is new.",
+        "priority_evidence": "Pinned EthLib commit e01e5968 in live Policy v7 predates this submission."
+      }
+    ],
+    "discovery_basis": "Dedupe 2026-12-21: insertFrom and rootFrom searches over pq-evm-blueprints PRs returned 0; DepositContract returned only open export #2853 and open first-failure #4713 plus closed revert #4497, no branch lifecycle competitor; slug absent."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/deposit-contract-branch-lifecycle-exact-frontier.json",
+    "reproduce": "Run Policy v7 Lean 4.36.0 verifier on artifact bundle (imports: EthLib.Consensus.DepositContract) and audit Contribution.result; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x424f1e9f681E35E3CaC06595013C16edCe6CD360",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted formalization: exact deposit contract branch lifecycle, lowest-set-bit single-entry rewrite with frame, stale-entry root independence and climb failure condition; no theorem of another record is used.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Branch storage lifecycle only: the deposit call check order, deposit data root computation, and equality of the contract root with a from-scratch Merkle root of the leaf list are not classified. Merit risk disclosed: the climb and root recursions are upstream, offset by the exact capacity dichotomy, single-entry rewrite frame and stale-entry independence composition."
+}
