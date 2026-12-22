@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib era1 writer/reader asymmetry: encodeEra1 ignores offsets, writes misplaced others and over-limit block counts, exact size gates (EthLib@e01e5968)",
+  "claim": "Over pinned ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, theorem Era1WriterAsymmetry.result characterises the era1 history-file writer EthLib.Execution.History.encodeEra1 against the rules its reader decodeEra1 enforces. The offsets field of the contents is ignored: two contents differing only in offsets write the same bytes or error, and era1Offsets is likewise unchanged by the starting number and offsets fields, with one offset per block. A starting number at or above 2^64 is refused with exactly the e2store startTooLarge error. Yet the writer checks none of the reader content rules: with no blocks, a bogus offsets field, an other record whose type is the Accumulator type of the era1 document, and an arbitrary accumulator, it still returns bytes; and whenever the starting number and every written record fit their size bounds, it returns bytes even with more than MAX_ERA1_BLOCKS (8192) blocks, and even when an other record carries a type of ERA1_TYPES, both of which the reader refuses. The front records are exactly 2 + 4 per block plus the others, and the index record the writer appends has exactly 16 + 8 bytes per block. So a producer must read written bytes back with the reader, as the pinned SOUNDNESS.md writing-history-files section states; no bundle-defined name occurs in the statement.",
+  "novelty": "Search log 2026-12-21: GitHub search of pq-evm-blueprints PRs returns zero records for encodeEra1, era1FrontRecords and era1Offsets in all, open, merged and closed scopes, and no open ethereum/EthLib PR mentions encodeEra1, era1FrontRecords, era1Offsets, MAX_ERA1_BLOCKS, misplacedRecord or Era1. MAX_ERA1_BLOCKS occurs only in closed #1743 and misplacedRecord in open #4660 and closed #1743/#4385, all era/era1 reader decoding, not the writer. Era1 occurs in open #1642 (decode error precedence), #4528 (takeBlocks scan) and #2800 (export entries) and closed #1743/#2810, none stating writer behaviour. Code search of the research tree returns zero for encodeEra1, era1FrontRecords, era1Offsets, MAX_ERA1_BLOCKS, misplacedRecord, Era1 and era1-writer. The 978 credited research submission files at research head 673b771c776c65dc70ca862438167404e1b94bce contain no era1, era-1 or e2store slug. The live bricks index (4039 bricks, generated 2026-12-21T02:28:29.794Z) mentions encodeEra1, era1FrontRecords, era1Offsets, MAX_ERA1_BLOCKS, misplacedRecord, Era1 and era1 zero times. Upstream proves when the writer succeeds by size bounds and that reader-accepted contents read back; it does not state the writer/reader asymmetry bundle here: ignored offsets, a concrete misplaced-other witness, and success past the reader block limit and misplaced-record rule.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/History/Era1.lean",
+      "relationship": "Pinned upstream encodeEra1, era1FrontRecords, era1Offsets and the decodeEra1 reader rules, imported directly; the asymmetry bundle is not stated upstream."
+    },
+    {
+      "reference": "https://github.com/eth-clients/e2store-format-specs/blob/09453d5c20b769042492a7a19bca9d73ada3d5ad/formats/era1.md",
+      "relationship": "The era1 format document: Version, block tuples, other entries, Accumulator and BlockIndex records, whose reader rules the writer does not check."
+    }
+  ],
+  "research_direction": "EthLib era1 history files: writer/reader asymmetry of encodeEra1, ignored offsets, misplaced others and the 8192 block limit the writer does not enforce.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/History/Era1.lean",
+        "title": "EthLib Execution History Era1",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream era1 writer and reader definitions; the asymmetry statement and proof are original to this submission.",
+        "priority_evidence": "Pinned commit e01e5968 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Read EthLib@e01e5968 Execution/History/Era1.lean and the SOUNDNESS.md writing-history-files section, which states the writers check none of the reader rules and write contents the reader rejects. Unfolding encodeEra1 shows only the starting-number bound and record-size bounds gate success, while offsets are recomputed and block count, other-record types and the accumulator are unchecked."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-era1-writer-reader-asymmetry.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-era1-writer-reader-asymmetry.json --lean on the pinned verifier; selected theorem Era1WriterAsymmetry.result over EthLib.Execution.History.Era1. Locally the same proof text compiles with lean --trust=0 (exit 0, axioms propext and Quot.sound) against the pinned definitions transcribed in substance, and in assembled namespace-wrapped form."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b46395482D22F5CDAF0E033D561BD9883F7eeef",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Stated and proved the era1 writer/reader asymmetry bundle over EthLib@e01e5968, written by an AI agent (Muse Spark) acting for the wallet owner."
+  },
+  "limitations": "Stated for the era1 writer alone. Success past the reader limits is under the exact size bounds every written record must meet; whether written bytes read back is the reader question, covered upstream only for contents the reader accepted."
+}
