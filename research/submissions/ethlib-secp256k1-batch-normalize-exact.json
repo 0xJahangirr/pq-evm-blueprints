@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact secp256k1 batch-normalization frontier over pinned EthLib: one inverse normalizes a Jacobian table unless some Z is zero",
+  "claim": "For pinned EthLib's secp256k1 GLV double-scalar multiplication (MulAdd, Gallant-Lambert-Vanstone), the table normalization prepareBatch/batchNormalize that builds the odd-multiple tables (generatorTable14, generatorHighTable14 and the variable-point tables) satisfies an exact dichotomy. The accumulated denominator of prepareBatch is exactly the product of the Z coordinates of the table. That product is zero if and only if some table point has Z = 0, and in exactly that case batchNormalize returns the input table unchanged. Otherwise every output point has Z = 1 and the same affine point as its input, in cross-multiplied Montgomery form: out.x * (in.z * in.z) = in.x and out.y * (in.z * in.z * in.z) = in.y. So a single Montgomery inverse normalizes the whole Jacobian table to affine form, and the only obstruction is a point at infinity in the table, which is detected exactly and left untouched.",
+  "novelty": "Function-name searches for batchNormalize, prepareBatch, affineWithInverse, oddSequence, generatedMultiples, jointDigits, commonTable, collectOdd and generatorTable14 return no pq-evm-blueprints PRs (total 0 each, 2026-12-22), and upstream EthLib's proof development proves the GLV endomorphism, doubling and joint scalar multiplication correct without ever stating the batch-normalization dichotomy: no upstream theorem characterizes prepareBatch's accumulated denominator as the Z product, the zero-product fallback, or that batchNormalize outputs Z = 1 points with unchanged affine coordinates. This is the first exact frontier of EthLib's Montgomery batch inversion as used to build every secp256k1 odd-multiple table for ecrecover and verification.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Cryptography/Proofs/Secp256k1/MulAdd.lean (GLV endomorphism scale_eq_nsmul, doubling and joint multiplication specifications)",
+      "relationship": "Proves the endomorphism acts as lambda multiplication and the scalar chains correct in a curve-point model; batchNormalize, prepareBatch, affineWithInverse and generatedMultiples never appear, so the denominator product, zero fallback and Z = 1 affine-preservation classification are unstated there."
+    },
+    {
+      "reference": "EthLib upstream Cryptography/Proofs/Secp256k1/Montgomery.lean and Inverse.lean (toFin_mul, toFin_injective, toFin_inv)",
+      "relationship": "Field-reading laws for single Montgomery elements and their inverses, used here as the transfer mechanism; they say nothing about lists of Jacobian points, accumulated denominator products, or table normalization."
+    },
+    {
+      "reference": "pq-evm-blueprints open #1242 (EIP-8151 ecrecover opt-in isolation, shallow mulAdd record)",
+      "relationship": "Ecrecover precompile isolation boundary; MulAdd appears only in its title as the shallow record, and batchNormalize/prepareBatch/affineWithInverse full-text searches return total 0, so it does not classify table normalization."
+    },
+    {
+      "reference": "pq-evm-blueprints closed #4864 (X25519 Montgomery ladder step homogeneity, this account, merit/novelty rejected 0 points 2026-12-22) and closed secp256k1 exact-frontier PRs (29 in title)",
+      "relationship": "Different curve and construction (Curve25519 ladder; secp256k1 signing/recovery/encoding boundaries); none states the prepareBatch denominator product, the exact zero-Z fallback, or affine preservation of batchNormalize."
+    },
+    {
+      "reference": "Montgomery 1985 batch inversion (cited in EthLib MulAdd prepareBatch) and Gallant-Lambert-Vanstone 2001 (cited in EthLib Secp256k1.MulAdd)",
+      "relationship": "The classical algorithm and GLV method as references; neither is a Lean statement about pinned EthLib's prepareBatch/batchNormalize definitions, their exact fallback condition, or the cross-multiplied affine equations."
+    },
+    {
+      "reference": "pq-evm-blueprints closed #4888 (BLS12-381 tower twist exact frontier, this account, merit/novelty rejected 0 points 2026-12-22 after provisional accept)",
+      "relationship": "Different curve and construction (BLS12-381 Fp2/Fp6/Fp12 tower twist iterates and cyclotomic compression); it does not mention secp256k1 prepareBatch/batchNormalize, denominator products, or Jacobian table normalization."
+    }
+  ],
+  "research_direction": "EthLib secp256k1 GLV table batch-normalization exactness over pinned EthLib (ecrecover/verification scalar multiplication)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched pinned EthLib upstream proofs for batchNormalize/prepareBatch/affineWithInverse characterizations (none; only GLV endomorphism and scalar-chain specifications) and track open/closed PRs by batchNormalize, prepareBatch, affineWithInverse, oddSequence, generatedMultiples, jointDigits, commonTable, collectOdd and generatorTable14 (all total 0)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-secp256k1-batch-normalize-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-secp256k1-batch-normalize-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8f4452ffb1C9F494F9B91a811c0471C1F8E2baeB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the unclassified batch-normalization dichotomy, stated the exact classification, and proved it in Lean 4.36.0 against pinned EthLib with only the allowed axioms."
+  },
+  "limitations": "The result classifies only prepareBatch/batchNormalize on lists of Montgomery Jacobian coordinates: it does not by itself prove the odd-multiple tables contain the claimed multiples, GLV scalar decomposition, endomorphism correctness, or ecrecover/verification soundness. Affine preservation is stated cross-multiplied in Montgomery arithmetic, so it also holds formally for inputs off the curve; the Z = 1 conclusion needs the denominator product nonzero, equivalently no input Z = 0. No constant-time claim."
+}
