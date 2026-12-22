@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact replay of locally built PeerDAS columns from singleton gossip subscriptions",
+  "claim": "For every active fork from Fulu and any initial Seen, keep the first occurrence of each initially unseen sidecar key, in order. The full EthLib import result is exactly the subscribed part of this list tagged by subnet, paired with the state obtained by recording the entire list. A zero subnet count gives an error exactly when this list is nonempty. For a positive count and any nonempty family of subscription lists, two batches give equal results on the family iff their retained lists have the same keys in the same order and equal whole sidecars in every position covered by some subscription. Equality on just the singleton subscriptions listed by gossipTopics is equivalent to equality of the retained lists. It is also equivalent to preserving the full import under every prefix and suffix, every state containing the initial keys, and every configuration and subscription list. The retained list itself passes these tests, is a subsequence of every equivalent batch and is the unique shortest one. Chunks may be reduced independently against the same initial state before flattening and reducing again.",
+  "novelty": "The upstream results give membership and pairwise guarantees. Even an empty subscription exposes order through the cache. Project the returned Seen onto the active list of tuples or roots, cancel its old suffix, then reverse to align the keys. Equal keys force equal subnet decisions, so the two filtered publication lists can now be compared at matching positions. This identifies full sidecars exactly where the subscriptions can observe them. I prove coverage using the real topic list and the range of the computed subnet. I also prove an absorption law for larger initial caches. Together with the exact fold through a prefix it lets the singleton test certify replacement in arbitrary larger batches, even when the replacement is later used with a different subnet count. First occurrence selection and subsequence antisymmetry by length yield the minimum.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L2326-L2333",
+      "relationship": "Records keys even for columns outside the subscription. I ask when replacing a built batch preserves both the publication list and the resulting state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Gossip/CrossSeed.lean#L30-L53",
+      "relationship": "The actual operation skips seen keys and consults the subnet computation on each fresh key, in order. All comparisons in the theorem run this operation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Gossip/CrossSeed.lean#L30-L291",
+      "relationship": "Reused the pinned record and key transport lemmas. Existing membership and pairwise results do not recover the exact input representatives, order and equality criterion from the results of imports."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Gossip/Sidecar.lean#L277-L307",
+      "relationship": "The key changes from a triple to a root and column. I use this distinction to recover an ordered list in each branch."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Gossip/Topics.lean#L159-L195",
+      "relationship": "The test suite is indexed by actual data column topics in the configured fork."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Gossip/Topics.lean#L170-L181",
+      "relationship": "The bound places the distinguishing probe inside the list of real topics."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1055",
+      "relationship": "Credited topic census and subnet routing. The tests here reconstruct a batch from the results of whole imports. Its old topic helpers reference GossipTopic.gloas, absent on this pin. I use the current lists and the pinned subnet bound directly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4383",
+      "relationship": "Earlier closed submission on one record and one containment query. The pinned upstream library already has that identity. This proof uses it to analyze a whole ordered stream and the contexts in which it can be replaced."
+    }
+  ],
+  "research_direction": "IV-I. Characterize equivalent built-column imports, their smallest replay batch and substitution into larger batches across the Gloas key change.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L2326-L2333",
+        "title": "EthLib gossip duties for locally built columns",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Records keys even for columns outside the subscription. I ask when replacing a built batch preserves both the publication list and the resulting state.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Gossip/CrossSeed.lean#L30-L291",
+        "title": "Existing membership, separation and success lemmas",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Reused the pinned record and key transport lemmas. Existing membership and pairwise results do not recover the exact input representatives, order and equality criterion from the results of imports.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1055",
+        "title": "EthLib gossip topics exact: fork-by-fork census, length, PQ removals, and subnet first-failure taxonomy",
+        "authors": [
+          "juliansiena23"
+        ],
+        "relationship": "Credited topic census and subnet routing. The tests here reconstruct a batch from the results of whole imports. Its old topic helpers reference GossipTopic.gloas, absent on this pin. I use the current lists and the pinned subnet bound directly.",
+        "priority_evidence": "PR head ec40e621d9f834d6c3a623e602b7ffcaf916ca4e."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4383",
+        "title": "Exact data column sidecar record-contains frontier across the Gloas key switch: recording adds exactly its own key",
+        "authors": [
+          "badertscher0151176-rgb"
+        ],
+        "relationship": "Earlier closed submission on one record and one containment query. The pinned upstream library already has that identity. This proof uses it to analyze a whole ordered stream and the contexts in which it can be replaced.",
+        "priority_evidence": "PR head c9b67af68f0415036b3a5131bd3e508075dacdb4."
+      }
+    ],
+    "discovery_basis": "Read the pinned import, its SOUNDNESS entry and proofs, EthLib pull requests, the research queue and indexed gossip results. The closest statements I found concern single-key insertion, import membership and topic routing. I found no equivalent-batch and minimal replay characterization among them."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sidecar-cover.json",
+    "reproduce": "Run pnp check research/submissions/sidecar-cover.json --lean with the pinned EthLib library. The result uses only baseline declarations in the public statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I proved the exact import, recovery of ordered keys, alignment of published sidecars, subscription-family equivalence, the singleton and context criteria, and the shortest replay and chunk laws."
+  },
+  "limitations": "Equality includes the complete returned Seen value, including list order. Publications alone may hide keys and their relative order. Both executions start at the same state for each comparison. The fork and preset are fixed, and completeness of singletons uses a nonzero test configuration. Length counts sidecars. No minimum number of tests, serialized size, running time, storage format or behavior of deployed clients is claimed. Inputs are typed sidecars. The theorem does not check their cryptographic validity or prove reconstruction of the data."
+}
