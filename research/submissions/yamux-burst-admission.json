@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "When do different Yamux SYN bursts leave identical sessions? A complete invariant and its inverse",
+  "claim": "For an initial session with no entries above its remote high-water mark, two successful bursts leave equal concrete Session values iff their prefixes up to available capacity agree and their last IDs agree (defaulting to the initial mark). The run on remote zero-delta Window Update SYNs succeeds iff the IDs strictly increase starting above that mark and all belong to the peer. Every success adds exactly min(length, remaining capacity) pending streams. Each lookup returns a pristine peer stream for the capacity-limited prefix and the original value everywhere else. The mark reaches the last requested ID even when no slots remain, and stays unchanged on empty input.",
+  "novelty": "The forward direction reconstructs the ordered prefix from the changed lookup set via strict sortedness. Conversely, replaying that prefix reconstructs even the concrete tree shape, with only the remote mark left to restore. This captures exactly which differences in saturated tails are forgotten. A backlog bound alone permits arbitrary eviction, skipping earlier requests or treating exhaustion as failure. The theorem rules out all three and separates the prefix controlling lookup from the full input controlling ID reuse. It proves necessity even for duplicate IDs in the refused suffix. A preserved empty region above the moving mark lets the induction avoid global tree well-formedness assumptions about older entries. Saturating subtraction handles an initially full or overfull counter.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5023",
+      "relationship": "Studies minimum resets under interleaved writes for increasing arrivals. Our equivalence classifies exact structural equality of final sessions, proves the converse domain and recovers the retained sequence from changed lookups. There is no schedule optimization."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Libp2p/YamuxSession.lean",
+      "relationship": "Defines step, run and the admission policy. A refused request can still advance remoteMax."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Libp2p/YamuxSession.lean",
+      "relationship": "run_backlog bounds the count. The mark and lookup invariants do not decide whether a burst succeeds or identify exactly which prefix remains resident."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4635",
+      "relationship": "Studies individual session operations. This proof derives the successful input language and closed form of all final lookups for a list of requests."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4193",
+      "relationship": "Spending a send window on a stream is separate from admission across fresh IDs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4375",
+      "relationship": "Relates acknowledged endpoints. Here unanswered remote streams compete for one local backlog."
+    }
+  ],
+  "research_direction": "Exact finite-trace admission semantics for the EthLib libp2p Yamux ACK backlog",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5023",
+        "title": "Optimal ACK budget for every arrival prefix",
+        "authors": [
+          "Contributors to 5023"
+        ],
+        "relationship": "Studies minimum resets under interleaved writes for increasing arrivals. Our equivalence classifies exact structural equality of final sessions, proves the converse domain and recovers the retained sequence from changed lookups. There is no schedule optimization.",
+        "priority_evidence": "Compared the pinned semantics and existing proofs with the ETHPQ research index before formalization."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Libp2p/YamuxSession.lean",
+        "title": "EthLib Yamux session",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Defines step, run and the admission policy. A refused request can still advance remoteMax.",
+        "priority_evidence": "Compared the pinned semantics and existing proofs with the ETHPQ research index before formalization."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Libp2p/YamuxSession.lean",
+        "title": "EthLib Yamux invariants",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "run_backlog bounds the count. The mark and lookup invariants do not decide whether a burst succeeds or identify exactly which prefix remains resident.",
+        "priority_evidence": "Compared the pinned semantics and existing proofs with the ETHPQ research index before formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4635",
+        "title": "YamuxSessionFrontier",
+        "authors": [
+          "Contributors to 4635"
+        ],
+        "relationship": "Studies individual session operations. This proof derives the successful input language and closed form of all final lookups for a list of requests.",
+        "priority_evidence": "Compared the pinned semantics and existing proofs with the ETHPQ research index before formalization."
+      }
+    ],
+    "discovery_basis": "Compared the pinned SOUNDNESS discussion, YamuxSession proof module, GitHub search and credited Yamux statements in the ETHPQ bricks index. No dependency theorem is imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/yamux-burst-admission.json",
+    "reproduce": "Run pnp check research/submissions/yamux-burst-admission.json --lean under the pinned v7 policy."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2e91d81d8caac7d854cc2370956c4d24c68b1f88",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "codex"
+    },
+    "contributions": "REDDRAGON used Codex to derive the burst specification, formalize it in Lean and check the proof locally."
+  },
+  "limitations": "Only decoded remote Window Update frames with SYN alone and zero length, with no interleaved ACKs or resets. The initial empty region can exclude sessions with larger local IDs. The result concerns run and table lookups, not reply emission, wire decoding, network timing or every reachable session."
+}
