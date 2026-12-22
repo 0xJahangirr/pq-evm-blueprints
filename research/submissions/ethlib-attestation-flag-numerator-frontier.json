@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "kind": "lemma",
+  "problem": "pq-evm-blueprints",
+  "title": "Exact EthLib attestation flag-numerator frontier: source-flag threshold and weighted numerator law",
+  "claim": "Over the pinned EthLib (ethereum/EthLib@e01e5968, Lean 4.36.0), the Altair attestation flag-numerator path is characterized exactly for every beacon state, preset and fork from Altair on, with the root theorem stated over pinned EthLib declarations only. (1) Source-flag threshold: whenever getAttestationParticipationFlagIndices succeeds, the source flag is earned exactly when the inclusion delay is at most the integer square root of SLOTS_PER_EPOCH, with no fork or minimum-delay side condition. (2) Numerator law: addAttesterFlags raises the reward numerator for one attester by exactly the sum over earned flags not already held of base reward times flag weight, the weights being 14, 26 and 14; the increase is at most 54 times the base reward and is zero exactly when the base reward is zero or every earned flag is already held. Machine checked locally with Lean 4.36.0, exit code 0 under --trust=0, no sorry/native_decide/bv_decide, axioms only propext, Classical.choice and Quot.sound; canonical pp.all rendering of the root statement measured locally at 12737 bytes. Platform six-checker verification remains the admission gate.",
+  "novelty": "No credited result states the attestation flag-numerator law. Credited #3821 (first-error law of processAttestation from Gloas) classifies which error a failing attestation returns; it does not state the earned-flag conditions, the per-attester numerator increase, or the 448 threshold. Credited #3813 (Altair-to-PQ reward deltas) classifies getFlagIndexDeltas and getInactivityPenaltyDeltas at epoch end; it does not classify the per-attestation flag earning, addAttesterFlags numerator arithmetic, or the proposer payment inside processAttestationAltair. Credited #1446 (participation flag mechanics) proves flagBit/hasFlag/addFlag bit facts; it states no earning condition, no weighted numerator sum and no proposer reward. Rejected #1058 (pre-Altair inclusion-delay rewards) and credited #4049 (inclusion-reward split) cover the Phase-0 inclusion-delay reward shape, not the Altair flag weights [14,26,14] or the 448 denominator; credited #4055 and #3795 classify the whistleblower/proposer slashing share, a different payment from the attestation-flag proposer reward. Credited #4054 (processPayloadAttestation frontier, credited 2026-12-19) classifies Gloas payload attestations, a different mechanism from Altair participation flags; open #4272 (aggregate of single attestations) counts signature duplication, not flag rewards. Open #4665 (Beacon API ideal attestation rewards computability under mainnet-scale bounds) proves existence of ideal epoch rewards, not the per-attestation earned-flag conditions, numerator law or 448 threshold. Three-gate dedup rechecked 2026-12-21: credited slugs contain no attestation flag-numerator frontier; bricks contain no earned-flag iff with numerator law; open and merged PR titles and theorem names contain no source-flag threshold iff or weighted numerator-law statement.",
+  "limitations": "The theorem classifies the EthLib Altair attestation flag earning and numerator computation itself for arbitrary states, including attestations whose inclusion delay exceeds the source window (source flag not earned) and replays of already-held flags (numerator increase zero). It does not re-derive the epoch-end flag deltas of credited #3813, the proposer payment division, or the Gloas payload-attestation path.",
+  "research_direction": "Exact source-flag threshold and weighted numerator law of EthLib Altair attestation processing",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681/EthLib/Consensus/Transition/EpochParticipation.lean",
+      "relationship": "Pinned EthLib definitions characterized here: getAttestationParticipationFlagIndices and addAttesterFlags, whose source-flag threshold and numerator clauses (1)-(2) classify exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3821",
+      "relationship": "Credited first-error law of processAttestation from Gloas. It orders attestation errors; it does not state earned-flag conditions, numerator arithmetic or the proposer reward."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3813",
+      "relationship": "Credited epoch-end reward deltas (getFlagIndexDeltas, getInactivityPenaltyDeltas). It classifies the deltas paid at epoch end, not the per-attestation flag earning or the proposer numerator."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1446",
+      "relationship": "Credited participation-flag bit mechanics (flagBit, hasFlag, addFlag). It proves bit facts only; the weighted numerator law and 448 threshold are proved here."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-attestation-flag-numerator-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-attestation-flag-numerator-frontier.json --lean for the pinned isolated six-checker verification; selected theorem AttestationRewardFrontier.result. Locally verified with Lean 4.36.0 (lake env lean --trust=0, exit code 0) against EthLib@e01e5968 module EthLib.Consensus.Transition.Operations; #print axioms gives only propext, Classical.choice, Quot.sound; root-statement pp.all measured 12737 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6Ec81A108BB9244F7e972d354502E70BD7d25EA2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The contributor directed the research objective (maximize credited ethpq results) and authorized autonomous target selection and execution. Muse (Meta AI) performed the frontier survey, target selection, Lean proof development and local verification. The proof is original; upstream EthLib definitions and lemmas are credited in provenance."
+  },
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Selected after a three-gate deduplication check (credited slugs, bricks index, open and merged PR titles and theorem names, rechecked 2026-12-21) found the attestation reward path covered only by error ordering (#3821), epoch-end deltas (#3813) and flag bit mechanics (#1446). The frontier was derived by unfolding the flag-earning computation into exact delay/match conditions, summing the weighted flag rewards into the numerator law with its sharp bound and replay-zero characterization.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681/EthLib/Consensus/Transition/EpochParticipation.lean",
+        "title": "EthLib epoch participation (getAttestationParticipationFlagIndices, addAttesterFlags)",
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "relationship": "Pinned definitions whose earning conditions and numerator law are proved here.",
+        "priority_evidence": "Pinned EthLib commit e01e5968 predates this proof; inspected 2026-12-21."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681/EthLib/Consensus/Transition/Operations.lean",
+        "title": "EthLib block operations",
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "relationship": "Pinned module imported for the attestation processing definitions characterized here.",
+        "priority_evidence": "Pinned EthLib commit e01e5968 predates this proof; inspected 2026-12-21."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3813",
+        "title": "Exact EthLib Altair-to-PQ reward deltas",
+        "authors": [
+          "pq-evm-blueprints contributor (PR #3813)"
+        ],
+        "relationship": "Credited neighbouring epoch-end delta result distinguished in novelty; the per-attestation numerator law is not stated there.",
+        "priority_evidence": "PR #3813 credited before this submission; inspected 2026-12-20."
+      }
+    ]
+  }
+}
