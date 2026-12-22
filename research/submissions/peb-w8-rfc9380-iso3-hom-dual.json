@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "BLS12-381 G2: RFC 9380 3-isogeny group homomorphism, explicit dual, tripling identities, and exact rational kernels",
+  "claim": "Over every field F of the BLS12-381 suite characteristic Rfc9380Iso.p containing I with I * I = -1, the RFC 9380 Appendix E.3 rational map Rfc9380Iso.isoMap on nonsingular affine points of E' : y^2 = x^3 + 240*I*x + 1012*(1 + I) extends by the point at infinity to an additive group homomorphism psi : E'.Point -> E.Point into the twist E : y^2 = x^3 + 4*(1 + I), preserving Weierstrass curve addition (directly justifying RFC 9380 section 6.6.3's optimization of adding two SWU outputs on E' before evaluating the isogeny once). Its rational kernel consists of infinity together with points at x = -6 + 6*I with y^2 = 4*(1 + I), giving exact kernel cardinality 3 when 4*(1 + I) is a square in F and 1 otherwise, and every fiber over E.Point is finite of cardinality at most 3. An explicit dual group homomorphism psiHat : E.Point -> E'.Point vanishes at infinity and X = 2 - 2*I, satisfies the cleared Velu dual equations d^2 * x' = d^2 * X - 48*I*d - 48*(1 + I) and d^3 * y' = -Y * (d^3 + 48*I*d + 96*(1 + I)) for d = X - (2 - 2*I) != 0, has exact rational kernel infinity plus X = 2 - 2*I with Y^2 = -12*(1 + I), and satisfies both tripling identities psiHat (psi P) = P + P + P and psi (psiHat Q) = Q + Q + Q for all points P and Q.",
+  "novelty": "Pinned EthLib/Cryptography/Proofs/Models/Rfc9380Iso.lean proves only polynomial coefficient reductions, denominator zeros, pole avoidance under non-squareness, and twist-curve membership, explicitly noting in its header (and SOUNDNESS.md line 720) that no theorem proves group additivity or its degree-three structure. We shift each curve to its pole flex u^3 + 3*p*u^2 + c*u + b with c^2 = 12*p*b and transform collinear chord roots by a quadratic in their reciprocals, retaining tangent multiplicities and the zero-product pole case in one unified additivity proof for both directions. A factored tripling denominator separates exceptional fibers, and cleared polynomial identities establish both positive tripling compositions psiHat (psi P) = P + P + P and psi (psiHat Q) = Q + Q + Q across all points including 2-torsion and 3-torsion.",
+  "prior_art": [
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc9380#appendix-E.3",
+      "relationship": "Sections 6.6.3 and 8.8.2 and Appendix E.3 specify the BLS12-381 G2 curves, 3-isogeny rational map, exceptional value, and two-map additivity optimization. The rational map is standard; this contribution formally verifies its group homomorphism, explicit dual, tripling identities, rational kernels, and fiber bound in Lean."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Models/Rfc9380Iso.lean",
+      "relationship": "Defines Rfc9380Iso.p and Rfc9380Iso.isoMap and proves twist-curve membership and pole avoidance, explicitly noting that neither group additivity nor degree-three structure is proved. Our theorem supplies the group homomorphism, explicit dual, tripling identities, exact rational kernels, and finite fiber bound <= 3 over every field of characteristic Rfc9380Iso.p with I^2 = -1."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Bls/Isogeny.lean",
+      "relationship": "Specializes Rfc9380Iso.isoMap to EthLib's concrete Fp2 implementation and shows 4*(1 + Fp2.i) is non-square (so the Fp2 kernel is trivial). Composing that non-squareness fact with our field-general theorem yields an immediate injective group homomorphism from E'(Fp2) into E(Fp2) with explicit dual satisfying both tripling identities."
+    }
+  ],
+  "research_direction": "BLS12-381 G2 hash-to-curve algebraic soundness: RFC 9380 3-isogeny homomorphism, explicit dual, tripling identities, and kernels.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Identified directly from the explicit open gap in pinned EthLib/Cryptography/Proofs/Models/Rfc9380Iso.lean and SOUNDNESS.md line 720 (group homomorphism and degree-three structure unproved for the BLS12-381 G2 3-isogeny model).",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc9380#section-8.8.2",
+        "title": "Hashing to Elliptic Curves, RFC 9380",
+        "authors": [
+          "A. Faz-Hernandez et al."
+        ],
+        "relationship": "Normative BLS12-381 G2 suite, section 6.6.3 additivity optimization, and Appendix E.3 3-isogeny specification.",
+        "priority_evidence": "RFC 9380 was published in August 2023."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Models/Rfc9380Iso.lean",
+        "title": "EthLib RFC 9380 3-isogeny model",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the imported Rfc9380Iso.p and Rfc9380Iso.isoMap constants proved here to lift to an additive group homomorphism with explicit dual, tripling identities, and exact rational kernels.",
+        "priority_evidence": "Pinned upstream commit e01e59681b predates this contribution."
+      }
+    ]
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peb-w8-rfc9380-iso3-hom-dual.json",
+    "reproduce": "Run pnp check research/submissions/peb-w8-rfc9380-iso3-hom-dual.json --lean under pq-evm-blueprints Policy v7 (EthLib@e01e59681b, Lean 4.36.0). Check Contribution.result."
+  },
+  "limitations": "The theorem is proved over the field-general model EthLib.Cryptography.Proofs.Models.Rfc9380Iso for every field of characteristic Rfc9380Iso.p with I^2 = -1. Concrete Fp2/Jacobian HashToCurve implementation integration, statistical total-variation-distance reduction (HashToG2Indifferentiable), and a separate function-field or scheme-theoretic geometric degree construction are not formalized here; instead, the degree-three algebraic structure is established pointwise via the explicit dual homomorphisms satisfying psiHat(psi(P)) = P + P + P and psi(psiHat(Q)) = Q + Q + Q, exact rational kernel cardinalities (3 when 4*(1 + I) is square, 1 otherwise), and finite fibers of cardinality <= 3.",
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization and verification with AI assistance."
+  }
+}
