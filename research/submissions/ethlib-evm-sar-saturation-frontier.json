@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib EVM SAR saturation frontier: sharp zero and all-ones thresholds and sign preservation at every shift (formal)",
+  "claim": "For every shift and value word, the pinned EthLib EVM arithmetic shift right bitwiseSar (EIP-145) satisfies an exact saturation frontier with no hypotheses: (1) the result is zero if and only if value.toNat < 2 ^ min shift.toNat 255; (2) the result is all ones if and only if 2 ^ 256 - 2 ^ min shift.toNat 255 <= value.toNat; (3) the sign bit of the result is set if and only if the sign bit of the input is set. The min formula unifies ordinary shifts with the saturation at shift 256 and beyond, where the result is 0 for nonnegative inputs and all ones for negative inputs, and both thresholds are sharp at every shift.",
+  "novelty": "First exact saturation frontier of EthLib bitwiseSar: sharp zero and all-ones thresholds 2 ^ min shift 255 and 2 ^ 256 - 2 ^ min shift 255 as if-and-only-if statements at every shift including saturation beyond 256, plus exact sign-bit preservation. Upstream proofs only identify SAR with sshiftRight; the value thresholds where the result collapses to 0 or all ones were uncharacterized.",
+  "prior_art": [
+    {
+      "reference": "EthLib Execution/Proofs/Evm/Instructions/Bitwise.lean upstream theorems",
+      "relationship": "Upstream proves bitwiseSar_eq, identifying SAR with the signed bit-vector shift sshiftRight; disclosed overlap, this submission claims the sharp zero/all-ones iff thresholds and sign preservation, which upstream does not state."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #3856 SIGNEXTEND exact (closed, unmerged)",
+      "relationship": "Closed PR on the SAR-after-SHL composite implementing SIGNEXTEND; different object, a two-shift composite rather than the saturation thresholds of SAR alone."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #2539 EIP-145 SHL/SHR composition frontier (closed, unmerged)",
+      "relationship": "Closed PR on logical shift composition and truncation fibers; different instructions, no arithmetic-shift sign or all-ones threshold."
+    },
+    {
+      "reference": "EIP-145 and Yellow Paper Appendix H.2",
+      "relationship": "Normative definition of SAR that EthLib implements; definition only, no formal threshold classification."
+    }
+  ],
+  "research_direction": "Exact zero-hypothesis frontier classification of pinned EthLib EVM instruction semantics for pq-evm-blueprints.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "title": "pq-evm-blueprints credited research branch, bricks index and open PRs",
+        "relationship": "Prior-art search basis scanned before submission; closest items distinguished in prior_art.",
+        "priority_evidence": "Gate search 2026-12-21: bitwiseSar total 1 (#3856 closed SIGNEXTEND composite); SAR saturation exact total 1 (#2539 closed SHL/SHR); arithmetic shift right exact frontier total 0; sshiftRight total 0; sign fill shift saturation total 0; bricks 905 blueprints entries with bitwiseSar only in #2275 export-gate title; slug ethlib-evm-sar-saturation-frontier absent from research (404).",
+        "authors": [
+          "MuncleUscles contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Read the pinned EthLib Execution/Evm/Instructions/Bitwise.lean and its upstream proofs at e01e5968, which identify SAR with the signed bit-vector shift but state no zero, all-ones or sign threshold. Searched the track for occupied shift families (SIGNEXTEND SAR-after-SHL composite, SHL/SHR composition, CLZ, BYTE) and proved the exact saturation thresholds for SAR itself."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-evm-sar-saturation-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-evm-sar-saturation-frontier.json --lean; core Lean 4.36.0, imports [], theorem Contribution.result, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4d45f4fe030DC344d9052f2b2e4A4E8008f0d674",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Gate-first collision search over credited bricks, open and merged pq-evm-blueprints PRs and upstream proofs; statement design as a zero-hypothesis iff frontier with unified saturation thresholds, small-case exhaustive check of the 8-bit analogue; complete Lean proof (signed quotient characterization of bitwiseSar at every shift, ediv threshold lemmas, unsigned threshold conversion) verified locally against EthLib e01e5968 with Lean 4.36.0 --trust=0, axioms propext, Classical.choice and Quot.sound only."
+  },
+  "limitations": "The classification is about the value bitwiseSar returns; it makes no gas, interpreter-step or constant-time claim. The thresholds are stated on the unsigned reading value.toNat, exactly as the EVM word is observed."
+}
