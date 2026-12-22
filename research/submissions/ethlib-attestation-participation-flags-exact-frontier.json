@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact attestation participation-flag frontier for EthLib: source iff justified, timely source/target/head delay thresholds, wrongSource after reads (formal)",
+  "claim": "For EthLib at the pinned revision, getAttestationParticipationFlagIndices succeeds exactly when the attestation source is the justified checkpoint of the target epoch and the target root, the payload vote (from Gloas) and the slot root all read successfully, and then the flag list is exactly the timely-source, timely-target and timely-head singletons gated by their conditions. The source flag is earned exactly at inclusion delay at most the integer square root of SLOTS_PER_EPOCH; the target flag requires a matching target and, before Deneb, delay at most SLOTS_PER_EPOCH (any delay from Deneb, EIP-7045); the head flag requires a matching head with the payload vote matching (EIP-7732) at exactly the least inclusion delay of the fork. With all reads succeeding, a wrong source is refused with exactly the wrongSource error naming both checkpoints. Zero hypotheses; both directions are iff.",
+  "novelty": "First exact frontier naming getAttestationParticipationFlagIndices as a function over all presets and forks (exact-name search: only the closed unmerged mainnet flag-earning entry #1098): the ok-iff is stated against the justified checkpoint of the target epoch with the three reads (target root, Gloas payload vote, slot root) as explicit success conditions, the flag list is given exactly, each flag's delay threshold is sharp (isqrt bound for source, one-epoch bound before Deneb and unbounded from Deneb for target, exact least-delay equality for head), and wrongSource refusal after successful reads is exact. Statement uses pinned baseline symbols only, no self-defined helpers in the statement.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1098 EthLib flag earning exact at mainnet (closed, unmerged)",
+      "relationship": "Mainnet-specialized flag earning with read-error masking. It was not merged or credited, and does not state the all-preset/all-fork ok-iff against the justified checkpoint with the Gloas payload-vote read and the sharp per-flag delay thresholds proved here."
+    },
+    {
+      "reference": "research slug ethlib-participation-flags-exact (credited)",
+      "relationship": "Algebra of flagBit/addFlag/hasFlag bit operations. It does not characterize which flags an attestation earns, the justified-source gate, or any inclusion-delay threshold."
+    },
+    {
+      "reference": "research slug flag-and-inactivity-deltas-exact (credited)",
+      "relationship": "Reward deltas computed from participation flags already recorded. It does not characterize the earning rule getAttestationParticipationFlagIndices itself."
+    }
+  ],
+  "research_direction": "EthLib Altair participation flag earning: justified source gate, timely source/target/head delay thresholds, Gloas payload vote.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Participation.lean",
+        "title": "EthLib Consensus Participation",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned getAttestationParticipationFlagIndices, payloadMatches and minAttestationInclusionDelay definitions characterized here.",
+        "priority_evidence": "Pinned EthLib@102cfcdc, read at pinned commit."
+      }
+    ],
+    "discovery_basis": "Three-way dedup 2026-12-21: research submissions tree 968 slugs, no attestation-participation-flags slug (nearest credited ethlib-participation-flags-exact is flagBit algebra, flag-and-inactivity-deltas-exact is reward deltas, both disclosed); GitHub exact-name search getAttestationParticipationFlagIndices only closed unmerged #1098, theorem name 0, TIMELY_HEAD_FLAG_INDEX 0. Bricks index not locally available; credited-slug and GitHub searches are the recorded checks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-attestation-participation-flags-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-attestation-participation-flags-exact-frontier.json --lean. Locally, lake env lean --trust=0 on the artifact source with import EthLib.Consensus.Participation prepended exits 0 with zero warnings against pinned EthLib@102cfcdc (also wrapped in a fresh namespace), axioms propext/Classical.choice/Quot.sound only, proof-term scan shows no _private/splitter/match constants."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after three-way prior-art search on 2026-12-21, wrote and locally verified the Lean proof against pinned EthLib (lean --trust=0, zero warnings, axioms propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide), and assembled the two-file bundle."
+  },
+  "limitations": "Flag earning frontier only: it does not reclassify the payload-vote bit read, the block-root circular buffers, or the reward deltas computed from earned flags, which surrounding work covers. Definitions are those pinned at EthLib@102cfcdc."
+}
