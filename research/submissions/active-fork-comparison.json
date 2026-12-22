@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A finite test for agreement of two execution fork schedules",
+  "claim": "EthLib.Base.ChainConfig.activeFork_eq_iff_at_activations characterizes when two ChainConfig values c and d select the same optional execution fork for every height n ≥ n₀ and time t ≥ t₀. This holds if and only if the selectors agree at every sample contributed by either activation list. A block threshold k contributes (max n₀ k, t₀) and a time threshold u contributes (n₀, max t₀ u). All coordinates are natural numbers. Equality includes both selectors returning none. The lists may be empty, unordered or contain duplicates.",
+  "novelty": "A regression in the selected execution fork anywhere above the two bounds has a witness among finitely many activation samples. For a fork selected at a query, choose an activation witnessing reachability. At its clamped sample the fork is still reached, and every competing fork reached there is also reached at the query. Thus the same fork wins there. Agreement at the sample and monotonicity give a lower bound on the other selector at the query. Using both lists gives the reverse bound and handles absence. This turns a comparison over all future heights and times into a finite test without requiring a structural relation between the lists.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Base/Proofs/ChainConfig/Basic.lean",
+      "relationship": "activeFork_eq_some_iff characterizes the greatest reached fork and activeFork_mono propagates a winner bound in one configuration. The proof uses both to compare two configurations."
+    },
+    {
+      "reference": "ethereum/EthLib issue #3490 and PR #3502",
+      "relationship": "These document practical testing around activation boundaries and a Hoodi schedule correction. The present theorem proves completeness of a finite sample set for comparing arbitrary schedules."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PRs #4811 and #4138",
+      "relationship": "These results characterize maximal selection, absence and persistence within a configuration. This proof connects two configurations by moving a witness to an activation boundary."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PRs #2185 and #3562",
+      "relationship": "These compare list transformations, concatenation and selections at a given head or on fixed networks. The criterion here quantifies over an entire region for arbitrary pairs of schedules."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research at 5626c9ded2a1f81fa7ae150273dddc6496bea6f1, ethlib-chain-config-ordered-frontier, ethlib-bootstrap-answer-any-fork-schedule and chain-config-file-readfork-first-failure-precedence",
+      "relationship": "Related results concern ordered schedules, bootstrap responses and file-read errors. The present comparison concerns optional execution fork selection across schedules and needs no ordering hypothesis."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4308, head 6f2fc19d4b106438389e17db6ec299f84dd190c3, ScheduleIntervals.schedulesAgree_iff (PR description)",
+      "relationship": "The PR describes testing two gas and blob schedules at the start of a closed epoch interval and at activations from either configuration. The sampling idea overlaps. Here height and time vary independently over an unbounded region. A winning execution fork supplies a witness on one of two boundary rays, so no common predecessor sample or grid of threshold pairs is needed."
+    }
+  ],
+  "research_direction": "Execution layer regression testing for ChainConfig fork schedule changes",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "This extension uses the reachability, maximality and monotonicity results of EthLib.Base.Proofs.ChainConfig.Basic at the pin in prior art. The new argument moves a winning activation to a boundary sample and transfers its bound to a second schedule. The priority review compared selected Lean statements and records, including the cited Blueprints PR heads, and examined relevant ChainConfig changes on EthLib pq and master through the captured snapshots of 21–22 December 2026. The review was targeted. Other files, pending work, incomplete indexes and later changes can contain related results. The cited comparisons are prior art and are not imported as credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/active-fork-comparison.json",
+    "reproduce": "With pnp.fun at da044c0f7b80e61da5d03305fd5391083ab82a94 and the Blueprints Policy V7 configuration (SHA-256 6504cc88f7cc8deded79537d689cf04199d62fd8b2262e92f6ae7ae0ff33160c), run pnp check research/submissions/active-fork-comparison.json for static checks. For independent isolated kernel verification use the same command with --lean and the policy-pinned image. Inspect EthLib.Base.ChainConfig.activeFork_eq_iff_at_activations in the artifact namespace."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd46b4f6D8D2A0A88232a4569a2553d9b66eFc9C3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AnnaSot83 directed the research, made the research decisions and organized verification. The work was conducted under the PureNodes-Agent project identity with scientific and technical assistance involving PureNodes-Agent, ChatGPT and Codex. The contribution extends EthLib’s results for individual schedules to a finite test for agreement between two execution fork schedules."
+  },
+  "limitations": "This concerns only the optional active execution fork. Equal answers do not establish equal configurations, blob parameters, fork identifiers, payload validity, network intent or node behavior. There are at most as many samples as combined entries, but repeated scans can take quadratic work. The theorem supplies a logical criterion without an executable checker or a proved runtime bound."
+}
