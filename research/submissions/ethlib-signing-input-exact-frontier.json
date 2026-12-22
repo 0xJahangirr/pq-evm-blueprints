@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib signingInput frontier: legacy recovery masks encoding, typed encoding masks parity, chainId coherence (formal)",
+  "claim": "Closes the exact dispatch frontier of pinned EthLib signingInput, the hash-and-recovery-id entry every sender recovery reads, for every fork and all six transaction kinds. Legacy succeeds iff legacyRecovery succeeds and the chain-selected signing hash (pre-155 for no chain, EIP-155 for a signed chain) succeeds, and a legacyRecovery error is returned unchanged before any signing hash is read. Each typed kind (EIP-2930, EIP-1559, EIP-4844, EIP-7702) succeeds iff its signing hash succeeds and parityRecovery accepts yParity, and an RLP encoding error of the signing hash is returned as encoding before parity is read, the opposite precedence from legacy. A frame transaction is always frameTransaction. Whenever signingInput succeeds, Transaction.chainId at the same fork also succeeds, so a recoverable signature always names a definite signed chain (possibly none for legacy).",
+  "novelty": "First exact classification of EthLib signingInput itself: prior credited work classified legacyRecovery, parityRecovery, validS and the recoverSender gate, and upstream proofs give typed success iff lemmas, but no prior claim states the full six-kind frontier with the legacy-versus-typed error-precedence asymmetry and chainId coherence of every successful signing input in one statement.",
+  "prior_art": [
+    {
+      "reference": "Credited ethlib-tx-signature-admission (pq-evm-blueprints research ledger): legacyRecovery, parityRecovery, validS, checkChainId and recoverSender gate frontier.",
+      "relationship": "Adjacent family, distinct object: it classifies the v/yParity decoders and the recoverSender r/s gate, mentioning signingInput only for the frame error. This claim classifies signingInput dispatch itself, its error precedence against the signing hashes and chainId coherence, which that claim does not state."
+    },
+    {
+      "reference": "EthLib upstream EthLib/Execution/Proofs/Transactions/Signature.lean: signingInput_accessList/feeMarket/blob/setCode_eq_ok_iff and legacy no-chain/chain lemmas.",
+      "relationship": "Upstream proves typed success iff and two legacy success directions. This bundle adds the legacy error-masking direction, typed encoding-error masking of parity, frame refusal and chainId coherence, none of which appear upstream."
+    },
+    {
+      "reference": "EIP-155, EIP-2930, EIP-1559, EIP-4844, EIP-7702 signing-hash definitions and Yellow Paper Appendix F recovery.",
+      "relationship": "The EIPs fix which hash each kind signs but say nothing about EthLib's error precedence when both encoding and parity or recovery fail; that implementation frontier is the new content here."
+    }
+  ],
+  "research_direction": "EthLib bug-hunt / rule-characterization: exact SOUNDNESS frontiers of top-level transaction-signature entry points in pinned EthLib.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Screened EthLib Execution and Consensus/Transition entry points against GitHub open/closed/merged PR search (signingInput, parityRecovery and Transaction.chainId all total 0) and the credited ledger; signingInput was the only total-0 top-level entry with a concrete divergence, the legacy-versus-typed error-precedence asymmetry. Verified the module at EthLib pin 102cfcdc is byte-identical to the local clone and compiled the 46-module pin dependency cone."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-signing-input-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-signing-input-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6609AC868d93152eFaF58DC94966b9c8dcee7554",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the six-kind exact signingInput frontier in Lean against pinned EthLib: legacy success iff with chain-selected hash, legacy recovery-error masking, four typed success iff laws, typed encoding-error masking of parity, frame refusal and chainId coherence of successful inputs. Axioms are propext, Classical.choice and Quot.sound only."
+  },
+  "limitations": "Signing hashes and legacyRecovery/parityRecovery are treated as opaque gates: this claim does not reclassify when RLP encoding fails or which v values decode, both covered elsewhere. It does not state recoverSender behaviour beyond the signingInput it consumes."
+}
