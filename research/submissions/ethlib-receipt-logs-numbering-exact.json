@@ -1,0 +1,50 @@
+{
+  "attribution": {
+    "contributions": "Agent-authored formalization and proof over pinned EthLib.Execution.Rpc.Receipt (EthLib@e01e5968), locally compiled with Lean 4.36.0 --trust=0 against the pinned module closure; axioms exactly propext, Classical.choice, Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x1455b43Fd2dA385053E53D9438fA2A60E168ee6b"
+  },
+  "claim": "Exact log-numbering coherence for the pinned EthLib EL receipt entries (EthLib@e01e5968), behind eth_getBlockReceipts and the receipt logs eth_getLogs reads: for every block record and chain config, whenever BlockRecord.receiptInfos and BlockRecord.receiptLogs both succeed, the receipt objects are exactly one per transaction with transactionIndex list 0,1,... in order; flattening their per-transaction logs gives exactly the receiptLogs list, with no log dropped, duplicated or reordered; the logIndex list of that flattened list is exactly 0,1,...,n-1; its length is the sum of the stored receipts' log counts and its underlying logs are exactly the stored receipts' logs flattened in order; and every log carries the block hash and block number of the record and a transaction index below the transaction count. So the two entries cannot disagree on which log is log i of the block.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-receipt-logs-numbering-exact.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-receipt-logs-numbering-exact.json; locally compile proof.lean with Lean 4.36.0 --trust=0 against pinned EthLib.Execution.Rpc.Receipt (EthLib@e01e5968) and confirm axioms are exactly propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "Statement is about the pinned EthLib Rpc-layer BlockRecord.receiptInfos and BlockRecord.receiptLogs definitions at EthLib@e01e5968, conditioned on both succeeding (one receipt per transaction, sender and hash recovery, no frame receipt status error). It does not characterize when those entries fail, the JSON rendering, cumulative gas, or which logs execution writes into receipts.",
+  "novelty": "Three-gate search 2026-12-22: fresh credited research submissions of this track (1042 slugs) contain no receipt-logs numbering slug; live bricks index (4397 bricks, 999 in this track, generated 2026-12-22) has no receiptLogs, receiptInfos, logIndex or numbering entry; GitHub search in this track for receiptLogs, the slug and the theorem name returns zero hits, and receiptInfos returns only closed #1931 (receipt method classification) which does not state the flattening or logIndex-range law. The coherence of the two entries, the exact range numbering and the count/order conservation are not stated by any neighbour.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1931: Exact classification of the EthLib eth_getTransactionReceipt and eth_getBlockReceipts entries (closed)",
+      "relationship": "Classifies the receipt method entries and their errors; does not state that flattening receiptInfos logs equals receiptLogs or that logIndex enumerates the range."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2957: Exact classification of EthLib eth_simulateV1 call log numbering (open)",
+      "relationship": "Numbers logs inside simulated calls; does not cover stored block receipts, receiptInfos/receiptLogs coherence or block logIndex range."
+    },
+    {
+      "reference": "execution-apis receipt.yaml ReceiptInfo/Log objects and eth_simulateV1 log-index notes (normative)",
+      "relationship": "Defines logIndex as the position among all logs of the block and transactionIndex as the writing transaction; this result proves EthLib's two receipt entries realize that numbering exactly and coherently."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Three-gate search 2026-12-22: credited research submissions 1042 with no receipt-logs numbering slug; live bricks index 4397 (999 blueprints) with zero receiptLogs/receiptInfos/logIndex/numbering hits; GitHub receiptLogs, slug and theorem name zero hits, receiptInfos only closed #1931. Live policy refreshed 2026-12-22: EthLib pin e01e5968, protocol da044c0f, config-live identical to live main .open-math.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit e01e5968 read locally 2026-12-22; BlockRecord.receiptInfos, BlockRecord.receiptLogs, receiptInfosFrom, receiptLogsFrom and logInfos are the declarations characterized.",
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Receipt.lean",
+        "relationship": "Pinned declarations: BlockRecord.receiptInfos, BlockRecord.receiptLogs, BlockRecord.logInfos.",
+        "title": "EthLib.Execution.Rpc.Receipt at e01e5968"
+      }
+    ]
+  },
+  "research_direction": "EthLib EL receipt log numbering coherence: receiptInfos flatten equals receiptLogs, logIndex exact range",
+  "schema_version": 3,
+  "title": "EthLib receipt logs exact numbering: block receipts flatten to receiptLogs, logIndex is range (EthLib@e01e5968)"
+}
