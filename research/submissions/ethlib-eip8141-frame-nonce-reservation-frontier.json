@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib EIP-8141 frame nonce and reservation frontier: exact nonce trichotomy, floor-binding dichotomy",
+  "claim": "Theorem Contribution.result (EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, import EthLib.Execution.Transactions.FrameInclusion) prices the stateful admission gates of an EIP-8141 frame transaction in the root statement, baseline-only with no self definitions. For every transaction state, frame transaction and static validation, writing c for the sender account nonce, n for the transaction nonce, e and s for the execution and state gas limits summed over the frames, and f for the calldata floor: (1) checkFrameNonce fails with exactly the tooLow c n error iff n < c; (2) it fails with exactly the tooHigh c n error iff c < n; (3) it succeeds iff n = c, so the sender nonce trichotomy is exhaustive with exact error payloads and no hidden gate; (4) the execution reservation frameReservations.1 equals the calldata floor f iff intrinsic execution gas plus e is at most f, the exact floor-binding dichotomy; (5) it equals intrinsic execution gas plus e iff f is at most that sum, so the two reservation regimes meet exactly at equality; (6) the state reservation is exactly s; (7) for every other validation the state reservation is still exactly s, and the execution reservation is monotone in both the intrinsic execution gas and the calldata floor. Together these pin exactly when a frame transaction is replay- or gap-rejected by nonce and which of the floor or the frame limits prices its block gas reservation.",
+  "novelty": "GitHub PR search 2026-12-22 on MuncleUscles/pq-evm-blueprints: checkFrameNonce has no PR hits and the slug has none; research submissions and artifacts for the slug are both 404 and neither the local novelty index (631 slugs) nor the live research tree (981 artifacts) contains it. Credited neighbours prove whole-admission dichotomy/monotonicity for checkFrameInclusion and frame gas pricing, but none states the exact tooLow/tooHigh/ok nonce trichotomy with error payloads, the reservation floor-binding iff in both directions, validation-independence of the state reservation, or reservation monotonicity in the intrinsic anchors at the current EthLib pin.",
+  "prior_art": [
+    {
+      "reference": "eip8141-frame-inclusion-admission-dichotomy (credited slug)",
+      "relationship": "Whole checkFrameInclusion admission iff over static validity, reservations fitting, fee budget and nonce domain, plus reservations summing to maxGas at the cap. It does not isolate the exact checkFrameNonce error trichotomy or the floor-binding iff of the execution reservation."
+    },
+    {
+      "reference": "frame-inclusion-earlier-position (credited slug)",
+      "relationship": "Admission is monotone in block gas already used, with identical result. Distinct object: monotonicity of the reservation itself in the intrinsic execution gas and calldata floor, and the nonce error classification."
+    },
+    {
+      "reference": "ethlib-frame-inclusion-uncommitted-witness-substitution (credited slug)",
+      "relationship": "Uncommitted proof-frame witness substitution preserves admission and observations. It does not classify nonce errors or reservation regimes."
+    },
+    {
+      "reference": "EIP-8141 checkFrameInclusion exact outcome of every branch (closed PR #446, unmerged)",
+      "relationship": "Closed without merge or credit; branch outcomes of the whole inclusion check at an older pin. This candidate is at EthLib e01e5968 and states the nonce trichotomy and reservation binding/monotonicity frontier exactly."
+    }
+  ],
+  "research_direction": "EthLib Hegota EIP-8141 frame transactions: exact stateful nonce gate and block gas reservation binding.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Live Policy v7 EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c Execution/Transactions/FrameInclusion.lean read at pin via GitHub API; triple dedup by local novelty index, live research slug tree and GitHub PR search for checkFrameNonce/frameReservations/slug; baseline-only root statement, no self definitions, imports only the credited-precedent module EthLib.Execution.Transactions.FrameInclusion (frame-inclusion-earlier-position, ethlib-frame-inclusion-uncommitted-witness-substitution). Pinned source: https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/FrameInclusion.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip8141-frame-nonce-reservation-frontier.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/ethlib-eip8141-frame-nonce-reservation-frontier.json with --lean. Locally verified 2026-12-22 assembled exactly as the verifier (import Init + EthLib.Execution.Transactions.FrameInclusion + namespace + artifact source) against the real pinned EthLib@e01e5968 dependency chain (77 modules) fetched via GitHub API and compiled to oleans, Lean 4.36.0 --trust=0 exit 0, axioms exactly [propext, Classical.choice, Quot.sound]; no sorry/native_decide/bv_decide, no private declarations, no import lines in artifact source, no self definitions."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6d5eb96f15452fA0Ca0cd86A807be63e1cb4fF52",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted exact-frontier design, dedup, Lean implementation and verification."
+  },
+  "limitations": "Classifies the stateful nonce check and the two gas reservations exactly as defined at the pinned EthLib commit; it does not prove static frame validity, fee escrow solvency, block gas capacity, or that a validation record arises from checkFrameTransaction. The trichotomy and reservation formulas hold for every state, frame transaction and validation record."
+}
