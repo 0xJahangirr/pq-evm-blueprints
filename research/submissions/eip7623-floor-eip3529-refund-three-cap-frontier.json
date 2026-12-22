@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EIP-7623 floor x EIP-3529 refund three-cap frontier: realized refund min(counter, used/5, headroom), shield iff, surcharge exact",
+  "claim": "For every fork, sender, EthLib transaction, gas left and refund counter r, with no extra hypotheses, writing u for gas used before refund and F for the EIP-7623 calldata floor, from Pectra: when F <= u, gasUsed plus min r (min (u/5) (u-F)) equals u, so the refund actually realized is capped simultaneously by the counter, the EIP-3529 fifth cap and the floor headroom u-F; the floor never binds for any counter (gasUsed at every counter equals u - min counter (u/5)) iff F <= u - u/5, so the fifth cap shields the floor exactly in that regime; and when u < F, gasUsed equals F exactly for every counter, an exact surcharge.",
+  "novelty": "Prior work prices the two mechanisms separately or as one component of a larger entry: the EIP-3529 refund cap and its saturation (open #797), the EIP-7623 floor against intrinsic gas (merged calldata-floor-threshold, PR #964), settlement-input defects including refund forfeiture and floor over-limit excess (merged ethlib-settlement-input-defects-refund-floor-blob-cap, PR #856), and the EL settlement-export classification (open #2848), which states the gasUsed formula (pre-refund gas minus capped refund, raised to the floor from Pectra) as one component of the export tuple. None states the interaction frontier between the two caps: that the realized refund is the minimum of three caps (counter, used/5, floor headroom), the shield criterion F <= u-u/5 for the floor never binding at any counter, or the exact surcharge gasUsed = F when u < F, all as exact statements over EthLib gasUsed itself. Collision check 2026-12-21: slug contents API 404 for both research/submissions and research/artifacts; GitHub search for three-cap refund floor and refund headroom floor shield returned only our own cap-closed reserve PR #2486; EIP-7623+EIP-3529 returned open #2848 (export classification, formula component only), merged #856 and #2486; calldataFloor+gasUsed+refund returned closed block-gas/export neighbours, none stating the three-cap or shield frontier.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #2848: exact classification of EthLib EL transaction-settlement export (settleOf tuple, gas used = pre-refund gas minus EIP-3529 capped refund raised to EIP-7623 floor from Pectra)",
+      "relationship": "Closest formula neighbour: it states the gasUsed formula as one component of the export classification. It does not state the realized-refund three-cap minimum, the shield iff, or the surcharge regime proved here over gasUsed."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #797: EthLib EIP-3529 refund cap defect, gasRefund cut at used/5 (used/2 pre-London), destroyed counter and settlement saturation exact",
+      "relationship": "Closest refund-side neighbour: it prices the cap against the counter alone. It does not state the floor-headroom third cap or the shield criterion proved here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints merged calldata-floor-threshold (PR #964): EIP-7623 floor binds iff extras <= 6*tokens pre-Glamsterdam against intrinsic gas",
+      "relationship": "Closest floor-side neighbour: it compares the floor with intrinsic gas (minimumGas), not with after-refund gas. The binding threshold against the refund counter and headroom here is a different frontier."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints merged ethlib-settlement-input-defects-refund-floor-blob-cap (PR #856): refund forfeiture, EIP-7623 floor over-limit excess and blob cap shortfall priced exactly",
+      "relationship": "Prices refund forfeiture and floor excess as separate settlement-input defects; it does not give the three-cap realized-refund formula or shield iff for the interaction."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e5968 EthLib/Execution/Transactions/Settlement.lean (gasUsed, calldataFloor, maxRefundQuotient) and EthLib/Execution/Proofs/Transactions/Settlement.lean (gasRefund_eq_min)",
+      "relationship": "Upstream definitions and partial facts: refund equals min of cap and counter, floor applies from Pectra inside gasUsed. The exact interaction of the two caps with the floor headroom is not stated upstream."
+    },
+    {
+      "reference": "EIP-3529 Reduction in refunds (refund capped at gas_used/5 from London) and EIP-7623 Increase calldata cost (floor gas from Pectra)",
+      "relationship": "Normative sources for the two mechanisms whose interaction frontier is proved here over EthLib's gasUsed."
+    }
+  ],
+  "research_direction": "EIP-7623 calldata floor interaction with the EIP-3529 refund cap in EthLib transaction settlement: exact realized-refund frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+        "title": "EIP-7623: Increase calldata cost",
+        "relationship": "Defines the calldata floor gas that EthLib applies from Pectra in gasUsed.",
+        "priority_evidence": "Specification: gas used is at least the floor cost of calldata tokens, which interacts with the refund cap in settlement.",
+        "authors": [
+          "EIP-7623 authors"
+        ]
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-3529",
+        "title": "EIP-3529: Reduction in refunds",
+        "relationship": "Caps the refund at one fifth of gas used from London, the second cap in the three-cap law.",
+        "priority_evidence": "Specification: max refund quotient changes from 2 to 5 at London.",
+        "authors": [
+          "EIP-3529 authors"
+        ]
+      }
+    ],
+    "discovery_basis": "Opcode and classification families in pq-evm-blueprints are densely occupied (open PR cache 1000 plus incremental scan to #2440, merged research tree 563 slugs); the floor-refund interaction was absent from merged slugs, open titles and GitHub search (0 hits for three-cap/headroom/interaction queries, 2026-12-14), while EthLib upstream proves only the separate cap and floor bounds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7623-floor-eip3529-refund-three-cap-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/eip7623-floor-eip3529-refund-three-cap-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xDb77a532c41D155bD011cFb56ea8Aeee11994D1A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact EIP-7623 x EIP-3529 interaction frontier over EthLib gasUsed/calldataFloor for every fork, sender, transaction, gas left and counter with 0 hypotheses, from Pectra: three-cap realized refund min(counter, used/5, floor headroom) when F <= u, shield iff F <= u-u/5 for the floor never binding at any counter, and exact surcharge gasUsed = F when u < F. No self-definitions in the root statement; axioms propext, Classical.choice and Quot.sound only; no sorry/native_decide/bv_decide."
+  },
+  "limitations": "The floor F is EthLib's calldataFloor of the given sender and transaction, kept abstract: the token-level formula for F itself is the merged calldata-floor-threshold result and is not reproved. No validity hypotheses are assumed (gas limit covering intrinsic gas, floor at most gas limit), so the u < F surcharge regime is stated exactly rather than excluded. Pre-Pectra gasUsed and block-level gas counting (EIP-7778) are out of scope; the plain gasUsed formula itself is already stated by open #2848 and is not reproved as a standalone conjunct."
+}

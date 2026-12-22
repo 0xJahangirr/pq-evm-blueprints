@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Execution.Proofs.Transactions.Settlement"
+  ],
+  "source": "namespace Contribution\n\nopen EthLib.Base EthLib.Execution.Transactions\n\ntheorem eip7623_floor_eip3529_refund_three_cap_frontier\n    (fork : Fork) (sender : Address) (tx : Transaction) (gasLeft r : Nat) :\n    let u := tx.gas.toNat - gasLeft\n    let F := calldataFloor fork sender tx\n    (.pectra ≤ fork → F ≤ u →\n      gasUsed fork sender tx gasLeft r + min r (min (u / 5) (u - F)) = u) ∧\n    (.pectra ≤ fork →\n      ((∀ r' : Nat, gasUsed fork sender tx gasLeft r' = u - min r' (u / 5)) ↔\n        F ≤ u - u / 5)) ∧\n    (.pectra ≤ fork → u < F → gasUsed fork sender tx gasLeft r = F) := by\n  have h5 : .pectra ≤ fork → maxRefundQuotient fork = 5 := by\n    intro hp\n    have hl : Fork.london ≤ fork :=\n      Nat.le_trans (by decide : Fork.london ≤ Fork.pectra) hp\n    simp [maxRefundQuotient, EthLib.Execution.Evm.gasSchedule, hl]\n  have hform : ∀ r' : Nat, .pectra ≤ fork →\n      gasUsed fork sender tx gasLeft r'\n        = max (tx.gas.toNat - gasLeft - min r' ((tx.gas.toNat - gasLeft) / 5))\n            (calldataFloor fork sender tx) := by\n    intro r' hp\n    unfold gasUsed\n    rw [ite_eq_left hp, gasRefund_eq_min, h5 hp, Nat.min_comm]\n  refine ⟨?_, ?_, ?_⟩\n  · intro hp hFu\n    rw [hform r hp]\n    omega\n  · intro hp\n    constructor\n    · intro hall\n      have h := hall (tx.gas.toNat - gasLeft)\n      rw [hform _ hp] at h\n      have hcap : (tx.gas.toNat - gasLeft) / 5 ≤ tx.gas.toNat - gasLeft :=\n        Nat.div_le_self _ 5\n      omega\n    · intro hshield r'\n      rw [hform r' hp]\n      omega\n  · intro hp huF\n    rw [hform r hp]\n    omega\n\nend Contribution\n",
+  "theorem": "Contribution.eip7623_floor_eip3529_refund_three_cap_frontier",
+  "dependencies": []
+}
