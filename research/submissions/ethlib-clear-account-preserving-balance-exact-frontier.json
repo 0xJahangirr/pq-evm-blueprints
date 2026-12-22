@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib clearAccountPreservingBalance exact frontier: EIP-8246 clear keeps only a nonzero balance, Glamsterdam on",
+  "claim": "Proves ClearAccountPreservingBalanceFrontier.result directly over pinned EthLib@e01e5968 EthLib.Execution.State.TransactionState.clearAccountPreservingBalance (import EthLib.Execution.State.Tracker), the end-of-transaction clear that deleteAccounts applies to SELFDESTRUCT-marked accounts from Glamsterdam. For every fork at or after Glamsterdam, transaction state and address, the clear always succeeds and its exact outcome is a dichotomy on the balance: a zero balance leaves no account at the address, while a nonzero balance leaves exactly the balance-only account with nonce 0, the same balance and the empty code hash. In both cases every storage slot of the address reads 0 afterwards, the address is deployable again for a later CREATE2, and every other account is unchanged. This is the EIP-8246 finalization rule (nonce reset, balance unchanged, code and storage cleared, an empty result deleted) as one exact post-state frontier, with no wrapper types.",
+  "novelty": "Rechecked 2026-12-22 three ways: the research branch lists 1039 submission slugs and 999 artifact slugs with no clear-account, preserving or 8246 slug (the only clear hit is pq-deposit-clearance, a different topic), the local bricks index has zero clearAccountPreservingBalance hits, and GitHub open/closed search for clearAccountPreservingBalance returns only open PR #2975, which classifies the whole deleteAccounts fold and touched-empty sweep rather than this single clear entry's exact balance dichotomy, storage wipe, redeployability and frame. Nearest neighbours disclosed in prior_art: open PR #2975 (deleteAccounts composition), open PR #4158 (block access list omission for the same Glamsterdam clear, a recording defect rather than the state outcome), closed PR #915 (CREATE and SELFDESTRUCT lifecycle) and the credited selfdestruct-sendall-normal-form result (instruction normal form, not the EIP-8246 finalization clear). This proof imports no upstream proof module; the exact frontier is derived for this submission.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/State/Tracker.lean",
+      "relationship": "Pinned source of TransactionState.clearAccountPreservingBalance, destroyStorage, modifyState and accountDeployable; the theorem classifies their exact composed outcome, it does not restate an upstream proof."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8246",
+      "relationship": "Normative EIP-8246 specification: at transaction finalization a marked account has nonce reset to 0, balance unchanged, code cleared and all storage cleared, and an empty result is deleted."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-161",
+      "relationship": "Normative EIP-161 empty-account deletion that removes the cleared account when its preserved balance is zero."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-684",
+      "relationship": "Normative EIP-684 creation-collision rule under which a nonce-0, code-empty address is deployable again, the redeployability consequence proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2975",
+      "relationship": "Open PR classifying the deleteAccounts fold and touched-empty sweep that consume this clear; the composition, not the single clear entry's exact dichotomy and frame."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4158",
+      "relationship": "Open PR on a block access list recording omission for the Glamsterdam storage clear; the recording side, not the cleared state outcome."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/915",
+      "relationship": "Closed PR on the CREATE and SELFDESTRUCT same-transaction lifecycle; the lifecycle, not the EIP-8246 balance-preserving finalization clear."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/selfdestruct-sendall-normal-form.json",
+      "relationship": "Credited result on the SELFDESTRUCT and SENDALL instruction normal form; instruction semantics, not the end-of-transaction clear outcome."
+    }
+  ],
+  "research_direction": "EL Glamsterdam transaction finalization: exact EIP-8246 clear outcome over pinned EthLib",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/State/Tracker.lean",
+        "title": "EthLib Execution State Tracker",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported pinned definitions of TransactionState.clearAccountPreservingBalance and its state-layer components; the theorem and proof are original to this submission.",
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c on ethereum/EthLib pq branch, confirmed in the current pq-evm-blueprints policy (sha256 6504cc88) on 2026-12-22."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8246",
+        "title": "EIP-8246: Remove SELFDESTRUCT Burn",
+        "authors": [
+          "EIP-8246 authors"
+        ],
+        "relationship": "Normative specification of the balance-preserving clear at transaction finalization that the pinned EthLib entry implements from Glamsterdam.",
+        "priority_evidence": "EIP-8246 specification steps for marked accounts, as cited by the pinned EthLib Tracker source for clearAccountPreservingBalance."
+      }
+    ],
+    "discovery_basis": "Searched the 1039 research submission slugs, 999 artifact slugs, the local bricks index and GitHub open/closed PRs for clearAccountPreservingBalance, ClearAccountPreservingBalanceFrontier, clear-account, preserving and 8246 on 2026-12-22; no credited or open covering entry, nearest is open PR #2975 on the consuming deleteAccounts fold disclosed in novelty. The exact balance dichotomy with storage wipe, redeployability and other-account frame was derived for this submission. Search limits: title, slug, theorem and function-name level."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-clear-account-preserving-balance-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, assembled form (module + public import EthLib.Execution.State.Tracker + artifact source), lean --trust=0 -DwarningAsError=true exits 0 against the pinned EthLib@e01e5968 Tracker closure; #print axioms gives [propext, Classical.choice, Quot.sound]. Artifact source contains no import lines."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x70d121A8BD9edd50D7446Ac7465d81897e9E9329",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted target selection, three-gate novelty check, proof and local verification."
+  },
+  "limitations": "Classifies only the single clearAccountPreservingBalance step at Glamsterdam and later forks; it does not classify how SELFDESTRUCT marks accounts, the deleteAccounts fold over several marked accounts, block access list recording of the clear, or gas."
+}
