@@ -1,0 +1,32 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib hexDigitsPadded frontier: m digits write n mod 16^m, fiber is exactly the residue",
+  "claim": "Proves Contribution.result over pinned EthLib@e01e596 Base.Exports.PyValueCore (imports [\"EthLib.Base.Exports.PyValueCore\"], root anchored on EthLib.Exports.hexDigitsPadded and EthLib.Exports.hexDigit, zero custom wrappers): for every width m and number n, hexDigitsPadded m n has length exactly m; reading its digits back in base 16 with hexDigit gives exactly n mod 16^m; every character it writes is Nat.digitChar k for some k below 16; and the fiber is exact, since whenever k is below 16^m and hexDigitsPadded m n equals hexDigitsPadded m k, n mod 16^m equals k, so two numbers below 16^m with the same padded digits are equal. This is the exact fixed-width law of the padded hex writer that the Python boundary uses for large integers, including the leading-zero and overflow-truncation behaviour at every width.",
+  "novelty": "Checked 2026-12-22: GitHub search repo:MuncleUscles/pq-evm-blueprints hexDigitsPadded total 0, slug ethlib-hexdigitspadded-frontier total 0, padded hex digits total 0 (merged, open and closed). Nearest closed work is #3915 on the unchecked C-ABI hex readers aliasing B-F to 10, which does not state the length, read-back value, digit alphabet or exact fiber of the padded writer hexDigitsPadded. hexDigit and hexDigitsPadded verified verbatim at EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Base/Exports/PyValueCore.lean",
+      "relationship": "Pinned module defining the anchored declarations hexDigit and hexDigitsPadded (verified verbatim at e01e596); it states no such exact length, read-back, digit-alphabet or fiber law."
+    }
+  ],
+  "research_direction": "Python-boundary large-integer hex writing: exact fixed-width padded hex digit frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Strong induction on the width following the halving recursion: the low half reads back as n mod 16^(m/2), the high half as (n / 16^(m/2)) mod 16^(m-m/2), and the two recombine to n mod 16^m; length and digit alphabet follow the same recursion, and the fiber follows from the read-back value."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-hexdigitspadded-frontier.json",
+    "reproduce": "Lean 4.36.0, pinned imports ['EthLib.Base.Exports.PyValueCore']; verified standalone against verbatim mock pinned definitions (state/mock-ethlib-pyvaluecore.txt), lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound; proof_gate --lean PASS. Local reserve only, not submitted."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xDC5beB24f4e41c89b58c3FB2598bb570C9796c2B",
+    "contributions": "Statement over pinned EthLib declarations and Lean 4.36.0 proof; axioms propext, Classical.choice, Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Classifies the padded writer hexDigitsPadded and its read-back through hexDigit only; it does not classify natToHex width choice, the hex readers, or any Python conversion beyond this writer."
+}
