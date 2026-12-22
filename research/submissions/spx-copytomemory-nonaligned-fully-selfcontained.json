@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Spx: non-aligned copyToMemory for CALLDATACOPY and CODECOPY, exact frame and gas (fully self-contained)",
+  "claim": "PROVED IN THIS SUBMISSION: The exact frame and gas of EthLib copyToMemory (EthLib/Execution/Evm/Instructions/MemoryData.lean, pin e01e5968) with base 3 -- the shared implementation of CALLDATACOPY (0x37) and CODECOPY (0x39), both priced VERY_LOW = 3 -- for ARBITRARY destination, offset and size, over the Spx word memory mb ws, stated in its unfolded baseline form so the statement references only baseline library declarations. This closes the stated gap in merged #485, which covers word-aligned copies only. (1) copyU_value: the bufferBytes window is exactly the slice of the covering aligned loadWord words, extracted at (s%32, s%32+z), so a copy starting at s%32 = r reads two words at the boundary. (2) memWrite_bytes: a byte-level memory-write law generalising #485's write_mb_list to arbitrary offsets. (3) copyUL: in memory (d+n <= 32*ws.length) the exact frame and gas 3+3*wordCount n. (4) copyUX: expanding (0<n, 32*ws.length < d+n) the exact extended-memory frame and gas 3+3*wordCount n + (memoryGasCost (ceil32 (d+n)) - memoryGasCost (32*ws.length)). The size-0 case is #485's copyZ and is not restated. CODECOPY dispatch is inst39. Rework of closed #4895/#4466: both failed verification because a dependency bundle (pr-198 in #4895, pr-485 in #4466) projects evm.message.data, renamed to calldata in the current EthLib. This bundle has NO dependencies: the byte lemmas and the word-memory model / step equations are proved here from baseline. Result and statement unchanged. Verified in Python first: ~95,000 random copy cases, 0 fails.",
+  "novelty": "Rework of closed #4895 (same result; closed Dec 22 2026 on a verification failure: its remaining pr-198 dependency bundle projects evm.message.data, renamed to calldata in the current EthLib, so Dep_0 no longer compiles; tracker 7953042706). The earlier #4466 failed the same way on pr-485. This bundle is fully self-contained with no dependencies: bufferBytes/copy_value and the mb/fl word-memory model with popL/cgmL/adL/bok/c32 step equations are proved here from baseline EthLib definitions. Statement unchanged (baseline only, zero B_ constants).\n\nSearch log, 2026-12-19, against all 781 OPEN pq-evm-blueprints PR titles plus nearest records: 0 contributions prove a CALLDATACOPY/CODECOPY step lemma at unaligned offsets. Parent merged #485 (word-aligned, 210 pts) states verbatim in Limitations that a non-aligned copy 'reads two words at the boundary and is not covered, as in pr-198.' This proves exactly that gap with new byte-level machinery. Nearest distinct: open #1440 (MCOPY), open #1199 (RETURNDATACOPY), open #2048 (extendMemory gas), merged #212 (MCOPY byte effects).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4895",
+      "relationship": "CLOSED. Same result, submitted Dec 21 2026, closed Dec 22 20:38 WIB: verification failed on its pr-198 dependency module (Dep_0 projects evm.message.data, renamed to calldata; tracker 7953042706). This rework drops pr-198 as well as pr-485 and proves the model/step equations from baseline; no dependencies."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4466",
+      "relationship": "CLOSED. Same result, closed Dec 21 2026: verification failed on its pr-485 dependency module for the same Message.data-to-calldata rename (tracker 7906118673)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/485",
+      "relationship": "MERGED. Spx word-aligned copyToMemory (210 pts); Limitations state a non-aligned copy 'reads two words at the boundary and is not covered'. This proves that gap, generalising copy_value and write_mb_list. Its byte lemmas are re-proved from baseline; NOT a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/198",
+      "relationship": "MERGED. Spx symbolic executor base supplying the original mb word-memory model and step lemmas. Those pieces are re-proved here from baseline because its bundle no longer compiles at the pinned EthLib; NOT a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1440",
+      "relationship": "OPEN. Exact MCOPY gas and memory classification (opcode 0x27, EIP-5656): a different opcode that copies memory-to-memory, not buffer-to-memory; no overlap with copyToMemory."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1199",
+      "relationship": "OPEN. RETURNDATACOPY fault precedence: a different opcode with its own out-of-bounds check; no overlap with copyToMemory."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2048",
+      "relationship": "OPEN. EthLib EVM extendMemory composition law (ceil32 invariance, expansion/cost additivity, idempotence): a gas lemma about memory growth, not a copy step; the generalised extendMemory lemmas proved here (emU_in, emU_out) are used only to price the copy's growth."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Instructions/MemoryData.lean",
+      "relationship": "The pinned EthLib source transcribed here: copyToMemory (base + OPCODE_COPY_PER_WORD * wordCount size, chargeGasAndMemory, bufferBytes window, memoryWrite), memoryDataStep dispatch for .calldatacopy (0x37) and .codecopy (0x39), with OPCODE_CALLDATACOPY_BASE = OPCODE_CODECOPY_BASE = VERY_LOW = 3. MIT OR Apache-2.0, ethereum contributors."
+    }
+  ],
+  "research_direction": "Exact frame and gas laws for the Spx symbolic executor's copy primitive at arbitrary alignment",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/485",
+        "title": "Spx: word-aligned copyToMemory for CALLDATACOPY and CODECOPY, exact frame and gas",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Supplies the stated gap this submission closes (its Limitations, quoted verbatim in the novelty section). Its byte lemmas are re-proved here from the baseline bufferBytes / loadWord definitions because the pr-485 bundle projects `evm.message.data`, renamed to `calldata` in the current EthLib, and no longer compiles; pr-485 is NOT a dependency of this submission. Read directly from the research branch (submission + artifact JSONs, Dec 19 2026).",
+        "priority_evidence": "Merged PR #485, credited 210 pts; contribution pr-485-00b4415416b0-a2e43b88c696; bundle_hash 1d66968427a81871144ddc0b2fc0b057f8da08225ac6bbc26adf81356b505215 (sha256 of the artifact JSON)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/198",
+        "title": "EVM symbolic step semantics (Spx executor base)",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Original source of the Spx word-memory model/step equations, re-proved here from baseline because its bundle projects evm.message.data (renamed to calldata) and no longer compiles; NOT a dependency. Read from research branch Dec 19 2026.",
+        "priority_evidence": "Merged PR #198; contribution pr-198-5c038792450e-5d826af51e0a, bundle_hash a6613e9e2e8fb6e6093894c5db704520713dbc7627f0ad376191b527fc40b6df (sha256 of the artifact JSON)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Instructions/MemoryData.lean",
+        "title": "EthLib MemoryData.lean (copyToMemory), pinned e01e5968",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "The route transcribed: copyToMemory, memoryDataStep dispatch (.calldatacopy 0x37, .codecopy 0x39), bufferBytes / memoryWrite / memoryGasCost / extendMemory / wordCount / ceil32. Read directly from the pinned commit.",
+        "priority_evidence": "Pinned by Policy v7 for pq-evm-blueprints; EthLib@e01e5968."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4895",
+        "title": "Spx: non-aligned copyToMemory, exact frame and gas (self-contained rework)",
+        "authors": [
+          "koplokoplokoplo"
+        ],
+        "relationship": "Direct parent: same result/statement, closed Dec 22 2026 on pr-198 dependency verification failure (tracker 7953042706). This submission drops that dependency too.",
+        "priority_evidence": "Closed PR #4895; contribution pr-4895-9f10a3933245-78434aa6a49f."
+      }
+    ],
+    "discovery_basis": "Stated-gap mining (busrolana1212 playbook, tactic 1): read the Limitations of merged #485, which names the non-aligned copy as uncovered; verified the gap is still open by a title sweep of all 781 OPEN pq-evm-blueprints PRs on 2026-12-19 (0 hits for non-aligned copy / copyToMemory; nearest are #1440 MCOPY, #1199 RETURNDATACOPY, #2048 extendMemory, all different objects). Python-first verification (copyU_verify.py, ~95,000 random cases, 0 fails) preceded the Lean transcription. The Lean proof was checked locally with Lean 4.36.0 + EthLib 7e6e4b91, artifact source alone with no dependency bundles (axioms propext, Classical.choice, Quot.sound only; no sorry, no decide, no native_decide). Touched EthLib files (Step, Frame, Words, MemoryData) are identical at pinned e01e5968."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/spx-copytomemory-nonaligned-fully-selfcontained.json",
+    "reproduce": "Hosted verification: pnp preflight PR_NUMBER --wait (static diagnostics on this track; hosted Lean after signed claim). Local format check: pnp check research/submissions/spx-copytomemory-nonaligned-fully-selfcontained.json. Local kernel check: Lean 4.36.0 + EthLib 7e6e4b91 on the artifact source alone (import EthLib.Execution.Evm, no dependency bundles) passes at default heartbeats with axioms propext, Classical.choice, Quot.sound only; no sorry/decide/native_decide. Touched EthLib files (Step, Frame, Words, MemoryData) verified identical between 7e6e4b91 and pinned e01e5968."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted (Muse Spark via Muse, directed by wallet owner): stated-gap mining of #485 Limitations; duplication check vs 781 open BP PR titles (Dec 19 2026); Python verification (~95,000 cases, 0 fails); Lean proof of copyU_value, memWrite_bytes, copyUL, copyUX, emU_in/out, inst39. Baseline restatement after #4148. Fully self-contained rework Dec 22 2026: after #4466 (pr-485) and #4895 (pr-198) closed on dependency bundles projecting evm.message.data (renamed calldata), all byte lemmas, mb/fl model and popL/cgmL/adL/bok/c32 step equations are proved in-file from baseline; dependencies empty; statement unchanged, zero B_ constants, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x9480bb0Dc7aAe5b13B239132105083481eE94f8C"
+  },
+  "limitations": "Proves exact frame and gas laws for copyToMemory at arbitrary destination, offset and size, in memory and expanding cases; the size-0 case is inherited from #485's copyZ (already general, no alignment hypothesis) and is not restated. The byte lemmas were first proved in merged #485 and are re-proved here from baseline because the pr-485 bundle cannot compile at the current EthLib; #485 is not a dependency. The symbolic step sCopy and its simulation copy_sim are NOT extended to unaligned copies: the Spx expression language has no byte-splice operator, so a symbolic unaligned step would need a new expression form; the concrete step lemmas are the record. The expanding frame is stated over memoryExtend (the extended memory's prefix and tail), not as an explicit old-bytes-then-zeros split, because the destination may start past the old memory end. Does not cover MCOPY (memory-to-memory, opcode 0x27) or RETURNDATACOPY (bounds-checked, opcode 0x3e). The statement is expressed over the unfolded baseline form of the Spx word memory rather than the mb abbreviation defined in this bundle; the two are definitionally equal. No dependencies: prior dependency bundles pr-485/pr-198 no longer compile at the pinned EthLib, so all needed lemmas are in-file."
+}
