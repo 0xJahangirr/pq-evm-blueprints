@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib RLPx keeps a direction intact: every frame the writer puts on the wire reads back as the frame data it was given",
+  "claim": "Over pinned EthLib@e01e5968, RlpxFrameStream.result proves that for every frame state, every list of frame data and every fuel at least the length of that list, if writeFrames turns the list into bytes then readFrames reads exactly that list back from those bytes at offset zero. The writer and the reader are the exported entry points of the RLPx frame layer, the ones the C API eth_rlpx_write_frames and eth_rlpx_read_frames call. The proof is an induction over the list that threads the evolving AES counter and the Keccak MAC state through every frame, so it covers a direction of arbitrarily many frames, not one frame in isolation. No frame of the stream is lost, reordered, merged with its neighbour or split, and the reader lands on the exact offset where the next frame begins.",
+  "novelty": "Searched 2026-12-21 over all pq-evm-blueprints artifacts and submissions for readFrames, writeFrames, FrameState and rlpx, and over the pinned library. No submission is about the multi-frame layer. Upstream proves the single-frame round trip readFrame_writeFrame and the offset lemma readFrameAt_eq, and it proves readFrame_changed for a tampered frame, but it has no theorem about writeFrames or readFrames: the list versions in Networking/Exports/Rlpx.lean carry no proof at all, although they are what the exported API runs. The step from one frame to a stream is not a corollary, because the reader indexes into one byte array by offset while the writer concatenates, and the MAC state carries across frames.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Networking/Exports/Rlpx.lean",
+      "relationship": "The definitions this is about: writeFrames, readFrames and the two exported wrappers that call them."
+    },
+    {
+      "reference": "EthLib@e01e5968 Networking/Proofs/Rlpx/Frame.lean",
+      "relationship": "readFrame_writeFrame, readFrameAt_eq and writeFrame_eq_ok, the single-frame facts this induction rests on."
+    },
+    {
+      "reference": "devp2p RLPx transport specification",
+      "relationship": "The framing of a direction, whose frames share one AES counter and one running MAC, which is why a stream is not a sequence of independent frames."
+    }
+  ],
+  "research_direction": "EthLib RLPx framing: whether a whole direction, not one frame, survives the round trip",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The exported frame reader walks an input by offset with a fuel bound while the writer concatenates frames, and the two share a MAC state that changes with every frame. Asked whether anything upstream rules out a stream that reads back short, long or shuffled, and found that nothing does."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-rlpx-frame-stream-roundtrip.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem RlpxFrameStream.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "This is the honest round trip. Nothing is claimed about a reader fed bytes no writer produced, beyond what upstream already proves for a single tampered frame, nor about a fuel below the number of frames, nor about the handshake that establishes the state, nor about the RLP encoding that the exported wrappers put around the frame data."
+}
