@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Builders whole answer exact: registry initial segment, pending/active/exited partition the whole",
+  "claim": "# Builders whole-answer partition\n\nThe Beacon API builders endpoint is the consumer: from Gloas (EIP-7732\nproposer-builder separation), a client or auditor reading the whole answer\nwith no builder named and no status filter must reconcile it against the\nbuilder registry of the state, and the three single-status answers must\naccount for every builder exactly once. This submission proves that\nreconciliation exactly for the pinned EthLib `stateBuilders`. The whole\nanswer has exactly k entries, where k is the builder registry size capped\nat 2^64, and their indices are exactly 0, 1, ..., k-1 in order: no\nselected index is dropped, because the status of an in-range builder\nalways computes. Each entry carries the registry record at its index, and\nits status meets the status condition `BuilderStatus.Holds` at the\nfinalized checkpoint epoch (pending: withdrawable epoch far future and\ndeposit not yet finalized; active: deposit epoch below the finalized\nepoch with no exit; exited: withdrawable epoch set). The lengths of the\npending, active and exited single-status answers sum to exactly k, and\nevery entry of a single-status answer has that status and lies in the\nwhole answer, so the three filtered answers partition the registry with\nno builder counted twice and none missed. No hypothesis on the state is\nassumed beyond the fork being at or past Glamsterdam.",
+  "novelty": "Checked against the credited and open corpus with the toolkit collide search (same-topic candidates 0 over 945 credited and 831 fresh open titles) and fresh GitHub search on this track for stateBuilders, buildersResponse, builderStatus, builders endpoint and IsBuildersAnswer. The only item naming stateBuilders or buildersResponse is a closed classification of the state/builders view, which classifies the export plumbing and does not state the whole-answer length, the exact initial-segment index list, or the status partition. The nearest open item classifies the builder-status export, and a closed item gives the status parse and filter frontier (name iff, code-400 refusal, empty-filter dichotomy); neither counts the whole answer nor partitions it by status. Upstream EthLib proves for a single index that a status meets its condition exactly when builderStatus computes it, but not that every selected index survives the filter, not the exact index list across the 2^64 cap, and not that the three single-status answers sum to the whole. The anchor is the protocol core object itself, the whole builders answer for a state, with the Beacon API builders endpoint and builder-registry audit as its consumer and the registry size, finalized epoch and deposit/withdrawable epochs as its real parameters.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Consensus.BeaconApi.Registries.stateBuilders (pinned EthLib@e01e5968)",
+      "relationship": "Defines the answer this result characterizes: selected builder indices filtered by status, each entry carrying the registry record and its computed status. Upstream states no whole-answer length, index list or partition law for it."
+    },
+    {
+      "reference": "EthLib.Consensus.BeaconApi.builderStatus_unique (pinned EthLib@e01e5968)",
+      "relationship": "Nearest upstream theorem: for one builder index, a status meets BuilderStatus.Holds at the finalized epoch exactly when builderStatus computes it. It does not cover the selected-index list, survival of every in-range index, or the three-way partition of the whole answer proved here."
+    },
+    {
+      "reference": "closed #2006 and open #2839 on this track (state/builders view and builder-status export classifications)",
+      "relationship": "Nearest track neighbours: they classify the builders view and status export plumbing. Neither states the exact whole-answer initial segment, its length across the 2^64 cap, or that pending, active and exited answers partition the registry."
+    }
+  ],
+  "research_direction": "Exact counting and conservation laws for pinned EthLib protocol answers and registries.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Registries.lean",
+        "title": "EthLib Beacon API registries definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines stateBuilders, selectIndices and builderStatusPasses at the pinned revision named in the track policy.",
+        "priority_evidence": "Pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Exact characterization of pinned upstream definitions, checked against credited and open corpus."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/builders-whole-answer-partition.json",
+    "reproduce": "lake env lean on the artifact source with the pinned stack; #print axioms shows only standard axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409cEEd2bC0C6f3873D925CB417F620277E052A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and proof authored for this submission.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Stated from Glamsterdam (Gloas) for the whole answer with no builder named; the single-status answers use a one-status filter. The registry size is capped at 2^64 selected indices, as the pinned selection defines."
+}
