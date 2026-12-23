@@ -1,0 +1,86 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Poly1305 field primality, Bernstein differential forgery bound, and ChaCha20-Poly1305 nonce-reuse key recovery",
+  "claim": "Over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (EthLib.Cryptography.ChaCha20Poly1305, RFC 8439 sections 2.5 to 2.8), Contribution.result establishes six quantitative cryptographic properties in one self-contained theorem: (1) 2^130 - 5 is prime, proved by a five-node Lucas-Pratt certificate; (2) the 256-bit one-time key space has exact cardinality 2^256, clampR has exact image size 2^106, and every clamped key r in Set.range clampR has exact fiber cardinality 2^150; (3) for every message (including empty) and every 128-bit tag t, poly1305 has exact marginal fiber cardinality 2^128 across all keys and exact fiber cardinality 2^22 for each clamped key r; (4) for every pair of tags t1, t2 with modular difference delta = (ofLE t1 + 2^128 - ofLE t2) mod 2^128 and liftCap = if 6 <= delta <= 2^128 - 6 then 8 else 7, the set of canonical accumulator differences (a1 + p - a2) mod p lifting the tag difference modulo 2^128 has exact cardinality liftCap (7 on the 11 boundary differences including tag collisions, 8 in the interior), and for all distinct messages m1 != m2 the two-message key-collision count is at most liftCap * max ((|m1|+15)/16) ((|m2|+15)/16) * 2^22 (Bernstein 2005 Theorem 3.3, yielding conditional one-time forgery probability <= liftCap * max L1 L2 / 2^106); (5) the constant 8 is exact on poly1305: there exist distinct 16-byte messages m1, m2 and tags t1, t2 whose key-collision fiber has exact cardinality 8 * 2^22; (6) under RFC 8439 checkLengths, macData is strictly injective, AEAD key collisions on distinct (aad, ct) pairs obey the corresponding liftCap * maxL * 2^22 bound with maxL = max (ceil(|aad_i|/16) + ceil(|ct_i|/16) + 1), and from any public nonce-reuse transcript (aad1, ct1, t1, aad2, ct2, t2) with (aad1, ct1) != (aad2, ct2) there exists a finite candidate set S of size at most liftCap * maxL (depending solely on the public transcript) containing the exact secret Poly1305 pair (clampR otk, s) for every compatible encryption key and nonce, enabling universal tag forgery accepted by decrypt for every length-valid (aad3, ct3).",
+  "novelty": "Pinned EthLib@e01e5968 verifies functional round-trip, length limits, clamping bit masks, and equivalence to the RFC 8439 functional model for ChaCha20-Poly1305, while explicitly noting in SOUNDNESS.md (lines 1210, 1240, and 1614) that those theorems cover only what the definitions compute and say nothing about security or unforgeability. In particular, pinned EthLib contains no primality proof for 2^130 - 5, no key-space cardinality or tag-uniformity theorem, no polynomial model over ZMod (2^130 - 5), no Bernstein Theorem 3.3 forgery bound, and no nonce-reuse key-recovery or forgery theorem. This submission supplies all of those results directly against the pinned EthLib definitions, including the exact 7-vs-8 modular-lift cardinality dichotomy, an explicit 16-byte witness attaining exact 8 * 2^22 key collisions, strict injectivity of macData under checkLengths, and a quantifier-tight public-transcript candidate set S recovering (r, s) and forging arbitrary valid AEAD inputs under decrypt.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (EthLib/Cryptography/ChaCha20Poly1305.lean, Proofs/ChaCha20Poly1305.lean, Proofs/Pratt.lean, Proofs/Aes/Universal.lean)",
+      "relationship": "Provides the pinned ChaCha20-Poly1305 specification, functional round-trip and clamp-bound lemmas, Lucas-Pratt primality helper, and the GHASH universal-hash counterpart for AES-GCM; lacks Poly1305 field primality, key-fiber uniformity, Bernstein forgery bounds, and AEAD nonce-reuse recovery."
+    },
+    {
+      "reference": "Y. Nir and A. Langley, RFC 8439: ChaCha20 and Poly1305 for IETF Protocols (2018), sections 2.5 to 2.8",
+      "relationship": "Normative specification of Poly1305 clamping, 2^130 - 5 accumulation, and ChaCha20-Poly1305 AEAD MAC framing formalized here."
+    },
+    {
+      "reference": "D. J. Bernstein, The Poly1305-AES message-authentication code, FSE 2005, Theorem 3.3",
+      "relationship": "Original paper proving the 8 * ceil(L/16) / 2^106 Poly1305 differential bound; formalized here with the exact 7-vs-8 modular-lift refinement and exact 8 * 2^22 attainment witness."
+    },
+    {
+      "reference": "V. R. Pratt, Every prime has a succinct certificate, SIAM J. Comput. 4(3):214-220 (1975)",
+      "relationship": "Succinct Lucas-Pratt certificate method instantiated via a five-node certificate for 2^130 - 5."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#4122 (merged): Exact EthLib ChaCha20 quarter-round bijection frontier",
+      "relationship": "Proves bijectivity of a single ChaCha20 quarterRound on four UInt32 words; disjoint from Poly1305 field primality, clamped-key fibers, Bernstein forgery bounds, and ChaCha20-Poly1305 AEAD nonce-reuse recovery."
+    }
+  ],
+  "research_direction": "Formal information-theoretic MAC security and nonce-reuse cryptanalysis for Ethereum transport AEAD (ChaCha20-Poly1305 in EthLib).",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/11502760_3",
+        "title": "The Poly1305-AES Message-Authentication Code",
+        "authors": [
+          "Daniel J. Bernstein"
+        ],
+        "relationship": "Primary cryptographic source for Theorem 3.3 (8 * ceil(L/16) / 2^106 differential collision bound), formalized here against pinned EthLib and extended with the exact 7-vs-8 modular-lift dichotomy and an explicit 16-byte 8 * 2^22 attainment witness.",
+        "priority_evidence": "FSE 2005 (LNCS 3557, pp. 32-49), Theorem 3.3."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8439",
+        "title": "ChaCha20 and Poly1305 for IETF Protocols",
+        "authors": [
+          "Yoav Nir",
+          "Adam Langley"
+        ],
+        "relationship": "Normative specification of Poly1305 key clamping, 2^130 - 5 modular accumulation, and ChaCha20-Poly1305 AEAD MAC framing formalized and analyzed for nonce-reuse key recovery and universal forgery.",
+        "priority_evidence": "IETF RFC 8439 (2018), sections 2.5 to 2.8 and section 4."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/ChaCha20Poly1305.lean",
+        "title": "EthLib ChaCha20Poly1305, Proofs/ChaCha20Poly1305, and Proofs/Pratt",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream Lean 4 definitions (clampR, poly1305, macData, encrypt, decrypt, Pratt.prime_of_lucas) proved here without reproducing private upstream helpers.",
+        "priority_evidence": "ethereum/EthLib commit e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://doi.org/10.1137/0204018",
+        "title": "Every Prime Has a Succinct Certificate",
+        "authors": [
+          "Vaughan R. Pratt"
+        ],
+        "relationship": "Succinct Lucas-Pratt certificate method instantiated as a five-node certificate proving Nat.Prime (2^130 - 5).",
+        "priority_evidence": "SIAM Journal on Computing 4(3):214-220 (1975)."
+      }
+    ],
+    "discovery_basis": "Audit of pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (SOUNDNESS.md lines 1210, 1240, 1614) relative to EthLib's existing AES-GCM GHASH universal-hash proof and the merged pq-evm-blueprints research tree."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-poly1305-bernstein-forgery-bound-and-chacha20-nonce-reuse.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-poly1305-bernstein-forgery-bound-and-chacha20-nonce-reuse.json --lean against pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization and verification with AI assistance."
+  },
+  "limitations": "The Poly1305 forgery bound assumes a uniformly distributed 256-bit one-time key; lifting it to online ChaCha20-Poly1305 AEAD security additionally requires the computational PRF assumption that ChaCha20 block 0 is indistinguishable from uniform random, which is not formalized here. No constant-time or side-channel claim is made. The nonce-reuse key-recovery theorem constructs the finite candidate set S via polynomial roots over ZMod (2^130 - 5), establishing exact algebraic recoverability and universal forgery without implementing or benchmarking an executable root-finding algorithm."
+}
