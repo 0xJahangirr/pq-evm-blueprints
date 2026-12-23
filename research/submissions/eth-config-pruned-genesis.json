@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Explicit genesis context preserves eth_config after pruning (SOUNDNESS.md L10109)",
+  "claim": "Two successful eth RPC view builds with the same configuration including explicit genesis context and the same head number and timestamp return the same eth_config result, including when one view has pruned block zero.",
+  "novelty": "The proof follows the public view constructor through block validation and the implicit and explicit genesis paths. It derives the report input equalities from the shared request configuration and both successful view builds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1961",
+      "relationship": "The prior proof classifies one eth_config call. This result relates two successful exported view builds through the genesis-context path."
+    }
+  ],
+  "research_direction": "EthLib protocol invariants at SOUNDNESS.md L10109",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L10109",
+        "title": "Pinned EthLib SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the gap addressed by the submitted theorem.",
+        "priority_evidence": "Compared pinned SOUNDNESS.md L10109, public evidence, open PRs and local queue. Reviewed PR #1961."
+      }
+    ],
+    "discovery_basis": "Compared pinned SOUNDNESS.md L10109, public evidence, open PRs and local queue. Reviewed PR #1961."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eth-config-pruned-genesis.json",
+    "reproduce": "Run pnp check research/submissions/eth-config-pruned-genesis.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean model and proof for the protocol result in the claim."
+  },
+  "limitations": "Both view builds must succeed and use the same explicit genesis context. The theorem assumes matching reported head number and time."
+}
