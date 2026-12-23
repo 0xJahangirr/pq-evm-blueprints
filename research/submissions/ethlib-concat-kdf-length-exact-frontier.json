@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Concatenation KDF exact length frontier: empty at 0, too long past 32*(2^32-1) bytes, input cap 2^61, least blocks, prefix",
+  "claim": "One theorem, ConcatKdfFrontier.concatKdf_exact, classifies the EthLib.Cryptography.Hash.ConcatKdf derivation (SP 800-56C Concatenation KDF with SHA-256) that RLPx ECIES uses to derive its session keys, over every shared secret, fixed info and requested length. HASH_LEN is exactly 32. The derivation fails with emptyOutput exactly at length 0; with outputTooLong exactly when the length is nonzero and past 32 * (2^32 - 1) bytes, the first length needing more than 2^32 - 1 blocks; and with inputTooLong exactly when the length is admissible but 4 + z.size + fixedInfo.size reaches 2^61. Otherwise it succeeds with a key of exactly the requested length, cut from the least number (length + 31) / 32 of 32-byte blocks covering it: that count is the least k with length <= k * 32, and (count - 1) * 32 < length <= count * 32. Every block run has size exactly 32 * count, and a shorter successful output is a prefix of every longer one for the same secret and fixed info.",
+  "novelty": "Searched fresh 2026-12-22: all 1031 credited submission slugs on research (0 hits for concat-kdf, concatKdf or concat), 844 open PR titles (0 hits for concatKdf, ConcatKdf or concat kdf), the live bricks index with 984 indexed bricks (concatKdf symbol query and concat kdf query: 0 matches), and GitHub PR search on pq-evm-blueprints by function, error type, theorem name and slug (concatKdf, concatKdf_exact, ConcatKdfError, Hash.ConcatKdf and the slug: 0 open and 0 merged each). No credited or open result states this exact byte-length frontier of the derivation. Two first-choice families were abandoned on this same dedup before this one was picked: gasLimitToward (6 credited gas-limit slugs, open competitor PRs) and churnQueue (credited churn-epoch slugs, merged exact epoch/leftover/failure criteria).",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib EthLib/Cryptography/Hash/ConcatKdf.lean at e01e59681bcd8bafc31f57d379922995829e2a2c (pinned source): HASH_LEN, ConcatKdfError, blocks, concatKdf",
+      "relationship": "Upstream defines the derivation and its three rejection steps in block-count form (reps > 2^32 - 1), but states no exact byte-length frontier 32 * (2^32 - 1), no least-block interval and no error/success classification as one frontier; the proof is over these pinned definitions, fetched fresh and verified identical to the local checkout."
+    },
+    {
+      "reference": "ethereum/EthLib EthLib/Cryptography/Proofs/Hash/ConcatKdf.lean (upstream proofs, not imported)",
+      "relationship": "Upstream proof lemmas state success/error criteria in reps form, the exact output size and the prefix law separately. This result converts the block-count bound into the exact requested-byte frontier, adds the least covering block count with its two-sided interval, the block-run size law, and the full precedence classification in a single statement; it imports only the definition module and proves everything from the pinned definitions."
+    },
+    {
+      "reference": "ethereum/EthLib EthLib/Networking/Rlpx/Ecies.lean at the pinned revision: deriveKeys calls concatKdf with length 32",
+      "relationship": "The RLPx ECIES handshake derives its session keys through this function; that caller fixes one length and states nothing about the admissible length/input frontier classified here."
+    }
+  ],
+  "research_direction": "EthLib Concatenation KDF behind RLPx ECIES key derivation: exact length/input frontier, least blocks, prefix law",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Hash/ConcatKdf.lean",
+        "title": "EthLib.Cryptography.Hash.ConcatKdf at the pinned commit",
+        "relationship": "Defines HASH_LEN, ConcatKdfError, blocks and concatKdf for the SP 800-56C Concatenation KDF with SHA-256; the exact frontier is proved over these pinned definitions.",
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c is the Policy v7 EthLib revision for pq-evm-blueprints (EthLib is in this track's allowed library table, targetRoots EthLib).",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Formalization and exact frontier classification of the pinned EthLib Concatenation KDF over every secret, fixed info and requested length, converting the block-count rejection into the exact byte frontier. Prior-art search documented in the novelty field; assembled Lean form compiles exit 0 with --trust=0 against the pinned definitions (identical to local), axioms propext/Classical.choice/Quot.sound, triviality probe 0/1, pp.all rendering 9746B."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-concat-kdf-length-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-concat-kdf-length-exact-frontier.json with OPEN_MATH_PROBLEM_DIR at pq-evm-blueprints main config and the pinned verifier da044c0f; assembled Lean form is import Init + EthLib.Cryptography.Hash.ConcatKdf + bundle namespace + artifact source, compiles with Lean 4.36.0 --trust=0, axioms propext, Classical.choice and Quot.sound only; triviality probe 0/1 components fall to fixed tactics."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x557232ea598CcA1Ae955cA6aa286536c5CE39D60",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after three-way dedup (abandoning two occupied families first), stated the exact Concatenation KDF length frontier, and proved it in Lean over the pinned EthLib definitions."
+  },
+  "limitations": "Classifies the derivation's length/input frontier, block count, output size and prefix law only; it makes no claim about SHA-256 itself, the secrecy of the shared secret, or constant-time behaviour (EthLib makes no such claim)."
+}
