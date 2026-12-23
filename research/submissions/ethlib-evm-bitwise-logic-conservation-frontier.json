@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib EVM bitwise logic conservation frontier: AND/OR/XOR sum conservation, absorption and disjointness (formal)",
+  "claim": "For every pair of words x and y, the pinned EthLib EVM bitwise logic instructions bitwiseAnd, bitwiseOr, bitwiseXor and bitwiseNot (Yellow Paper Appendix H.2) satisfy an exact conservation and absorption frontier with no hypotheses: (1) (bitwiseAnd x y).toNat + (bitwiseOr x y).toNat = x.toNat + y.toNat; (2) (bitwiseXor x y).toNat + 2 * (bitwiseAnd x y).toNat = x.toNat + y.toNat; (3) absorption bitwiseAnd x y = x holds if and only if bitwiseOr x y = y, and if and only if (bitwiseXor x y).toNat + x.toNat = y.toNat; (4) disjointness bitwiseAnd x y = 0 holds if and only if (bitwiseXor x y).toNat = (bitwiseOr x y).toNat; (5) bitwiseXor x y = 0 if and only if x = y, and bitwiseXor x y is all ones if and only if y = bitwiseNot x; (6) (bitwiseNot x).toNat + x.toNat = 2 ^ 256 - 1.",
+  "novelty": "First exact conservation and absorption frontier of EthLib bitwiseAnd, bitwiseOr, bitwiseXor and bitwiseNot: AND plus OR and XOR plus twice AND both conserve the operand sum exactly, absorption of AND is exactly absorption of OR and exactly the XOR displacement identity, disjointness is exactly XOR agreeing with OR, and XOR is zero or all ones exactly on equal or complementary operands. Upstream proofs only identify the toNat readings; the joint conservation and order classification was uncharacterized.",
+  "prior_art": [
+    {
+      "reference": "EthLib Execution/Proofs/Evm/Instructions/Bitwise.lean upstream theorems",
+      "relationship": "Upstream proves toNat_bitwiseAnd, toNat_bitwiseOr, toNat_bitwiseXor and toNat_bitwiseNot identifications; disclosed overlap, this submission claims the joint conservation identities and the absorption, disjointness and complement if-and-only-if classification, which upstream does not state."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #738 opcode normal forms (closed, unmerged)",
+      "relationship": "Closed PR on stackOnlyStep dispatch, gas and underflow precedence for 25 opcodes including AND/OR/XOR/NOT; different object, operational normal form rather than value conservation or absorption laws."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #4756 EVM SAR saturation frontier (merged, credited)",
+      "relationship": "Credited result on the arithmetic shift right saturation thresholds; different instruction family, no logic-instruction conservation or absorption statement."
+    },
+    {
+      "reference": "Yellow Paper Appendix H.2",
+      "relationship": "Normative definition of AND, OR, XOR and NOT that EthLib implements; definition only, no formal conservation or absorption classification."
+    }
+  ],
+  "research_direction": "Exact zero-hypothesis frontier classification of pinned EthLib EVM instruction semantics for pq-evm-blueprints.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "title": "pq-evm-blueprints credited research branch, bricks index and open PRs",
+        "relationship": "Prior-art search basis scanned before submission; closest items distinguished in prior_art.",
+        "priority_evidence": "Gate search 2026-12-22: bitwiseAnd exact total 2 and bitwiseOr exact total 3 (ADRS mutation and leanPCS fold refinement only); bitwiseXor exact total 1 and bitwiseNot exact total 1 (fold refinement); AND OR XOR conservation total 0; bitwise conservation frontier total 0; absorption submask total 0; bricks 1016 blueprints entries with bitwiseAnd only in #2275 export classification; slug ethlib-evm-bitwise-logic-conservation-frontier absent from research (404).",
+        "authors": [
+          "MuncleUscles contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Read the pinned EthLib Execution/Evm/Instructions/Bitwise.lean and its upstream proofs at e01e5968, which identify the toNat readings of AND/OR/XOR/NOT but state no conservation, absorption or disjointness law. Searched the track for occupied bitwise families (SAR saturation, SHL/SHR composition, SIGNEXTEND composite, BYTE reconstruction, CLZ) and proved the exact conservation and absorption frontier for the logic instructions themselves."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-evm-bitwise-logic-conservation-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-evm-bitwise-logic-conservation-frontier.json --lean; Lean 4.36.0, imports [EthLib.Execution.Evm.Instructions.Bitwise] at EthLib e01e5968, theorem Contribution.result, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4d45f4fe030DC344d9052f2b2e4A4E8008f0d674",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Gate-first collision search over credited bricks, open and merged pq-evm-blueprints PRs and upstream proofs; statement design as a zero-hypothesis conservation, absorption and disjointness frontier for the four EVM logic instructions, small-case exhaustive check of the 8-bit analogue; complete Lean proof (halving and low-bit lemmas for Nat AND/OR/XOR, bounded conservation by induction on bit length, absorption and disjointness derived from the conservation identities) verified locally against EthLib e01e5968 with Lean 4.36.0 --trust=0, axioms propext, Classical.choice and Quot.sound only."
+  },
+  "limitations": "The classification is about the values the four logic instructions return; it makes no gas, interpreter-step or constant-time claim. The conservation identities are stated on the unsigned readings toNat, exactly as EVM words are observed."
+}
