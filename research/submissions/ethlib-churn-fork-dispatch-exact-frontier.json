@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib churn fork dispatch exact frontier: shared pre-Gloas exit/deposit limit partitions balance churn, Gloas deposit is capped exit",
+  "claim": "Over the pinned EthLib churn limits and their downstream consumers (computeExitEpochAndUpdateChurn reads exitChurnLimitAtFork, processPendingDeposits reads depositChurnLimitAtFork): before Gloas the exit and deposit limits are the same shared activation-exit limit, and on success that limit plus the consolidation limit exactly partition the balance churn limit; from Gloas the exit limit is getExitChurnLimit and the deposit limit is getActivationChurnLimit, the exit limit capped at MAX_PER_EPOCH_ACTIVATION_CHURN_LIMIT_GLOAS, so on success the deposit limit never exceeds the exit limit or the cap and equals the exit limit exactly when the exit limit is at most the cap, and a deposit-limit error is the same error on the exit side.",
+  "novelty": "The fork dispatch composite of the pinned churn limits in one statement: the pre-Gloas identity of the exit and deposit limits together with the exact partition of the balance churn limit into shared activation-exit plus consolidation, and the Gloas capped-exit characterization of the deposit limit with error identity. Prior churn results characterize single limits (roundToIncrement, consolidation fork boundary, activation/deposit characterization) but none states the exitChurnLimitAtFork dispatch (zero PR hits for that name) or the partition identity across the three limits. Uses only pinned EthLib.Consensus.Churn declarations, no custom wrapper.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Consensus/Churn.lean exitChurnLimitAtFork, depositChurnLimitAtFork, getConsolidationChurnLimit",
+      "relationship": "Pinned definitions of the fork-dispatched churn limits. The present result is their dispatch and partition frontier, proved without importing any EthLib Proofs module."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #3875 (open) EthLib activation and deposit churn exact characterization",
+      "relationship": "Closest prior: characterizes activation/deposit churn limits. It does not state the exit-limit dispatch identity or the balance-churn partition with consolidation proved here."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #4844 (open) EthLib churn-limit rule characterization: consolidation fork-boundary",
+      "relationship": "Consolidation limit fork boundary. Disjoint from the exit/deposit dispatch identity and the exact partition sum."
+    },
+    {
+      "reference": "research/submissions/ethlib-honest-vrf-batch-secret-tree-exact-frontier.json (credited PR #4745 in this track)",
+      "relationship": "Credited result in this track on the honest-VRF secret tree; disjoint structural family, no churn content."
+    }
+  ],
+  "research_direction": "Gloas churn separation (EIP-8061): exact fork dispatch of exit, deposit and consolidation churn limits",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Churn.lean",
+        "title": "EthLib Consensus Churn",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the churn limits and their fork dispatch at the pinned Wave 2 revision.",
+        "priority_evidence": "Pinned EthLib revision 102cfcdca98a8fd0979a0ca5d354147007f1ec96 named in the track policy."
+      }
+    ],
+    "discovery_basis": "Re-scanned 2026-12-23 before packaging: GitHub PR search in pq-evm-blueprints returned total 0 for exitChurnLimitAtFork, total 2 for depositChurnLimitAtFork (closest #3875 open activation/deposit characterization), total 2 for getConsolidationChurnLimit (closest #4844 open consolidation fork boundary); merged artifact grep found no churn dispatch partition. Local compile at ethlib-102cfcdc: lake env lean --trust=0 exit 0, axioms only propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-churn-fork-dispatch-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-churn-fork-dispatch-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB3e80F177f631a8776a5027E6Cf833612f9e445E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact fork dispatch frontier of the pinned EthLib churn limits (pre-Gloas shared exit/deposit limit and balance-churn partition with consolidation, Gloas deposit limit as capped exit limit with error identity) over the pinned EthLib definitions, plus anti-duplicate search across track pull requests. Formalized for linlin116226-blip."
+  },
+  "limitations": "Dispatch and partition of the pinned churn limit functions only: it does not classify placeInChurnQueue placement, epoch updates, or the balance churn limit formula itself."
+}
