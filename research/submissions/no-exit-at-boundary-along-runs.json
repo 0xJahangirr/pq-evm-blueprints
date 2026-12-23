@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "NoExitAtBoundary on honest Fulu-to-Heze runs without early ejections: the first registry decides; in the PQ upgrade epoch, registrations do (SOUNDNESS L13619)",
+  "claim": "NoExitAlongRuns.result, over ethereum/EthLib at the pinned commit e01e5968, with no definition of its own in the statement and no dependency. NoExitAtBoundary says that no unslashed validator active in the previous epoch has its exit epoch equal to the current epoch.\n(1) PQ upgrade. Let upgradeToPq take pre to after, in a current epoch F > 0, and let any run (honest or not) lead from after to a state x still in epoch F. (a) NoExitAtBoundary holds at x if and only if every validator unslashed at x that was active in F - 1 before the upgrade was also active in F before it and has a PQ registration that counts in pre (getValidatorPqRegistrations: for itself and not of a legacy key). (b) If the unregistered signers of a participation flag of F - 1 hold more balance than the active validators that did not sign (both through getTotalBalance), then SignersWithinActive itself is false once the roots of the slot of x are cached.\n(2) Honest runs. Let an honest run (Run.Honest) start at Fulu or later and end before PQ, with a last epoch c that is not FAR_FUTURE_EPOCH. Assume the ejection floor: at each contained slot step that ends an epoch e with e + MAX_SEED_LOOKAHEAD < c, each unslashed active validator with no exit set has an effective balance above EJECTION_BALANCE. (a) If in the first state no validator activates after it exits (ActivationExitOrder), NoExitAtBoundary at the last state holds if and only if no unslashed validator of the FIRST registry is active in c - 1 with exit epoch c. (b) If each unslashed validator of the first registry whose exit is after the first state's previous epoch exits after c, then Run.SignersAtEnds holds and SignersWithinActive holds after the caching of the last slot. These are the two signer hypotheses of Run.Honest.advanceSlotAcross_exists_ok; (b) does not use ActivationExitOrder.\n(3) The floor is not idle. If the slot step that ends epoch e ejects an unslashed active validator (exit unset, eligibility epoch set, effective balance at most EJECTION_BALANCE) at Fulu or later and before PQ, its exit epoch after the step is later than e + MAX_SEED_LOOKAHEAD and, if MIN_VALIDATOR_WITHDRAWABILITY_DELAY is positive, is set (not FAR_FUTURE_EPOCH), and NoExitAtBoundary fails at the end of every honest run from there that ends before PQ in that exit epoch (when that epoch is not FAR_FUTURE_EPOCH).\nAxioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Addresses SOUNDNESS.md line 13619 (e01e5968): \"No theorem shows `NoExitAtBoundary` along a `Run`, honest or not: the epoch transition can eject a validator, and the first state can hold exits.\" At the pin the condition occurs only as a premise or in one-state lemmas.\nNew, with part (2) as the main result:\n1. The two causes that line names are shown to be the only ones on honest runs from Fulu to before PQ. An honest block is shown to keep the registry itself, through Gloas and Heze parent payloads included, so registry updates are the only step that sets an exit. The run induction then reduces the condition at the last state to the first registry, as an equivalence.\n2. The premise that replaces it is about effective balances only, and only at epoch ends more than MAX_SEED_LOOKAHEAD before the last epoch: a later ejection lands after the last epoch. A run of at most MAX_SEED_LOOKAHEAD epochs needs no such premise. Part (3) shows what an ejection does when the premise fails.\n3. The upgrade to PQ is a further cause that the line does not name; it needs no ejection and no scheduled exit. It cuts each unset or later exit of an unregistered validator to the upgrade epoch, so there the condition says that each unslashed validator active in the epoch before had registered and was not already exiting at that epoch, on any run. Part (1b) gives a stake inequality under which the bound on the signers fails too, not only its sufficient condition.\nDuplicate check on 2026-12-22 (all PRs, records and evidence reports, for NoExitAtBoundary, SignersAtEnds, SignersWithinActive and advanceSlotAcross_exists_ok): #802 characterizes the signer excess in one state; #817 gives the active set right after the upgrade; #3780 takes the signer condition as a premise; #4904 (open) derives SignersWithinActive at the last state from a stake reserve; #4922 (open) assumes NoExitAtBoundary. None derives NoExitAtBoundary along a run.",
+  "limitations": "Part (2) covers honest runs in upstream's sense: blocks carry no slashing, voluntary exit, credential change or execution request, so real exits by request are outside it. It starts at Fulu and ends before PQ. The ejection floor stays assumed; it is not derived from participation or from balances of the first state. (2a) also assumes ActivationExitOrder of the first state, which upstream proves before PQ on runs from genesis; (2b) assumes that no exit is scheduled in the window. The last epoch must not be FAR_FUTURE_EPOCH, a corner that needs one slot per epoch. The success of the slot step is not restated: the other hypotheses of Run.Honest.advanceSlotAcross_exists_ok (limits, budgets) stay as they are. Part (1) is no defect report: it shows where a sufficient condition of EthLib's totality theorems cannot hold, and (1b) where the signer bound itself fails. It does not show that the epoch transition then fails, and it assumes that the balances it reads exist. No concrete run is built to witness the hypotheses of any part. After the upgrade epoch nothing is claimed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13619",
+      "relationship": "States the gap addressed here: no theorem shows NoExitAtBoundary along a Run, honest or not."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/Signers.lean#L111",
+      "relationship": "NoExitAtBoundary, with SignersWithinActive (L37) and the one-state implications between them. Used unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/ChainRun.lean#L197",
+      "relationship": "Run.signersAtEnds_of_noExitAtBoundary takes the condition at each epoch end as a premise; (2b) supplies it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestRunSlotSteps.lean#L100",
+      "relationship": "Run.Honest.advanceSlotAcross_exists_ok, whose two signer hypotheses are the conclusion of (2b)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/UpgradePq.lean#L439",
+      "relationship": "upgradeToPq_isActiveAt: activity right after the upgrade. Used with activeKept_of_chainSteps (Transition/ActiveKept.lean L1565) for part (1). Parts (2) and (3) use processRegistryUpdates_cases_of_electra (Transition/RegistryOutcomes.lean L246), the outcomes of one epoch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/802",
+      "relationship": "One-state characterization: the signers exceed the active balance only by validators whose exit is the current epoch. Not restated; part (1b) gives a run-level case where that excess occurs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/817",
+      "relationship": "Its part (0) gives the active set right after the upgrade, the fact behind (1a); new here is the condition itself, over the whole epoch and on any run. It measures the unregistered stake that leaves at the upgrade outside the churn against weak subjectivity. #3780 lifts the honest-run slot steps across PQ and keeps the signer condition as a premise. Neither is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4904",
+      "relationship": "Open and earlier: from a stake reserve, churn bounds and a bound on inherited exits it derives SignersWithinActive at the last state of any accepted run from Electra to before PQ, the conclusion of the second half of (2b) under other hypotheses ((2b) states it after the slot caching). It does not derive NoExitAtBoundary or SignersAtEnds. #4922 assumes NoExitAtBoundary; #4897 says what can start an exit from PQ on. None is used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: conditions of the totality theorems derived along honest runs, and where the PQ upgrade breaks them",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines runs, honest blocks, the registry updates, the PQ upgrade and the two conditions, and proves the one-step lemmas used here.",
+        "priority_evidence": "Those definitions and lemmas are upstream's and predate this work. Only the statements along runs and at the upgrade epoch are claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md line 13619 says that no theorem shows the condition along a run and names ejections and exits of the first state as the causes; following every writer of an exit epoch showed that these are the only ones on honest runs before PQ, and that the PQ upgrade is another."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/no-exit-at-boundary-along-runs.json",
+    "reproduce": "Run pnp check research/submissions/no-exit-at-boundary-along-runs.json --lean (Policy v7, EthLib@e01e5968). The axioms of NoExitAlongRuns.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the registry lemma for honest blocks, the run induction, the upgrade-epoch equivalence and the stake inequality, with their proofs, and the submission, written with Claude (Anthropic). The one-step registry, activity and upgrade lemmas are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
