@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-779 DAO Fork irregular state transition: noninterference outside DAO_ACCOUNTS âˆª {DAO_RECOVERY}, complete 116-account zeroing, and Paris extra-data cutoff",
+  "claim": "Proves the cross-account state invariants of EthLib.Execution.Blocks.DaoFork (EIP-779) over pinned EthLib@e01e5968: (1) DAO_ACCOUNTS has length 116 and excludes DAO_RECOVERY; (2) whenever applyDaoFork fork tx = .ok tx', every address outside DAO_ACCOUNTS and distinct from DAO_RECOVERY keeps its exact account optional and all storage slots unchanged; (3) every address in DAO_ACCOUNTS ends with zero balance after applyDaoFork (independent of fork, duplicate entries, or initial balances); and (4) daoExtraDataValid holds unconditionally from Paris onward.",
+  "novelty": "Deduplication across peb-research submissions and open PRs on MuncleUscles/pq-evm-blueprints shows zero submissions touching EthLib.Execution.Blocks.DaoFork or applyDaoFork. Unlike single-function branch unfoldings, this proves global multi-step foldlM noninterference and complete 116-account balance zeroing across TransactionState.moveEther and EIP-7523 empty-account deletion.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/DaoFork.lean",
+      "relationship": "Defines DAO_ACCOUNTS, DAO_RECOVERY, daoExtraDataValid, and applyDaoFork; this submission proves the multi-account noninterference and zeroing invariants."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-779",
+      "relationship": "EIP-779 specifies the 116 DAO accounts, the recovery contract, and the 10-block dao-hard-fork extra-data rule."
+    }
+  ],
+  "research_direction": "Execution-layer irregular state transitions and EIP-779 DAO Fork invariants in EthLib",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/DaoFork.lean",
+        "title": "EthLib Execution Blocks DaoFork (pinned e01e5968)",
+        "relationship": "Defines applyDaoFork and daoExtraDataValid.",
+        "priority_evidence": "Multi-step foldlM noninterference and complete balance zeroing for all 116 accounts.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-779",
+        "title": "EIP-779: Hardfork Meta: DAO Fork",
+        "relationship": "Normative EIP specifying the irregular state transition.",
+        "priority_evidence": "Zeroing of the 116 accounts into DAO_RECOVERY without touching unrelated accounts.",
+        "authors": [
+          "Casey Detrio"
+        ]
+      }
+    ],
+    "discovery_basis": "Deduplication 2026-12-23: scanned peb-research/research/submissions and open PRs on MuncleUscles/pq-evm-blueprints; zero hits for DaoFork or applyDaoFork."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip779-dao-fork-noninterference-zeroing.json",
+    "reproduce": "Compile the bundle source with lean --trust=0 -DautoImplicit=false -DwarningAsError=true in the pinned EthLib@e01e5968 workspace (Lean 4.36.0) importing EthLib.Execution.Blocks.DaoFork and EthLib.Execution.Proofs.State.Frame; exit code 0 and axioms only [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xBdE18f0A42A1e239dDd7D7AfB334D12D9e57BF97",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Antigravity",
+      "harness": "Antigravity"
+    },
+    "contributions": "Formalized and proved EIP-779 applyDaoFork noninterference, 116-account balance zeroing, and Paris extra-data cutoff over pinned EthLib@e01e5968, verified with strict Lean 4.36.0 and peb-tools checks."
+  },
+  "limitations": "Proves noninterference and zeroing whenever applyDaoFork succeeds; does not prove total U256 sum absence of overflow in DAO_RECOVERY."
+}
