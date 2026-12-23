@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib proposer boost: the exact condition on the blocks of the store for a timely block to be boosted, in place of a sufficient one (SOUNDNESS L6387-6391)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibBoostDependentRoot.result proves the following. Take any store of the EthLib fork choice in which no block holds the proposer boost, and let onBlock accept a new block of the current slot that arrives before the attestation deadline. Let the head and the parent of the block have dependent roots for the epoch of the slot. Then the block takes the boost, or nobody does. It takes the boost exactly when the head and the parent descend from one held block of one of two kinds. Either that block is at or after the dependent slot, or it is the last block of both branches up to that slot, that is, every ancestor of the head or of the parent at or before the dependent slot is no later than it. In particular, when the head is a child of the parent and is after the dependent slot, the new block is boosted. If the parent is older than that slot, the head and the parent share no block at or after it, so the ancestry condition used until now does not see this case. The result holds at every fork, PQ included.",
+  "novelty": "SOUNDNESS.md at the pinned commit says at lines 6387 to 6391 that the condition of the synchronous head theorems, one held block at or after the dependent slot below both the head and the parent, is sufficient but not necessary. It names cases that the condition misses: two branches that fork below the dependent slot with no block in between, and a head that is a child of a parent older than that slot. The library proves only one direction, in getShufflingDependentRoot_eq_of_isAncestor and addBlock_proposerBoostRoot. This lemma gives the converse too. It replaces the premise by a condition on held blocks that is equivalent to the boost, proves that the second named case is boosted, and proves that the old condition fails there. The new step shows that the walk to the dependent slot ends at the latest ancestor at or before that slot, so equal walks are the same as one shared last ancestor.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2806",
+      "relationship": "Open: classifies updateProposerBoostRoot by its stages, with the equality of the two dependent roots left as a test on computed values. This lemma says which stores and blocks make that test pass."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2959",
+      "relationship": "Open: classifies the shuffling gate for votes inside blocks, which reads the same function. It does not relate equal dependent roots to the blocks that two branches share."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4335",
+      "relationship": "Open: the arithmetic of the shuffling test of the proposer head rule. No statement on the boost or on ancestors."
+    }
+  ],
+  "research_direction": "Makes the boost premise of the honest proposal theorems exact, at every fork up to PQ.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for getShufflingDependentRoot, dependentRoots_of_common, shuffling dependent root, and a dependent root together with boost, equal or share. The hits are 2959, 2806, 2008, 3917, 3080 and 1244. All describe code paths or errors. None gives a condition on blocks for two equal dependent roots. The lines of SOUNDNESS.md are unchanged on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L6384-L6393",
+        "title": "EthLib, soundness notes on the boost of an honest proposal",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States that the ancestry condition is sufficient and not necessary, and names the cases that it misses."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for getShufflingDependentRoot, dependentRoots_of_common, shuffling dependent root, and a dependent root together with boost, equal or share. The hits are 2959, 2806, 2008, 3917, 3080 and 1244. All describe code paths or errors. None gives a condition on blocks for two equal dependent roots. The lines of SOUNDNESS.md are unchanged on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, handlers of the fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines onBlock, updateProposerBoostRoot and getShufflingDependentRoot, on which the lemma is stated."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for getShufflingDependentRoot, dependentRoots_of_common, shuffling dependent root, and a dependent root together with boost, equal or share. The hits are 2959, 2806, 2008, 3917, 3080 and 1244. All describe code paths or errors. None gives a condition on blocks for two equal dependent roots. The lines of SOUNDNESS.md are unchanged on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestProposal.lean",
+        "title": "EthLib, proofs that an honest proposal is timely and boosted",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Proves the sufficient direction. The proof of the boost value here follows its addBlock_proposerBoostRoot, with unequal roots allowed."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for getShufflingDependentRoot, dependentRoots_of_common, shuffling dependent root, and a dependent root together with boost, equal or share. The hits are 2959, 2806, 2008, 3917, 3080 and 1244. All describe code paths or errors. None gives a condition on blocks for two equal dependent roots. The lines of SOUNDNESS.md are unchanged on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Store.lean",
+        "title": "EthLib, proofs on the ancestor walk",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the steps of the ancestor walk that the proof uses."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for getShufflingDependentRoot, dependentRoots_of_common, shuffling dependent root, and a dependent root together with boost, equal or share. The hits are 2959, 2806, 2008, 3917, 3080 and 1244. All describe code paths or errors. None gives a condition on blocks for two equal dependent roots. The lines of SOUNDNESS.md are unchanged on the current pq branch of the library."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-proposer-boost-exact-ancestry-condition.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-proposer-boost-exact-ancestry-condition.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The lemma is on one call of onBlock. It does not say that the receiver's head meets the condition, so the network model still has to supply that, and it does not show that the boosted block becomes the head. It assumes that both dependent roots can be read, that the parent is at an earlier slot than the block, and that the root of the block is not 32 zero bytes, the value that means no boost. The case of the head as a child of the parent is stated for a head after the dependent slot. No concrete store is built for the cases that the old condition misses."
+}
