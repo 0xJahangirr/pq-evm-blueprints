@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib EIP-1559 joint header frontier: builder gas-limit step passes the header check iff it reaches 5000, exact fee-move bounds, odd-limit rise overshoot",
+  "claim": "For parent gas limit p, parent gas used u, parent base fee f and builder target T, over pinned EthLib checkGasLimit, gasLimitToward and calculateBaseFeePerGas (EthLib@e01e5968), the theorem conjoins: (1) checkGasLimit g p = true iff p - p/1024 < g, g < p + p/1024 and 5000 <= g, for every g; (2) for 1024 <= p, checkGasLimit (gasLimitToward p T) p = true iff 5000 <= gasLimitToward p T, i.e. the builder step never breaks the strict Yellow Paper bounds and only the 5000 minimum can refuse it; (3) gasLimitToward p T = T iff T lies in the closed clamp interval, and the step always lands in that interval at T or an endpoint; (4) for a valid parent u <= p, f - f/8 <= calculateBaseFeePerGas p u f <= f + max ((f + f/(p/2))/8) 1; (5) above target the fee rises strictly by the exact EIP-1559 delta, below target it falls or stays, staying iff f*(p/2-u) < 8*(p/2), and at target it is unchanged; (6) the naive rise bound max (f/8) 1 is false for a valid parent: some u <= p has calculateBaseFeePerGas p u f - f > max (f/8) 1 (odd gas limit, full parent), so the f/(p/2) term in (4) is necessary.",
+  "novelty": "Scan 2026-12-22: open PR titles (830) and merged/closed title search in MuncleUscles/pq-evm-blueprints for checkGasLimit+calculateBaseFeePerGas joint (0 hits), gasLimitToward (nearest: builder step validity from parent 5003 open, iterated limit and projection optimality closed, none joint with the base-fee update or the iff admission of the builder step), base fee (nearest closed: sign trichotomy, empty/full swap, chain envelope, 1-7 wei decay; none states the joint header transition or the odd-limit overshoot against the naive max (f/8) 1 bound together with the corrected exact upper bound). Upstream EthLib proofs treat each function separately; no upstream theorem composes the builder step with the header check or brackets the fee move for u <= p with the f/(p/2) correction.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3381 (open), builder gas-limit step validity from parent 5003",
+      "relationship": "One-step validity threshold for the builder step; does not state the iff admission for every target, the clamp identity, or any base-fee component."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed gasLimitToward iterated-limit and projection-optimality results",
+      "relationship": "Iteration/projection of the builder step alone; no header-check iff, no fee update, no odd-limit overshoot."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed EIP-1559 base-fee sign trichotomy / empty-full swap / chain envelope",
+      "relationship": "Fee update alone; none brackets the valid-parent move with the f/(p/2) correction or refutes the naive max (f/8) 1 rise bound, and none composes with the gas-limit rule."
+    }
+  ],
+  "research_direction": "EIP-1559 joint header transition: builder gas-limit step admission and exact base-fee move bounds",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "Ethereum EIP-1559 contributors"
+        ],
+        "priority_evidence": "The base-fee update and gas-limit bound predate this submission; EthLib transcribes both at the pinned commit.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-1559",
+        "relationship": "Proves the exact joint frontier of the transcribed header rules, including the odd-limit overshoot of the naive rise bound.",
+        "title": "EIP-1559 fee market change for ETH 1.0 chain"
+      }
+    ],
+    "discovery_basis": "Authenticated scan 2026-12-22: 830 open PR titles, merged/closed title search and bricks index (999 bricks, 0 matches) in MuncleUscles/pq-evm-blueprints searched for joint checkGasLimit/calculateBaseFeePerGas, gasLimitToward and base-fee frontier terms; nearest results treat each header rule separately and none states the joint transition or odd-limit overshoot."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-header-gaslimit-basefee-joint-frontier.json",
+    "reproduce": "Imports [EthLib.Execution.Fees.GasLimit, EthLib.Base.GasLimit] at EthLib@e01e5968 (policy 6504cc88). Statement references only pinned EthLib decls and core Nat; no candidate-defined function in the statement. Lean 4.36.0 --trust=0 elaboration passes against definitions transcribed verbatim from the pinned EthLib modules, axioms within propext/Classical.choice/Quot.sound; grind closes 0 of 7 components. pnp check syntax-pass (see state file)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xde283297b5bD45c3b49E8b9Cbdd2C23BC3cE54b7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization, proof and local verification by Muse Spark (Meta AI) for the account holder; the header rules are from EIP-1559 and the Yellow Paper as transcribed by EthLib."
+  },
+  "limitations": "Nat-level header rules only: fork gating (first London doubling via parentGasLimitForCheck), the 64-bit overflow branch of maxGasLimitAfter, blob-gas/excess coupling and transaction-level fee payment are not modeled. The fee bounds are for a valid parent u <= p; the overshoot witness is the smallest odd-limit full parent."
+}
