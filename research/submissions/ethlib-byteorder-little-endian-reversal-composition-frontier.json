@@ -1,0 +1,27 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Little-endian byte-order reversal composition frontier over EthLib Base.ByteOrder",
+  "claim": "For the pinned EthLib little-endian codec EthLib.Base.ByteOrder.toLE and ByteOrder.ofLE composed with ByteOrder.toBE, ByteOrder.ofBE and ByteOrder.byteLength (Base/ByteOrder.lean, EthLib@e01e5968), the root theorem classifies the little-endian writing and reading exactly at every width and value. Reading a little-endian writing of any value at any width recovers exactly the value modulo 256 to the width. The little-endian bytes are exactly the big-endian bytes reversed. Every fixed-width byte vector is exactly the little-endian writing of its reading, and that reading is the big-endian reading of the reversed bytes and stays below 256 to the width. The writing is injective on values below the width bound. A writing at a sum of two widths splits exactly into the low writing followed by the writing of the high part at the second width. At the minimal width byteLength, writing and reading back recovers every value exactly, and every value lies below 256 to its byteLength. Together these are the round-trip, reversal, reconstruction, injectivity, split and minimal-width laws for composing the little-endian writer and reader with the big-endian codec.",
+  "novelty": "First little-endian reversal composition classification of the pinned ByteOrder.toLE with ByteOrder.ofLE, ByteOrder.toBE, ByteOrder.ofBE and ByteOrder.byteLength in this track: rescan 2026-12-22 of 831 open titles gives little 0 hits, tole 0, ofle 0, byte-order 0, and endian and byteorder 1 hit each (the fixed-width big-endian frontier #4818, open, disclosed and not restated: it states no little-endian law); reversal 3 hits are unrelated (byte-LUT, preset, KZG bit reversal). All-state search ByteOrder.toLE total 0, ByteOrder.ofLE total 1 (the RANDAO frontier #3650, closed, disclosed), toLE total 1 (the EIP-8530 LE64 entry encoding #1323, closed, disclosed), ofLE total 3, and the hex, base64 and byte-order classification #1663 (closed, disclosed); slug research/submissions and research/artifacts both 404. No neighbour states that the little-endian bytes are the big-endian bytes reversed, that a wider little-endian writing splits into low and high writings, or the minimal-width byteLength round trip for the little-endian codec.",
+  "prior_art": [],
+  "research_direction": "ByteOrder little-endian writer/reader composed with big-endian codec: round trip, reversal, reconstruction, injectivity, width split, minimal width",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-22: rescan 831 open titles, little/tole/ofle/byte-order 0 hits, endian/byteorder 1 hit (#4818 big-endian frontier, disclosed), reversal 3 unrelated hits; all-state search ByteOrder.toLE total 0, ByteOrder.ofLE total 1 (#3650 disclosed), toLE total 1 (#1323 disclosed), ofLE total 3, byte-order classification #1663 closed disclosed; slug research/submissions and research/artifacts both 404 upstream at research, fork branch 404. Statement derived from pinned EthLib Base/ByteOrder.lean at EthLib@e01e5968, fetched via GitHub contents and used verbatim as the local stub: ByteOrder.toLE/toBE/ofLE/ofBE/byteLength and the pinned ofBE horner and bound lemmas. Search limits: titles, slugs, function-name search; not every open PR body."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-byteorder-little-endian-reversal-composition-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-byteorder-little-endian-reversal-composition-frontier.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x65B6599f5afa83eaff02f81367F2Cbe01C97fE85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the ByteOrder little-endian reversal composition after deduplication (big-endian frontier and byte-order classification neighbours disclosed, no open competitor for the little-endian laws), designed the exact statement (round trip modulo width, reversal against big-endian, reconstruction, reading bound, injectivity, width split, minimal-width round trip), wrote the complete proof through the digit, horner and big-endian injectivity lemmas, and verified it locally by stub assembly with lean --trust=0."
+  },
+  "limitations": "The laws are about the fixed-width little-endian codec and its composition with the big-endian codec and byteLength; no claim is made about any caller, the big-endian frontier of #4818, or the byte-order classification of #1663. Local verification used a stub with the pinned EthLib definitions verbatim, not a pinned-library compilation."
+}
