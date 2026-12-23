@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Before Shapella no block on an EthLib chain fails by balance overflow: the room premise of stateTransition_ne_balanceOverflow from the first supply",
+  "claim": "SupplyLedgerChains.result, over ethereum/EthLib at the pinned commit e01e5968, with no definition of its own in the statement and no dependency. Let ChainRunTo chain blocks last: the n = blocks.length blocks pass stateTransition one after the other from chain to last (forks may change). Write S = chain.state.supply and C = 14062500000000000000 wei (45/16 of 5 ether).\n(1) Headline. If every block of the run is before Shapella and 2 * (S + (n + 1) * C) < 2^256, then for every block before Shapella, every seal flag and every address, stateTransition last block checkSeal is neither .error (.aborted (.state (.balanceOverflow address))) nor .error (.state (.balanceOverflow address)). No premise on last.state, and none on the block: a block with three or more ommers fails its checks first, with an error that is no abort and no state error.\n(2) Mainnet scale. If S < 2^100, n < 2^150, every block of the run is before Shapella and chain.state.HasCodes, then no block before Shapella fails its transition on last with any error of the state (missing account, missing code, short balance, overflow), in a call or outside one.\n(3) Every fork. If SupplyRoom fork (S + sum of createdWei over the run + createdWei block), the same two inequalities hold for that block on last.\n(4) Ledger. If every block of the run is before Glamsterdam, last.state.supply plus the sum of headerBurnedWei over the run is at most S plus the sum of createdWei over the run.\n(5) Cap. Before Shapella, every block that passes checkBlock has createdWei block <= C.\nAxioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "New: the room premise of stateTransition_ne_balanceOverflow (Overflow.lean L283, 'The chain supply plus the ether that the block creates leaves room, doubled before Cancun') and of stateTransition_eq_error_invalid (NeverAborts.lean L35) is a premise on the state before each block, and no theorem at the pin derives it along chains: ChainRunInvariants.lean lifts only noncesFit and hasCodes, stateTransition_supply_le is per block, and createdWei is unbounded for an arbitrary block (minerReward grows with the ommer count). The new argument: the ommer check (checkBlock, Blocks/Transition.lean L505, through validateOmmers_spec: at most two ommers, each at least one block old) caps the ether of every checked block before Shapella at C = 45/16 of 5 ether; checkBlock runs before the body, and its errors are never state errors (checkBlock_eq_error), so a block over the cap fails earlier and not by overflow. With the supply ledger over the run this gives the room from the first supply alone, so the overflow theorem holds on every reached chain with no state premise, and with the nonce-free state lemmas no state error occurs at mainnet scale. From Shapella the withdrawals are unbounded on the EL side, the frontier of merged #1261, so (3) keeps them as a premise on the first state and the run. Duplicates checked 2026-12-23 (all PRs, upstream e01e5968..origin/pq): open #5532 restates the per-block steps with room assumed before each block; its block conjunct ends at SupplyRoom of the post supply, which does not give the next block's premise SupplyRoom (post supply + createdWei next) without a bound on createdWei, so it has no run; that bound (5) and the run sum are what this record adds; closed #4219/#4605 classify the reward total.",
+  "limitations": "Only the headline (1) and (2) are premise-free on the state, and only before Shapella; from Shapella (3) keeps the withdrawals of the run and of the block as a premise, since the EL does not bound them. The constant is simple, not sharp along a run: C is the reward of a block with two ommers one block old before Byzantium, but the doubled bound of SupplyRoom before Cancun is upstream's, and real supply growth is far below n * C. (2) needs chain.state.HasCodes for the missing-code case. The ledger (4) is an inequality: it drops the SELFDESTRUCT burns and deleted balances that stateTransition_supply_eq counts, and it stops before Glamsterdam, where the header gas used does not give the burned fees; it states the burned fees with an empty list of recent hashes, which the fees do not read. No statement about a first state built from a genesis; S is the supply of whatever chain the run starts from. Upstream theorems used: stateTransition_ne_balanceOverflow, stateTransition_supply_le, stateTransition_supply_le_of_lt_glamsterdam, stateTransition_eq_ok, stateTransition_unfold, checkBlock_eq_error, checkBlock_validateOmmers, checkBlock_paris, validateOmmers_spec, SupplyRoom.mono, ChainRunTo.reaches, BlockChain.Reaches.hasCodes, stateTransition_ne_noAccount, stateTransition_ne_missingCode, stateTransition_ne_insufficientBalance.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Overflow.lean#L283",
+      "relationship": "stateTransition_ne_balanceOverflow, the per-block theorem whose room premise this record derives along runs; applied at the last chain in (1) and (3)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/NeverAborts.lean#L35",
+      "relationship": "stateTransition_eq_error_invalid takes the same room premise with NoncesFit, HasCodes and WordsFit; (2) gives its state-error part on reached chains before Shapella without the room premise."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Supply.lean#L109",
+      "relationship": "stateTransition_supply_le and stateTransition_supply_le_of_lt_glamsterdam (L166), the per-block bounds summed here into the run ledger (4)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Ommers.lean#L28",
+      "relationship": "validateOmmers_spec (at most MAX_OMMERS = 2 ommers, each one to six blocks old), reached from checkBlock_validateOmmers (Proofs/Blocks/Transition.lean L117); the source of the cap C."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/ChainRunInvariants.lean#L34",
+      "relationship": "Reaches.noncesFit and Reaches.hasCodes, the only run invariants upstream lifts; the supply bound is lifted here the same way, by induction on ChainRunTo (Replay.lean L476)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1261",
+      "relationship": "Merged, xallendx: processWithdrawals fails exactly when a cumulative total reaches 2^256. It is why withdrawals stay a premise from Shapella in (3). Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5532",
+      "relationship": "Open, halihalibt, same pin: per-layer overflow freedom and room preservation, each with room assumed for the state before the step; it has no run and no bound on createdWei, so it does not discharge the premise on a reached chain. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4605",
+      "relationship": "Closed, gqcrtjeyqkof (also #4219): a classification of the pre-Paris reward total with the same 45/16 cap. Here the cap is a step toward the chain statement, proved from the ommer check. Not used."
+    }
+  ],
+  "research_direction": "EthLib run invariants: discharging per-block premises of the execution transition from the first state of a chain",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the transition, the supply, the rewards and the ommer check, and proves the per-block overflow and supply theorems used here.",
+        "priority_evidence": "Those definitions and lemmas are upstream's and predate this work. Only the reward cap from the ommer check, the run ledgers and the chain statements are claimed."
+      }
+    ],
+    "discovery_basis": "The room premise of stateTransition_ne_balanceOverflow and stateTransition_eq_error_invalid is stated on the chain before each block, and no run theorem upstream bounds the supply."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/supply-ledger-along-chains.json",
+    "reproduce": "Run pnp check research/submissions/supply-ledger-along-chains.json --lean (Policy v7, EthLib@e01e5968). The axioms of SupplyLedgerChains.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the reward cap from the ommer check, the run ledgers, the error argument for blocks that fail their checks and the chain statements, with their proofs, and the submission, written with Claude (Anthropic). The per-block transition, supply and overflow lemmas are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
