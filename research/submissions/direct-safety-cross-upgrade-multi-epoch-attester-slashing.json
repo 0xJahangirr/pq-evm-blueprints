@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Direct-safety single-validator attester slashing across pre-PQ upgrades and multiple epochs, post-block persistence, and exact noneSlashed failure",
+  "claim": "Over pinned Wave 2 ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (EthLib.Consensus.Proofs.DirectSafety.Includable and Transition.{ActiveKept,ActivationExitOrder,BlockLedger,ForkVersions,Totality.FlagsActive,Totality.SlashValidator,ValidatorKeys}), theorem CrossUpgradeSlashing.result (0 self-defs, baselineOnlyStatement: true, 19,167 B canonical statement < 20,000 B, 38,807 B bundle, ethlibLint: true, axioms [Classical.choice, Quot.sound, propext]) closes five explicit gaps in SOUNDNESS.md:9319-9338 generalizing DirectSafety.processAttesterSlashing_single_slashed_or_accepted_at. Given a run from deposit genesis g to x satisfying ChainHolds, a key whose validator at x is activated and not yet withdrawable, and a conflicting VotePairAt (d1, d2) with verifying single-key signatures (s1, s2), there exist index and validator at x with validator.pubkey = key such that for ANY target pre-PQ fork advFork < .pq, any block at slot > x.state.slot reached by advanceSlotsAcross (crossing zero, one, or multiple pre-PQ fork upgrades and arbitrarily many epochs while the validator remains unwithdrawable, up to xEpoch + MAX_SEED_LOOKAHEAD + MIN_VALIDATOR_WITHDRAWABILITY_DELAY for unexited validators and any epoch < validator.withdrawableEpoch for already-exiting validators), whenever each vote z_k either shares advFork or was read at the immediate predecessor consensus fork with target epoch in z_k's active era [z_k.state.forkVersions.epoch, upgradeEpoch) (verified under previousVersion after the upgrade), at any SlashingTurn carrying singleAttesterSlashing index d1 d2 s1 s2 attesters advBeforePq: there is later at index with later.pubkey = key such that either (1) later.slashed = true, processAttesterSlashing fails specifically with .error (.noneSlashed 1), and processBlock fails; or (2) processAttesterSlashing succeeds to after with slashed.pubkey = key and slashed.slashed = true, AND for every post-block state final of processBlock, index still holds post with post.pubkey = key and post.slashed = true.",
+  "novelty": "Audited merged records and open PRs on MuncleUscles/pq-evm-blueprints and ethereum/EthLib through Wave 2 pin e01e59681bcd8bafc31f57d379922995829e2a2c (including EthLib PRs #3480, #4252, #4256, #5923, #5939 and pq-evm-blueprints #489, #3812, #4031). Upstream DirectSafety.processAttesterSlashing_single_slashed_or_accepted_at is restricted to blocks in the same or immediate next epoch at x.fork, requires both votes to be read at x.fork, proves only processAttesterSlashing != .ok after when already slashed, and stops at the state right after processAttesterSlashing. SOUNDNESS.md explicitly documents five open gaps at lines 9319, 9321, 9336, and 9337-9338. This theorem closes all five in one unified proof: (a) cross-upgrade fork-version preservation via ForkEntry induction over chainSteps_forkVersions, showing both current-fork votes and predecessor-fork votes with target epochs in [z.forkVersions.epoch, upgradeEpoch) verify under previousVersion at advFork; (b) multi-epoch slashability using activeKept_of_chainSteps at min(xEpoch + MAX_SEED_LOOKAHEAD, 2^64 - 2) plus exit_withdrawable_delay, lifting the +1 epoch ceiling to xEpoch + MAX_SEED_LOOKAHEAD + MIN_VALIDATOR_WITHDRAWABILITY_DELAY (260 epochs on mainnet) for unexited validators and all epochs < withdrawableEpoch for exiting validators; (c) exact .error (.noneSlashed 1) characterization via isValidIndexedAttestation_single and processAttesterSlashing_eq_noneSlashed_iff; and (d) post-block slashed-flag and pubkey persistence from the slashing turn to any processBlock post-state via processOperations_folds_of Frame and BlockRun.frame_syncAggregate.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/Includable.lean",
+      "relationship": "Proves processAttesterSlashing_single_slashed_or_accepted_at only within x.fork and at most one epoch after x, with both votes read at x.fork, without post-block persistence or exact noneSlashed 1 error."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ForkVersions.lean",
+      "relationship": "Proves forkVersions_eq_of_fork for same-fork states and versionAt_of_genesis_chainSteps; does not prove cross-upgrade versionAt agreement for predecessor-fork votes at the turn."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/ChainBlock.lean",
+      "relationship": "Proves slashValidator_total_of_block across arbitrary pre-PQ forks and epochs; does not assemble singleAttesterSlashing, verify cross-upgrade votes, or prove post-block persistence."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/AttesterSlashingAccepted.lean",
+      "relationship": "Proves processAttesterSlashing_eq_noneSlashed_iff for general valid indexed attestations; not instantiated to the single-validator direct-safety slashing at a block turn."
+    }
+  ],
+  "research_direction": "Direct-safety attester-slashing includability across consensus fork upgrades and multi-epoch horizons in EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md (Direct-safety attester-slashing inclusion, lines 9319-9338)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Explicitly documents all five unproved gaps closed by this theorem: post-block slashed-flag persistence (L9319), exact noneSlashed 1 failure for single slashings (L9321), blocks two or more epochs after x (L9336), slots crossing a fork upgrade (L9336), and predecessor-fork vote verification via previousVersion (L9337-9338).",
+        "priority_evidence": "Pinned Wave 2 EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Direct closure of five explicitly documented gaps in SOUNDNESS.md:9319-9338 generalizing EthLib.Consensus.DirectSafety.processAttesterSlashing_single_slashed_or_accepted_at at Wave 2 pin EthLib@e01e5968."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/direct-safety-cross-upgrade-multi-epoch-attester-slashing.json",
+    "reproduce": "Run pnp check research/submissions/direct-safety-cross-upgrade-multi-epoch-attester-slashing.json --lean on Wave 2 Policy v7 (EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c). Locally verified with Lean 4.36.0 --trust=0 -DwarningAsError=true (2.35s, 0 self-defs, baselineOnlyStatement: true, ethlibLint: true, 19,167 B canonical statement < 20,000 B, 38,807 B bundle, bundle_hash d278a2ea2b8266fb231c6b57f63b83b8035ca110d6b514112f6d9a377a2c283b, statement_hash 483fc7ce10c6c8755c0bce23d2a965dd2284d3d2022c2f3fbb3870efb2b62dc8, axioms [Classical.choice, Quot.sound, propext]), IntakeProbe (75 EthLib target decls, 0/1 parts fallen), and all 6 independent kernel checkers (leanchecker 34.87s, leanchecker-paranoid 40.98s, lean4lean 49.89s, nanoda_bin 11.33s, con-leche --jobs=2 32.29s, con-ron --jobs=2 39.28s; total 481.75s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Generalized EthLib.Consensus.DirectSafety.processAttesterSlashing_single_slashed_or_accepted_at over pinned Wave 2 EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c to cover arbitrary pre-PQ fork upgrades, predecessor-fork vote verification under previousVersion, multi-epoch unwithdrawable windows up to xEpoch + MAX_SEED_LOOKAHEAD + MIN_VALIDATOR_WITHDRAWABILITY_DELAY (and arbitrarily many epochs before withdrawableEpoch for exiting validators), exact .error (.noneSlashed 1) failure when already slashed, and post-block slashed-flag persistence to any processBlock post-state."
+  },
+  "limitations": "Covers pre-PQ forks (advFork < .pq) where singleAttesterSlashing carries BLS signatures; post-PQ STARK attester slashings use a distinct proof-carrying AttesterSlashing format and do not accept pre-PQ BLS votes. For cross-epoch blocks, SignersAtEnds remains a caller premise (as in upstream Includable.lean and ChainBlock.lean), and for validators unexited at x the automatic multi-epoch window extends to xEpoch + MAX_SEED_LOOKAHEAD + MIN_VALIDATOR_WITHDRAWABILITY_DELAY (260 epochs on mainnet), beyond which an empty-slot ejection or pending consolidation could make a validator withdrawable before the block."
+}
