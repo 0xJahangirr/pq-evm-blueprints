@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib base58btc decode first-invalid exact frontier, 0 hypotheses",
+  "claim": "Proves base58_decode_first_invalid_exact directly over pinned ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib.Networking.Encoding.Base58.decode and Base58.decodeDigit. For every text, with no hypotheses: decoding refuses with invalidChar i c exactly when c is the first character outside the base58btc alphabet, every earlier character is in the alphabet, and i is the zero-based position of c, leading '1' zero-byte prefix included. Decoding succeeds exactly when every character is in the alphabet. The excluded look-alikes '0', 'O', 'I' and 'l' are outside the alphabet, so each is refused where it first occurs.",
+  "novelty": "Upstream EthLib proves the round trips: decode_encode and encode_decode for Base58, and for generic BaseX that an error names an invalid character at its position and that an all-alphabet list decodes. No credited result and no upstream theorem gives the converse first-failure frontier for the base58btc decoder itself: that the refused character is the first non-alphabet character, that earlier characters mask later ones, that the reported position is exactly that character's index even after a leading '1' run, and that success is exactly the all-alphabet texts. That exact refusal frontier is the new step.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib EthLib/Networking/Proofs/Encoding/Base58.lean at e01e59681bcd8bafc31f57d379922995829e2a2c: decodeDigit_encodeDigit, encodeDigit_of_decodeDigit, decode_encode, encode_decode",
+      "relationship": "Upstream digit inverse and round trips only; they never classify which character a refused text is refused at or its position. This bundle proves the exact first-invalid refusal frontier without reproving the round trips."
+    },
+    {
+      "reference": "ethereum/EthLib EthLib/Networking/Proofs/Encoding/BaseX.lean at e01e59681bcd8bafc31f57d379922995829e2a2c: decodeList_eq_error, exists_decodeList_eq_ok",
+      "relationship": "Generic one-direction facts: an error names an invalid character, and an all-valid list decodes. Neither gives firstness, masking, or the exact position for the base58btc decoder, and neither is about Base58.decode on texts."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #4590 (closed unmerged 2026-12-20, author-withdrawn before claim, no verdict): base58btc decode error exact",
+      "relationship": "Same topic, disclosed proactively. That candidate was withdrawn by its author before any claim, with no Submission Tracker and no merit verdict, so the topic was not adjudicated. This bundle must not be claimed while a same-topic claim is open; recheck occupancy immediately before claiming."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #4752 (open): Multibase cross-base encode/decode composition frontier",
+      "relationship": "Neighbour, not this result: it classifies composing the multibase encoder with its decoder across bases, including base58btc round trip and injectivity, but never which character Base58.decode refuses a text at or the reported position."
+    },
+    {
+      "reference": "credited ethlib-basex-digits-length-exact-frontier and open PR #4659 BaseX alphabet exact frontier",
+      "relationship": "Generic BaseX digit length and alphabet round-trip laws; neither touches the base58btc alphabet's excluded look-alikes or the first-invalid error position of Base58.decode."
+    }
+  ],
+  "research_direction": "EthLib base58btc decoder: exact first-invalid refusal frontier",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Searched credited submission slugs on the research branch (1011 submissions, no base58 slug), all 844 open pull request titles (no base58 title), GitHub pull requests by function name and plain-word forms (base58, Base58.decode, base58btc, invalidChar base58: only the disclosed withdrawn #4590, the multibase neighbour #4752 and a closed peer-ID frontier), and the pinned upstream Proofs tree.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "EthLib Networking.Encoding.Base58 and BaseX at the pinned revision",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Base58.decode, Base58.decodeDigit, Base58.alphabet, BaseX.decodeList and BaseX.value are the pinned declarations the theorem is about; the classification and its proof are new.",
+        "priority_evidence": "The pinned EthLib tree at the commit above contains Base58.lean, BaseX.lean and their round-trip proofs; no priority is claimed over those definitions, only over the first-invalid frontier proved here."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-evm-base58-first-invalid-exact.json",
+    "reproduce": "Lean 4.36.0: prepend the artifact import (EthLib.Networking.Encoding.Base58) to the artifact source and compile with lean --trust=0 -DwarningAsError=true; exit 0 and #print axioms base58_decode_first_invalid_exact gives [propext, Classical.choice, Quot.sound]. Locally verified both with only the declared import (faithful stub of the pinned declarations) and at Mathlib.Tactic strength."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdfcaF7fA80a9565FcCE3AC2F3373BB7a8463211a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact first-invalid refusal frontier of the pinned base58btc decoder, including masking by earlier characters, the exact reported position after a leading '1' run, the success dichotomy, and the excluded look-alikes."
+  },
+  "limitations": "Characterization of the EthLib model, not a defect claim: refusing non-alphabet characters at the first occurrence is the decoder design as modeled, and no counterexample is asserted. The statement classifies refusal and success only; it does not reprove the encode/decode round trips or the numeric value of a decoded text."
+}
