@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "BLS12-381 G1: exact curve order and clearing fibers, signed RFC 9380 SWU and EIP-2537 output bytes",
+  "claim": "Let r be the scalar field modulus, h₁ = 3 · 11² · 10177² · 859267² · 52437899² the 126-bit cofactor, and e = H_EFF_G1 = 1 − x the 64-bit effective scalar. The BLS12-381 curve E: y² = x³ + 4 has exactly h₁r rational points over Fp, including infinity. For every valid G1 record Q accepted by inSubgroup, exactly h₁ rational points X satisfy [e]X = toPoint Q. There is also a valid accepted record P with toPoint (clearCofactorG1 P) = toPoint Q. On every valid P, clearing returns infinity exactly when multiplication by h₁ does. For the G1 parameters of RFC 9380 §8.8.1, Z = 11 is nonsquare and g(B′/(ZA′)) is square. For every root function correct on squares and every u, simpleSwuG1 u returns exactly the §6.6.2 model pair with sign given by canonical parity. For every byte array, gas amount and proposed output, bls12MapFpToG1 succeeds with that output iff the input has length 64, gas meets GAS_G1MAP, unpadding and field decoding succeed, and the output encodes that model pair after isoMapG1 and effective clearing using the pinned padded G1 codec.",
+  "novelty": "The pinned G1 landing proof counts torsion inside the kernel of [re]. Landing alone does not determine the fibers of [e]. Here the cofactor witnesses are counted directly in ker[e]: two independent directions for each repeated prime supply its square although e is square-free. Scott's equation on the generator and an inverse of e modulo r put an order-r point in the image. The kernel-image product and the elementary bound 2p + 1 < 2h₁r force both counts and the exact curve order at once. The inverse preserves Scott's equation on accepted inputs, yielding a concrete preimage; translation gives the full fiber. On the mapping side, validity of an output does not fix either coordinate. The proof identifies the denominator test, first-square priority and final sign with the independent model, including exceptional inputs. Substituting this equality into the pinned precompile success theorem fixes the exact output bytes, not just successful decoding or subgroup membership.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Cryptography/Proofs/Bls/G1CofactorClearing.lean and G1CofactorPoints.lean",
+      "relationship": "The landing argument and certified rational torsion points supply the counting strategy and witnesses. This proof counts a different kernel, that of the effective scalar itself, and bounds its image separately."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Cryptography/Proofs/Bls/G1Endomorphism.lean",
+      "relationship": "Uses sigmaHom_generator and modulus_smul_eq_zero_of_sigmaHom to prove the generator is killed by r and relates the executable acceptance test to an equation preserved by scalar multiplication."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Cryptography/Proofs/Models/Rfc9380Sswu.lean",
+      "relationship": "Provides the independent RFC 9380 §6.6.2 model and square-existence theorem. This proof supplies the G1 hypotheses and compares the executable root with any allowed root after the §4.1 parity correction."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Execution/Proofs/Evm/Precompiles/Bls12381/G1.lean and Map.lean",
+      "relationship": "The success graph through mapToG1, acceptance conditions and subgroup output are prior results. The bridge here replaces the executable SWU step with the independently specified signed pair."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Cryptography/Proofs/Bls/SimpleSwuModel.lean, CofactorOnto.lean and G2SubgroupSpan.lean",
+      "relationship": "G2 precedents for root independence, cofactor surjectivity and G2.card_point_eq_candidate. The present result concerns the prime-field G1 map, its own torsion structure and its EIP-2537 byte interface."
+    }
+  ],
+  "research_direction": "EthLib G1 mapping correctness: rational cofactor fibers and signed RFC 9380 refinement of EIP-2537 MAP_FP_TO_G1",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Bls/G1CofactorClearing.lean",
+        "title": "G1 cofactor clearing lands in the subgroup",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Adapts the prime-power divisibility argument to ker[e] and combines it with image divisibility rather than proving that ker[re] is the whole curve.",
+        "priority_evidence": "The pinned CC0-1.0 source proves subgroup landing and identifies the cofactor factorization."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Bls/G1Endomorphism.lean",
+        "title": "G1 endomorphism and Scott's criterion",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Uses the certified endomorphism relations for the generator and for arbitrary accepted points, without assuming the exact group order.",
+        "priority_evidence": "The pinned CC0-1.0 source proves the eigenvalue and annihilation implications used here."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Models/Rfc9380Sswu.lean",
+        "title": "Simplified SWU as written in RFC 9380",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Specializes the generic field argument to G1 with explicit field witnesses and uses the signed-root uniqueness argument to match the executable coordinates.",
+        "priority_evidence": "The pinned CC0-1.0 source already defines the map and proves isSquare_g_x under two hypotheses."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Precompiles/Bls12381/G1.lean",
+        "title": "BLS12-381 G1 precompile proofs",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Composes bls12MapFpToG1_eq_ok_iff with the signed coordinate equality in both directions, reusing the pinned implementation of the remaining steps.",
+        "priority_evidence": "The pinned CC0-1.0 source already relates successful byte outputs to the executable mapToG1 result."
+      }
+    ],
+    "discovery_basis": "Compared the pinned G1 landing and precompile results with the G2 model, surjectivity and order proofs. Searched the local research submissions and artifacts for simpleSwuG1, clearCofactorG1, bls12MapFpToG1, Rfc9380Sswu and H_EFF_G1. This is an extension of known mathematics and the pinned formalization, not a claim of a new point-counting method or exhaustive priority search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-bls12381-g1-sswu-rfc9380-model-cofactor-and-curve-orders.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-bls12381-g1-sswu-rfc9380-model-cofactor-and-curve-orders.json --lean with the Policy v7 image for EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c. Check Contribution.result and its serialized proof with all six checkers."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization and verification with AI assistance."
+  },
+  "limitations": "The h₁ count is for {X : E(Fp) // [e]X = toPoint Q}, not subgroup-only preimages, raw Jacobian triples or precompile inputs. The accepted preimage is compared after toPoint. Equal kernels do not make [e] and [h₁] equal maps. Since r ∤ p, a map from Fp to the order-r subgroup cannot have equal-size fibers over all subgroup points. No distribution or indifferentiability result is claimed. The SWU proof establishes the two hypotheses of the pinned square-existence and root-independence lemmas, not all four RFC 9380 §6.6.2 criteria for Z. The EIP-2537 0x10 result is a function-level success/output equivalence. It does not distinguish error tags, prove fork dispatch or gas accounting, or independently verify the shared codec or isoMapG1. It proves no G2 result."
+}
