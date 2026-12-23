@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib simulate plan order gate exact law: accepted plan expands consecutively, increasing times, first-failure codes (formal)",
+  "claim": "Contribution.result, anchored on EthLib.Execution.Rpc.Simulate at EthLib@e01e5968 (planBlocks, expandBlocks, PlannedBlock.count and checkOrder, the block-sequence gate every eth_simulateV1 request passes in ChainView.planSimulate), proves as 11 quantified conjuncts with no ground census conjunct the exact acceptance gate across the three functions: planning preserves the request list and its length, expansion has length exactly PlannedBlock.count, and checkOrder accepts a head block exactly when its number increases and is below 2^64 and its time exceeds base time plus blockTime*gap and is below 2^64, recursively. The cross-function consequences a caller can cite without unfolding: for positive blockTime, an accepted plan expands, gap blocks included, to pairwise strictly increasing (number, time) pairs, every expanded pair past the base and below 2^64 in both coordinates, and the expanded numbers are exactly the consecutive range from base+1 of length PlannedBlock.count; acceptance of a request head is exactly the four gates on its override number/time defaults, a head with both overrides absent is accepted exactly when base+1 and base time plus blockTime are below 2^64 and the rest is accepted, an override number at or below the base fails with code -38020, and an override time at or below base time plus blockTime*gap (number gates passing) fails with code -38021; and every checkOrder failure is the first failing ensure in precedence order (number increase, number bound, time increase, time bound, else the recursive failure), so its code is always -38020 or -38021. Reusable wherever an eth_simulateV1 caller must predict whether a block sequence is accepted, which code a rejection carries, and that an accepted simulation runs over consecutive strictly increasing blocks.",
+  "novelty": "Collision scout re-run 2026-12-23 (posting day; first scout 2026-12-22, same results): gh search prs on MuncleUscles/pq-evm-blueprints for planBlocks returns only closed #1920; expandBlocks returns closed #1920 and unrelated closed #1617 (HKDF); checkOrder returns open #2933, closed #2638 and closed #1920; 'simulate plan' and 'block number order' return no PR. Closed #1920 (unmerged, proof/bundle check failed, no credit) stated the head assignment, expansion length and checkOrder gates, but not the accepted-expansion law proved here (pairwise strictly increasing pairs, both coordinates below 2^64, expanded numbers exactly the consecutive range), the defaults-only-bound-failure classification, the override-level -38020/-38021 triggers, or the exact first-failure fiber by ensure precedence. Open #2933 classifies ChainView.planSimulate stages with checkOrder as a pass-through black box; open #3001 classifies SimulateStep sequencing; open #4911 is the first-call-block fork boundary; merged simulate-overrides-are-local and simulate-gas-replay are different simulate facts. The slug is absent from the merged-slug and open-title lists checked 2026-12-22 and absent from the research tip on 2026-12-23. Distinct from our open and credited blueprints work.",
+  "prior_art": [
+    {
+      "reference": "Pinned EthLib@e01e5968 EthLib/Execution/Rpc/Simulate.lean: PlannedBlock, planBlocks, expandBlocks, PlannedBlock.count, blockNumberOrder, blockTimeOrder, checkOrder, ChainView.planSimulate",
+      "relationship": "The pinned planner, expansion and order check are upstream; the accepted-expansion consecutive/monotone law, the override acceptance classification with defaults and first-failure codes, and the exact error fiber proved here are new."
+    }
+  ],
+  "research_direction": "Exact acceptance gate of the EthLib eth_simulateV1 block plan across planBlocks, expandBlocks and checkOrder",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Extension: the pinned plan/expand/check functions are upstream; the new step is the quantified 11-conjunct cross-function acceptance and expanded-monotonicity classification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-simulate-plan-order-gate-exact-law.json",
+    "reproduce": "pnp format + pnp check research/submissions/ethlib-simulate-plan-order-gate-exact-law.json at the current protocol pin, then hosted preflight / hosted Lean in the Policy v7 verifier. Locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against a stub of the pinned declarations copied verbatim where unfolded, axioms within the allowed list, triviality 0 by fixed-tactic self-test."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: anchored simulate plan gate, exact acceptance/expansion/error-fiber proofs, formalization, and duplicate check."
+  },
+  "limitations": "Characterizes the pinned planner and order check exactly as written for every blockTime, base and request list; the expanded monotonicity and defaults laws need positive blockTime, and fork choice, gas and execution of the planned blocks are not classified."
+}
