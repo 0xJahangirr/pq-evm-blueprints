@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Which optimistic headers can an EthLib light client reach by reordering one batch?",
+  "claim": "Fix the preset, fork, config, signature checks, current slot and genesis root. A permutation of the batch runs to completion with optimistic header g exactly under the following three conditions.\n\nEvery optimistic update validates against the original store. Write A for the larger initial participant maximum and B for the maximum of A and all incoming counts. Every update with twice its count strictly above B must attest at a slot at or below g. Finally, g is either the initial optimistic header or the full attested header of a strictly newer update with twice its count strictly above A.\n\nThis classifies headers even when distinct headers share one slot. It handles an empty batch, repetitions, and invalid inputs. One can determine the answer using validation and maxima without enumerating permutations.",
+  "novelty": "The order matters because an early high count can prevent a later header from replacing the current one. I prove that optimistic processing preserves the inputs to all later validation calls, although it can change the best update, store maximum and optimistic header. The comparison from #3526 then yields two bounds. An update that clears the final threshold clears every prefix threshold, so its slot is unavoidable. A winning incoming header must have cleared at least the initial threshold. For sufficiency, bring one matching occurrence to the front if a new header is wanted. Move a largest remaining count next. The slot bound protects the desired header at this step and the maximum now protects it through the rest in any order. Removing one occurrence at a time preserves multiplicities.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L8242-L8266",
+      "relationship": "The account gives one-step header and count facts and persistent slot order. My question is which full optimistic headers an unordered batch can produce."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/LightClient/Sync.lean#L587-L803",
+      "relationship": "The statement runs the pinned optimistic processor on a permutation. The right-hand side uses the actual validation function on the starting store."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Sync.lean#L290-L365",
+      "relationship": "I specialize the store equation to the optimistic input and use the validation projection at line 1035. This proves that every later optimistic update keeps its original validation result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3526",
+      "relationship": "Closest credited result. I reuse the one-step threshold comparison after incorporating the incoming vote count. I prove the exact set of whole headers reachable by every possible ordering of the batch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4192",
+      "relationship": "This merge law chooses per-period best updates in ordered batches. The optimistic processor uses a changing participation threshold and a strict slot comparison."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5082",
+      "relationship": "This proof compresses gossip forwarding history. Here the batch changes the local store through the sync processor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4937",
+      "relationship": "This earlier proposal classified validation failures for a single update. My result uses validation unchanged and asks about a complete successful run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4147",
+      "relationship": "This proof describes bootstrap initialization. The batch theorem applies to arbitrary starting stores, even when the two counts differ."
+    }
+  ],
+  "research_direction": "IV-H. Extend the light client sync rules in EthLib SOUNDNESS.md from one accepted transition to every ordering of a finite batch.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L8242-L8266",
+        "title": "Light client sync",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The account gives one-step header and count facts and persistent slot order. My question is which full optimistic headers an unordered batch can produce.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/LightClient/Sync.lean#L587-L803",
+        "title": "Validation and processing of light client updates",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The statement runs the pinned optimistic processor on a permutation. The right-hand side uses the actual validation function on the starting store.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Sync.lean#L290-L365",
+        "title": "The store returned by one accepted update",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I specialize the store equation to the optimistic input and use the validation projection at line 1035. This proves that every later optimistic update keeps its original validation result.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3526",
+        "title": "Light-client safety-threshold frontier over EthLib safetyThreshold: self-referential optimistic test iff, rotation parity law, committee bound and supermajority",
+        "authors": [
+          "dzuz932717"
+        ],
+        "relationship": "Closest credited result. I reuse the one-step threshold comparison after incorporating the incoming vote count. I prove the exact set of whole headers reachable by every possible ordering of the batch.",
+        "priority_evidence": "Credited head 0fa1fbc8bb916ff82411009705b7443537a0ffe9."
+      }
+    ],
+    "discovery_basis": "I searched the pinned sync code and proofs, the soundness account, credited bricks, the research branch, indexed submissions and open titles here and at EthLib. The closest hits cover a single threshold comparison, best-update selection and forwarding history. I found no characterization of which headers can be reached under permutations in these sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimistic-order.json",
+    "reproduce": "Run pnp check research/submissions/optimistic-order.json --lean. Inspect observe for validation and promotion, necessary for the lower bound on the final slot, keep and attain for the ordering construction, and result for the full statement."
+  },
+  "dependencies": [
+    {
+      "id": "pr-3526-0fa1fbc8bb91-409088cf936f",
+      "use": "I use the exact post-update threshold comparison to express every optimistic promotion in terms of participant counts in the preceding prefix.",
+      "importance": "The threshold is evaluated after the incoming count changes the maximum. Reducing that self-reference is needed before rearranging the list and constructing an order attaining a particular header."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived both threshold bounds, proved preservation of validation, constructed an attaining order in Lean and checked the theorem against the pinned processor."
+  },
+  "limitations": "This describes the optimistic header after successful processing at a fixed clock. It does not determine the entire store, the first error, or gossip delivery. Finality updates, forced updates, bootstraps, fork changes and interleaved time changes are outside the batch. The theorem quantifies over the EthLib signature checks and makes no claim about cryptographic security or the likelihood of any order."
+}
