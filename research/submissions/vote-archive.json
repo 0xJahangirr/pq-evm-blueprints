@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "How many votes must an EthLib slasher keep to answer every future window?",
+  "claim": "Consider one validator and a history of attestation data with source epoch at most target epoch. Let S and T count distinct source and target epochs. For each root function there is a sublist of length at most max(0,S + 2T - 1) that works at all source cutoffs and after any further records. It gives identical stored Spans at every width, identical double-vote and both surround checks, and identical combined reports. Every positive report still has a supporting vote in the retained recent history accepted by isSlashableAttestationData in one order.\n\nFor every positive S,T with S + T at most 2^64, some such history needs all S + 2T - 1 votes, even for just the combined report on ordered queries inside the cutoff. This lower bound uses the beaconBlockRoot projection as the root function and allows reordering and repetition of retained votes.",
+  "novelty": "For each target, take the latest source and the latest source among votes with a different root from the first. A query root can exclude at most one of the two root classes. These votes also cover every inner vote. For each source take a greatest target to cover outer votes. The greatest source needs no separate representative since a representative at the same target must already start there. I transfer these covers to the actual stored vectors via the two samples in #4730. For sharpness, put two votes at each target with the same latest source and different roots. Add one vote for each earlier source, all at the least target. The cutoff and query can isolate each individual entry despite the other two ways the combined check may fire.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7764-L7812",
+      "relationship": "The soundness account describes a window of stored spans and explicitly leaves the double-vote index and retrieval of actual votes outside that model. I bound an archive of the votes themselves."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Slasher.lean#L20-L65",
+      "relationship": "All three Boolean queries, the combined report and the moving source cutoff in the statement use the list specification directly."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Slasher.lean#L64-L194",
+      "relationship": "I use the witness equivalences to transfer the three checks and the existing soundness theorem to recover a supporting attestation from the archive."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4730",
+      "relationship": "Closest credited result, my #4730. Two width-two reads per epoch characterize all future stored spans. I use that equivalence directly. It does not retain vote data, address double votes, or bound the number of stored votes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4395",
+      "relationship": "Reordering preserves the stored spans of a fixed list. I remove votes while preserving all future spans and also the list-level reports."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4455",
+      "relationship": "This result locates the votes lost at a source cutoff. My selected sublist works simultaneously at every cutoff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5183",
+      "relationship": "This proposal counts slashable pairs and treats strict surround as an order. I bound the number of original votes needed to represent all possible queries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2102",
+      "relationship": "An earlier classification of the list checks. I prove a sharp space bound for representing them by original votes, even when only the final Boolean matters."
+    }
+  ],
+  "research_direction": "IV-H. Give the slasher in EthLib SOUNDNESS.md a bounded archive of original votes which supplies evidence as well as the span vectors.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7764-L7812",
+        "title": "The slasher of one validator",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The soundness account describes a window of stored spans and explicitly leaves the double-vote index and retrieval of actual votes outside that model. I bound an archive of the votes themselves.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Slasher.lean#L20-L65",
+        "title": "Slasher queries and recent history",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "All three Boolean queries, the combined report and the moving source cutoff in the statement use the list specification directly.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Slasher.lean#L64-L194",
+        "title": "From the report to a pair of attestations",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I use the witness equivalences to transfer the three checks and the existing soundness theorem to recover a supporting attestation from the archive.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4730",
+        "title": "feat(consensus): reconstruct EthLib slasher windows from two-epoch reads",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Closest credited result, my #4730. Two width-two reads per epoch characterize all future stored spans. I use that equivalence directly. It does not retain vote data, address double votes, or bound the number of stored votes.",
+        "priority_evidence": "Credited head 2bcd271c53e878457ebda0a1283509c50c8ce78e."
+      }
+    ],
+    "discovery_basis": "I compared the pinned Slasher and Spans modules, the soundness account, the slasher bricks, the evidence index, related submissions and titles of open research and upstream slasher PRs. I found characterization and reconstruction results, but no joint sharp bound for an archive of original votes. The search is limited to those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vote-archive.json",
+    "reproduce": "Run pnp check research/submissions/vote-archive.json --lean. Inspect oneTarget and archive for selection, answers and allSpans for transfer, onlyEarly and onlyEdge for the separating queries, and tight for necessity."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4730-2bcd271c53e8-c2546a5255fe",
+      "use": "I use the width-two reconstruction equivalence to lift local agreement of the selected votes to equality of both stored distance vectors at every width after further recording.",
+      "importance": "It replaces an induction over all window positions and another over future votes with two concrete preservation obligations. The selection bound concerns actual witnesses, which the span state alone cannot recover."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived the selection rule, proved the three witness transfers and span preservation in Lean, and constructed the matching family and separating queries for every allowed pair of support sizes."
+  },
+  "limitations": "This counts original attestation data retained for one validator. It is a worst case over histories and root functions. It does not minimize bits, specify a signature database or require a prescribed hash to distinguish the constructed votes. The lower family uses typed data with ordered epochs, without assuming a chain produced them. The upper bound preserves a supporting vote per report. It does not enumerate every supporting pair or optimize a particular history."
+}
