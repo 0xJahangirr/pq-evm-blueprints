@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Initial capacity supplies the four-epoch PQ late-vote continuation (SOUNDNESS.md L9046)",
+  "claim": "The starting state's scheduled populations supply the two committee capacity fields of the actual PQ late-vote continuation conditions at every accepted prefix in its four-epoch window.",
+  "novelty": "The proof transports the active list and the epoch-specific committee count over an arbitrary accepted PQ prefix. It constructs the continuation record used by the late-vote finality proof without per-prefix committee capacity premises.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4179",
+      "relationship": "The earlier proof covers size bounds and a single epoch boundary. Here the contribution constructs the actual continuation conditions from one planned capacity over the full window."
+    }
+  ],
+  "research_direction": "EthLib protocol invariants at SOUNDNESS.md L9046",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L9046",
+        "title": "Pinned EthLib SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the gap addressed by the submitted theorem.",
+        "priority_evidence": "Compared pinned SOUNDNESS.md L9046, public evidence, open PRs and local queue. Reviewed PR #4179."
+      }
+    ],
+    "discovery_basis": "Compared pinned SOUNDNESS.md L9046, public evidence, open PRs and local queue. Reviewed PR #4179."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-late-continuation-from-epoch-capacity.json",
+    "reproduce": "Run pnp check research/submissions/pq-late-continuation-from-epoch-capacity.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean model and proof for the protocol result in the claim."
+  },
+  "limitations": "The other continuation inputs remain prerequisites. This theorem constructs the continuation conditions used by the finality theorem."
+}
