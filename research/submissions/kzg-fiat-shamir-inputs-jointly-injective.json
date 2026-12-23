@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib KZG Fiat-Shamir inputs are jointly injective: blob-binding game keys, opening and cell batches, 8-byte index wrap at 2^64 (formal)",
+  "claim": "Theorem `KzgFiatShamirInputs.challenge_inputs_jointly_injective` (dependencies [], no definitions of this bundle in its statement, two EthLib imports) over ethereum/EthLib@e01e5968 (pq). There are byte encodings keyData : HashKey -> ByteArray (the typed keys of the blob-binding game of `blobBindingAdvantage_le`) and cellData (the five inputs of the cell batch challenge) such that: (1) the three KZG Fiat-Shamir challenges are Fr.hashToBlsField of them: computeChallenge blob <c> = hashToBlsField (keyData (.blob blob c)); computeVerifyKzgProofBatchChallenge on the four arrays of OpeningData.toBatch openings = hashToBlsField (keyData (.batch openings)); computeVerifyCellKzgProofBatchChallenge cs ks is es ps = hashToBlsField (cellData cs ks is es ps); (2) each string starts with its 16-byte domain tag: FIAT_SHAMIR_PROTOCOL_DOMAIN, RANDOM_CHALLENGE_KZG_BATCH_DOMAIN, RANDOM_CHALLENGE_KZG_CELL_BATCH_DOMAIN (hash-free facts, so the encodings are not chosen through SHA-256); (3) keyData is injective on all of HashKey, with no hypothesis; (4) for all requests r r' of the game, r.key = r'.key iff keyData r.key = keyData r'.key, so two requests share a cached answer exactly when the real hash reads the same bytes; (5) no key's bytes equal the bytes of any cell batch; (6) two cell batches with equal bytes are equal, array by array, when each meets the gates of the checks: the four per-cell arrays have one length, each cell holds FIELD_ELEMENTS_PER_CELL values, the cell count and every commitment and cell index are below UInt64.size; (7) sharpness of the 8-byte fields: cellData c #[UInt64.size] #[0] e p = cellData c #[0] #[0] e p, a commitment index of 2^64 is hashed like 0. Layouts proved: blob 131,152 bytes (tag, 4096 as 16 bytes, blob, commitment); openings 32 + 160 n bytes; cells 48 + 48 c + 2112 m bytes on well-formed batches. The witnesses are copies of the hashed byte strings, checked equal to EthLib's code by rfl. Every batch that the outer check verifyCellKzgProofBatch hashes meets the hypotheses of (6) when it has fewer than 2^64 cells (it checks lengths, bounds cell indices by 128, decodes each cell into 64 values and takes commitment indices below the number of distinct commitments). Standard axioms only (propext, Classical.choice, Quot.sound), no sorry.",
+  "novelty": "EthLib's SOUNDNESS.md at the pin (KZG batch checks) names the gap: blobBindingAdvantage_le models the blob and batch challenges as one random oracle on typed keys, and 'Its typed keys erase polynomial annotations and stand for the two domain-separated byte encodings; no theorem proves those encodings jointly injective.' The same paragraph states in prose only that 'The encoding is injective on the batches that the checks accept: their arrays have matching lengths, and each cell has 64 values', and that the blob and batch hashes never read the same bytes; prEvent_batchErrorPoly_root_le, prEvent_blobInput_root_le, prEvent_cellErrorPoly_root_le and prEvent_cellInput_root_le rely on it. This record proves all of it against EthLib's own challenge code: the game's encoding is injective with no hypothesis, the three tags separate the three challenges, and cell batches are recovered from their bytes under exactly the gates the checks apply, with a witness that the 8-byte index fields alias at 2^64 outside them. It is the encoding step between the typed oracles of those five theorems and SHA-256 on bytes; with it, a bound proved with typed oracles transfers to a hash on bytes. No record or open PR on this track proves an injectivity of these encodings (searched the evidence index and the heads of all 863 open PRs on 21 Dec 2026 for kzg, fiat, challenge, transcript, encoding, injective). Credited #4294 handles the other idealisation step named in the same paragraph (the bias of the reduction modulo r); it shares no code with this record.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+      "relationship": "Names the gap (KZG batch checks paragraph): the typed keys of blobBindingAdvantage_le stand for two domain-separated byte encodings and no theorem proves them jointly injective; also the prose claim that the batch encodings are injective on accepted batches. This record proves both."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Kzg/BlobBindingAdvantage.lean",
+      "relationship": "blobBindingAdvantage_le: one shared typed random oracle (HashKey, Request.key) for blob and batch challenges. This record's clauses (3) and (4) are about exactly those keys."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Kzg/Cells.lean",
+      "relationship": "computeVerifyCellKzgProofBatchChallenge and verifyCellKzgProofBatch: the cell batch encoding and the gates that make the hypotheses of clause (6) hold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4294",
+      "relationship": "Credited 325: the bias of Fr.hashToBlsField (SHA-256 mod r), the other idealisation step of the same SOUNDNESS paragraph. Complementary; no shared code."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4372",
+      "relationship": "Credited 150: accepting-challenge frontier of the cell batch check (at most cells-1 roots). It counts roots for a given challenge; this record is about what the challenge hashes."
+    }
+  ],
+  "research_direction": "PeerDAS / EIP-4844 KZG over EthLib: Fiat-Shamir transcript encodings behind the random-oracle bounds",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md (KZG batch checks)",
+        "authors": [
+          "EthLib authors (ethereum/EthLib)"
+        ],
+        "relationship": "States the open gap this record closes: no theorem proves the two domain-separated byte encodings behind the typed keys jointly injective.",
+        "priority_evidence": "Text of SOUNDNESS.md at the pinned commit e01e5968 of the track policy."
+      }
+    ],
+    "discovery_basis": "Found by reading SOUNDNESS.md at the pinned EthLib e01e5968 (KZG batch checks) and the code of computeChallenge, computeVerifyKzgProofBatchChallenge and computeVerifyCellKzgProofBatchChallenge. Searched the evidence index titles and the files added by all 863 open PRs on 21 Dec 2026 (kzg, fiat, challenge, transcript, encoding, injective): no injectivity result for these encodings."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kzg-fiat-shamir-inputs-jointly-injective.json",
+    "reproduce": "pnp check research/submissions/kzg-fiat-shamir-inputs-jointly-injective.json --lean on the pinned Policy v7 verifier (policy 6504cc88). Selected theorem: KzgFiatShamirInputs.challenge_inputs_jointly_injective. A local run of scripts/verify_full_lean.py (pnp da044c0f, policy 6504cc88, image open-math-full-lean-v7@sha256:25ea569a, EthLib@e01e5968) passed on 21 Dec 2026: production_verified, checker_set 6/6, statement_hash b336e3ac4449b028859ec1ad9f506a69e114f3f81af9fa58e7f8f163174cfe39, bundle 4257b1e0b9414872afba489fa12879d4855d8c9fb25ca440fa16f75280b58b3c, definitions [], rendered statement 11,412 bytes; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-6, claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Written and checked by an AI coding agent (Claude Code, models claude-opus-5-6 and claude-opus-5-5) working for the owner of the GitHub account brilliantnodes, the contributor of record. Ours: the statement, the copies of the three hashed byte strings and their rfl ties, the byte-layout lemmas, the injectivity proofs and the wrap witness. EthLib's (ethereum/EthLib@e01e5968, CC0-1.0): every definition in the statement, bytesToBlsField_blsFieldToBytes and ByteOrder.toBE_inj."
+  },
+  "limitations": "(1) Encodings only: the theorem does not replace SHA-256 by a random oracle and says nothing about the bias of the reduction modulo r (credited #4294 treats that step); no probability bound is restated. (2) The encodings are given as existential witnesses tied to EthLib's challenge functions by equations and to their domain tags by hash-free prefix facts; the full byte layouts are proved in the bundle (blobInput_data, batchInput_data, cellInput_data) but not stated in the theorem. (3) For cell batches, injectivity needs the length gates, 64 values per cell and 8-byte counts and indices; it is not stated for malformed batches, which the core check hashes when cell values are not 64 (they are rejected after the hash). (4) It covers the three KZG challenges of EthLib, not other hashes of the library, and EthLib's model, not a client."
+}
