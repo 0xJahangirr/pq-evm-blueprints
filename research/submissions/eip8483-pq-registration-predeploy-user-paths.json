@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8483 registration bytecode: user fee queries, consolidation and verifier-gated queue writes under both gas meters",
+  "claim": "Contribution.result proves four frame specifications for the pinned VALIDATOR_CODE and BUILDER_CODE when caller ≠ SYSTEM_ADDRESS and the transaction environment is not pure. Each holds with the Nat gas meter and, through Covered, with StateGasMeter. (1) With at least 3,000 gas the slot-0 inhibitor forces an empty revert, preserving state reads and logs. (2) Without the inhibitor, at lengths other than the recognized requests and below 2^256, the same budget yields the 32-byte fee of 500,000,000,000,000 wei exactly for an empty zero-value query; otherwise the call reverts. Logs are unchanged. (3) For 128-byte validator calls with at least 150,000 times storageGasScale gas, payment and a zero word at offset 48 select consolidation with zero sweep threshold. (4) For 2,394-byte validator and 2,352-byte builder calls with gas in [10,000,000, 2^256), registration requires payment, a nonzero word at offset 48 for validators, and a positive verifier result. The proof constructs the precise 2,596-byte STATICCALL input from the selector, offsets, public key, domain-separated digest, signature and padding. It establishes the message fields and a 9,000,000 gas lower bound at the verifier. Under the stated callee relation, an error, wrong return length or word other than one leads to an empty revert. In (3) and (4), rejection preserves reads and logs. Acceptance stops with empty output, writes the five validator or four builder slots at the old tail, increments slot 3, and appends exactly one topic-free log of 150 or 108 bytes. The writes include the validator threshold bits or the masked final builder word and use modular slot arithmetic.",
+  "novelty": "Merged #4464 proves only the SYSTEM_ADDRESS dequeue branch of these contracts, and merged #3985 characterizes installation. Here both runtimes are followed from PC zero for the complementary non-system caller. The proof tracks zero-filled memory growth through overlapping ABI writes, including the final padding supplied by STATICCALL. It connects the exact verifier message and the gas cap to the combined success, return-size and memory-word test, then composes storage and log effects for arbitrary initial queues. The same specifications transfer to StateGasMeter: the child gas bound survives capping the returned meter by the original message gas. The bytecode decompositions are adapted from #4464; neither the dequeue theorem nor an installation theorem is used as a premise.",
+  "limitations": "Arms 3–4 exclude static calls (isStatic = false), require an existing target account and assume an uninhibited queue. Arm 4 uses an abstract verifier callee relation (calleeOk) rather than unfolding LEANXMSS_VERIFIER_CODE. It assumes code lookup, no active delegation, depth room, and child read, log, output-size and result conditions, including at least 750,000 returned execution gas on acceptance. This is not a proof of signature validity or of the verifier runtime. The bound .shapella ≤ fork provides bytecode semantics including PUSH0; EIP-8483 deployment starts at Hegotá. The theorem is about frames with the specified code, not deployment, transaction processing, dequeue or consensus acceptance. Slot updates wrap as 256-bit words, so disjointness from queue metadata at extreme tails is not asserted.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/f34250ba80bf6779e66a9784fde3b0782b5b5b31/EIPS/eip-8483.md#pq-registration-request-contract",
+      "relationship": "Specifies the fee, registration, consolidation and proof-of-possession interface, with the builder request contract in the same EIP. The theorem targets the runtimes in the pinned library."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/PqRegistrationPredeploys.lean",
+      "relationship": "EthLib@e01e59681b supplies the two deployed byte arrays and verifier code. The result uses the original byte arrays, not replacement programs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/SystemCall/RequestQueue.lean",
+      "relationship": "Reuses the queue storage and fee vocabulary and the SLOAD and SSTORE rules, with the log and storage postconditions specialized to the two registration layouts."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/MeterReach.lean",
+      "relationship": "Spec.covered transfers the first three frame specifications after proving code support, entry readiness and the carried terminal errors."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/MeterRun.lean",
+      "relationship": "SpecUnder.covered supplies the message-aware transfer. The proof relates both versions of calleeOk through MessageCovers and lowerMeter."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Route.lean",
+      "relationship": "callKindRoute exposes the child message, including its block and transaction environments. The direct route is instantiated at the verifier address."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4464",
+      "relationship": "Merged #4464 proved only the SYSTEM_ADDRESS dequeue branch. The number-to-bytecode conversion and balanced code decompositions are adapted from that proof. The paths here all require caller ≠ SYSTEM_ADDRESS."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3985",
+      "relationship": "Merged #3985 concerned installAll and the resulting genesis allocation. It did not run the user-facing bytecode."
+    }
+  ],
+  "dependencies": [],
+  "research_direction": "Execution layer: EIP-8483 predeploy bytecode refinement and state gas metering for user-side registration queues",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution",
+        "title": "EthLib@e01e59681b execution layer",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Provides the bytecode, frame semantics, gas meters and instruction, memory, message and queue rules.",
+        "priority_evidence": "The runtime constants and general proof rules are part of the pinned library; the path specifications and their composition are the contribution."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4464",
+        "title": "EIP-8483 system calls return the queued requests",
+        "authors": [
+          "Contributors to PqDequeue.systemCalls"
+        ],
+        "relationship": "Adapts the local byte-order conversion and balanced numeric representations of both runtime byte arrays under CC0-1.0 OR MIT OR Apache-2.0.",
+        "priority_evidence": "The merged system-call proof predates this work. Its code representation is reused without claiming novelty for it."
+      }
+    ],
+    "discovery_basis": "The queue reader and installation results leave the user-side write paths separate. Following the two byte arrays from the caller test identifies the shared fee gate, different input layouts and the verifier return checks needed to prove those paths."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8483-pq-registration-predeploy-user-paths.json",
+    "reproduce": "Check the paired formal artifact under Policy v7 at EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c with full isolated verification enabled. Select Contribution.result and verify all six kernel checks and the baseline-only statement."
+  },
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization and verification with AI assistance."
+  }
+}
