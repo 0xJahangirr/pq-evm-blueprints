@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib eth_simulateV1 storage-override frontier: last value wins, zero clears, under stateDiff and state (formal)",
+  "claim": "Anchored to the pinned EthLib execution RPC entry EthLib.Execution.Rpc.applyAccountOverride, with zero self-definitions in the root statement. For every state, address, slot list and key, with zero hypotheses and no distinctness assumption on the slot list: after a stateDiff storage override the account reads at that key the last value the list gives the key, and the prior storage word when the list gives none; after a state storage override it reads the last value given, and zero when none is given. In particular duplicate keys are resolved last-wins under both forms, and a last value of zero clears the slot instead of reviving the prior word under stateDiff or any earlier duplicate under state, so the read value is exactly the reverse-lookup of the slot list with the stated fallback.",
+  "novelty": "First exact frontier naming StorageOverride.apply and the storage read of applyAccountOverride without a distinctness hypothesis: a fresh sweep on 2026-12-23 found the slug and theorem name free (research artifacts and submissions both 404), zero GitHub hits in the track repository for the slug, the theorem name and StorageOverride.apply, and no occurrence of StorageOverride or applyAccountOverride in the live bricks index. Upstream EthLib proves the same reads only under a Nodup hypothesis on the slot keys, which leaves the duplicate-key boundary unstated; the closed eth_simulateV1 request-surface and storage-slot reader classifications (#1920, #2922) classify request decoding, not the override application semantics, and the closed overrides-are-local result (#4771) bounds which addresses change, not which word a duplicated or zeroed slot reads. This is not an attestation, aggregate, participation-flag, payload or PTC family; it is the state-override boundary of the simulation entry point.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #2922 Exact classification of the EthLib eth_simulateV1 storage-slot object reader",
+      "relationship": "Classifies how the storage-slot object of a simulate request is read. It does not state what word the applied override reads at a key when the slot list repeats a key or ends in zero; that application frontier is proved here with no distinctness hypothesis."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #4771 EthLib eth_simulateV1 state overrides are local",
+      "relationship": "Bounds the addresses a block override can change. It does not classify the value read at a slot of the overridden account under duplicate keys or a trailing zero, under either the stateDiff or the state form."
+    },
+    {
+      "reference": "ethereum/EthLib pinned EthLib.Execution.Proofs.Rpc.Simulate applyAccountOverride_stateDiff and applyAccountOverride_state",
+      "relationship": "Upstream lemmas giving the same reads under a Nodup hypothesis on the slot keys, via first-match lookup. The frontier here removes that hypothesis: with duplicate keys the read is the last value given, formalized as reverse lookup, and a trailing zero clears rather than falls back."
+    }
+  ],
+  "research_direction": "EthLib execution RPC simulation: exact storage-override application boundary of eth_simulateV1.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Simulate.lean",
+        "title": "Exact eth_simulateV1 storage-override last-wins frontier for pinned EthLib (formal)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned StorageOverride, StorageOverride.apply and applyAccountOverride definitions whose slot reads are classified exactly here.",
+        "priority_evidence": "Read at the pinned EthLib@e01e5968 policy stack and compiled against a fresh checkout of EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c with Lean 4.36.0; imported modules EthLib.Execution.Rpc.Simulate and EthLib.Execution.Proofs.State.Tracker."
+      }
+    ],
+    "discovery_basis": "On 2026-12-23 swept the research slugs (slug free, artifacts and submissions 404), GitHub search in the track repository (slug 0 hits, theorem name 0 hits, StorageOverride.apply 0 hits; nearest eth_simulateV1 items #1920 request surface, #2922 storage-slot reader, #4771 overrides-are-local), and the live bricks index (no StorageOverride or applyAccountOverride occurrence). Attestation, aggregate, participation-flag, indexed-payload, headers and PTC families were excluded as recently judged, credited, or in review. Blueprints policyHash 6504cc88, protocolCommit 89ed6956, clientCommit da044c0f and EthLib e01e5968 were refreshed from main .open-math before selecting and had not rotated."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-simulate-storage-override-last-wins-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Execution.Rpc.Simulate, EthLib.Execution.Proofs.State.Tracker] (pinned EthLib@e01e5968): run lean --trust=0 with the pinned EthLib oleans on LEAN_PATH on the artifact source with the imports prepended (source has no import head; imports are in the bundle array), and in verifier-assembled wrapped form (imports plus a fresh namespace wrapping); both compile exit 0 with zero warnings and axioms propext/Classical.choice/Quot.sound only. The root statement has zero self-definitions and references only upstream applyAccountOverride, StorageOverride.diff, StorageOverride.full and State.getStorage."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the eth_simulateV1 storage-override frontier after dedup sweeps (research slugs, GitHub search, live bricks index) excluding recently judged attestation and PTC families, and stated and proved the exact last-wins reads in Lean 4.36.0 anchored to pinned EthLib.Execution.Rpc.Simulate, compiled against a fresh pinned EthLib checkout."
+  },
+  "limitations": "Exactness is operational for the pinned entry: it classifies the word read at one key of the overridden account after a storage override, but does not prove that the request reader admits duplicate slot keys, that other override fields behave as specified, or that the simulation as a whole matches any client; the state, address and slot list are taken as given."
+}
