@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Gossip and block processing agree on the attestation slot (SOUNDNESS.md L7470)",
+  "claim": "For a vote for the canonical ancestor at its positive slot, the transition's historical root check agrees with the voted block's slot in the reachable store.",
+  "novelty": "The proof links both recent root reads to actual fork-choice ancestor walks and relates the walks at adjacent slots. It distinguishes a block at the vote slot from an earlier block repeated through a skipped slot.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3561",
+      "relationship": "The neighboring proof classifies the gossip gate. This result derives agreement with the transition's history reads on a reachable store."
+    }
+  ],
+  "research_direction": "EthLib protocol invariants at SOUNDNESS.md L7470",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7470",
+        "title": "Pinned EthLib SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the gap addressed by the submitted theorem.",
+        "priority_evidence": "Compared pinned SOUNDNESS.md L7470, public evidence, open PRs and local queue. Reviewed PR #3561."
+      }
+    ],
+    "discovery_basis": "Compared pinned SOUNDNESS.md L7470, public evidence, open PRs and local queue. Reviewed PR #3561."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/attestation-same-slot-agreement.json",
+    "reproduce": "Run pnp check research/submissions/attestation-same-slot-agreement.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean model and proof for the protocol result in the claim."
+  },
+  "limitations": "The two slots must be within the state root history and at or above the anchor. The vote must name the ancestor at its slot, and the store uses the ReachableAt model."
+}
