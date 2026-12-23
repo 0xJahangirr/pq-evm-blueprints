@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Weil pairing laws and exact Ate-to-Tate powers for BN254 and BLS12-381 in EthLib",
+  "research_direction": "Miller function normalization and pairing interoperability for EIP-197 and EIP-2537",
+  "claim": "Over any field and affine Weierstrass model in EthLib's Miller formalization, let f_R(S) be the Miller quotient for scalar m and point R evaluated at S. On disjoint m-torsion subgroups, the signed expression e(P,Q) = (-1)^m f_P(Q)/f_Q(P) is nonzero, skew under exchange, and inverted by negation in either input. It takes addition in either input to multiplication on nonzero arguments and sums, respects integer scalars on nonzero multiples, and takes values in the m-th roots of unity on nonzero pairs. Field endomorphisms preserving the curve commute with the expression on all points.\n\nLet pi act on points by a q-power field endomorphism preserving the curve. Suppose G is pi-stable with no nonzero fixed point, Q in G is killed by m, and P is fixed. If M has all lines in G and divisor D_L(Q) = sum_j L_j ([pi^j Q] - [O]), write X = M(P), Y = f_Q(P). Then X^m = Y^(L(q)). More generally, if sum_i A_i D_L(pi^i Q) = d div(f_Q), then X^(A(q)) = Y^d for signed coefficients. Both identities hold before final exponentiation.\n\nFor the two curves let T be the r-chain on the second point evaluated at the lifted first point, raised to (p^12 - 1)/r. The theorem gives T = E^c and E = T^ci with explicit inverse exponents and c coprime to r. On BN254, E is AltBn128.pairing for on-curve inputs with the untwist in Ate.g2Subgroup, and c = 2938613980197495895076858233552560042278411335567699396369. On BLS12-381, E is Bls.Ate.ateValue for any lifted base-curve point and ambient r-torsion Q satisfying pi Q = -x Q, x = blsX. Here c = 4x^3 - 2x and T = (E^(p^6))^(r-c), with r-c also coprime to r.",
+  "novelty": "The pinned MillerAte proof establishes reduced linearity by chord corrections. Linearity alone does not identify the power relating two target-field normalizations. This proof transports entire numerator and denominator multisets, including the bit chain, and compares normalized divisors of signed products of translates. It checks all twelve integer coefficients of A(t)L(t) modulo t^12 - 1 for the BN loop 6u + 2 + t + t^8 - t^9 and the positive BLS loop x - t^7. The surviving coefficient is d r. The proof inverts d, not r, on the reduced values and checks the reverse and conjugated exponents. Thus a product-equals-one check can use the same conversion across all admissible factors. For the signed Weil quotient, using the actual order at infinity in the additive extension treats vertical chords and scalar multiples crossing zero without a separate parity assumption. The contribution is the formal comparison and exact constants over these pinned definitions, not a new pairing algorithm.",
+  "limitations": "The signed formula at a zero input gives (-1)^m, not necessarily 1. The nonzero guards on sums, multiples and the root law matter; no non-degeneracy or global alternation is asserted. The BN254 result is a single pairing value theorem, including infinity, conditional on the stated curve and subgroup tests. The BLS12-381 result starts at the positive-loop ateValue and treats conjugation by p^6. It neither identifies the entire eigenspace with decoded G2 nor invokes the bridge to Bls.pairing. No precompile parsing, gas, product-check implementation, BLS signature or KZG verification claim is made. The power conversions concern EthLib's normalization, not a target-field encoding mandated by the EIPs.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Cryptography/Proofs/{MillerFunction,MillerLines,MillerReciprocity,MillerUnique,MillerAte}.lean",
+      "relationship": "Supplies the normalized lines, divisors, Weil reciprocity, uniqueness of normalized evaluation and reduced linearity. The new comparison uses those results rather than assuming a Tate power relation."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Cryptography/AltBn128/Pairing.lean and EthLib/Cryptography/Proofs/AltBn128/{Fp12,FinalExponentiation,PairingAte}.lean",
+      "relationship": "Provides the BN254 pairing, its lifted quotient and divisor, Frobenius action and field cardinality. The cyclic multiplier and the two explicit directions of conversion are proved here."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Cryptography/Bls/Pairing.lean and EthLib/Cryptography/Proofs/Bls/{TwistFrobenius,AteFrobenius,PairingAte}.lean",
+      "relationship": "Defines the positive BLS loop, field, coefficient list, final exponent and base-point lift. The proof derives the orbit and divisor on the cyclic group of the given point from its two equations."
+    },
+    {
+      "reference": "leanprover-community/mathlib4@fc4f59e577feb1a4956671bc04ac18aaaf8cd842, Mathlib/AlgebraicGeometry/EllipticCurve/Affine/Point.lean and Mathlib/Data/Finsupp/{Basic,SMul}.lean",
+      "relationship": "Point group and finitely supported integer functions used for the divisor pushforward. The line-quotient reciprocity theorem itself is from EthLib."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-miller-weil-pairing-and-ate-to-tate-power-law.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-miller-weil-pairing-and-ate-to-tate-power-law.json --lean with the pinned Policy v7 toolchain. Contribution.result checks both general identities and the two concrete conversions."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization and verification with AI assistance."
+  },
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Compared the normalized divisor and reduced linearity results in the pinned Miller modules with the two curve-specific PairingAte proofs. This extends those formalizations with the signed laws, arbitrary multiplier comparison and explicit invertible powers. The classical pairing identities are not claimed as discoveries.",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "title": "EthLib Miller and Ate pairing proofs (CC0-1.0)",
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs",
+        "relationship": "Uses MillerAte and the two PairingAte modules. Adapts the chord reciprocity evaluation and Frobenius arguments to disjoint subgroups and to the input-generated cyclic group.",
+        "priority_evidence": "The cited pinned files contain the definitions, line lemmas and reduced linearity proofs on which this extension builds."
+      },
+      {
+        "authors": [
+          "Mathlib contributors"
+        ],
+        "title": "Mathlib affine Weierstrass points and algebraic prerequisites (Apache-2.0)",
+        "reference": "https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib",
+        "relationship": "Provides the point group, Finsupp operations, periodic iterates, modular arithmetic and finite field power laws used through the pinned imports.",
+        "priority_evidence": "These general algebraic tools are part of the pinned Mathlib baseline, not new theorems claimed here."
+      }
+    ]
+  }
+}
