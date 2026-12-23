@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Recover committee seats from Beacon API JSON and construct PQ aggregation bits",
+  "claim": "EpochDuty.result covers any fork, preset and request list, assuming valid committee counts, an indexable registry, and successful unfiltered committees and attester duty responses for the same state and epoch. For every UInt64 slot, committee index and seat, filtering duty JSON at that address yields exactly the requested copies of the committee JSON member. Missing rows and positions yield no hits. The first hit recovers every position exactly iff the request covers the active set. From PQ, assume CommitteeSizesFit and the active-count bound for the default or epoch-selected count schedule. For any attestation data in the epoch, committee mask naming returned rows and Boolean selector on encoded validator IDs, allocate one bit per row member, set if any duty at the position passes the selector. There is an EthLib attestation with those data, mask and exact bits. getAttestingIndices succeeds and contains a validator iff it was requested, passes the selector and belongs to a selected committee.",
+  "novelty": "A global multiplicity does not locate an encoded member. I transfer the singleton counts through the JSON columns, add them across arbitrary batches, and prove address uniqueness by the disjoint ordered partition and lossless conversion to UInt64. The inverse criterion includes positions outside the returned arrays. The construction uses committee array lengths plus raw duty fields, so an omitted member still consumes a bit and repeated hits consume one bit together. I prove the concatenation fits maxAttesters and track every offset through the real accessor.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4596",
+      "relationship": "Closest result. It counts duties by validator for distinct requests. I apply its theorem to successful singleton restrictions and prove a client lookup by position for arbitrary requests, including repeats."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4179",
+      "relationship": "Its first two conjuncts bound each PQ committee for a default or scheduled count. They make the constructed bitmap fit the actual fork bitlist."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3584",
+      "relationship": "Derives a closed form for one assignment given a shuffle. This proof instead uses the encoded output of the two public endpoints and establishes exact bitmap readback."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1991",
+      "relationship": "Gives the per-committee interpretation of the Electra accessor. I use the current pinned shuffle and block lemmas directly. The older source references getBeaconCommittee_eq, which is absent on this pin."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11077-L11132",
+      "relationship": "The typed seat and distinct-request theorems accompany an example comparison of duties against committees. The new proof checks the actual JSON fields for every position and covers repeated requests."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Committees.lean#L55-L130",
+      "relationship": "These facts identify rows and exclude collisions across their member arrays."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Duties.lean#L114-L122",
+      "relationship": "The client tests the slot, committee_index and validator_committee_index string fields and returns the encoded validator_index."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Accessors.lean#L2228-L2272",
+      "relationship": "The block lemma permits splitting a single aggregation bitmap without losing an empty or unrequested block."
+    }
+  ],
+  "research_direction": "Prove a client can recover committee positions and build a bounded bitmap from successful public API responses, with no separate shuffle or registry read.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4596",
+        "title": "Attester duties count the active seats in the public committee response",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Closest result. It counts duties by validator for distinct requests. I apply its theorem to successful singleton restrictions and prove a client lookup by position for arbitrary requests, including repeats.",
+        "priority_evidence": "PR head 66e963811676c4c89293aeabad741d3060596eeb."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4179",
+        "title": "EthLib committee sizes from PQ: gated lemmas lifted, PQ liveness committeeSizes premises discharged, and a 2^20 + 1 mainnet tooManyBits witness",
+        "authors": [
+          "filipmm"
+        ],
+        "relationship": "Its first two conjuncts bound each PQ committee for a default or scheduled count. They make the constructed bitmap fit the actual fork bitlist.",
+        "priority_evidence": "PR head 32596073f3c9faeb44d77d1983b2717715e6f672."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11077-L11132",
+        "title": "Attester duties and their comparison with the committees answer",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The typed seat and distinct-request theorems accompany an example comparison of duties against committees. The new proof checks the actual JSON fields for every position and covers repeated requests.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Accessors.lean#L2228-L2272",
+        "title": "Attester block offsets",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The block lemma permits splitting a single aggregation bitmap without losing an empty or unrequested block.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Compared the pinned SOUNDNESS.md, Beacon API implementations and proofs with the credited index, open Blueprints and EthLib submissions, pnp list 0 10 and the attesterDuty, dutiesResponse, getCommitteeAssignment and getBeaconCommittee brick searches. Reviewed the sources of #4596, #4179, #1991, #3584, #1980, #3817 and #2782."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/epoch-duty.json",
+    "reproduce": "Run pnp check research/submissions/epoch-duty.json --lean. See singleton_count, batch_count, address_unique, query, bitmap_eq, one_block, scan, encode and EpochDuty.result. The theorem uses #4596 and #4179 by ID and bundle hash."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4596-66e963811676-c9d9d42afbbc",
+      "use": "Transfer the per-validator multiplicity law from the two successful API envelopes to their actual encoded rows.",
+      "importance": "The distinct-request theorem on a singleton supplies a count for each successful request occurrence. The batch sum then includes repeated validators."
+    },
+    {
+      "id": "pr-4179-32596073f3c9-a488f94afc2a",
+      "use": "Bound each selected public committee under the PQ capacity conditions for both configured count schedules.",
+      "importance": "This ensures that rebuilding a complete aggregation bitmap from the duty JSON stays within maxAttesters, so the result can inhabit EthLib’s bounded bitlist."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I proved JSON column transport, singleton restriction, additive multiplicities, address uniqueness, reconstruction, bitmap capacity and exact readback. Both credited dependencies are used unmodified."
+  },
+  "limitations": "The inputs are successful typed API envelopes from the same state. The JSON operations use the Lean JSON trees before text serialization. The PQ conclusion proves layout, capacity and membership for the indicated committee mask. It does not establish vote validity, signatures, proof availability, gossip acceptance or performance."
+}
