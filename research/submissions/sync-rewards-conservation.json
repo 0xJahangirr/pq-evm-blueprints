@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Sync committee rewards conservation exact: whole-answer total is participant reward times signed majority margin",
+  "claim": "# Sync committee rewards conservation over the whole answer\n\nThe Beacon API sync committee rewards endpoint is the consumer: a validator\naccounting client reading one block's answer with no validator named must be\nable to reconcile the entries against the sync aggregate that the block\ncarries. This submission proves that reconciliation exactly for the pinned\nEthLib `syncCommitteeRewards`. The answer lists each distinct committee\nmember once, in strictly increasing validator index order, however many seats\nthat member holds. Each entry's reward is the participant reward of the sync\naggregate transition step times the member's signed seats minus its unsigned\nseats. Summed over the whole answer, the duplicate seats partition exactly:\nthe total is the participant reward times twice the number of signed seats\nminus the total number of seats, and the seat count is exactly the preset\nsync committee size (512 on mainnet). Therefore the total is positive if and\nonly if the participant reward is positive and signed seats form a strict\nmajority of the committee, and the total is zero if and only if the\nparticipant reward is zero or signed and unsigned seats are exactly balanced.\nNo hypothesis on the state, the aggregate, or the reward is assumed beyond\nthe answer succeeding, from Altair to before PQ.",
+  "novelty": "Checked against the credited and open corpus and fresh GitHub search on this track for syncCommitteeRewards, syncRewardSeats, seatsReward, seatReward and conservation/sum variants. The nearest credited item is the per-validator seat dichotomy for seatsReward: for one fixed validator index, duplicate seats net to zero exactly when its signed and unsigned seat counts match. That statement has no entry list, no distinct-member ordering, no seat-count identity and no sum over the whole answer, and the whole-answer total cannot be read off it without partitioning every seat over the distinct members, which is the new step here. Closed classification items for the sync committee rewards endpoint do not state the conservation law. Upstream EthLib proves the index set of the answer, the per-entry reward formula in terms of seatsReward, and how one member's balance moves in the sync aggregate step; none of those states the aggregate total, the strict-majority sign dichotomy, or the exact balance case. The anchor is the protocol core object itself, the sync committee rewards answer for a block, with the Beacon API rewards endpoint and validator accounting reconciliation as its consumer.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Consensus.BeaconApi.Rewards.syncCommitteeRewards (pinned EthLib@e01e5968)",
+      "relationship": "Defines the answer this result characterizes: distinct members in increasing order, each paid per signed seat and charged per unsigned seat at the participant reward. Upstream proves its index set, per-entry reward and balance movement, but not the whole-answer conservation, seat-count identity or sign dichotomy proved here."
+    },
+    {
+      "reference": "merged #3553 on this track (sync-committee seat reward dichotomy)",
+      "relationship": "Nearest credited neighbour: for a single validator index, seatsReward nets to zero iff that validator's signed and unsigned seat counts match. It does not cover the entry list of syncCommitteeRewards, duplicate-seat partitioning over distinct members, the total over all entries, or the strict-majority threshold for the whole committee."
+    },
+    {
+      "reference": "EthLib.Consensus.BeaconApi.Rewards.syncRewardSeats and seatsReward (pinned EthLib@e01e5968)",
+      "relationship": "Defines the seat list (one seat per committee key, paired with the aggregate bit) and the per-member seat sum. This result adds the exact seat count, the partition of all seats over distinct members, and the resulting total and sign laws."
+    }
+  ],
+  "research_direction": "Exact counting and conservation laws for pinned EthLib protocol answers and registries.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Rewards.lean",
+        "title": "EthLib Beacon API rewards definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines syncCommitteeRewards, syncRewardSeats and seatsReward at the pinned revision named in the track policy.",
+        "priority_evidence": "Pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Exact characterization of pinned upstream definitions, checked against credited and open corpus."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sync-rewards-conservation.json",
+    "reproduce": "lake env lean on the artifact source with the pinned stack; #print axioms shows only standard axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409cEEd2bC0C6f3873D925CB417F620277E052A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and proof authored for this submission.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Stated for the answer with no validator named (empty identifier list), from Altair to before PQ, conditional only on syncCommitteeRewards succeeding; the participant reward and seat list are those the pinned definitions compute."
+}
