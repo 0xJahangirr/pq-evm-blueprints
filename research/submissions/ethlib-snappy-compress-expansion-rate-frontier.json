@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Snappy compression expansion frontier: block size at most n + n/65 + 7, and n + 2 up to 60 bytes",
+  "claim": "Exact expansion-rate frontier for the pinned EthLib Snappy compressor (EthLib@e01e5968): for every input of n bytes, 65 * (compress src).size <= 66 * n + 394, hence (compress src).size <= n + n / 65 + 7; and for n <= 60, (compress src).size <= n + 2. The pinned upstream bound is n + n / 6 + 32 (size_compress_le, from six_mul_size_compress_le: 6 * size <= 7 * n + 40). The new rate comes from the segment frontier: a literal of L bytes has header h with 65 * h <= L + 69 (equality at L = 61, h = 2, the first two-byte header), and a copy of len >= 4 bytes costs at most len - 1 new bytes, so the scan invariant 65 * out <= 66 * lit is preserved across every literal-plus-copy segment and the final literal.",
+  "novelty": "Triple dedup 2026-12-21/22: GitHub search API in MuncleUscles/pq-evm-blueprints size_compress_le 0, six_mul_size_compress 0, snappy worst case expansion 0, snappy compress size bound 8 (framed-encoder overhead #4362, compression classification #1826, framing classification #1719, none states a block expansion rate); bricks live 970 indexed: size_compress_le 0, six_mul_size_compress_le 0, compressLoop 0, emitLiteral 0, compress 11 (anchor-module precedent), emitCopies 1 (#4508 copy-emission size), literalHeader 1 (#4275 literal-header frontier); credited ledger research tree 1019 submissions: snappy slugs are ethlib-snappy-frame-encode-exact-overhead-frontier, ethlib-snappy-literal-header-exact-frontier, snappy-emitcopies-size-frontier only, no expansion-rate slug. Distinct from main #4438 QUIC unprotect (merit-rejected thin conjunction of upstream lemmas) and the discarded ChainRun reserve of the same shape: this record proves a bound no pinned upstream theorem states, by a new scan invariant, not by conjoining upstream lemmas; the only upstream facts used are compress_eq (preamble split), matchLength_le (copy stays in input) and the varint preamble length bounds.",
+  "prior_art": [
+    {
+      "reference": "EthLib Networking/Proofs/Snappy/CompressSize.lean at EthLib@e01e5968 (pinned upstream): six_mul_size_compress_le and size_compress_le",
+      "relationship": "Upstream proves 6 * (compress src).size <= 7 * src.size + 40 and (compress src).size <= 32 + src.size + src.size / 6, via a scan invariant 6 * out <= 7 * lit that charges each literal header 6 * header <= L + 10 and each copy at most 3 bytes per 4 copied. This record sharpens the overhead rate from 1/6 to 1/65 (constant 32 to 7, and n + 2 for n <= 60) with the tighter header inequality 65 * header <= L + 69 and the copy saving of at least one byte per copy; neither the 65 * size <= 66 * n + 394 form nor the small-input clause is stated upstream. Compiled locally against the e01e5968 pin clone: lake build EthLib.Networking.Proofs.Snappy.CompressSize (44 jobs, exit 0), then lake env lean --trust=0 on the artifact source with its imports, exit 0, axioms propext/Classical.choice/Quot.sound only."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4362 (credited ethlib-snappy-frame-encode-exact-overhead-frontier)",
+      "relationship": "Framed-format encoder overhead (10 + n + 8 * ceil(n / 65536) style chunk framing), a different function (frameEncode) and format layer; it does not bound the raw block compressor compress or its scan."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4275 (credited ethlib-snappy-literal-header-exact-frontier)",
+      "relationship": "Literal header encoding frontier (prefix-free headers and exact header lengths). This record uses only the header length inequality 65 * header <= L + 69, proved here from the pinned definition, and lifts it through the compressor scan to a whole-block expansion bound, which #4275 does not state."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4508 (credited snappy-emitcopies-size-frontier)",
+      "relationship": "Exact size frontier of copy emission alone (chunk count and short elements). This record needs only the one-byte saving of a copy of length at least 4, proved here, composed with literal headers and the scan invariant; #4508 does not bound compress."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1826 (closed, exact classification of EthLib Snappy compression)",
+      "relationship": "Classification of the compression function; no expansion-rate bound of the form size <= n + n / 65 + 7 or small-input n + 2 clause."
+    }
+  ],
+  "research_direction": "EthLib networking wire formats: Snappy block compression worst-case expansion (devp2p/reqresp payload size budgeting)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Refill after pq-evm #4438 QUIC unprotect merit rejection (thin conjunction of five already-proved upstream lemmas, checklist #44) and rejection of the same-shape ChainRun reserve: audited pinned upstream bounds for a quantity with slack. CompressSize.lean states only the 1/6 overhead rate; the segment arithmetic (61-byte literal = first two-byte header, four-byte copy saves one byte) gives the 1/65 rate, and search API / bricks / credited ledger show no prior expansion-rate record. Proof is a new scan invariant over compressLoop, compiled against the pin clone itself (checklist #35)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-snappy-compress-expansion-rate-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-snappy-compress-expansion-rate-frontier.json --lean. Locally verified with Lean 4.36.0; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAF070ddA24c646Ba2C56317490Ab49BcBE52bd7E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Selected the expansion-rate target after the #4438 merit rejection, derived the 65 * header <= L + 69 segment inequality and the 65 * out <= 66 * lit scan invariant, triple dedup, proof and record, compiled against the pin. Assistance: Muse Spark agent (Muse harness)."
+  },
+  "limitations": "The constant 7 (394 in the exact form) is not claimed sharp: it charges the five-byte preamble at every size and the final literal header at its segment worst case. The 1/65 rate is the segment frontier of the scan invariant (equality segment: 61-byte literal plus four-byte copy); no input family attaining the rate asymptotically is constructed. Inputs above 2^32 - 1 bytes still satisfy the size bound, although their blocks do not decompress back (preamble limit), matching the upstream bound's scope."
+}
