@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Mainnet slot totality across Electra with exact compounding credit and sixteen sync periods",
+  "claim": "There is a quiet mainnet Dencun state at slot 364031 * 32 satisfying RunHolds with start epoch 364031 and budget 2^57. Its one active, unslashed compounding validator has no exit set, holds 25000 ETH and has 32 ETH effective. Its witnessKey passes key validation and both sync committees equal witnessCommittee. For every signature check implementation, advancing 32 slots in Deneb and running upgradeToElectra gives the same state as processSlotsAcross to the first Electra slot. The upgrade leaves the validator unchanged with 32 ETH liquid, a single genesis-slot deposit of 24968 ETH on its key and credentials, zero deposit carry and 128 ETH of exit churn. For each epoch 364032 + k with 0 <= k < 4096, processing the last slot gives a cached state with EpochDraws and a full EpochPaymentsRun. Every upper bound on the scores at that slot increases by at most four at the end of that epoch. The deposit stage has 128 ETH of fresh churn. At entry the deposit is pending with k * 128 ETH of carry through k = 195. Earlier passes add 128 ETH to the carry. At k = 195, epoch 364227, the existing key at index zero receives the full amount via applyPendingDeposit. All other passes leave that balance unchanged. The queue and carry are empty after credit. The effective balance update reaches the 2048 ETH cap on the credit pass and retains it. For every later slot through epoch 368128 inclusive, processSlotsAcross succeeds with the scheduled fork and preserves RunHolds. From epoch 364228 the validator at index zero differs from the initial record only in its effective balance. Its liquid balance covers 2048 ETH plus 5 ETH per remaining epoch through 368128.",
+  "novelty": "The pinned Altair witness ends before Electra. This witness crosses the fork even though its effective balance is below the new cap for part of the run. Activation in the last Deneb epoch avoids a reward charge for the preceding epoch. The proof follows the resulting excess through the real deposit pass and bounds quiet penalties separately while waiting and after credit. It places the cap increase before the first Electra sync draw at the boundary into epoch 364288. This supplies the draw conditions for the slot induction without assuming that every intermediate state already has a validator at the new cap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13530-L13537",
+      "relationship": "Identifies the missing witness across the Electra fork epoch. The result addresses that slot-run question, not the separate problem of an honest chain with blocks."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/AltairWitness.lean",
+      "relationship": "Supplies the Lean state used for the carried fields, the validator template, witnessKey and witnessCommittee. The earlier slot theorem stops before Electra. The new state changes the fork, epoch, activation, credentials and balance."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/RunFromAltair.lean",
+      "relationship": "The quiet run proof before Electra tracks a validator at the old cap. The new induction allows a wait below the compounding cap while deposit churn accumulates."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/AtCap.lean",
+      "relationship": "Provides the pre-Electra cap argument and the pattern of cutting an epoch before the sync stage. Here the balance and queue bounds change at the deposit stage."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/Run.lean",
+      "relationship": "Supplies the conditional one-slot totality and preservation theorems and the slot induction. This proof discharges their premises and propagates the additional accounting facts."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Upgrade.lean",
+      "relationship": "Defines the Electra upgrade and the compounding excess pass. The boundary proof identifies the actual output of these operations on the reached state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/EpochPending.lean",
+      "relationship": "Defines the pending deposit pass, its waiting conditions and the carry rule. The proof determines the exact first credit and subsequent empty queue for the singleton deposit."
+    }
+  ],
+  "research_direction": "Consensus slot totality across Electra and preservation of a compounding validator through sync committee rotations",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The gap in the pinned EthLib soundness account led to a singleton compounding witness. Comparing the queue budget with the sync period suggested proving that credit precedes the first draw rather than requiring the new cap immediately after the upgrade."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peb-electra-fork-crossing-totality-witness.json",
+    "reproduce": "Run pnp check research/submissions/peb-electra-fork-crossing-totality-witness.json --lean with the pinned Lean 4.36.0 verifier. The single exported theorem is Contribution.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Constructed the witness and proved the fork transition, exact deposit accounting, balance bounds, committee draw conditions and slot induction with AI assistance. Reused the cited EthLib Lean definitions and proofs under CC0-1.0."
+  },
+  "limitations": "This is an existential state witness for slot processing without blocks. It does not establish reachability from genesis, an honest block run or totality for arbitrary starting states. The 5 ETH allowance after credit bounds the possible loss rather than predicting the exact reward charge. The horizon ends in epoch 368128 and does not include the Fulu upgrade."
+}
