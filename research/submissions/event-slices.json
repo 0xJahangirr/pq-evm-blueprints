@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Recovering the exact source interval of a Beacon API event stream from its UTF-8 bytes",
+  "claim": "Consider two calls to EthLib eventStream. Subscriptions, event lists and JSON writers may differ. Suppose no selected payload contains a rendered line-feed byte and the second call selects at least one event. Fix arbitrary byte lists p and q. The first output equals p followed by the second output and q exactly when the first source list can be split into three consecutive lists whose outer streams are p and q and whose middle has the same selected topics and rendered data in the same order as the second call.\n\nThe split after subscription filtering is unique even among all source partitions with only the same two outside byte lengths. Its three lists agree as ApiEvent values before rendering, including when the writer identifies distinct JSON values.",
+  "novelty": "The forward stream equation gives no alignment at a proposed interior byte offset. First, a topic name contains no space. Reading to the last space of the event line rules out a proper headline suffix and recovers the topic. A match starting in a data line would put an empty line where the next data line has to start. An occurrence that passes a whole frame therefore recurs in the next one. I use this dichotomy to extract a consecutive sequence of frames and lift both cuts back through map and filter to the original source. Every selected frame has positive byte length, which forces equality of the three selected source lists from lengths alone.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11786-L11788",
+      "relationship": "The soundness account describes forward delivery. I prove the converse for a complete stream found at any byte offset inside another stream."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Events.lean#L145-L174",
+      "relationship": "These definitions give the exact UTF-8 output and the single-line contract for the JSON writer. The proof uses the literal framing bytes of these definitions."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Events.lean#L24-L81",
+      "relationship": "The closest upstream results are name_injective and the one-event stream expansion. I use name_injective directly. I derive alignment, segment recovery and uniqueness at arbitrary byte offsets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5106",
+      "relationship": "Closest research submission I found. It characterizes the topic list, request validity, subscriptions and empty cases. I characterize interior matches of nonempty serialized streams."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5445",
+      "relationship": "Studies the effect of item boundaries and publication on object events. My inputs are arbitrary API events, and the boundaries I recover are in the UTF-8 output, including for distinct subscriptions and writers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3935",
+      "relationship": "The earlier Engine event naming result concerns snake-case spelling. The proof here uses Beacon API EventTopic names, the two line prefixes and the blank line to recover frame boundaries."
+    }
+  ],
+  "research_direction": "IV-H. Strengthen the event stream account in EthLib SOUNDNESS.md with an inverse to serialization at arbitrary byte offsets.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11786-L11788",
+        "title": "Topics and messages of the Beacon API event stream",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The soundness account describes forward delivery. I prove the converse for a complete stream found at any byte offset inside another stream.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Events.lean#L145-L174",
+        "title": "ApiEvent.toStream and eventStream",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "These definitions give the exact UTF-8 output and the single-line contract for the JSON writer. The proof uses the literal framing bytes of these definitions.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Events.lean#L24-L81",
+        "title": "Topic recovery and eventStream_cons",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The closest upstream results are name_injective and the one-event stream expansion. I use name_injective directly. I derive alignment, segment recovery and uniqueness at arbitrary byte offsets.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I compared the pinned BeaconApi.Events definitions and proofs, the event-stream section of SOUNDNESS.md, the Blueprints evidence index, the published proof catalogue and open research submissions on event topics, streams and subscriptions. The closest results I found are #5106 and #5445. This search covers the track and pinned source, not all literature on stream encodings."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/event-slices.json",
+    "reproduce": "Run pnp check research/submissions/event-slices.json --lean. Inspect header_suffix and align for the byte argument, segment for exact interval recovery, split_chosen for source cuts and sameEnds for uniqueness."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived the byte alignment and cut uniqueness statements, proved the frame and list lemmas in Lean, and applied them to the pinned EthLib eventStream implementation."
+  },
+  "limitations": "The uniqueness is relative to the given source history and writer. Unsubscribed events may move across a cut. Between the two streams only rendered data need agree. The theorem compares complete EthLib encodings. It does not parse arbitrary network input, establish JSON validity, or impose a particular HTTP delivery policy. The only text restriction used is absence of byte 10 in selected rendered payloads."
+}
