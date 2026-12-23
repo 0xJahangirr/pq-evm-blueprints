@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A smallest builder override table preserving all Keymanager traces and latent settings",
+  "claim": "Take any EthLib KeyState and any family C of allowed ClientConfigs. Replace only builderConfigs, a first-match association list. The observations are every return value of a common finite trace of handleRequest calls with clients in C, equality of all final state fields outside this table, and responses to final typed probes. For any batch, apply importRemoteKeys to a copy and read the builder setting for any member of that batch with a client in C. This also sees settings on keys currently absent and allows repeated keys. A replacement preserves these observations iff for every key and every c in C, builderConfigGet agrees on the two first matches, with a missing match interpreted as the empty setting. There is a smallest table. It has exactly one entry per key whose answer differs from the empty setting for at least one allowed client. It keeps that key’s original first value. Every preserving table has at least this many entries. If two allowed clients answer the empty setting differently, every preserving table must keep each key whose effective override is fully specified, even if the override agrees with one default. Fully specified means the floor, boost factor and builder list are present, and every entry supplies authentication data, builder keys, payment cap, floor and boost factor.",
+  "novelty": "Immediate response equality on managed keys does not express what happens after a later import. Singleton import batches make agreement necessary on the empty trace. For every batch I combine #4110 with a proof that import leaves the stored builder table intact. To show sufficiency I prove that changing this table commutes with each of the four batch key operations, preserving statuses, other settings and the protection record relative to the same call on the original state. I then lift agreement across the entire dispatcher. Writes replace both views by one value and deletes restore the same default. Neither can uncover a stale duplicate. This proves a trace theorem with a different allowed client at each step. Deduplicate the initial key list, filter by a witness of nondefault behavior, then copy the original first matches. Missing-key lookup forces every witness key into every competitor. Combining client-independent resolution with a pair of unequal default replies gives the portability obstruction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L12763-L12789",
+      "relationship": "A builder configuration is resolved on a get. We ask exactly which stored entries must survive compaction so that behavior is preserved for a family of client configurations."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/KeymanagerApi/Server.lean#L35-L73",
+      "relationship": "Runs the actual paths for key imports, deletions, validator settings and exits. A table transformation must preserve every branch, including unsuccessful calls."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/KeymanagerApi/Settings.lean#L48-L137",
+      "relationship": "Latest entry wins. Both successful POST and DELETE filter out every old mapping of the key. This permits an invariant over effective responses even with duplicate initial keys."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/KeymanagerApi/Settings.lean#L181-L214",
+      "relationship": "A missing mapping supplies the empty setting. Resolved successes are observed through the response JSON, and the model also has a response for unsuccessful resolution."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/KeymanagerApi/Run.lean#L32-L88",
+      "relationship": "The existing run proof treats properties of a single state. Comparing two states requires agreement of responses and of all the fields outside the replaced table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4050",
+      "relationship": "Closest prior trace result. After a run, setting back a GET payload preserves immediate GET replies at one client configuration. I compare arbitrary replacements for every future sequence, including changes of client defaults. Its IPv6 helpers no longer compile on the current pin. I use its local case analysis technique with definitions checked by reduction against the current API."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3898",
+      "relationship": "The fully specified case gives one successful resolution for any two client configurations. Imported to prove that a visible fully specified override is mandatory across distinct default responses, even if it currently agrees with one of them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4110",
+      "relationship": "Remote import establishes that every requested key is managed, including repeated definitions. I combine that fact with preservation of the builder table to identify the GET response for each member of an arbitrary batch."
+    }
+  ],
+  "research_direction": "Prove exact compaction for builder overrides through the EthLib Keymanager API, including changes of defaults and later management of inactive keys.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L12763-L12789",
+        "title": "GET, set, delete and the defaults used by the Keymanager API",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "A builder configuration is resolved on a get. We ask exactly which stored entries must survive compaction so that behavior is preserved for a family of client configurations.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4050",
+        "title": "EthLib SOUNDNESS.md:11817: setting back the builder configuration that a get answers changes no answer, after every run of the Keymanager API",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Closest prior trace result. After a run, setting back a GET payload preserves immediate GET replies at one client configuration. I compare arbitrary replacements for every future sequence, including changes of client defaults. Its IPv6 helpers no longer compile on the current pin. I use its local case analysis technique with definitions checked by reduction against the current API.",
+        "priority_evidence": "PR head ca1cf1da62624058fb69658a82ac2c8b95097535."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3898",
+        "title": "EthLib Keymanager builder-config resolution frontier: failure is first entry without auth data, specified configs client-independent (formal)",
+        "authors": [
+          "tanyinan66"
+        ],
+        "relationship": "The fully specified case gives one successful resolution for any two client configurations. Imported to prove that a visible fully specified override is mandatory across distinct default responses, even if it currently agrees with one of them.",
+        "priority_evidence": "PR head 035d9f0a466b7cdffe7c3a93d60e6521b1ad2a38."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4110",
+        "title": "EthLib Keymanager remote keys exact: duplicate iff known, read-only shield precedence, batch survival, roundtrip (EthLib@102cfcdc)",
+        "authors": [
+          "linlin2026ALL"
+        ],
+        "relationship": "Remote import establishes that every requested key is managed, including repeated definitions. I combine that fact with preservation of the builder table to identify the GET response for each member of an arbitrary batch.",
+        "priority_evidence": "PR head e2d5ab846fbad1e5e2369a121410040fedc4a59d."
+      }
+    ],
+    "discovery_basis": "Compared the pinned API, run invariants, resolution lemmas, open EthLib and track pull requests, and indexed Keymanager results. The closest results concern a GET round trip, resolution across clients and remote-key membership. I found no matching trace criterion and minimum table result in those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/builder-replay.json",
+    "reproduce": "Run pnp check research/submissions/builder-replay.json --lean on the pinned track. The two credited theorems are pinned by ID and bundle hash."
+  },
+  "dependencies": [
+    {
+      "id": "pr-3898-035d9f0a466b-e93c790bfdee",
+      "use": "Prove successful resolution under every later client default for fully specified stored overrides and identify the same resolved payload.",
+      "importance": "This turns one comparison for each explicit configuration into a certificate that survives changes to the process defaults across arbitrary future API calls."
+    },
+    {
+      "id": "pr-4110-e2d5ab846fba-24e1c3097543",
+      "use": "Show that every member of an arbitrary remote import batch is managed afterwards, including duplicates and previously inactive keys.",
+      "importance": "Makes the post-trace GET probe read the stored answer for every requested key regardless of batch order or prior membership."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I proved the dispatcher simulation, batch readback, the observation equivalence, the minimum-size construction and the necessary retention of fully specified overrides across defaults."
+  },
+  "limitations": "This is a functional theorem about the pinned EthLib model. The minimum uses a typed batch probe on a copy in addition to HTTP observations. Minimality for HTTP alone is outside the claim. The minimum counts association-list entries only and permits arbitrary initial KeyState values. It need not determine a unique order or representation. The family of clients is a predicate. The existence proof uses classical selection for filtering and gives no decision procedure for an arbitrary infinite family. Defaults can vary to model different allowed configurations. A singleton models the fixed-client case. Both runs use the same requests, JSON operations, clients and chain views. There are no claims about a live server or persistent storage."
+}
