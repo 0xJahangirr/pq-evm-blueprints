@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib consensus: every run from before Gloas keeps the partial withdrawal queue within the preset limit through PQ",
+  "claim": "For every preset, configuration, signature checker and EthLib Consensus.Run from a fork earlier than Glamsterdam, every terminal state from Pectra onward has at most PENDING_PARTIAL_WITHDRAWALS_LIMIT pending partial withdrawals. In particular the queue length is less than 2^64. This discharges partialsFit in WithdrawalsReady and WithdrawalsPass for runs from genesis, since Genesis.phase0 gives the required initial fork.",
+  "novelty": "SOUNDNESS.md lists the partial queue length among the unproved assumptions for withdrawals. At Gloas the SSZ list loses its type-level limit. The equality guard alone would fail to protect an arbitrarily oversized state. I prove that no run from before Gloas crosses that boundary. Below capacity a request adds at most one entry. At capacity a full exit may still proceed but leaves the queue alone. Sequential admission then preserves the bound even before a sweep. The induction spans epochs and all upgrades including Heze and PQ, without assumptions on validator balances, epoch length, queue maturity, payment quorum or the number of blocks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+      "relationship": "Identifies the missing bound on the number of partial withdrawals needed for an honest block. This proof supplies it for every run starting before Gloas."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/WithdrawalsPass.lean",
+      "relationship": "Both structures require partialsFit. The second projection of the conclusion supplies that field directly for any reachable state from Gloas."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/EffectiveFall.lean",
+      "relationship": "Adapts the epoch frame argument to preserve a size implication. The existing queue append lemma constrains maturity, without bounding the length."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PaymentFactsRun.lean",
+      "relationship": "Uses the same decomposition into upgrades, slots and signed blocks to handle the separate partial-withdrawal queue."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3051",
+      "relationship": "Adapts its decomposition of parent execution, slashings and operations to the current EthLib revision. That proof bounds clearance of a mature prefix within an epoch on mainnet. This result bounds all entries over every epoch and fork transition for any preset."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/706",
+      "relationship": "Describes the guards for one request. The new proof treats capacity as an invariant of the entire chain including repeated requests, upgrades and withdrawals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4123",
+      "relationship": "Concerns amounts attributed to two validators. The bound here counts every queue entry, irrespective of amounts or maturity."
+    }
+  ],
+  "research_direction": "IV-H and IV-G, EthLib consensus soundness for Gloas through PQ, withdrawal readiness",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "Withdrawal assumptions from Gloas",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Identifies the missing bound on the number of partial withdrawals needed for an honest block. This proof supplies it for every run starting before Gloas.",
+        "priority_evidence": "EthLib e01e5968, Withdrawal assumptions from Gloas."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/EffectiveFall.lean",
+        "title": "Preservation of queued withdrawals through slots",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Adapts the epoch frame argument to preserve a size implication. The existing queue append lemma constrains maturity, without bounding the length.",
+        "priority_evidence": "EthLib e01e5968, Preservation of queued withdrawals through slots."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PaymentFactsRun.lean",
+        "title": "Payment facts over a run",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Uses the same decomposition into upgrades, slots and signed blocks to handle the separate partial-withdrawal queue.",
+        "priority_evidence": "EthLib e01e5968, Payment facts over a run."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3051",
+        "title": "Gloas partial withdrawal progress",
+        "authors": [
+          "Blueprints PR 3051 contributors"
+        ],
+        "relationship": "Adapts its decomposition of parent execution, slashings and operations to the current EthLib revision. That proof bounds clearance of a mature prefix within an epoch on mainnet. This result bounds all entries over every epoch and fork transition for any preset.",
+        "priority_evidence": "Merged Blueprints PR 3051, gloas-partial-withdrawal-progress."
+      }
+    ],
+    "discovery_basis": "Checked the unresolved assumptions in EthLib SOUNDNESS.md, the pinned transition proofs, current upstream pull requests, the Blueprints research branch and open and closed PRs for partialsFit, WithdrawalsReady, pending queue limits and withdrawal progress. No prior proof of the chain-wide bound was found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gloas-pq-partial-queue-capacity.json",
+    "reproduce": "Run pnp check research/submissions/gloas-pq-partial-queue-capacity.json --lean with the pinned Blueprints v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6104e7Dd06E06D8405a2a14F907983154d0B7D80",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex proved saturation safety, composed the transition cases and proved the cross-fork run invariant. The proof adapts the cited EthLib arguments and PR 3051 case analysis. It imports only the pinned EthLib modules."
+  },
+  "limitations": "Assumes an EthLib Run starting before Gloas. An arbitrary state constructed after the type change need not satisfy the bound. The result supplies the queue-length premise only. Registry size, index room and the other withdrawal conditions remain separate obligations."
+}
