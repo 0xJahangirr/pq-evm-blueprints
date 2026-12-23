@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib e2hs groupStarts offset exact frontier: entry formula, monotonicity, consecutive starts equal iff the group is empty, offsets at least 8 (formal)",
+  "claim": "For pinned EthLib@e01e5968, the e2store group-start positions behind the e2hs block index have an exact frontier. For any starting position and any list of record groups, start i is the starting position plus the encoded sizes of the earlier groups. Every start is at least the starting position and the starts are nondecreasing. Consecutive starts differ by exactly the encoded size of the group between them, so two consecutive starts are equal iff that group is empty: a nonempty group always moves the next header record, and an empty group never does. In particular every e2hs index offset, which is such a start after the 8-byte Version record, is at least 8, never zero or negative.",
+  "novelty": "No prior card mentions groupStarts or e2hsOffsets. New here: the exact entry formula, lower bound and monotonicity of groupStarts, its consecutive-difference law with equality iff the intervening group is empty, and the resulting sharp lower bound 8 on every e2hs index offset.",
+  "prior_art": [
+    {
+      "reference": "credited PR #4781 (era1 writer/reader asymmetry)",
+      "relationship": "Closest credited work. It states era1Offsets length and invariance under startingNumber/offsets changes, but never mentions groupStarts, its entry formula, append shift, monotonicity, or when consecutive starts coincide."
+    },
+    {
+      "reference": "open PR #5217 (era1 exact rule under which written contents read back)",
+      "relationship": "Era1 readback rule. It does not characterize the group-start positions either writer computes its index from."
+    },
+    {
+      "reference": "open PR #2561 (exact classification of the EL e2hs history export entries)",
+      "relationship": "E2hs export-entry classification. It does not state groupStarts entries, append behaviour, or the empty-group equality frontier."
+    },
+    {
+      "reference": "closed PR #2810 (e2store history-container canonical form and SlotIndex fiber law)",
+      "relationship": "Container decode and SlotIndex fiber law. It mentions record starts, not the group starts of the history writers or their exact difference law."
+    },
+    {
+      "reference": "closed PR #4629 (e2store index aliasing frontier)",
+      "relationship": "Wrapped readback of a written index. The present result is about the start positions before any index encoding or wrapping."
+    },
+    {
+      "reference": "closed PR #4232 (e2hs takeTriples maximal-prefix exact)",
+      "relationship": "Grouping e2hs records into triples. It does not state where each group starts or when consecutive starts are equal."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS / bug-hunting: exact frontier of the e2store group-start positions behind the history index writers (objective 1).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib Serialization/E2store.lean and Execution/History/E2hs.lean/Era1.lean at https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/E2store.lean and derived the entry, append, monotonicity and difference laws. Dedup: slug submissions/artifacts 404/404 to be rechecked post-build; bricks live 4652 groupStarts/e2hsOffsets 0; PR slug/groupStarts/e2hsOffsets 0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-e2hs-group-starts-offset-frontier-exact.json",
+    "reproduce": "Assemble imports + source and run lean --trust=0 (Lean 4.36.0); #print axioms Contribution.result gives propext, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8E1c15F099CD4Ad1Ae93d7467911023f446414C3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Stated and proved the exact frontier."
+  },
+  "limitations": "Classifies the group-start positions; it does not prove full history encode/decode roundtrips or reader acceptance."
+}
