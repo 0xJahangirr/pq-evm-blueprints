@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib from Gloas: a same-slot vote at the including block's state is canonical with no premise, so gossip-accepted aggregates meet payloadIndex",
+  "claim": "GloasGossipIndexZero.result, over ethereum/EthLib at the pinned commit e01e5968, with no dependency and no definition of its own in the statement. Credited #4908 (JspIIV) proved that isAttestationSameSlot agrees with the slot of the voted block in a reachable store, assuming that the vote names the canonical ancestor at its slot and reading a held block state. This record removes that canonical-vote assumption, for the direction that the attestation step needs, and states the result at the state where a block runs the attestation. Take a store built by the handlers (Store.ReachableAt) with nonzero state roots, the anchor block not after the anchor state, a fork from Gloas (PQ included), and a vote whose slot is after the anchor state. A block's parent state is held in the store; the block advances it with processSlots, runs the steps before its operations (OperationsInput), the proposer and attester slashings, and some earlier attestations, reaching the state block. Then:\n(1) If isAttestationSameSlot block data = ok true, the store knows the voted block, that block is at the slot of the vote, and for every payload status the ancestor walk from the parent root to that slot ends at the voted root. So a same-slot vote is canonical, with no premise on the vote.\n(2) If validateAggregateAndProof accepted an aggregate with this data at any store that holds the same block at the voted root, then isAttestationSameSlot block data = ok true implies data.index = 0. This is the premise payloadIndex of processAttestation_onChainAggregate_of_gossip, in the inclusion setting of Store.ReachableAt.onChainAggregate_checks_of_gossip_of_ancestor, now discharged by gossip.\nAxioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "New argument: a same-slot read at the including block's state forces the voted block onto the parent's chain at its slot, so no canonical-vote premise is needed; with gossip's payload rule this discharges the premise payloadIndex that SOUNDNESS.md at e01e5968 L7469-7470 says processAttestation_onChainAggregate_of_gossip keeps (a vote for the block of its own slot has index 0), where no theorem linked the gossip read of the store to the state's roots. Credited #4908 closed that slot agreement for canonical votes: its premises include canonical : store.ancestorRoots fork head data.slot data.beaconBlockRoot and storedState : store.blockStates[head]? = some state, a held state. Gossip does not check that a vote is canonical, so #4908 alone does not discharge payloadIndex for every accepted aggregate. The record states the result at the state of the including block: processSlots from the parent, then the steps before the operations and the earlier operations, which keep the slot and the block roots. The proof case-splits on the parent: if it is the anchor, both reads come from one filled header and are equal; otherwise lookahead_history_ancestor_of_ne_anchor turns both reads into walks, and getAncestor_le, getAncestor_trans and getAncestor_of_le place the voted block at the slot. The gossip half goes through validateAggregateAndProof_eq_accept_iff_of_electra, the in-committee checks before PQ (validateAggregateInCommittee_eq_accessors) and from PQ (validateAggregateInCommittee_eq_accept_iff_exists_of_pq), voteOutcome and attestationPayloadOutcome_eq_accept. Duplicates checked 2026-12-23: PR searches for isAttestationSameSlot, payloadIndex, attestationPayloadOutcome, same-slot index, L7470, and the last 200 titles; #5210 (index 1 at the fork slot) is a different statement.",
+  "limitations": "This record does not close L7470 on its own: #4908 closed the slot agreement, and this record removes its canonical-vote assumption for the direction that the attestation step uses. The converse (a vote at its block's slot reads as same-slot) still needs #4908's canonical premise. The vote's slot must be after the anchor state; at slot 0 isAttestationSameSlot is true for every vote. Every known block must have a nonzero state root, a premise of the upstream walk lemmas. The store is one fork (Store.ReachableAt), as in the upstream theorems. The gossip store must hold the same block at the voted root as the reachable store; the same store does. Only the aggregate topic is covered, not the single-attestation topic. processAttestation_onChainAggregate_of_gossip is stated for Gloas before PQ; at PQ conjunct (2) is the same implication. The full composition with processAttestation_onChainAggregate_of_gossip is not restated; conjunct (2) has the exact form of its premise payloadIndex at the state block.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4908",
+      "relationship": "Merged and credited (JspIIV): isAttestationSameSlot state data = ok (votedBlock.slot == data.slot) on a reachable store, under the premises canonical : store.ancestorRoots fork head data.slot data.beaconBlockRoot and storedState : store.blockStates[head]? = some state. It closed the L7470 slot agreement; this record removes the canonical premise for the same-slot direction and moves the result to the including block's state. Not used as a dependency."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7469",
+      "relationship": "L7469-7470: the premise payloadIndex kept by processAttestation_onChainAggregate_of_gossip, and no theorem linking gossip's store read to the state's roots."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/OnChainAggregate.lean#L793",
+      "relationship": "processAttestation_onChainAggregate_of_gossip, whose premise payloadIndex (L869-871) conjunct (2) discharges."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/OnChainAggregateStore.lean#L125",
+      "relationship": "Store.ReachableAt.onChainAggregate_checks_of_gossip_of_ancestor: the inclusion setting (processSlots, OperationsInput, slashings, earlier attestations) used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockStates.lean#L590",
+      "relationship": "lookahead_history_ancestor_of_ne_anchor, used to turn the two root reads into ancestor walks."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Gossip/Attestation.lean#L182",
+      "relationship": "attestationPayloadOutcome_eq_accept, the gossip rule that a vote in its block's slot has index 0."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5210",
+      "relationship": "Open (JspIIV): index 1 at the Gloas fork slot and the head-flag loss; a different statement. Not used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: linking gossip's store reads to the block-processing state on reachable stores",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the store, gossip and the attestation step, states the gap in SOUNDNESS.md, and proves the lemmas used here.",
+        "priority_evidence": "The premise payloadIndex and the missing link are stated in upstream prose (L7469-7470); #4908 covers canonical votes only."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md L7469-7470 and the canonical premise of credited #4908."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gloas-gossip-index-zero.json",
+    "reproduce": "Run pnp check research/submissions/gloas-gossip-index-zero.json --lean (Policy v7, EthLib@e01e5968). The axioms of GloasGossipIndexZero.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, its proof and the submission, written with Claude (Anthropic). The store, gossip, the attestation step and the lemmas used are upstream's (EthLib contributors); the slot agreement for canonical votes is #4908's.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
