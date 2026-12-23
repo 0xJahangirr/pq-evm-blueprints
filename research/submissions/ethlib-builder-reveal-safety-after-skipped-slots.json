@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7732 reveal safety after skipped slots: a revealed payload stays in the chain exactly when it is not outweighed",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibRevealLaterSlots.result proves the following. SOUNDNESS.md (lines 13475 to 13479) lists cases of builder reveal safety that no theorem states: a next proposer that is not honest or does not propose, skipped slots after the block, and the child staying in the chain at later slots. This theorem states what decides them, on the store of any honest validator at any event of the network model, from Gloas. Take a held block with a verified payload whose next slot is not the slot of the store, both payload nodes viable, and a head that goes through the block. Then (1) both nodes have a weight, the head goes through the full node exactly when the empty node does not weigh more, and through the empty node exactly when it does. (2) Votes for the full node that cover the votes for the empty node plus the proposer boost are enough. (3) A head that goes through any child on the payload, by whichever proposer, implies the same comparison. (4) When the comparison holds, a block that the honest validator proposes at any slot from this store descends from the full node, whatever number of slots was skipped. (5) If also no held block builds on the payload, the head is the full node, that proposal has the block as parent and its bid builds on the revealed block hash, and an honest vote for a later slot names the block with index 1, which is a vote for the full node.",
+  "novelty": "The library decides the payload only in the slot right after the block, by the tiebreaker of the payload committee (ProposalAt.extendsPayload_of_timely and isAncestor_full_getHead_of_timely). Its Gloas majority theorem needs more than half of all stake and the absence of any previous-slot decision among the viable nodes. The rule here is an equivalence, compares only the two nodes of the block, so no majority of the total stake is needed, and leaves other branches and other previous-slot decisions free. No theorem relates the honest proposal or vote after skipped slots to the reveal.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BuilderReveal.lean",
+      "relationship": "Proves the step of an honest proposer in the slot right after the block. This record covers every other slot."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/PayloadGhost.lean",
+      "relationship": "Relates Gloas weights to the LMD-GHOST model and proves the majority theorem. This record uses its weight equations and walk lemma."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4503",
+      "relationship": "Merged record on the next-slot proposal, its payment and the next-slot vote. It does not treat skipped or later slots."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4882",
+      "relationship": "Open record on the same next-slot join to payment release. It does not treat skipped or later slots."
+    }
+  ],
+  "research_direction": "Closing the remaining cases of EIP-7732 builder reveal safety in EthLib's fork choice.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, builder reveal safety",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lists the uncovered cases of reveal safety.",
+        "priority_evidence": "Pinned EthLib revision of the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Head.lean",
+        "title": "EthLib Consensus.ForkChoice.Head",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the weights, the heaviest child and the head walk.",
+        "priority_evidence": "Pinned EthLib revision of the track policy."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732: Enshrined Proposer-Builder Separation",
+        "authors": [
+          "EIP-7732 authors"
+        ],
+        "relationship": "Defines builder reveal safety and the payload nodes of the fork choice.",
+        "priority_evidence": "The proposal that the pinned revision implements."
+      }
+    ],
+    "discovery_basis": "Searched the titles of the track pull requests and queried GitHub for EIP-7732 reveal, skipped slot payload, payload empty full node weight and BuilderReveal on 2026-12-22; read the claims of pull requests 4503 and 4882."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-builder-reveal-safety-after-skipped-slots.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-builder-reveal-safety-after-skipped-slots.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The comparison of the two weights is a statement on the votes in one store. The theorem does not derive it from synchrony or from the share of honest stake. It assumes that the head goes through the block, that the payload is verified and that both payload nodes are viable; no concrete store is exhibited. It covers the payload staying in the chain, not a given child staying the head of its branch. The view is that of an honest store at one event, and the anchor's parent root must name no held block, as in the library's theorem. The slot right after the block is left to the existing theorem. Payment release is not covered."
+}
