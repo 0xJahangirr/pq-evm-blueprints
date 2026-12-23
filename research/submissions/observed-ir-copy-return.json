@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Verify the 96-byte return along an observed Solidity via-IR path",
+  "claim": "Given the specified bytecode, prepared entry stack, valid jump destinations, PUSH2 value, a Cancun-or-later fork and sufficient gas, the execution returns the 96-byte memory interval starting at offset 192. The proof follows the copy and cleanup and five jumps from PC 305 through RETURN at PC 440. The initial stack specifies a six-byte copy from offset 160 to offset 256.",
+  "novelty": "The proof composes the MCOPY, ADD and MSTORE prefix with the jump-based calculation of the final return arguments and the terminal result. The program takes a different route from the pending legacy return block. It moves memory, zeroes a word and computes the return interval via five jumps.",
+  "limitations": "The statement assumes an entry stack and valid jump destinations. It establishes the final interval in the updated memory. It leaves the interpretation of each ABI header field and construction of the entry state outside the proof. The offline observation covers 32 executions with 31 distinct input pairs in one unoptimized via-IR configuration. Other builds and exhaustive semantic nonduplication remain unverified.",
+  "research_direction": "Bytecode refinement for a Solidity via-IR copy, cleanup and return path with indirect control flow.",
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted work. OpenAI Dot drafted the program logic and path proof from local execution traces. OpenAI Codex provided the traces, adjusted Lean elaboration for concrete addresses and stack lengths, packaged the artifact and ran local verification. During independent review Codex also marked the prefix helper private and checked the cited return and cost comparisons.",
+    "agent": {
+      "harness": "OpenAI Dot and Codex",
+      "workflow": "Dot proofs with Codex integration, Lean checks and EVM traces."
+    },
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/observed-ir-copy-return.json",
+    "reproduce": "Run pnp check research/submissions/observed-ir-copy-return.json --lean under the pinned pq-evm-blueprints configuration. The declaration is EthLib.Execution.Evm.Logic.normal_ir_copy_add_clean_through_return_draft."
+  },
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4524",
+      "relationship": "The eight-byte legacy block in #4524 loads a pointer from memory at 64 and returns the entry-memory slice from that pointer to the end supplied on the stack. Here code at PC 305 copies six bytes, clears a word and jumps five times before computing the interval [192, 288) and returning it at PC 440. The legacy block is separate and is not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4249",
+      "relationship": "The closed PR #4249 compares MCOPY and MLOAD/MSTORE loop costs for word multiples, including memory expansion. This proof derives terminal output along a specific via-IR path."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Copy.lean#L96-L110",
+      "relationship": "EthLib supplies the MCOPY rule. We compose it with the subsequent zeroing write, a jump-based alignment calculation and the terminal return."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Rules.lean#L1581-L1588",
+      "relationship": "The upstream terminal rule takes the return range from the current stack. The present proof derives those two arguments from an earlier entry state."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Rules.lean",
+        "title": "Control flow and return rules",
+        "relationship": "Jump and return rules connect separate basic blocks in a terminating execution.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "The rules appear in EthLib at the track-pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Copy.lean",
+        "title": "Memory copy rule",
+        "relationship": "The program starts with the MCOPY rule and its expansion conditions.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "The rules appear in EthLib at the track-pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Stack.lean",
+        "title": "Arithmetic and stack rules",
+        "relationship": "Instruction rules establish the cleanup address and the return size.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "The rules appear in EthLib at the track-pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "The local EthereumJS Cancun trace of an unoptimized Solidity 0.8.30 via-IR routine showed a JUMP at PC 308 after copying and clearing memory. Its 27-instruction path supplied the hypotheses, stack values and target."
+  }
+}
