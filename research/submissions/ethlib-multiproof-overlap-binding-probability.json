@@ -1,0 +1,56 @@
+{
+  "attribution": {
+    "contributions": "Formalized the probability bound EthLib SOUNDNESS.md states is missing for overlapping SSZ multiproof requests: two requests sharing an index with different values at that index rebuild one root with probability at most (q+4(size-1))^2/2^256 in the random-oracle model, at most 2^-128 for q at most 2^63 and size at most 2^60+1, and accepted overlapping requests agree at shared indices or expose a SHA-256 message collision.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "Proves OverlapMultiproof.result in Lean (import EthLib.Serialization.Proofs.Ssz.MultiproofRandomOracle): for every size and every adversary making at most q hash-oracle calls outputting two SSZ multiproof requests of at most size indices plus helper indices each, the probability that the requests share an index, claim different values there and rebuild one root is at most (q+4(size-1))^2/2^256, hence at most 2^-128 for q at most 2^63 and size at most 2^60+1; and two verifyMerkleMultiproof-accepted requests for one root agree at every shared index or findMultiproofMessageCollision returns two different 64-byte messages with one SHA-256 digest among the messages the verifiers hash.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-multiproof-overlap-binding-probability.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-multiproof-overlap-binding-probability.json and inspect OverlapMultiproof.result."
+  },
+  "kind": "lemma",
+  "limitations": "The probability bound is in the random-oracle model for the node hash, with each request rebuilt by the upstream extractMultiproofs, which rebuilds both of its openings and is charged 4(size-1) extraction calls for the pair; the collision dichotomy is for SHA-256. The step between them is the idealisation SOUNDNESS.md records, stated in the artifact, not proved. The extraction rebuilds no request with more than size indices plus helper indices.",
+  "novelty": "Collision search by operation names verifyMerkleMultiproof_overlap_binding, multiproofWins and title concepts multiproof overlap probability over open, closed and merged pull requests found no credited or open paper pricing overlapping requests; the nearest credited work characterizes multiproof position predicates and the one-request bound. SOUNDNESS.md states two requests that share an index are bound only by verifyMerkleMultiproof_overlap_binding, with no probability bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/SOUNDNESS.md",
+      "relationship": "States the one-request multiproof bound and that overlapping requests have no probability bound."
+    },
+    {
+      "reference": "https://cseweb.ucsd.edu/~mihir/papers/ro.pdf",
+      "relationship": "Random-oracle model for the overlap collision price."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Reading SOUNDNESS.md multiproof random-oracle section at the pinned EthLib revision found the stated gap: the bound covers two openings of one request, while two requests that share an index are bound only by verifyMerkleMultiproof_overlap_binding with no probability bound.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib revision e01e5968, SOUNDNESS.md line 302.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/SOUNDNESS.md",
+        "relationship": "States overlapping multiproof requests have no probability bound.",
+        "title": "EthLib SOUNDNESS.md multiproof random-oracle bound"
+      },
+      {
+        "authors": [
+          "Mihir Bellare",
+          "Phillip Rogaway"
+        ],
+        "priority_evidence": "CCS 1993, section 2 Oracles.",
+        "reference": "https://cseweb.ucsd.edu/~mihir/papers/ro.pdf",
+        "relationship": "Random-oracle model used by the EthLib multiproof bound.",
+        "title": "Random Oracles are Practical"
+      }
+    ]
+  },
+  "research_direction": "SSZ multiproof overlap binding probability: two requests sharing an index, random-oracle price and SHA-256 collision dichotomy",
+  "schema_version": 3,
+  "title": "EthLib multiproof overlap priced at (q+4(size-1))^2/2^256, 2^-128 under 2^63 queries (formal)"
+}
