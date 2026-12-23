@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib optimistic sync from Gloas: each premise of the two-removal relation is needed; the store shapes of SOUNDNESS L7865-7880 checked, both removals run",
+  "claim": "OptimisticRemovalPremises.result, over ethereum/EthLib at the pinned commit e01e5968, with no dependency and no definition of its own in the statement. It shows that each premise of onInvalidatedPayload_removeFullDescendants is needed. That relation takes, from Gloas, AncestorClosed, LinkedBids, both removals ok, and the root optimistic and known to the fork choice store, and concludes: root in kept iff root != first and after.blocks.contains root. For every preset, every fork from Gloas (the PQ fork included) and given any block of that fork (Nonempty (BeaconBlock preset fork)), each conjunct gives an optimistic store, a fork choice store, a first invalid block, a root, and successful results kept and after of both removals, with every premise but the named one, and states the side on which the iff fails:\n(1) No parents (L7868-7871). The fork choice store knows the root but not its parent P, which the optimistic store knows one slot lower; the root's bid builds on P's payload; first = P. LinkedBids holds, AncestorClosed fails. The root leaves the optimistic set; the fork choice removal keeps it.\n(2) Bids not linked (i) (L7876). Both stores hold F < M < T, so AncestorClosed holds; M builds on F without its payload and T names F's payload, so LinkedBids fails. The payload chain of T is [T, F] and T leaves the set, but the ancestor walk from T reaches the empty node of F and removeFullDescendants keeps T.\n(3) Bids not linked (ii) (L7877). M builds on F's payload, T names a hash that no bid names. The payload chain of T is [T] and T stays, but the walk reaches the full node of F and the removal drops T.\n(4) No known root (L7866-7867, a minor conjunct). An empty fork choice store, which meets AncestorClosed and LinkedBids; the root stays optimistic, and the removal keeps no block.\nAxioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "SOUNDNESS.md at e01e5968 describes these shapes in prose and says twice that nothing checks them: L7872 \"No theorem in the tree checks these two shapes\" and L7880 \"No theorem in the tree checks these shapes or runs either removal on them\". This record checks every shape and runs both removals on each, closing both sentences. A search of the whole Proofs tree by conclusion (negations of and existentials over AncestorClosed, LinkedBids and the removals, removals on explicit maps) finds only positive results: the relation, AncestorClosed.onInvalidatedPayload_removeFullDescendants, AncestorClosed.onInvalidatedPayload_ok and Interleaved.premises. Prior art: #4397 (merged, PowerVANO) proves the induction over runs of invalidations, and #5121 (open, kimpers) a batched scan; both are positive results that assume these premises; this record shows that the store-level relation needs each of them. #1349 (merged) and #2843 (open) prove positive laws of removeFullDescendants and removeBlocks; neither builds a store without a premise. #4347 (closed) claimed defects on hand-built stores; this record claims none. The witnesses run the upstream lemmas rather than unfold the removals: removeFullDescendants_ok and removeFullDescendants_eq on the fork choice side, isAncestor_full_iff with getAncestor_step and getAncestor_of_le for the walk, onInvalidatedPayload_ok and onInvalidatedPayload_spec with payloadChain_of_glamsterdam on the optimistic side, and AncestorClosed.of_eq. No decide runs over a TreeMap. Duplicates checked 2026-12-23: all PR titles and bodies to #5372 for optimistic, removeDescendants, invalidated, L7872 and L7880, PR searches for removeFullDescendants, LinkedBids, AncestorClosed, onInvalidatedPayload, L7872 and L7880, and our own runs.",
+  "limitations": "These are store shapes, not runs, and none is reachable from a handler run: Interleaved.premises shows that every OptimisticStore.Interleaved history keeps ancestor closure, linked bids and known roots, and ReachableAt.linkedBids gives linked bids for stores that the handlers build. So the record shows that the store-level relation needs its premises; it reports no defect of EthLib. Each block is the given block with its slot, parent root and the two hashes of its bid replaced; EthLib has no Inhabited instance for BeaconBlock, so the statement takes Nonempty (BeaconBlock preset fork). That hypothesis holds at every fork, since each field of a block is a number, a byte vector, a bounded list, a structure of these or a function from a fork bound, but the record does not prove it. The fork choice store has zero times and checkpoints and no records besides its blocks; roots and hashes are constant 32-byte vectors. Shape (4) is near-trivial and is kept as a minor conjunct because L7866 names it. The pre-Gloas relation onInvalidatedPayload_removeDescendants_of_closed is not covered. Upstream theorems used: OptimisticStore.onInvalidatedPayload_ok, onInvalidatedPayload_spec, payloadChain_of_glamsterdam, AncestorClosed.of_eq, AncestorClosed.parents, Store.removeFullDescendants_ok, Store.removeFullDescendants_eq, Store.removeBlocks_blocks, Store.isAncestor_full_iff, Store.getAncestor_step, Store.getAncestor_of_le. Two steps of the chain walk are restated, because upstream chain_of_lower and chain_of_parent_unknown are private.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7865",
+      "relationship": "States the shapes in prose (L7865-7880) and the two gaps closed here: L7872 \"No theorem in the tree checks these two shapes\" and L7880 \"...checks these shapes or runs either removal on them\"."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/OptimisticSync.lean#L1917",
+      "relationship": "onInvalidatedPayload_removeFullDescendants, the Gloas relation whose premises the four shapes show to be needed."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Optimistic.lean#L346",
+      "relationship": "removeFullDescendants_eq (and removeFullDescendants_ok, L301), used to run the fork choice removal on each shape."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/OptimisticInterleave.lean#L368",
+      "relationship": "Interleaved.premises: every Interleaved history meets all premises, so the shapes here are not reachable by such runs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4397",
+      "relationship": "Merged, PowerVANO: induction over runs of invalidations under these premises (SOUNDNESS L7948). A positive result; this record shows its premises cannot be dropped. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5121",
+      "relationship": "Open, kimpers: one shared optimistic-root scan for mixed payload replies. A positive result on the optimistic side. Not used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: necessity of the premises of EthLib's own store-level relations, checked on explicit stores with the upstream lemmas",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines both stores and removals, states the two relations, describes the shapes in SOUNDNESS.md, and proves the lemmas used here.",
+        "priority_evidence": "The shapes are described in upstream prose, which says no theorem checks them; only their formal statement and proofs are claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md L7872 and L7880 say that no theorem checks the shapes, and a search of the Proofs tree by conclusion finds none."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimistic-removal-premises-tight.json",
+    "reproduce": "Run pnp check research/submissions/optimistic-removal-premises-tight.json --lean (Policy v7, EthLib@e01e5968). The axioms of OptimisticRemovalPremises.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the store shapes, their proofs and the submission, written with Claude (Anthropic). The stores, removals, relations, the prose shapes and the lemmas used are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
