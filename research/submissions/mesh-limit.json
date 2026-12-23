@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "When a gossipsub mesh settles after two heartbeats and exactly when it grows again",
+  "claim": "For any initial RouterState, fixed standings and choices, D_low ≤ D ≤ D_high and dOut ≤ D, run two EthLib heartbeats with arbitrary lawful selectors and arbitrary rankings. Assume that for each subscribed peer of each joined topic, eligibility at the second time on the initial state implies eligibility at the first time on that state. The second mesh is a subset of the first. It is identical in order iff the first size is at most D_high. Otherwise it is exactly keepPeers of the first mesh with size D. On the resulting state call a time settled if every omitted graftable topic peer sees the lower bound met and every such outbound peer also sees its outbound quota met. In particular every time satisfying the original eligibility implication is settled. Every finite sequence of settled heartbeats preserves the entire mesh and backoff lists, even with varying selections, rankings and times. At any subsequent time the absence of all GRAFT score events is equivalent to that time being settled on the second state. A settled step preserves both lists, emits no score events and has empty graft and prune fields on all controls.",
+  "novelty": "Selection can exceed the high bound after pruning, and the existing one-step stability rule does not apply to an underfilled mesh with no candidates. Prove that a selection omitting a candidate must have filled all requested places. Prove separately that a prune with a short outbound quota retained every original outbound peer. This transports a condition on each omitted peer through the outbound swap, so the second step cannot add even a previously pruned peer. The reverse implication recovers the quota condition from the absence of graft events by comparing two lists without duplicates. A fold invariant then moves the next-step criterion back to a single fixed state.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4602-L4620",
+      "relationship": "The stated upper bound is D_high + dOut after one step. The new bound covers a second step, and the later criterion also covers shortages when the candidate list is exhausted."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Gossip/Router.lean#L976-L1206",
+      "relationship": "Prove exhaustion for the outbound swap. Use the actual state, ordered mesh map, backoff table, score events and control output of the complete heartbeat."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Heartbeat.lean#L468-L716",
+      "relationship": "Reuse heartbeat_mesh_nodup, heartbeat_no_negative and heartbeat_graft_event, plus foldl_inv and backoffEnd_fold_mono from Proofs/Gossip/Router.lean. The one-step heartbeat_mesh_stable requires the size band and a full outbound quota. This theorem handles too few candidates, quota overshoot and arbitrary subsequent choices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3872",
+      "relationship": "The accepted result classifies incoming GRAFT and PRUNE processing. This result studies repeated local heartbeat selection and its score and control effects."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1900",
+      "relationship": "This closed submission describes individual membership operations and one heartbeat. It does not give the ordered second transition or the exact condition for later changes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4085",
+      "relationship": "This closed submission concerns backoff safety along heterogeneous schedules. No assumption about backoff safety of the initial mesh is needed here. The new invariant is about unfilled capacity and omitted eligible peers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4386",
+      "relationship": "This result excludes events about one disconnected peer on the next heartbeat. The new criterion decides the absence of all grafts and implies exact mesh preservation for arbitrary later choices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4594",
+      "relationship": "This result tracks seen-cache suppression through mixed router steps. The present invariant is independent of message IDs, caches and validation outcomes."
+    }
+  ],
+  "research_direction": "Characterize the gossipsub heartbeat and outbound mesh quota rules of EthLib SOUNDNESS.md at the public router entry point.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4602-L4620",
+        "title": "The gossipsub heartbeat, topic membership and publishing",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The stated upper bound is D_high + dOut after one step. The new bound covers a second step, and the later criterion also covers shortages when the candidate list is exhausted.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Gossip/Router.lean#L976-L1206",
+        "title": "Gossipsub heartbeat",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Prove exhaustion for the outbound swap. Use the actual state, ordered mesh map, backoff table, score events and control output of the complete heartbeat.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Heartbeat.lean#L468-L716",
+        "title": "Mesh bounds and heartbeat events",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Reuse heartbeat_mesh_nodup, heartbeat_no_negative and heartbeat_graft_event, plus foldl_inv and backoffEnd_fold_mono from Proofs/Gossip/Router.lean. The one-step heartbeat_mesh_stable requires the size band and a full outbound quota. This theorem handles too few candidates, quota overshoot and arbitrary subsequent choices.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3872",
+        "title": "EthLib gossipsub GRAFT/PRUNE backoff frontier: six-gate acceptance iff, negative-score PRUNE, backoff never shortened (formal)",
+        "authors": [
+          "zhaoyuhan303"
+        ],
+        "relationship": "The accepted result classifies incoming GRAFT and PRUNE processing. This result studies repeated local heartbeat selection and its score and control effects.",
+        "priority_evidence": "PR head e4c8f2b882ae5b2ccc735f367c41e7a835588f55."
+      }
+    ],
+    "discovery_basis": "Read the pinned SOUNDNESS.md rules and notes on outbound overshoot, the router and its one-step proofs. Compared related submissions, open research PRs, the evidence index, open upstream PRs and issues, and the published proof catalog. Reuse the pinned library directly. No matching verified dependency for this repeated-heartbeat question was found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mesh-limit.json",
+    "reproduce": "Run pnp check research/submissions/mesh-limit.json --lean with the pinned verifier and EthLib lint."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved selection exhaustion, outbound survival, stability after two heartbeats, exact later GRAFT detection and the finite-run mesh and backoff equality. Checked the proof against the pinned EthLib library."
+  },
+  "limitations": "The run contains only heartbeat calls with a fixed standing function, parameters and ClientChoices. Initial duplicate topics, peer entries and unjoined meshes are allowed. The theorem makes no claim that fanout, message caches, partial gossip or IHAVEs are stationary. It does not model changing scores, new subscriptions, interleaved RPCs or network liveness."
+}
