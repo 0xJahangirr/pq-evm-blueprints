@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Weak subjectivity on two beacon runs: a slashable stake bound from actual balance paths and branch-local FFG quorums",
+  "research_direction": "IV-G: transition-derived effective-balance drift in Casper FFG weak-subjectivity safety (SOUNDNESS.md lines 5754-5759 and 5841-5843).",
+  "claim": "Contribution.result takes a validated Run from Genesis to x from Electra and two validated tails ending before PQ, including Gloas and Heze. It uses their conflicting finalized blocks under a caller preorder, not model finality at frozen weights. Assume the root-buffer and lookahead conditions, positive slots and increment, CapOrder, SlackStepBounds on the two runs, and active stake T at x at least one increment. Order the finalized epochs lo ≤ hi with epoch(x) ≤ lo. Let n = DirectSafety.driftHorizon x hi = hi + 2 - epoch(x). Require successful weak-subjectivity period and churn reads at x (weighted from Gloas) and n ≤ period minus withdrawal delay.\n\nThere are target epochs e,f in [lo,hi] and prefixes ending just before epoch-changing steps on the respective tails, at e or e+1 and f or f+1. For S the stake at x of the validators active at x and in both target sets and Slashable under the union of the runs' FFG votes, (100 - 3 SAFETY_DECAY) T ≤ 300 S + 100 (D_left + D_right - 6 n churn), using truncated subtraction. Thus a combined charge within the allowance preserves 7/30. No input bounds weight drift or slashed stake.\n\nOn each side let X be active at x, V and U the branch's active sets at target and successor. D charges twice the old stake of X outside V ∩ U, the sum of max(gain bound, twice-loss bound) on V ∩ U, and three times the gain bound on V outside U. For an index in X, staying inside both hysteresis bands along the prefix costs zero variation. Otherwise, gain uses positive initial balance headroom plus pathCredits; loss uses the initial effective balance plus pathDebits less the initial actual balance, truncated, plus one increment less one Gwei, capped by the initial effective balance. Outside X the full gain is covered by the larger initial balance plus pathCredits, including funding of new indices. These charges use actual balance reads including pre-upgrade states, not subsequent effective-balance deltas.",
+  "novelty": "The pin already proves variable-weight safety, so the claim is not that variable weights were absent. DirectSafety/FfgAccountableSafety.lean uses common maps of both electorates on jointly weighed checkpoints, a guard and RunWindowBounds (including inherited exits, rise and two slashed-stake terms). The new proof tracks the earlier finalization and later justification with two different link relations. It locates one offending link per branch even without active-set agreement, rather than merging the branches' allowed weights or charging the worse branch twice. It extracts the actual weight read on each tail via Run.checkpointWeights.\n\nThe stake argument reprices each slack quorum on the full trusted electorate. Splitting V into V ∩ U and V outside U cancels the slack against the latter part of the denominator. On retained indices the two directions of weight movement are mutually exclusive; taking the larger of their bounds suffices. A reference index in the slack pays twice its initial stake plus only three times its possible gain, not an additional loss term. The path proof covers slashed and unslashed indices alike, accounts for off-registry admission, and discharges the balance floor and hysteresis cases without an assumed effective-balance budget. Pooling the two resulting charges before subtracting the weak-subjectivity allowance gives a trace-dependent excess, distinct from both the fixed-weight active-set theorem and the prior a priori drift route.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/WeakSubjectivitySafety.lean",
+      "relationship": "accountable_safety_of_weakSubjectivityPeriod fixes the weights at the trusted checkpoint and assumes a set-change window. Reuse the period arithmetic but price two different weight reads."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/ActiveSetPeriod.lean",
+      "relationship": "accountable_safety_of_activeSetRuns_of_period uses the before-Gloas active-set analysis of ActiveSetChange.lean, including the departure budget and a drop bound. This result reads departures from the actual sets and does not apply the pre-Gloas inequality beyond its domain."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/FfgAccountableSafety.lean",
+      "relationship": "accountable_safety_slack_of_forked_runs already extracts slack finality on both runs. Here the two link relations remain separate; no common set maps, RunWindowBounds or forkGuardAt are required. The price is observed path data instead of an a priori bound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/WeakSubjectivity.lean",
+      "relationship": "source_safety_of_weakSubjectivityPeriod_gloas proves a direct-safety result with hash evidence as an alternative. This proof uses the same drift horizon and period accounting, but concerns abstract FFG Slashable on the two runs' recorded votes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Models/Ffg/AccountableSafety.lean",
+      "relationship": "Adapts the Gasper crossing argument of FinalizedBy.le_or_slashableLinksBy to separate left and right relations, retaining branch provenance. Reuses le_of_chain and FinalizedBy.justifiedBy."
+    },
+    {
+      "reference": "research/submissions/ffg-forked-recorded-order.json",
+      "relationship": "The recorded-order contribution addresses order and set agreement. This theorem assumes order and conflict, does not require agreement, and addresses stake transfer rather than root separation."
+    },
+    {
+      "reference": "research/submissions/pq-gasper-apriori-safety-across-upgrade.json",
+      "relationship": "The cross-PQ direct-safety result includes per-epoch effective-balance delta budgets. Here there is no PQ crossing and no such input budget; the bound is derived from the actual two branch prefixes."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/EffectiveKept.lean",
+        "title": "Effective balances along a beacon transition",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Reuses effective_loss_from_floor, Run.effectiveAt_eq_of_balanceBand, effective_gain_from_balance and joining_growth_from_admission via BalanceDrift.lean.",
+        "priority_evidence": "These single-index lemmas and the definitions of pathCredits and pathDebits are in the pinned EthLib baseline (CC0-1.0)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/FfgRun.lean",
+        "title": "The weights of Casper FFG checkpoints on one validated run",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Run.slackFinalized supplies the two finality derivations and Run.checkpointWeights identifies the steps witnessing the weights.",
+        "priority_evidence": "Pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c supplies this refinement and the FFG model."
+      }
+    ],
+    "discovery_basis": "Compared the fixed-weight limitation in SOUNDNESS.md with the later FfgWeightChange and FfgAccountableSafety sections and the cited track work. The extension is the two-relation crossing proof, path-budget transfer for slack quorums and combined period result. No claim to the underlying Casper or EthLib theorems."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-weak-subjectivity-effective-balance-weight-drift.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-weak-subjectivity-effective-balance-weight-drift.json --lean with the Policy v7 image pinned to EthLib e01e59681bcd8bafc31f57d379922995829e2a2c. Root: Contribution.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized and verified the two-relation crossing proof, balance-path weight-drift transfer, and weak-subjectivity period bound with AI assistance."
+  },
+  "limitations": "This is an observed-run inequality, not a bound computed from x alone. It uses actual balance paths and the active sets read in the branch tips. It does not derive a uniform cap on queue carry, activation backlog, exits, or inactivity losses. If the excess is large the numerical lower bound can vanish. In particular SOUNDNESS.md explains why an unconditional 7/30 guarantee is not justified. Only prefixes at the two selected link targets enter the conclusion; the proof of the path estimate is uniform over prefixes.\n\nThe trusted set is the full active set at x, not just unslashed keys. Slashable is the model predicate on validator indices, not evidence that a fresh on-chain slashing will succeed. Authenticity of votes, the preorder, conflict, and the large stake and ordered root links of SlackStepBounds are not derived here. Both tips must be before .pq as required by Run.slackFinalized. No claim about a PQ migration, hash collisions, or an actual pair of conflicting executions."
+}
