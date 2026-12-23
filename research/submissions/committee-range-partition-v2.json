@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Fast-confirmation range committees are the union over any shard cover, with a linear size bound",
+  "claim": "At EthLib@e01e5968, the fast confirmation rule's committee reading (Store.getCommitteesBetweenSlots, for a fixed store, fork and head) partitions exactly and stays small. A validator belongs to the committees of a slot range exactly when it belongs to a slot committee of some slot of the range; splitting a range at any interior slot partitions its members into the members of the two subranges; widening a range at either end only adds members; and a one-slot range has exactly that slot committee's members. Beyond the binary split, the participant set is the union over ANY finite family of subranges that covers the range, overlapping shards included: a validator is in the whole exactly when it is in the committees of some covering subrange, so committee weight and node support may be computed over an arbitrary shard cover, not only a recursive halving. And the participant count is at most the number of slots in the range times any bound on one slot committee's size, so the set a shard computation materializes grows at most linearly in the range length, with deduplication only shrinking it. Every range read in the hypotheses must succeed.",
+  "novelty": "Duplicate scan 22/12/2026 (GitHub search_issues, MuncleUscles/pq-evm-blueprints): 'getCommitteesBetweenSlots', 'committee range partition', 'committees between slots cover shard' and 'committee range cardinality size bound' returned 0 items. Scan completed 23/12/2026: 'getCommitteesBetweenSlots', 'inverted range committees empty' and 'getSlotCommittee cover intervals' returned 0 hits in search_issues; 'getCommitteesBetweenSlots' and the slug returned 0 hits in search_code. From the 19/12/2026 scan the closest are open #2947 (classification of committee weight/node support: committees read, error propagation, full-epoch short-circuit) and closed #3653 (covered range contains every active validator); neither states the membership equivalence, interior-split partition, two-ended monotonicity, one-slot coherence, arbitrary finite-cover union, or linear participant-count bound. Upstream EthLib Proofs/ForkChoice/FastConfirmation/Basic proves end-extension monotonicity and slot-read success, but no partition, cover union or size bound. Proved here from the pinned definitions, importing only EthLib.Consensus.ForkChoice.FastConfirmation. Difference from the contributor's own #4034 (died on the one-active-contribution rule, never merit-judged): materially strengthened, not renamed. Two new conjuncts: (5) arbitrary finite-cover partition, generalizing the binary split to any covering family with overlaps; (6) linear cardinality bound members.size <= (slots) * (per-slot committee bound), needing new size-of-fold lemmas absent from #4034. Namespace CommitteeRangeCover.result, pin EthLib@e01e5968.",
+  "prior_art": [
+    {
+      "reference": "EthLib Consensus/ForkChoice/FastConfirmation.lean Store.getCommitteesBetweenSlots/getSlotCommittee (pinned source)",
+      "relationship": "Pinned EthLib@e01e5968 source supplying the definitions characterized here. The definitions are prior work; the consequences stated in the claim are original to this submission."
+    },
+    {
+      "reference": "pq-evm-blueprints #2947 (open) exact classification of fast-confirmation committee weight and node support; EthLib Consensus/Proofs/ForkChoice/FastConfirmation/Basic.lean (upstream, in pin)",
+      "relationship": "Prior work classifying which committees are read and how errors propagate, and proving end-extension monotonicity and slot-read success inside a range. Neither states that splitting a range partitions the participant set exactly, the arbitrary finite-cover union, two-ended monotonicity, one-slot coherence, or the linear participant-count bound; those are original here and proved from the definitions without importing the upstream Proofs module."
+    },
+    {
+      "reference": "pq-evm-blueprints #4034 (contributor's own, closed on the one-active-contribution rule, never merit-judged) committee-range-partition",
+      "relationship": "The four-conjunct predecessor: membership iff, binary interior split, two-ended monotonicity, one-slot coherence. This v2 adds two materially new conjuncts (arbitrary finite-cover union; linear cardinality bound with new size-of-fold proof lemmas) and moves to EthLib@e01e5968; it is not a same-content resubmission."
+    }
+  ],
+  "research_direction": "Fast confirmation committee reading: exact partition over arbitrary shard covers and linear participant-count bound",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib Consensus/ForkChoice/FastConfirmation.lean; getCommitteesBetweenSlots unions the slot committees of the range in offset order into a TreeSet. Membership unfolds to existence of a slot in the range whose committee contains the validator, giving the binary partition, two-ended monotonicity, one-slot coherence and the arbitrary finite-cover union; folding committees into a set grows it by at most each committee's size, giving the linear participant-count bound. Duplicate scan completed 23/12/2026 as listed in novelty (0 hits); closest records #2947/#3653 from the 19/12/2026 scan."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/committee-range-partition-v2.json",
+    "reproduce": "Run pnp check research/submissions/committee-range-partition-v2.json --lean under the current Blueprints policy 6504cc88f7cc8deded79537d689cf04199d62fd8b2262e92f6ae7ae0ff33160c, Lean 4.36.0, EthLib@e01e5968. Select CommitteeRangeCover.result. Artifact SHA-256 905d813f15b81cdf091da5b66fd74d879af1500b31f3b67fbb6828d987db1ae7."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original characterization and Lean proof by the contributor (AI-assisted, disclosed): six-conjunct theorem covering slot-level membership equivalence, exact interior-split partition, two-ended range monotonicity, one-slot coherence, the arbitrary finite-cover union, and the linear participant-count bound, proved from the pinned definitions (single import EthLib.Consensus.ForkChoice.FastConfirmation). Compiled green at EthLib@e01e5968, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "limitations": "Every range read in the hypotheses must succeed; the theorem does not classify the errors of a failing read (that is the subject of open #2947) and does not itself split committee weight, which additionally needs the balance filter and the full-epoch short-circuit of computeCommitteeWeightAndMembers. The cardinality bound is an upper bound in terms of a per-slot committee bound the caller supplies; it does not bound one slot committee itself. No implementation defect is claimed: the value is the exact participant-set partition over arbitrary shard covers plus the linear size bound that shard-wise committee-weight and node-support computation relies on. Resubmission note: #4034 died on the one-active-contribution rule before merit judging; this v2 is materially strengthened with the finite-cover and cardinality conjuncts and new size-of-fold lemmas, not a same-content resubmission."
+}
