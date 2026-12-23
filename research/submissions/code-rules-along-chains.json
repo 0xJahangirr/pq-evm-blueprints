@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From London, every code along an EthLib chain is a genesis code or meets EIP-170/3541/7954; a 0xEF code is a delegation to a nonzero address (CodeRules.lean:22)",
+  "claim": "CodeRulesChains.result, over ethereum/EthLib at the pinned commit e01e5968, with no definition of its own in the statement, no dependency and no hypothesis on any state. Let chain.Reaches (fun _ fork _ => .london <= fork /\\ fork <= F) last: last is reached from chain by blocks that pass stateTransition (with or without the seal check), each at a fork from London to F; forks may change on the way. chain is any chain, for example a genesis whose allocation holds arbitrary code.\n(1) Headline (EIP-3541, on which EIP-7702 relies). If last.state.getCode h = ok code and code starts with the byte 0xef, then chain.state.getCode h = ok code (a code of the first state under that hash), or .pectra <= F, isDelegation F code = true and delegatedAddress F code is not some NULL_ADDRESS.\n(2) Code map. Every code that last.state reads under a hash is the code that chain.state reads under that hash, or .london <= F and TxCodeRules F code: the EIP-170 / EIP-7954 size cap of F (24576, 65536 from Glamsterdam) and no leading 0xef, or from Pectra a delegation indicator (EIP-7702, from Hegota also EIP-7851) to a nonzero address.\n(3) Accounts. If last.state has an account at an address that is new since chain.state or whose code hash differs from its hash there, the code under its code hash meets TxCodeRules F (with .london <= F), and it is such a delegation if it starts with 0xef.\nAxioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "EthLib proves the code rules for one block only: stateTransition_codeRules (Blocks/CodeRules.lean L583) covers accounts whose code changes in that block, and the file says (L22) \"Codes from the genesis or from an earlier block are out of scope, as they may break the rules\"; SOUNDNESS.md L2576 states the same per-block form. A per-account induction on that theorem does not reach chains: the code map is keyed by hash and applyChanges overwrites it (getCode_applyChanges, State/Tracker.lean L2299), so a later block can write a new code under a hash that an untouched account already uses (a Keccak collision, or a first state whose codes are not stored under their hash, which #4525 assumes away), and the theorem says nothing about that account. The record needs no hash-integrity premise and no collision disjunct. New here: a code-map fact per block (getCode_stateTransition: after a block each code reads as before or is a code the block wrote, which meets TxCodeRules of its fork), which needs the block-level fact that every code the body wrote meets the rules; upstream keeps that fact private (Keeps and Carried, L49-572), so it is re-derived here with its first-state component added; fork monotonicity of TxCodeRules from London (size cap only grows, delegations stay delegations with the same delegate); and the chain invariant relative to an arbitrary first state, which joins the code-map step with stateTransition_codeRules for accounts whose hash changes. No state premise: the genesis may hold any code. PRs searched 2026-12-23 by line, file and conclusion (L2576, CodeRules, stateTransition_codeRules, TxCodeRules, EIP-3541, EIP-170, 7954, 0xEF, delegation designator, codeWrites, code map): #2357 and #1315 (closed) are one-deposit 0xEF frontiers, #1297 one-deposit size, #448 Hegota ECDSA retirement, #1360 code immutability, #4525 code-hash integrity; none states code rules along chains.",
+  "limitations": "Forks from London only: before London no 0xEF rule exists, so older codes may start with 0xef. The bound F is any fork; EthLib's transition fails from Hegota (stateTransition docstring), so Hegota blocks may add nothing, but the statement does not need that. Codes of the first state, and codes that keep their first-state hash, are not constrained: that is what a genesis may hold. Accounts that keep their first hash are covered by part (2) only through the code map. Only blocks that pass their transition are covered; nothing is said inside a block. The private fold of upstream Blocks/CodeRules.lean (Keeps and its step lemmas keeps_*, keepsCodeOrigin_*, frameSteps_keeps, and Carried with its folds Carried.incorporate ... Carried.applyBody) is followed nearly verbatim in the bundle, as public declarations: Carried keeps only the written-code half plus the first state, and two tactic steps (a split on a match, a simp unfolding a matcher) are rewritten as cases/unfold so no declaration lands outside the bundle. Upstream theorems used: stateTransition_codeRules, codeRules_processTransaction, keepsCodeRules_processMessageCall, keepsCodeRules_processMessage, keepsCodeOrigin_processMessage, the KeepsCodeOrigin and KeepsCodeRules lemmas, applyBody_steps, stateTransition_steps, runBody_eq_ok, getCode_applyChanges, maxCodeSize_eq, BlockChain.Reaches.invariant.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/CodeRules.lean#L22",
+      "relationship": "States the gap: codes from the genesis or an earlier block are out of scope. Part (2) and (3) are the chain form, relative to an arbitrary first state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/CodeRules.lean#L583",
+      "relationship": "stateTransition_codeRules, the one-block theorem, used here for accounts whose code hash changes in a block; its private fold (Keeps, Carried, L49-572) is re-derived in the bundle for the code map."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L2576",
+      "relationship": "Summarizes the code rules per block (each account whose code a valid block changes). The record carries them along chains."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/CodeRules.lean#L292",
+      "relationship": "codeRules_processTransaction and TxCodeRules (L38): the per-transaction rules folded here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/State/Tracker.lean#L2299",
+      "relationship": "getCode_applyChanges: the post-block code map, keyed by hash and overwritten by the block's writes; the overwrite case is why the per-account theorem does not lift alone."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Reaches.lean#L39",
+      "relationship": "BlockChain.Reaches.invariant, which lifts the block step to chains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2357",
+      "relationship": "Closed: EIP-3541/EIP-170 deployment frontier for one deposit. This record is about every code along a chain; not used."
+    }
+  ],
+  "research_direction": "EthLib per-block code rules (EIP-170, EIP-3541, EIP-7954, EIP-7702) carried along chains from any genesis",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the transition and the code rules and proves the per-message, per-transaction and per-block rules and the private body fold followed here.",
+        "priority_evidence": "Those definitions and lemmas are upstream's and predate this work. Only the code-map step, fork monotonicity and the chain statement are claimed."
+      }
+    ],
+    "discovery_basis": "Blocks/CodeRules.lean L22 leaves codes from the genesis or earlier blocks out of scope; the code map is overwritten by hash, so the chain form needs a code-map invariant."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/code-rules-along-chains.json",
+    "reproduce": "Run pnp check research/submissions/code-rules-along-chains.json --lean (Policy v7, EthLib@e01e5968). The axioms of CodeRulesChains.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the code-map step, fork monotonicity, the chain invariant and the adapted body fold, with proofs, and the submission, written with Claude (Anthropic). The rules, the per-block theorem and the original fold are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
