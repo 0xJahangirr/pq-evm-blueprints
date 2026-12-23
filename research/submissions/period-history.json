@@ -1,0 +1,104 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Unique shortest light-client update history for every rollback, replacement branch and Beacon range query",
+  "claim": "For an ordered list of EthLib light-client candidates, mark position i precisely when its attested and signature slots share a period and it strictly outranks every earlier counted candidate of that period. Work at any preset with nonempty logs bloom and any fixed configuration.\n\nA position mask preserves every updatesInRange answer after bestUpdatesByPeriod, for every prefix length between arbitrary earlier and later batches, iff it retains all marked positions. Keeping exactly these positions minimizes the number of retained candidates at every cut. Equality of lengths at a cut forces the same keep decisions at every position before it. If a mask omits a marked update i, a count-one query for its own period immediately after i differs, even when other updates were also dropped. The two selections succeed. These statements compare whole lists of updates with their original fork tags.",
+  "novelty": "The final winners of #4192 are insufficient as a prescription for rollback because an earlier winner can be displaced. I prove a necessary condition at each position using the actual range interface. A new winner cannot occur in any filtered earlier prefix. Its singleton query exposes the loss. For sufficiency I first show that ignored positions made no change to the original table. Two applications of the ordered batch law transport agreement through any surrounding candidates. Equivalent tables have identical sorted entries and produce identical bounded lookup runs. This gives equality of the complete range answers regardless of tree shape. A separate prefix count proof establishes uniqueness of the minimum even in the presence of ties.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11507-L11534",
+      "relationship": "IV-H. The documented winner is the first highest-ranked counted candidate of its period. The problem here is the least set of original candidate positions needed across all prefix cuts and replacements."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/BestUpdates.lean#L206-L248",
+      "relationship": "The rank-based step, coverage and comparison laws let the proof distinguish a strict improvement from a step that leaves the original map intact."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/LightClient.lean#L134-L162",
+      "relationship": "I use the implementation of the range queries, including the search for the first period and the bounded run of consecutive lookups."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4192",
+      "relationship": "Closest prior result. The ordered batch law combines two sets of winners. I use it on both sides of a compacted prefix to prove equality for every replacement context, preserving order in a tie."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4316",
+      "relationship": "One chain can determine a unique update at a given signature slot. This theorem permits independent candidates, including equal ranks and repeated inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1472",
+      "relationship": "The open PR concerns recording and propagating errors. My result assumes the preset condition giving total comparisons and characterizes necessary and sufficient retention over the whole history."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5099",
+      "relationship": "The open PR characterizes the maximal run for a fixed table. This result asks which input positions preserve the observable range answers of every rollback and continuation."
+    }
+  ],
+  "research_direction": "IV-H. Characterize exactly which original update positions a node needs to replay all best-update answers after any rollback.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11507-L11534",
+        "title": "Best light-client updates by period",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "IV-H. The documented winner is the first highest-ranked counted candidate of its period. The problem here is the least set of original candidate positions needed across all prefix cuts and replacements.",
+        "priority_evidence": "EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/BestUpdates.lean#L206-L248",
+        "title": "Recording a candidate",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The rank-based step, coverage and comparison laws let the proof distinguish a strict improvement from a step that leaves the original map intact.",
+        "priority_evidence": "EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/LightClient.lean#L134-L162",
+        "title": "Light-client range answers",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I use the implementation of the range queries, including the search for the first period and the bounded run of consecutive lookups.",
+        "priority_evidence": "EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4192",
+        "title": "Merge per-period Ethereum light-client winners from ordered batches",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Closest prior result. The ordered batch law combines two sets of winners. I use it on both sides of a compacted prefix to prove equality for every replacement context, preserving order in a tie.",
+        "priority_evidence": "Credited head 071d3bef21c00a6b1a4aa3e29757aa0128c7e40a."
+      }
+    ],
+    "discovery_basis": "I checked the pinned soundness account and the best-update and Beacon API proofs, the live credit index, open track submissions on recording and range answers, and open EthLib titles. I found no earlier characterization of the minimum retained positions across all these contexts."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/period-history.json",
+    "reproduce": "Run pnp check research/submissions/period-history.json --lean. Inspect loss for the distinguishing query, characterize for both directions, and shorter and tied for the pointwise prefix minimum and uniqueness. The PR includes an independent replay."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4192-071d3bef21c0-48da4d3bf8ea",
+      "use": "Apply the ordered merge law to the retained and original prefixes and one shared replacement suffix. Transport equality of every period winner through arbitrary later candidates, including ties.",
+      "importance": "A one-time replay of selected updates only proves agreement at the current tip. This verified merge theorem lets a rollback proof cover every replacement branch while preserving the earlier batch on ties."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, developed the retention criterion, proved necessity through the actual one-period Beacon API, formalized both context extensions and uniqueness, and built the fixture replay."
+  },
+  "limitations": "The storage model counts original candidate occurrences kept by a fixed mask that replays them in order using their original cut positions. It does not count bytes or prove a lower bound on arbitrary compressed representations. Rollback here is a cut of the candidate list. Choice of canonical chain, validation of candidates, arrival ordering and persistence are outside scope. The observables are typed Beacon API answers before serialization. The replay tests are finite examples, including synthetic tie and period cases."
+}
