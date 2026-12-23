@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Synchronous cross-store finality propagation, honest-head finalized descent, and cross-store ProposalAt.finalizedOnChain (EthLib@e01e5968)",
+  "claim": "Over pinned Wave 2 ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (EthLib.Consensus.Proofs.ForkChoice.{CheckpointAncestry,HonestProposalHead,Ghost} and EthLib.Consensus.Proofs.Time), theorem SynchronousProposalFinality.result (0 self-defs, baselineOnlyStatement: true, 19,981 B canonical statement < 20,000 B, 59,452 B bundle, ethlibLint: true, axioms [Classical.choice, Quot.sound, propext]) closes the open SOUNDNESS.md:6364-6365 gap on HonestProposalHead.lean. In any synchronous honestForkChoice execution e with delay Δ, common epoch-boundary anchor (with nonzero stateRoot, deposit genesis run pre, DirectSafety.Parameters, BlocksAdmitted e 0 Δ last, and standard honest-store fork/horizon/stake-floor bounds up to last), unless HonestCollision (e := e) last, LegacyKeyCollision pre.legacyKeys, or DirectSafety.AccountableOrHashEvidence pre left right high (for anchor-rooted runs left, right and high ≤ horizon.toNat) occurs, ALL FOUR cross-store finality and proposal-head guarantees hold simultaneously for all honest validators u, v ∈ J and events m, n with times ≤ last: (1) Synchronous finalized-epoch propagation after delivery delay Δ: if (e.world m).time + Δ ≤ (e.world n).time and v is UpToDate at n, then ((e.world m).state u).finalizedCheckpoint.epoch ≤ ((e.world n).state v).finalizedCheckpoint.epoch; (2) Cross-store honest-head finalized descent (all forks, pre-Gloas and Gloas+): whenever ((e.world m).state u).finalizedCheckpoint.epoch ≤ ((e.world n).state v).finalizedCheckpoint.epoch (in particular after delivery delay Δ by (1)), every head returned by ((e.world n).state v).getHead config fork reads ((e.world m).state u).finalizedCheckpoint.root at ((e.world m).state u).finalizedCheckpoint.epoch via getCheckpointBlock; (3) Cross-store ProposalAt.finalizedOnChain: for any honest ProposalAt e v slot time n signed, whenever ((e.world m).state u).finalizedCheckpoint.epoch ≤ ((e.world n).state v).finalizedCheckpoint.epoch OR ((e.world m).state u).finalizedCheckpoint was already finalized in some honest store w ∈ J at an event p with (e.world p).time + Δ ≤ time, ((e.world n).state v).FinalizedOnChain fork signed.message.parentRoot ((e.world m).state u).finalizedCheckpoint slot holds; (4) Synchronous proposal validation without finalized-checkpoint or honest-collision conflicts: under the same cross-store finality condition, when time + Δ ≤ (e.world m).time and u is UpToDate at m, u either already holds a block at root or validates signed via validateOnBlock, eliminating the unexcluded ¬ FinalizedOnChain and HonestCollision branches of ProposalAt.validateOnBlock_ok_of_synchronous, getHead_eq_of_synchronous_proposal, and getHead_root_eq_of_synchronous_proposal_of_gloas across distinct honest stores.",
+  "novelty": "Audited merged records and open PRs on MuncleUscles/pq-evm-blueprints and ethereum/EthLib through Wave 2 pin e01e59681bcd8bafc31f57d379922995829e2a2c (including EthLib #4647, #5468, #6454, #6555). Upstream HonestProposalHead.lean proves ProposalAt.finalizedOnChain only for the proposer's own finalizedCheckpoint, and SOUNDNESS.md:6364-6365 explicitly notes that no theorem excludes the ¬ FinalizedOnChain branch when the receiver's finalized checkpoint differs from the proposer's, requiring honest heads to descend from every honest store's finalized block after delivery delay Δ. Upstream Checkpoints.lean and CheckpointBlocks.lean prove forward-clock pull-up adoption (justified_le_of_pulledUp) and epoch-bounded origin tracking (justified_origins_epoch) only for justifiedCheckpoint, not finalizedCheckpoint. This proof establishes: (a) forward-clock finalized/unrealized-finalized origin tracking (finalized_origins_epoch) and pull-up adoption (finalized_le_of_pulledUp) across onTick and onBlock; (b) a symmetric synchronous bootstrap showing that if F_v.epoch < F_u.epoch at time_m + Δ ≤ time_n, the originating block b of F_u satisfies state_b.currentJustifiedCheckpoint.epoch ≥ F_u.epoch > F_v.epoch (via finalized_le_currentJustified_of_pulledUp and weighJustificationAndFinalization_checkpoints), so held_finalized_read_or_accountable places F_v on b's chain, blocks_of_partiallySynchronous delivers b to v, blockStates_eq equates states, and ordered_finalized / finalized_le_of_pulledUp contradict F_v.epoch < F_u.epoch; (c) cross-store honest-head finalized descent across nonempty and empty filtered trees at all forks; and (d) cross-store ProposalAt.finalizedOnChain and conflict-free synchronous proposal validation, discharging finalizedKnown via Store.ReachableAt.finalized_known.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestProposalHead.lean",
+      "relationship": "Proves ProposalAt.finalizedOnChain only for the proposer's own finalizedCheckpoint and leaves ¬ FinalizedOnChain unexcluded across distinct honest stores in validateOnBlock_ok_of_synchronous, getHead_eq_of_synchronous_proposal, and getHead_root_eq_of_synchronous_proposal_of_gloas."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/CheckpointAncestry.lean",
+      "relationship": "Proves Execution.finalized_read_or_accountable and Execution.held_finalized_read_or_accountable under explicit epoch ordering, and Store.ReachableAt.isViableLeaf_finalized for a store's own finalized checkpoint; does not prove synchronous finalized-epoch propagation, cross-store honest-head finalized descent, or ProposalAt.finalizedOnChain."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Checkpoints.lean",
+      "relationship": "Proves onTick_justifiedCheckpoint_of_unrealized and Store.ForwardReachable.justified_le_of_pulledUp for justifiedCheckpoint only; does not prove the corresponding finalizedCheckpoint/unrealizedFinalizedCheckpoint adoption laws."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/CheckpointBlocks.lean",
+      "relationship": "Proves Store.ForwardReachable.justified_origins_epoch for justifiedCheckpoint only; does not prove epoch-bounded finalizedCheckpoint origin tracking."
+    }
+  ],
+  "research_direction": "Cross-store synchronous finality propagation and elimination of finalized-checkpoint conflicts in EthLib's honest-proposal head theorems.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md (Honest proposal head / ProposalAt.finalizedOnChain, lines 6363-6365)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Explicitly documents that ProposalAt.finalizedOnChain excludes the finalized case only when the receiver's finalized checkpoint equals the proposer's, and that excluding it otherwise requires proving every honest head descends from the finalized block of every honest store after the delay of delivery.",
+        "priority_evidence": "Pinned Wave 2 EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Direct closure of the documented cross-store finality and honest-head descent gap in SOUNDNESS.md:6364-6365 for EthLib.Consensus.Proofs.ForkChoice.HonestProposalHead at Wave 2 pin EthLib@e01e5968."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/synchronous-cross-store-finality-proposal-head.json",
+    "reproduce": "Run pnp check research/submissions/synchronous-cross-store-finality-proposal-head.json --lean on Wave 2 Policy v7 (EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c). Locally verified with Lean 4.36.0 --trust=0 -DwarningAsError=true (2.44s, 0 self-defs, baselineOnlyStatement: true, ethlibLint: true, 19,981 B canonical statement < 20,000 B, 59,452 B bundle, bundle_hash 6a453c51cbb9895098b253dbdcec72ebdcb00aa8544f87ba4c83f4af1d682c62, statement_hash ffd0c4e824d070216d0273ad739f9a6b5cbf868bc9d3e56fbd20d5e662bf0ed3, axioms [Classical.choice, Quot.sound, propext]), IntakeProbe (73 EthLib target decls, 0/1 parts fallen), and all 6 independent kernel checkers (leanchecker 32.54s, leanchecker-paranoid 38.57s, lean4lean 45.96s, nanoda_bin 10.62s, con-leche --jobs=2 31.28s, con-ron --jobs=2 38.13s; 197.09s for the 6 kernels)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Proved forward-clock finalizedCheckpoint/unrealizedFinalizedCheckpoint origin tracking and pull-up adoption, synchronous cross-store finalized-epoch propagation after delivery delay Δ, cross-store honest-head finalized descent at all forks, cross-store ProposalAt.finalizedOnChain, and conflict-free synchronous proposal validation over pinned Wave 2 EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c."
+  },
+  "limitations": "Inherits the single-fork honest-store assumptions of CheckpointAncestry.lean (common epoch-boundary anchor with nonzero stateRoot, no consensus upgrade due before held block states, DirectSafety stake floors up to horizon) and synchronous delivery with BlocksAdmitted e 0 Δ last from BlockAgreement.lean. For ProposalAt at time, excluding ¬ FinalizedOnChain requires either that the receiver's finalized epoch does not exceed the proposer's or that the receiver's finalized checkpoint was already finalized by some honest store at least Δ before time; a brand-new finalization occurring strictly after time - Δ and before the receiver's delivery event k₀ can legitimately outpace the proposer's view at time."
+}
