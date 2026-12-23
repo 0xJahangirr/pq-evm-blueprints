@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib sponge product bound vs the exact Lemma 5 term: never below, strict from cost 2, within C(N,2)/2^1343 for Keccak-256 (SOUNDNESS.md L1950)",
+  "claim": "Over pinned EthLib@e01e5968, SpongeExactTight.result proves seven facts about spongeTightBound (the product bound with which EthLib proves the sponge, Keccak-256 and SHAKE256/320 indifferentiable) and spongeExact (the exact term of Bertoni et al., Lemma 5). (1) For every rate r, capacity c, cost N and every number of states cardS and of rate rests cardEC: spongeExact r c N <= spongeTightBound cardS (2^c) cardEC N. (2) The inequality is strict if and only if 2 <= N, so the product bound equals the exact term only at costs 0 and 1. (3) spongeTightBound cardS (2^c) cardEC N <= spongeExact r c N + C(N,2)/cardS + C(N,2)/cardEC + C(N,2)/2^(r+c): the excess is at most three birthday terms. (4) At the sizes of Keccak-256, spongeTightBound (2^1600) (2^512) (2^832 * 2^512) N <= spongeExact 1088 512 N + C(N,2)/2^1343 for every N. (5) At the sizes of SHAKE256/320 (2^768 rate rests) the same holds with C(N,2)/2^1279. (6) Hence Keccak-256 over a uniform permutation is Indifferentiable with the bound spongeExact 1088 512 N + C(N,2)/2^1343, from the upstream keccak256_indifferentiable_spongeTightBound. (7) SHAKE256/320 is Indifferentiable with spongeExact 1088 512 N + C(N,2)/2^1279, from the upstream shake256_320_indifferentiable_spongeTightBound. No hypotheses; no definitions of its own in the statement.",
+  "novelty": "SOUNDNESS.md L1950 and the docstring of spongeTightBound both say that the product bound is at least the exact term of Lemma 5 on paper and that no theorem states it, so that EthLib reaches the closed form of equation (6) and not that term. Upstream proves only spongeExact_le_spongeBound and spongeTightBound_keccak256_le: each bound against the closed form, never against each other. This submission states the missing comparison at every size, adds the exact strictness threshold (cost 2) and a matching upper bound on the excess, and turns it into indifferentiability statements for Keccak-256 and SHAKE256/320 whose bounds are the exact term plus C(N,2)/2^1343 and C(N,2)/2^1279. Checked on 2026-12-23: no open, closed or merged PR of this track mentions spongeExact or spongeTightBound, no judge report cites SOUNDNESS.md L1946-L1950, and the only ethereum/EthLib PRs on these symbols are the merged ones that define and use them (#3403, #5840, #6434).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L1946-L1950",
+      "relationship": "States the gap closed here: 'On paper the bound is at least the exact term of Lemma 5, though no theorem here states it, so EthLib reaches the closed form and not that term.' The theorem states it and measures the distance between the two."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Sponge/TightIndifferentiability.lean",
+      "relationship": "Defines spongeTightBound; its docstring repeats that no theorem compares it with the exact term of Lemma 5. The theorem is about this imported definition."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Indifferentiability.lean",
+      "relationship": "Defines spongeExact (Lemma 5), spongeBound (equation (6)), Indifferentiable and Indifferentiable.mono, and proves spongeExact_le_spongeBound. Upstream compares each of the two bounds with the closed form only; this theorem compares them with each other. Indifferentiable.mono is used for clauses (6) and (7)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Hash/Keccak/SpongeTight.lean",
+      "relationship": "Proves keccak256_indifferentiable_spongeTightBound, which clause (6) uses unchanged, and spongeTightBound_keccak256_le (product bound below the closed form), the upstream neighbour of the comparison proved here. Its SHAKE256/320 companion shake256_320_indifferentiable_spongeTightBound (Hash/Keccak/ShakeSponge.lean) is used unchanged in clause (7)."
+    },
+    {
+      "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+      "relationship": "Source of Lemma 4 (the product over the capacities), Lemma 5 (the exact term) and equation (6) (the closed form). The comparison of the two products is elementary and implicit in the paper; the Lean statement over EthLib's definitions, the exact strictness threshold and the explicit excess are new here."
+    }
+  ],
+  "research_direction": "SOUNDNESS.md characterisation: Keccak-256 indifferentiability bound against the exact term of Lemma 5",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L1946-L1950",
+        "title": "EthLib SOUNDNESS.md, Keccak-256 indifferentiability",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the gap closed here: 'On paper the bound is at least the exact term of Lemma 5, though no theorem here states it, so EthLib reaches the closed form and not that term.' The theorem states it and measures the distance between the two.",
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c of ethereum/EthLib (pq branch), the pin of the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Sponge/TightIndifferentiability.lean",
+        "title": "EthLib proofs: the sponge is indifferentiable with the tight bound",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines spongeTightBound; its docstring repeats that no theorem compares it with the exact term of Lemma 5. The theorem is about this imported definition.",
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c of ethereum/EthLib (pq branch), the pin of the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Indifferentiability.lean",
+        "title": "EthLib proofs: indifferentiability from a random oracle",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines spongeExact (Lemma 5), spongeBound (equation (6)), Indifferentiable and Indifferentiable.mono, and proves spongeExact_le_spongeBound. Upstream compares each of the two bounds with the closed form only; this theorem compares them with each other. Indifferentiable.mono is used for clauses (6) and (7).",
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c of ethereum/EthLib (pq branch), the pin of the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Hash/Keccak/SpongeTight.lean",
+        "title": "EthLib proofs: Keccak-256 behaves as a random oracle, with the bound of Bertoni et al.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Proves keccak256_indifferentiable_spongeTightBound, which clause (6) uses unchanged, and spongeTightBound_keccak256_le (product bound below the closed form), the upstream neighbour of the comparison proved here. Its SHAKE256/320 companion shake256_320_indifferentiable_spongeTightBound (Hash/Keccak/ShakeSponge.lean) is used unchanged in clause (7).",
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c of ethereum/EthLib (pq branch), the pin of the track policy."
+      }
+    ],
+    "discovery_basis": "Read the SOUNDNESS.md passage on Keccak-256 indifferentiability at the pin, found the comparison declared as unstated, checked the track and upstream for an existing statement, and proved it against the imported definitions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-sponge-product-bound-vs-lemma5-exact-term.json",
+    "reproduce": "Lean 4.36.0 with the track's Policy v7 stack: import the modules listed in the artifact, wrap the source in a namespace, lean --trust=0. Selected theorem SpongeExactTight.result; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x10Ed833630413e6cC0000D3C5573C9a9C57B5b7e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Claude (AI agent) chose the target from SOUNDNESS.md, wrote and checked the Lean proof for instasamer. EthLib contributors supplied the definitions and the two upstream theorems used in clauses (6) and (7).",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    }
+  },
+  "limitations": "This is a comparison of two bounds, not a new security proof: it does not prove indifferentiability with the exact term of Lemma 5 itself, and clause (2) shows that the product bound cannot give it from cost 2 on. The mathematics is elementary (termwise comparison of two products and a union bound); the contribution is the missing statement over EthLib's definitions with its exact threshold and excess. Capacities are powers of two, as in spongeExact."
+}
