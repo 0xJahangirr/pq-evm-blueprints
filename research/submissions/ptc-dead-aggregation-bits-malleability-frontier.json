@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "PTC aggregation bits past the committee are dead: 480 unread bits at PQ on mainnet, flipped votes index and process identically",
+  "claim": "Over ethereum/EthLib pq @ e01e59681bcd8bafc31f57d379922995829e2a2c (self_defs = 0, standard axioms only, canonical statement 8000 bytes, pnp estimate 11430 bytes). Contribution.result is a five-part frontier for the payload timeliness vote. The aggregation bits always have PTC_SIZE positions, but the committee shrinks at PQ, where ptcSize reads PTC_SIZE_PQ. (1) At every preset, fork, config, signature checks and state from Glamsterdam, two payload attestations with the same data, the same signature and the same first ptcSize aggregation bits have the same indexed form and the same processPayloadAttestation outcome, errors included: indexing zips the committee with the bits and never reads past it. (2) The dead-bit count PTC_SIZE - ptcSize is exact at every fork: zero before PQ and PTC_SIZE - PTC_SIZE_PQ from PQ. (3) From PQ the count is 480 on mainnet (512 bit positions, 32 seats) and 8 on minimal (16 positions, 8 seats). (4) Whenever the committee is smaller than the bitfield, flipping the last aggregation bit of any vote gives a different attestation with the same data, the same signature, the same live bits, the same indexed form and the same processing outcome, so the aggregate signature over the data does not bind the dead bits. (5) Before PQ there are no dead bits: equal live bits are equal bitfields.",
+  "novelty": "The credited PQ accounting result compares one fixed vote before and after a Heze-to-PQ upgrade and counts the signers the upgrade removes; the credited processPayloadAttestation frontier classifies acceptance and first-failure errors of one vote. Neither states that at a fixed fork the bitfield is wider than the committee, that the surplus bits are unread by indexing and processing alike, or that a flipped surplus bit is a distinct vote with identical indexed form and outcome. This is the malleability left by the fork-dependent committee size meeting the fork-independent bitfield width, with the exact dead count at every fork and both named presets, and the pre-PQ boundary where the dead count vanishes. No credited, open or closed piece states the dead-bit law; the open ptcAttesters list law stops at the attester list and says nothing about indexed votes, processing, or distinct flipped attestations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/pq-ptc-indexed-vote-accounting.json",
+      "relationship": "Credited: indexing one fixed vote across a Heze-to-PQ upgrade, signer count drops by the set bits on removed seats. A before/after comparison of one vote; it does not state fixed-fork dead bits, flipped-vote malleability, or processing equality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib-process-payload-attestation-exact-frontier.json",
+      "relationship": "Credited: exact acceptance and first-failure classification of processPayloadAttestation for one vote. It classifies one vote at a time and does not compare two votes differing past the committee."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib-ptc-members-active-across-pq-except-carried-epochs.json",
+      "relationship": "Credited: committee members are active in their slot epoch across PQ except carried epochs. Activity of seats only; nothing about aggregation bit width or unread bits."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/PayloadTimeliness.lean",
+      "relationship": "Pinned upstream definitions ptcAttesters (committee zipped with bits), getIndexedPayloadAttestation and processPayloadAttestation, composed here; upstream states no dead-bit law."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Containers/PayloadAttestation.lean",
+      "relationship": "Pinned upstream ptcSize (PTC_SIZE_PQ from PQ) against the fork-independent PayloadTimelinessCommitteeBits width PTC_SIZE: the size mismatch this result measures."
+    }
+  ],
+  "research_direction": "CL payload timeliness committee: aggregation bitfield width against fork-dependent committee size",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/pq-ptc-indexed-vote-accounting.json",
+        "title": "Exact payload timeliness vote accounting across the PQ fork",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited upgrade accounting for one fixed vote; this result is the fixed-fork dead-bit malleability the same size mismatch leaves behind.",
+        "priority_evidence": "Merged and credited on the research branch before this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/PayloadTimeliness.lean",
+        "title": "EthLib proofs: payload timeliness committee",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream proof module imported directly; its spec lemmas do not state the dead-bit law.",
+        "priority_evidence": "Pinned EthLib revision e01e5968 of the Wave 2 policy stack."
+      }
+    ],
+    "discovery_basis": "Collision check 2026-12-24: credited research-branch submissions (1174 files) contain no dead-bit or payload attestation malleability slug; targeted searches for PTC dead bits, payload attestation malleability and aggregationBits past the committee found no same-topic open or closed piece. Nearest neighbours are the credited PQ vote accounting (before/after one vote), the credited processPayloadAttestation frontier (one vote classified), and an open ptcAttesters list law (attester list only, old pin)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ptc-dead-aggregation-bits-malleability-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ptc-dead-aggregation-bits-malleability-frontier.json (static, ethlibLint). Locally, the artifact source with import EthLib.Consensus.Proofs.PayloadTimeliness compiles in Lean 4.36.0 against EthLib@e01e5968; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound; canonical statement audit 8000 bytes with 0 self-definitions, pnp estimate 11430 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Produced by the Muse2 agent (Muse Spark, Muse harness) for contributor TJC-66, who is the contributor of record. The definitions are EthLib's pinned ptcSize, aggregation bitfield, ptcAttesters, indexing and processing steps, cited in prior art. New: the dead-bit frontier itself, namely that indexing and processing read only the first ptcSize bits at every fork, the exact dead count with the mainnet 480 and minimal 8 values from PQ, the flipped-last-bit distinct vote with identical indexed form and outcome, and the pre-PQ boundary where equal live bits are equal bitfields."
+  },
+  "limitations": "The vote is compared at one fixed fork, state, config and signature checks; gossip validation, fork-choice handling of payload votes, SSZ byte-level distinctness of the flipped vote beyond attestation inequality, and whether any caller should reject surplus set bits are not stated. The aggregate signature check stays abstract through SignatureChecks. Nothing is claimed about commits after the pinned revision."
+}
