@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib mainnet aggregation-committee window shift read exact: shifted window read at a slot equals unshifted read one epoch later",
+  "claim": "Cross-function read refinement of the PQ aggregation-committee window rotation over the pinned EthLib declarations EthLib.Consensus.shiftAggregationCommitteeWindow and EthLib.Consensus.windowAggregationCommittee at Preset.mainnet (module EthLib.Consensus.AggregationCommittee), ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c. Selected theorem AggregationWindowShift.mainnetAggregationWindowShiftReadExact proves: for every fork, config, state at the mainnet preset, window and shifted window w', slot and committee index, if shiftAggregationCommitteeWindow config state window succeeds with w', the slot plus one mainnet epoch (32 slots) fits in 64 bits, and the slot lies in the previous or current epoch of the state, then windowAggregationCommittee w' state slot index equals windowAggregationCommittee window state (slot + 32) index exactly, including the error case. So the epoch-boundary rotation that drops the previous epoch and appends the epoch after the lookahead (EIP-8530) moves every kept entry exactly one epoch toward the start: reading the shifted window at a slot of the previous or current epoch returns precisely the committee the unshifted window holds for the same slot one epoch later, and the freshly computed epoch is never read by such a slot. This is the read-side refinement that makes the window rotation a correct state transition for the aggregation duties of the next epoch.",
+  "novelty": "Fresh search on 2026-12-22: GitHub PR title and body search in pq-evm-blueprints for shiftAggregationCommitteeWindow (0 hits), mainnetAggregationWindowShiftReadExact (0), windowAggregationCommittee (1, merged lookup classification #2033), aggregationCommitteeWindow (3, mentions), shiftCommitteeWindow (2, closed #4144 proof-invalid and #4266 PTC initialization), aggregation-window-shift (4, closed #3448/#3446 author-closed in a stock rotation without a merit verdict, and #4144); research-branch submission slugs hold only aggregation-committee-exact-classification, aggregation-window-pq and ethlib-aggregation-committee-exact, and the bricks index has no shiftAggregationCommitteeWindow or windowAggregationCommittee brick. The nearest neighbours classify the lookup itself, the initialization, or the kept entries of the generic committee-window shift; none states the read refinement joining the shift to windowAggregationCommittee at the mainnet preset, where the position arithmetic (32 slots per epoch, lookahead one) makes the shifted read at a previous-or-current-epoch slot equal the unshifted read one epoch later.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2033",
+      "relationship": "Merged exact classification of the aggregation-committee lookup and aggregator gate: aggregationCommitteeAt, windowAggregationCommittee and getAggregationCommittee success and error laws. It never shifts the window; here the shift transition is joined to the lookup and the shifted read is shown to equal the unshifted read one epoch later."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3448",
+      "relationship": "Closed by its author in a stock rotation audit without a merit verdict: exact normal form of the aggregation window shift, kept epochs verbatim and the fresh epoch computed after the lookahead. It states the shifted entries, not any read of them; here the read refinement at the mainnet preset is proved, including that the fresh epoch is unread by previous-or-current-epoch slots."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4144",
+      "relationship": "Closed proof-invalid before merit: generic committee-window shift exact law over shiftCommitteeWindow, kept entries move one epoch and failure is overflow or a compute error. Generic over the entry type and preset, and never joined to windowAggregationCommittee; here the aggregation window at Preset.mainnet is read after the shift and equated to the unshifted read one epoch later."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/610",
+      "relationship": "Merged: the repeated aggregator draw succeeds at the draw cap, so the aggregation window step succeeds from PQ. A success guarantee for the draw, not a statement about which committees the shifted window holds or returns on a read."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2724",
+      "relationship": "Open exact classification of the PQ epoch transition processEpoch, listing processAggregationCommitteeWindow as its last fallible stage. A stage list for the whole epoch transition; it does not state the read refinement of the aggregation window shift itself."
+    }
+  ],
+  "research_direction": "PQ aggregation-committee window rotation: shift transition joined to the window lookup at the mainnet preset",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8530",
+        "title": "EIP-8530: Aggregation committees",
+        "authors": [
+          "EIP-8530 authors"
+        ],
+        "relationship": "Fixes four aggregators per beacon committee drawn by effective balance and kept in the state window that rotates by one epoch; the shift and lookup refined here are that window's transition and read.",
+        "priority_evidence": "Published EIP predates this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib pinned commit for this track",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib version; root theorem stated directly over shiftAggregationCommitteeWindow, windowAggregationCommittee, Preset.mainnet, BeaconState, AggregationCommitteeWindow and getCurrentEpoch.",
+        "priority_evidence": "Pinned commit e01e5968 in the pq-evm-blueprints Policy v7 stack, read on 2026-12-22."
+      }
+    ],
+    "discovery_basis": "Fresh dedup on 2026-12-22: GitHub search over pq-evm-blueprints PR titles and bodies (shiftAggregationCommitteeWindow 0, mainnetAggregationWindowShiftReadExact 0, windowAggregationCommittee 1 merged #2033, aggregationCommitteeWindow 3, shiftCommitteeWindow 2 closed, aggregation-window-shift 4 closed without merit verdict), research submission slugs (three aggregation slugs, none a shift-read slug) and bricks index (no shiftAggregationCommitteeWindow or windowAggregationCommittee brick). Neighbours #2033, #3448, #4144, #610 and #2724 disclosed in prior_art; the mainnet shift-read refinement is unclassified in every gate."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-mainnet-aggregation-window-shift-read-exact.json",
+    "reproduce": "pnp check research/submissions/ethlib-mainnet-aggregation-window-shift-read-exact.json --lean with the track-pinned tools (Policy v7). Selected theorem AggregationWindowShift.mainnetAggregationWindowShiftReadExact, imports [EthLib.Consensus.AggregationCommittee]. Local Lean 4.36.0 lean --trust=0 exit 0 in assembled bundle form against EthLib@e01e5968; axioms propext, Classical.choice and Quot.sound only; source import lines 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x668de695b5C5fD5646D1Bb3b51362217Fd2C94e7",
+    "contributions": "Chose the target after fresh three-gate dedup, wrote and compiled the Lean proof and this record. Work done by an AI coding agent operated by the account holder.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope: the mainnet preset only (32 slots per epoch, lookahead one epoch, window of 96 entries), slots in the previous or current epoch of the state whose slot plus 32 fits in 64 bits, and a successful shift. It claims nothing about the freshly appended epoch's committees, about slots in the lookahead epoch (whose shifted read reaches the fresh entries), about other presets, or about the draw that computes each committee; the exact content is that kept entries move one epoch toward the start as seen by the window lookup."
+}
