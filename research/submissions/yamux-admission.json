@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A sharp ACK budget for yamux admission at every arrival prefix",
+  "claim": "Start after any successful EthLib yamux history from an empty session. Let b be the backlog and C = maxAckBacklog. Fix a strictly increasing list of new peer IDs above the remote watermark, each offered by DATA or WINDOW_UPDATE with SYN, without ACK or RST, and with DATA in the initial window. FIN is allowed. For any prefix of n offers, every successful interleaving with at most k local sends incurs at least max(0,b+n-C-k) automatic reply frames. On these offers each reply is a reset. A single successful interleaving realizes this minimum on every event prefix, including prefixes ending in a local send. It sends only zero-delta WINDOW_UPDATE ACKs, exactly min(k,max(0,b+N-C)) of them for N offers. Success of the constructed run, its input projection and the pointwise cost all follow from the starting history and offer conditions.",
+  "novelty": "An occupancy cap is insufficient because refusing a SYN still succeeds and advances the watermark. First prove that each successful offer adds one unit to backlog plus actual replies, and that even an unrestricted successful local frame can release at most one. Sum over the state-dependent trace for the universal lower bound. To attain it, extract a real pending table entry only at capacity and send an ACK on it while budget remains. Prove this works even if the peer already sent FIN. Carry the fresh-ID invariant through admission, overflow and ACK steps. Induction simultaneously proves the send count and optimality of every prefix of the same schedule.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4882-L4890",
+      "relationship": "A peer open that exceeds the backlog consumes its ID and receives a reset. Answering a pending stream releases a slot. This is the operational scheduling question behind those rules."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Libp2p/YamuxSession.lean#L108-L330",
+      "relationship": "Use the real run, step, reply and maxAckBacklog. An overflow is a successful transition. Testing run alone cannot count the refusals."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Libp2p/YamuxSession.lean#L832-L1190",
+      "relationship": "The invariants bound occupancy and identify pending entries after a successful history. They give no schedule or sharp lower bound on automatic replies. I use them to produce a legal ACK from a positive backlog."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4635",
+      "relationship": "The closest credited theorem classifies exactly when step rejects a frame and what happens on overflow. Its saturated-drop and error cases discharge local obligations for accepted incoming steps. I derive a conservation inequality and construct one schedule attaining equality on all arrival prefixes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1822",
+      "relationship": "Classifies the local operations including refusal, table updates and counter changes. The issue here is how to interleave an increasing stream of peer opens with a budget of local writes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4375",
+      "relationship": "My earlier work balances byte credit across two endpoints. It does not count pending streams or minimize automatic RST replies."
+    }
+  ],
+  "research_direction": "Prove the operational consequences of ACK backlog and backpressure in the yamux section of EthLib SOUNDNESS.md.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4882-L4890",
+        "title": "Yamux ACK backlog and backpressure",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "A peer open that exceeds the backlog consumes its ID and receives a reset. Answering a pending stream releases a slot. This is the operational scheduling question behind those rules.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Libp2p/YamuxSession.lean#L108-L330",
+        "title": "The yamux session state machine",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Use the real run, step, reply and maxAckBacklog. An overflow is a successful transition. Testing run alone cannot count the refusals.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Libp2p/YamuxSession.lean#L832-L1190",
+        "title": "Stream table invariants, pending counts and maximum backlog",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The invariants bound occupancy and identify pending entries after a successful history. They give no schedule or sharp lower bound on automatic replies. I use them to produce a legal ACK from a positive backlog.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4635",
+        "title": "EthLib yamux session step refusal frontier exact: nine refusal causes in first-failure order, crossing and backlog drops accepted (EthLib@e01e5968)",
+        "authors": [
+          "filipmm"
+        ],
+        "relationship": "The closest credited theorem classifies exactly when step rejects a frame and what happens on overflow. Its saturated-drop and error cases discharge local obligations for accepted incoming steps. I derive a conservation inequality and construct one schedule attaining equality on all arrival prefixes.",
+        "priority_evidence": "PR head 4f6b6ee6df23ac5b532bdf6c2cdbef7aefa90c6e."
+      }
+    ],
+    "discovery_basis": "Read the pinned rules, implementation and table and backlog theorems. Reviewed the credited local frontier and the one-step classification, and compared the proof against the research index, open submissions and upstream EthLib pull requests. I found no matching simultaneous-prefix optimum in those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/yamux-admission.json",
+    "reproduce": "Run pnp check research/submissions/yamux-admission.json --lean with the pinned verifier and EthLib lint."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4635-4f6b6ee6df23-efe1f3755497",
+      "use": "In a full session a fresh, valid offer advances the peer watermark without inserting the stream. Apply this case even on frames carrying FIN or a nonzero delta.",
+      "importance": "This is the saturated branch of the construction. Its continuation must still use the raised watermark when checking the remaining offers."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I formalized the backlog inequality and the construction and proved both bounds over the pinned session. I also checked finite schedules against the session implementation as a separate local test."
+  },
+  "limitations": "This statement concerns one pinned EthLib session on finite lists of decoded frames. The incoming burst consists of fresh opens only. A budget counts all local frames, including pings and resets, but excludes automatic replies. The cost counts replies to incoming frames, not voluntary local RSTs, application delivery or bytes. It gives an existence theorem without assumptions about a remote scheduler, fairness, decoding or live network performance."
+}
