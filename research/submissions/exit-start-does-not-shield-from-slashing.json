@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Starting an exit does not shield a validator from slashing: voluntary exit, consolidation queueing and full withdrawal leave it slashable",
+  "claim": "Over ethereum/EthLib pq @ 102cfcdca98a8fd0979a0ca5d354147007f1ec96 (self_defs = 0, standard axioms only). Contribution.result, from Electra for arbitrary preset, fork, config and signature checks, composes the three exit channels with the two slashing operations. After a successful processVoluntaryExit, after an accepted consolidation request queues its source (ConsolidationAccepted plus queueConsolidation, the queueing branch of processConsolidationRequest), and after an accepted full withdrawal request starts its validator's exit (WithdrawalAccepted plus initiateValidatorExit), the successor record of that validator satisfies activationEpoch at most the current epoch and current epoch below withdrawableEpoch, and it is slashable at the current epoch exactly when it is not already slashed. If it is unslashed, every accepted attester slashing naming it in both attestations leaves its slashed flag set, and every proposer slashing naming it with one slot, one proposer and distinct headers whose two header signatures check reduces exactly to liftAccessor (slashValidator config mid index): the slashability gate passes.",
+  "novelty": "The credited exit results close the exit channels against each other: replaying the same voluntary exit or the same consolidation request is rejected or a no-op, because the exit epoch is already set. Slashing reads a different guard, isSlashableValidator, whose window runs to the withdrawable epoch, and no credited record composes an exit first step with a slashing second step. EthLib classifies the single operations and proves that an accepted attester slashing slashes its slashable candidates, but it does not state that a validator which has just started to exit through any of the three channels is still inside that window in the successor state. The new step is the window computation for each channel: the churn epoch of a voluntary or withdrawal exit and of a consolidation queueing is at least the current epoch plus one plus the seed lookahead, the withdrawable epoch adds the delay on top, and activation and the slashed flag are carried unchanged, giving slashability exactly when unslashed, including the already-slashed edge case. Exit is not a shield: evidence naming the exiting validator still lands.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib-voluntary-exit-replay-rejected.json",
+      "relationship": "Credited: replaying the same signed voluntary exit on its own successor is rejected. It closes the exit channel against itself; this result shows the slashing operations are not closed by a voluntary exit, a consolidation queueing or a full withdrawal request."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/consolidation-request-replay-frontier.json",
+      "relationship": "Credited: replaying the same consolidation request on its own successor is an exact no-op. It does not address slashing the queued source; here the queued source remains slashable exactly when unslashed and accepted evidence naming it still slashes it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/attester-slashing-replay-frontier.json",
+      "relationship": "Credited: replaying the same attester slashing fails with noneSlashed. Its limitations exclude different slashings and intervening transitions; here the intervening first step is an exit channel, after which a first attester or proposer slashing naming the exiting validator still lands."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/Requests.lean",
+      "relationship": "Pinned upstream single-operation facts (ConsolidationAccepted, queueConsolidation steps, WithdrawalAccepted, canRequestWithdrawal characterization) and the attester-slashing candidate lemmas, used as step facts; the exit-then-slashing composition and window computation are not in EthLib."
+    }
+  ],
+  "research_direction": "CL block operations: exit channels composed with slashing evidence",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib-voluntary-exit-replay-rejected.json",
+        "title": "A replayed voluntary exit is rejected",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited exit-channel replay closure generalized here in the opposite direction, across to the slashing operations.",
+        "priority_evidence": "Merged and credited on the research branch before this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/AttesterSlashingAccepted.lean",
+        "title": "EthLib proofs: when a state accepts an attester slashing",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned candidate-slashing lemmas composed here after an exit first step, not transcribed as the result.",
+        "priority_evidence": "Pinned EthLib revision 102cfcdc of the Wave 2 policy stack."
+      }
+    ],
+    "discovery_basis": "Collision check 2026-12-19: credited research-branch submissions (774 files) contain the voluntary-exit and consolidation replay closures and the attester/proposer slashing replay and normal-form records, none composing an exit first step with a slashing second step, and no record stating an exiting validator remains slashable; open PRs on slashing include spent-evidence across a run (#4031, slashing first, the opposite direction) and gossip or classification pieces, none stating exit does not shield; closed PRs include a validator lifecycle-window classification over the accessors (#2086, active and slashable intervals for a given record, no operation composition) and single-operation classifications, no exit-then-slashing result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/exit-start-does-not-shield-from-slashing.json",
+    "reproduce": "Run pnp check research/submissions/exit-start-does-not-shield-from-slashing.json (static, ethlibLint). Locally, the artifact source with imports EthLib.Consensus.Proofs.Transition.Requests and EthLib.Consensus.Proofs.Transition.AttesterSlashingAccepted compiles in Lean 4.36.0 against EthLib@102cfcdc; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound; the compiled Contribution namespace has 7 declarations and no private, match-generated or splitter declarations."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Produced by the Muse2 agent (Muse Spark, Muse harness) for contributor TJC-66, who is the contributor of record. The one-step facts are EthLib's pinned operation classifications and candidate-slashing lemmas, cited in prior art and used directly. New: the composition itself, namely that each of the three exit channels leaves its validator inside the slashable window of the successor state, slashable exactly when unslashed, so accepted attester evidence naming it still slashes it and a well-formed proposer slashing with checking signatures reduces to slashValidator on it."
+  },
+  "limitations": "From Electra, where the consolidation and withdrawal channels exist and the exit churn is balance-based; pre-Electra voluntary exit is not stated. The second operations are applied directly on the successor state: intervening transitions that advance the epoch to the withdrawable epoch or change the registry are not covered, and after the withdrawable epoch the validator is no longer slashable. The consolidation first step is stated through EthLib's ConsolidationAccepted plus queueConsolidation, the queueing branch of processConsolidationRequest, and the withdrawal first step through WithdrawalAccepted plus initiateValidatorExit, the full-exit branch of processWithdrawalRequest; partial withdrawal requests, which do not start an exit, are not covered. The proposer clause assumes both header signatures check and concludes the exact reduction to slashValidator, whose own success needs slash room; the attester clause is conditional on the slashing being accepted. A validator already slashed before the exit step, with its exit epoch still unset, is accepted by the exit channels and is then exactly the not-slashable case. Nothing is claimed about gossip validation or pending-consolidation settlement."
+}
