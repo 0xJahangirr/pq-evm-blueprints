@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Validated chain runs produce accepted consecutive BlockHeaders replies (SOUNDNESS.md L4945)",
+  "claim": "The canonically encoded headers of a successful chain run pass the forward, unskipped BlockHeaders response check for a matching number request.",
+  "novelty": "The proof recovers adjacent header numbers and parent links from the accepted state transitions. It transports those facts through header encoding into the network response check.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3397",
+      "relationship": "The neighboring proof classifies progress in an answer already being checked. This result derives an accepted answer from the execution transition run."
+    }
+  ],
+  "research_direction": "EthLib protocol invariants at SOUNDNESS.md L4945",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4945",
+        "title": "Pinned EthLib SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the gap addressed by the submitted theorem.",
+        "priority_evidence": "Compared pinned SOUNDNESS.md L4945, public evidence, open PRs and local queue. Reviewed PR #3397."
+      }
+    ],
+    "discovery_basis": "Compared pinned SOUNDNESS.md L4945, public evidence, open PRs and local queue. Reviewed PR #3397."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/validated-chain-headers.json",
+    "reproduce": "Run pnp check research/submissions/validated-chain-headers.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean model and proof for the protocol result in the claim."
+  },
+  "limitations": "The request starts by number, rises and requests consecutive blocks. The answer uses successful canonical header encoding and respects the requested count."
+}
