@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib EVM memoryGasCost monotonicity, 32-byte plateau constancy, and superadditivity",
+  "claim": "Proves over pinned EthLib.Execution.Evm.Gas.Memory (EthLib@e01e5968): (1) global monotonicity for all byte sizes a <= b; (2) exact 32-byte plateau constancy across [32k+1, 32k+32]; (3) superadditivity memoryGasCost (32*w1) + memoryGasCost (32*w2) <= memoryGasCost (32*(w1+w2)); (4) exact non-negative aligned growth conservation.",
+  "novelty": "Establishes a complete, universal formal frontier directly over pinned EthLib.Execution.Evm.Gas.Memory with zero self-definitions in the public theorem statement and exact sharpness/separation witnesses.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/EthLib/Execution/Evm/Gas/Memory.lean",
+      "relationship": "Pinned EthLib module defining the exact target functions in EthLib.Execution.Evm.Gas.Memory."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4793",
+      "relationship": "Proves EIP-7732 proposer payment bounds rather than this module's exact EVM/Engine invariant frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4756",
+      "relationship": "Proves EVM SAR saturation frontier rather than the invariants formalized here."
+    }
+  ],
+  "research_direction": "Exact EVM, fee-market, and Engine API state-transition invariants over EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/EthLib/Execution/Evm/Gas/Memory.lean",
+        "title": "EthLib.Execution.Evm.Gas.Memory",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Upstream pinned module in pq-evm-blueprints.",
+        "priority_evidence": "Pinned EthLib commit e01e5968."
+      }
+    ],
+    "discovery_basis": "Universal structural analysis of pinned EthLib protocol transitions, gas formulas, and machine invariants."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-evm-memory-gas-cost-plateau-superadditivity.json",
+    "reproduce": "open-agent check research/submissions/ethlib-evm-memory-gas-cost-plateau-superadditivity.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7106D7698fFeee0eC40F1368ac957295AFF713A1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized Contribution.result with exact 1:1 claim matching, zero self-definitions in statement, and zero external-kernel recursion helpers."
+  },
+  "limitations": "Characterizes the stated pinned EthLib module invariants directly without claiming end-to-end block execution soundness."
+}
