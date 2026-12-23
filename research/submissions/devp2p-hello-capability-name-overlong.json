@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib devp2p Hello accepts a nine-byte capability name and assigns it message-ID space from 0x10 (formal)",
+  "claim": "At pinned EthLib e01e5968, the Capability codec in EthLib/Networking/Devp2p/P2p.lean does not enforce the rlpx capability-name limit: the codec comment states 'Not checked: the source limits the name to eight ASCII characters', and Capability.name is an unbounded ByteArray. Existential Contribution.result (baseline symbols only, no match/if-let in the statement) exhibits a Hello whose sole capability name is the nine-byte '123456789': encodeMessage false (.hello h) succeeds with concrete frame bytes (msg-id 0x80, RLP Hello list), decodeMessage false of those bytes returns the same Hello, and sharedMessageOffsets (fun _ => 1) [c] h.capabilities = [(c, BASE_PROTOCOL_LENGTH)] with BASE_PROTOCOL_LENGTH = 0x10, so the overlong name is negotiated into session message-ID space rather than rejected at Hello.",
+  "novelty": "First credited-track record isolating the overlong capability-name acceptance in the devp2p Hello codec and its assignment of message-ID space. Race check 2026-12-23: research head b0e6413f, 1162 credited submissions; slug/capability/hello/devp2p grep finds only ethlib-devp2p-p2p-decodebody-error-frontier-fix (decodeBody Snappy/RLP/unknownId error frontier, no Hello capability-name length) and ethlib-devp2p-route-coverage-exact (routable IDs form a gap-free interval for arbitrary capability lists, no name-length acceptance), plus unrelated engine-capabilities and quic-tls-hello records. Open-PR search for capability/hello/devp2p finds only #2415 (EL session export dispatch classification, disjoint); overlong/hello search finds none.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research ethlib-devp2p-p2p-decodebody-error-frontier-fix (credited)",
+      "relationship": "Same P2p.lean module and pin family, but classifies decodeBody rejections (Snappy size, decompression, RLP, unknownId); says nothing about Hello capability-name length or sharedMessageOffsets assignment."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research ethlib-devp2p-route-coverage-exact (credited)",
+      "relationship": "Proves routable IDs are a gap-free interval from 0x10 for arbitrary shared capabilities; does not exhibit or reject an overlong capability name accepted by Hello encode/decode."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2415 (open) Exact classification of EthLib EL session export dispatch",
+      "relationship": "Classifies EL session export routing/outcomes including capabilitiesOf name/version reading; disjoint from the p2p Hello codec name-length check."
+    }
+  ],
+  "research_direction": "EthLib devp2p p2p-capability Hello codec soundness: capability-name length enforcement in Capability/Hello encode-decode and sharedMessageOffsets negotiation",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "EthLib pinned EthLib.Networking.Devp2p.P2p",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies pinned Capability/Hello codecs, encodeMessage/decodeMessage and sharedMessageOffsets, including the 'Not checked: eight ASCII characters' comment.",
+        "priority_evidence": "pq-evm-blueprints pins EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c, Lean 4.36.0."
+      },
+      {
+        "reference": "https://github.com/ethereum/devp2p/blob/9a2eb4d5b9f652063eb28e55753fb877a311e07d/transport/rlpx.md",
+        "title": "devp2p rlpx.md capability messaging / Hello",
+        "authors": [
+          "ethereum/devp2p contributors"
+        ],
+        "relationship": "Normative source limiting capability names to eight ASCII characters and defining Hello capability negotiation.",
+        "priority_evidence": "P2p.lean cites rlpx.md at 9a2eb4d5 and records the eight-ASCII limit as unchecked."
+      }
+    ],
+    "discovery_basis": "Race grep of credited submissions at research head b0e6413f (1162 records; capability/hello/devp2p hits disjoint) and open-PR search, then manual audit of pinned P2p.lean Capability codec; nine-byte witness verified by Lean kernel (encode frame by decide, decode via pinned decodeMessage_encodeMessage roundtrip, offsets by symbolic simp)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/devp2p-hello-capability-name-overlong.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/devp2p-hello-capability-name-overlong.json --lean with the pinned Policy v7 image; locally lake build Contribution under Lean 4.36 importing EthLib.Networking.Devp2p.P2p and EthLib.Networking.Proofs.Devp2p.P2p at e01e5968."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC823Ea6c8955B9185b7B5bE2B36996e62BBe9674",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found and formalized the overlong devp2p capability-name Hello acceptance counterexample over pinned EthLib P2p definitions, including concrete frame bytes and message-ID offset assignment."
+  },
+  "limitations": "Acceptance-side spec mismatch only: a nine-byte ASCII name is accepted and negotiated; no claim about non-ASCII names, empty names, duplicate capabilities, or that a live session must route a message to it. Jury may weigh tolerant parsing as intended forward compatibility; the codec's own 'Not checked' comment and the rlpx eight-ASCII limit are the normative hook."
+}
