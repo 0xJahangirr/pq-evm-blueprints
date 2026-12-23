@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Prove the exact append homomorphism for EthLib RLP joinEncodings",
+  "claim": "For EthLib joinEncodings, joining a concatenated RLP item list equals joining each part and concatenating the payloads. The error case is exact with left-to-right precedence: the concatenation fails with an error iff the left part fails with it, or the left part succeeds and the right part fails with it. The success case is exact too: the payload decomposes as the two part payloads with additive size.",
+  "novelty": "Proves the append homomorphism with exact error precedence and success decomposition for the pinned joinEncodings, from the core RLP encode definitions only. EthLib Proofs has cons unfolding, size bounds, and error existence for a single list, but no append law: splitting an item list and joining the halves separately was unproven, including which side's error surfaces. This is a different area and family from the credited PeerDAS matrix laws (computeMatrix_append PR #985, computeMatrix_spec PR #1146) and from the SSZ layout law; it concerns RLP payload concatenation, not matrix assembly or type layout.",
+  "prior_art": [
+    {
+      "reference": "https://ethereum.org/en/developers/docs/data-structures-and-encoding/rlp/",
+      "relationship": "Defines RLP list encoding as the concatenation of item encodings, the operation joinEncodings implements."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Serialization/Rlp/Encode.lean#L109",
+      "relationship": "Pins the exact joinEncodings and joinEncodingsFrom definitions proved about, unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/985",
+      "relationship": "Credited computeMatrix_append: PeerDAS blob-chunk composition. Different area; no RLP content."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1146",
+      "relationship": "Credited computeMatrix_spec: PeerDAS matrix grid shape. Different area; this proves RLP payload concatenation with error precedence."
+    }
+  ],
+  "research_direction": "RLP serialization exact invariants of EthLib encoding helpers.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Original append homomorphism with exact error precedence and success decomposition for the pinned joinEncodings, proved by induction against the core definitions without importing EthLib Proofs; cons/size/error neighbours and the credited PeerDAS laws are cited in prior_art and differ in result.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Serialization/Rlp/Encode.lean#L109",
+        "title": "EthLib joinEncodings",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The imported join function supplies the reference semantics used unchanged in the theorem.",
+        "priority_evidence": "Pinned upstream definition predates this proof."
+      },
+      {
+        "reference": "https://ethereum.org/en/developers/docs/data-structures-and-encoding/rlp/",
+        "title": "RLP encoding",
+        "authors": [
+          "Ethereum contributors"
+        ],
+        "relationship": "Specifies list payloads as concatenated item encodings.",
+        "priority_evidence": "Published specification predates this proof."
+      }
+    ]
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rlp-join-encodings-append-exact.json",
+    "reproduce": "Run the official hosted six-checker preflight. Selected theorem: RlpJoinAppendSpec.joinEncodings_append_exact."
+  },
+  "limitations": "This characterizes joinEncodings over the pinned EthLib definition for list concatenation; it does not prove full RLP encode/decode round-trip or canonicality beyond the join law.",
+  "attribution": {
+    "wallet": "0x4e4e1cd94f804d1abe46dd62ff37e965de9ff7a9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "workflow": "Proved the RLP join append law; verified in Lean 4.36.0."
+    },
+    "contributions": "Original Lean proof over the unchanged EthLib RLP join function, prepared with Muse assistance."
+  }
+}
