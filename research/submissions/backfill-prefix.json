@@ -1,0 +1,105 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Checkpoint backfill by independent block checks and exact reuse of range replies",
+  "claim": "Fix any chain configuration, signature checks, anchor state and list of signed blocks in newest-first order, even with different forks. Create one result per input. For the first use the header in the state. For each subsequent input, decode the immediately preceding signed block. Propagate its SSZ error, or call backfillBlock on this input with the decoded parent root and slot. Each job is independent of the other signature checks. Take the initial run of successful outputs B. For every n up to its length, backfillFromAnchor on the first n inputs returns exactly the reverse of the first n outputs. If the run stops early, the next job contains the precise error returned by every longer prefix. Fix a branch in a reachable store with the anchor conditions below. The theorem obtains its upper chain from getAncestorRoots. Give each successful prefix a history consisting of its reversed output, the anchor and that upper chain. Use the slot of the first held block as the availability threshold. For i <= j in the successful run, this threshold decreases strictly iff i < j. At any fixed serving fork, answers on the two histories differ exactly for start slots in [new threshold, old threshold). Split a request at a slot boundary into contiguous pages of counts within the fork cap. If the right start was available at i and the left one at j, the left answer at j followed by the right answer at i, truncated to the cap, equals the whole answer at j and passes the EthLib response validator. Untruncated equality holds iff the combined number of blocks fits the cap. This covers skipped slots and empty answers.",
+  "novelty": "The recursive verifier chooses the next link from the last successful result. Replace this dependency with an independent ofSigned read, and prove a simultaneous prefix simulation. The step uses backfillBlock_ok only on success. On failure the fold discards the entire speculative tail, including its other possible errors. No validity of the supplied list is assumed. For successful prefixes, the additional blocks form a prefix of the chronological history. Pairwise slot order puts all of them strictly below the old first block. They disappear in the implementation’s dropWhile for every previously available start. The resourceUnavailable equivalence handles both remaining regions, even when success returns no blocks. This gives a necessary and sufficient condition for reuse, which moves the early right page to the later snapshot before applying the one-history split.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5318-L5336",
+      "relationship": "A node starting at a checkpoint must check the blocks below the anchor. How early can it reuse an answer while filling the rest of the chain?"
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ReqResp/Serving.lean#L39-L179",
+      "relationship": "Uses exactly these signature checks, error order, chronological result and range limit. The independent worker inputs use the preceding input header and the job itself."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ReqResp/Serving.lean#L267-L426",
+      "relationship": "A successful check recovers the independently decoded header. Upstream proves that a successful history is ordered and can be combined with a linked upper chain. Here that invariant must survive between checkpoints."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4115",
+      "relationship": "Supplies a single fixed upper chain and the response validity law from a reachable store. Our checkpoints extend below the anchor as the work finishes. Imported for all prefixes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4595",
+      "relationship": "Closest page theorem. On one sorted history it proves adjacent pages reconstruct the capped answer. Applying this at the later checkpoint first requires transporting a page that might have been read before the other was available. Imported for the final composition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1903",
+      "relationship": "This earlier closed submission discusses single-block outcomes, the recursion and one-history serving. Its statement does not give a simultaneous adjacent-pair evaluation for all prefixes or compare answers on two histories."
+    }
+  ],
+  "research_direction": "Prove when EthLib can reuse a by-range reply as a node checks blocks below a fixed checkpoint, following the block backfill rule in SOUNDNESS.md.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5318-L5336",
+        "title": "Backfill and by-range serving",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "A node starting at a checkpoint must check the blocks below the anchor. How early can it reuse an answer while filling the rest of the chain?",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ReqResp/Serving.lean#L39-L179",
+        "title": "EthLib backfill and serving functions",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Uses exactly these signature checks, error order, chronological result and range limit. The independent worker inputs use the preceding input header and the job itself.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4115",
+        "title": "EthLib fork choice stores hold the chain above the anchor for by-range serving",
+        "authors": [
+          "pyggie"
+        ],
+        "relationship": "Supplies a single fixed upper chain and the response validity law from a reachable store. Our checkpoints extend below the anchor as the work finishes. Imported for all prefixes.",
+        "priority_evidence": "PR head 9652fe9898e846be10f7a67a4d657b86e22b7354."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4595",
+        "title": "ReqResp block-range pagination preserves slot coverage and the capped prefix",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Closest page theorem. On one sorted history it proves adjacent pages reconstruct the capped answer. Applying this at the later checkpoint first requires transporting a page that might have been read before the other was available. Imported for the final composition.",
+        "priority_evidence": "PR head 9807cfe58bab7288c20eee2fc8d3fcecc274ceef."
+      }
+    ],
+    "discovery_basis": "I compared the pinned rule, jobs and range functions with the upstream proofs, open EthLib changes, track PRs and indexed results, including the prior classification, store theorem and static page theorem. I found no equivalent result for prefix-parallel verification and exact cross-checkpoint reuse in these sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/backfill-prefix.json",
+    "reproduce": "Run pnp check research/submissions/backfill-prefix.json --lean. The two imported theorems are identified by submission ID and bundle hash."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4115-9652fe9898e8-45af3ccfd88f",
+      "use": "Obtain an ascending linked upper chain directly from a reachable anchor store and identify its ancestor walk.",
+      "importance": "This discharges the upper chain and validity premises for every committed prefix on a fixed reachable fork choice branch."
+    },
+    {
+      "id": "pr-4595-9807cfe58bab-0fbc67aa8363",
+      "use": "Apply contiguous range partition to the later available snapshot after proving exact reuse of the earlier right page.",
+      "importance": "The single-snapshot capped reconstruction law gives both the combined answer and its exact clipping criterion after transport."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex",
+      "model": "gpt-6.3-astra",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I proved the independent job simulation, maximal prefix and exact error, the availability boundary and the mixed-checkpoint composition. I ran independent synthetic slot and page checks against the pinned server and validator."
+  },
+  "limitations": "This is a functional result for EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c. Independence concerns inputs to pure checks. No speedup, scheduler, fairness or cost theorem is claimed. The store part requires ReachableAt, an anchor at or below state.slot, its SSZ root, its parent absent from the store, a found tip and equality of the anchor parent root and slot with the latest header fields. It fixes this branch and serving fork across reads and uses the earliest stored block, with no pruning, reorgs or separate sidecar retention. No signature guarantee is added for the anchor or the branch above. The executable range fixtures exercise constructed linked histories only."
+}
