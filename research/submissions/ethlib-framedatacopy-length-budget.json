@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact maximum affordable EIP-8141 FRAMEDATACOPY length at arbitrary destination alignment",
+  "claim": "For a StateGasMeter frame with four stack operands and readable indexed frame data, pinned EthLib dispatches and completes FRAMEDATACOPY if and only if Hegotá is active, the execution gas covers the opcode base fee, and the requested length is at most an explicit bound. Let b be execution gas minus the base fee, d the destination byte offset, q = floor(d / 32), r = d mod 32, and m the gas price of the existing memory. Put s = floor(sqrt(512 * (b + m + 3*q) + 2359807)) and u = min(floor(b / 3), s - 1536 - q), with natural-number subtraction. The limit is 32*u if that length fits the remaining copy and expansion budget. Otherwise the limit is max(0, 32*u - r). The formula handles unaligned memory and destination offsets, zero length and a base fee shortfall.",
+  "novelty": "The existing memory inverse bounds one rounded use of memory. FRAMEDATACOPY rounds both the copy length and the destination end, and the active execution charge includes both. The proof solves the two simultaneous gas inequalities and isolates the final destination-alignment interval. A single integer square root and one forward charge test recover the exact boundary for the pinned opcode. With empty memory and destination byte 17, 9 gas buys 15 bytes and 12 gas buys 32 bytes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/686",
+      "relationship": "Proves the exact inverse of the standalone memory price. Its inverse omits the per-word copy charge and the destination residue."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4737",
+      "relationship": "Characterizes the output and charge for a given FRAMEDATACOPY request. This contribution solves the inverse problem over all requested lengths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/759",
+      "relationship": "Analyzes the first error and the combined memory charge for a supplied pair of frame and return data copies. The present theorem gives the sharp length limit for one indexed frame-data copy."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/e20631d9bdb1971a07c4670519237f5477c8d6cf/EIPS/eip-8141.md#framedatacopy-instruction-0xb2",
+      "relationship": "Supplies the opcode's fixed fee, per-word charge, destination growth, and availability rule."
+    }
+  ],
+  "research_direction": "EIP-8141 frame-data copy budgeting with exact destination alignment and memory expansion",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/686",
+        "title": "Exact inverse of EthLib's EVM memory price",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "The proof credits the earlier square-completion method for the isolated memory cost and derives a different quadratic and a final alignment test for the combined copy cost.",
+        "priority_evidence": "The public activity ledger records PR 686 as finalized and credited."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4737",
+        "title": "Exact operational outcome of the EIP-8141 FRAMEDATACOPY EVM step over EthLib",
+        "authors": [
+          "zuoji-dev"
+        ],
+        "relationship": "The submitted proof describes the execution outcome for a chosen length and gives a useful antecedent comparison for the inverse bound.",
+        "priority_evidence": "The public pull request exposes its exact theorem and proof artifact."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/759",
+        "title": "EIP-8141 mixed frame-data and return-data copy refinement",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "The prior work normalizes the cost of two specified copies. The result here establishes an exact success boundary over the length parameter.",
+        "priority_evidence": "The public pull request exposes the mixed-copy formulation."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Instructions/FrameData.lean",
+        "title": "Pinned EthLib frame-data instructions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The proof uses the fork dispatcher, frame data accessor and instruction semantics at the exact revision enrolled by Policy v7.",
+        "priority_evidence": "The active track policy binds EthLib commit e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Compared pinned EthLib gas-memory proofs, the current ETHPQ activity and bricks indexes, and public EthLib and ETHPQ pull requests for memory-price inversion, copy-length budgets, and frame-data semantics. The checked sources contained the standalone inverse and forward copy outcomes. The combined length inverse with an arbitrary destination residue was absent from that comparison."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-framedatacopy-length-budget.json",
+    "reproduce": "Use the pinned pq-evm-blueprints client and Lean 4.36.0 verifier. Run pnp check research/submissions/ethlib-framedatacopy-length-budget.json --lean in the track checkout. The bundle selects FrameCopyBudget.frameDataCopy_succeeds_iff_length_le on EthLib e01e59681bcd8bafc31f57d379922995829e2a2c."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "alaminvyn directed the scope and approval requirements. Codex compared the prior work, derived the closed-form limit, developed the Lean proof and cross-checked the boundary against an independent direct-cost implementation.",
+    "agent": {
+      "harness": "Codex"
+    }
+  },
+  "limitations": "The result assumes the four operand words are present and that the selected frame data is readable, including for a zero-length request. It concerns execution gas at the instruction under EthLib's EIP-8141 and StateGasMeter semantics. The natural-number bound is compared with the length carried in a 256-bit operand."
+}
