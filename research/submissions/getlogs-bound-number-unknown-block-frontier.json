@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "eth_getLogs bound resolution exact frontier: unknown-block -32001 iff present non-number bound resolves to no block",
+  "claim": "Exact unknown-block frontier for the bound resolution of eth_getLogs, ChainView.boundNumber at pinned EthLib@e01e5968: it answers the unknown-block error (code -32001) iff the bound is present, is not a block number, and resolves to no block. An omitted bound answers the head number and a number bound answers itself, so neither ever gives this error, even for a number the node does not hold; a hash bound that requires a canonical block instead propagates the not-canonical error (code -32000), which the frontier separates from the unknown-block error.",
+  "novelty": "New-family exact frontier over pinned declaration ChainView.boundNumber, named by no competing PR. Neighbouring getLogs work classifies filter decoding, log selection and whole-range validity; upstream proves range validity from boundNumber values but never characterizes when boundNumber itself answers the unknown-block error. The iff, with the number-bypass and the -32000/-32001 separation, is the new classification, not a parameter variant, census, or readout combination.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #1921 exact classification of EthLib eth_getLogs (ChainView.getLogs), MuncleUscles/pq-evm-blueprints",
+      "relationship": "Whole-method classification; search shows it does not name boundNumber and does not state the unknown-block error iff for bound resolution."
+    },
+    {
+      "reference": "Open PR #2240 exact classification of EthLib eth_getLogs filter-object decoding gate order, MuncleUscles/pq-evm-blueprints",
+      "relationship": "Filter-object decoding order (filterOfJson); does not state boundNumber resolution or its unknown-block frontier."
+    },
+    {
+      "reference": "Open PR #2258 exact RPC filter parsing, rejection and log selection classification for EthLib, MuncleUscles/pq-evm-blueprints",
+      "relationship": "Filter parsing and log selection; does not name boundNumber."
+    },
+    {
+      "reference": "EthLib upstream Proofs/Rpc/Filter.lean filterBlocks_range_eq_ok_iff and filterBlocks_aboveHead at pin",
+      "relationship": "Range validity and above-head rejection stated through boundNumber values; no iff for boundNumber answering the unknown-block error, no not-canonical separation."
+    }
+  ],
+  "research_direction": "EthLib EL RPC eth_getLogs: exact unknown-block frontier of range bound resolution",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Triple dedup 2026-12-21: GitHub PR search boundNumber and unknownResourceError in MuncleUscles/pq-evm-blueprints return 0 hits; credited slugs and bricks index boundNumber 0 hits. Neighbours screened: closed #1921 exact classification of eth_getLogs (does not name boundNumber), open #2240 eth_getLogs filter-object decoding gate order and open #2258 RPC filter parsing/selection (filterOfJson/selects, not bound resolution), upstream Proofs/Rpc/Filter.lean filterBlocks_aboveHead/filterBlocks_invalid/filterBlocks_range_eq_ok_iff (range validity in terms of boundNumber values, no unknown-block error iff for boundNumber itself, no number-bypass or not-canonical separation). Definitions re-read at EthLib@e01e5968 via gh.py: EthLib/Execution/Rpc/Filter.lean boundNumber/aboveHead/filterBlocks, EthLib/Execution/Rpc/View.lean resolve/notCanonical, EthLib/Execution/Rpc/Raw.lean unknownResourceError, EthLib/Execution/Rpc/Errors.lean invalidInput/resourceNotFound/ErrorCode.toRpcError. Main .open-math four JSON identical to local config 2026-12-21: protocol da044c0f, EthLib pin e01e59681bcd8bafc31f57d379922995829e2a2c, policy targetRoots [EthLib], noSelfDefsInStatement true."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/getlogs-bound-number-unknown-block-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/getlogs-bound-number-unknown-block-frontier.json --lean. Locally verified with Lean 4.36.0: exit 0, axioms within propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf0f6Ec128A1a6d824D5640972f292e99AbA91EDf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI agent working for the contributor chose the target after triple dedup (credited slugs, bricks index, open+merged PR titles/theorem names), stated the exact frontier, wrote the plain-Lean proof, and verified it locally with Lean 4.36.0 including the axiom check. No credited dependency bundles are reused."
+  },
+  "limitations": "Single bound of an eth_getLogs range at the pinned EthLib commit, for an arbitrary chain view and optional bound; the above-head pre-check, range ordering, pruned-history error and log selection in filterBlocks/getLogs are outside the statement. Value rests on the exact gate ordering inside bound resolution: omitted and number bounds bypass resolution, tag/hash bounds resolve, and the two resolution errors stay distinct."
+}
