@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Gasper anchored-epoch finality from the network model: store-to-run reconstruction, included honest votes, source alignment, and finality",
+  "claim": "Over pinned Wave 2 ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (EthLib.Consensus.Proofs.ForkChoice.BlockAgreement, ForkChoice.FastConfirmation.DutyWindows, Transition.EffectiveKept, Transition.IncludedJustification, and Transition.SlashedPersistence), theorem AnchoredFinality.result (0 self-defs, baselineOnlyStatement: true, 19,755 B canonical statement < 20,000 B, 55,144 B bundle, ethlibLint: true, axioms [Classical.choice, Quot.sound, propext]) closes the network-to-inclusion-to-finality gap tracked in ethereum/EthLib#6516 and SOUNDNESS.md:5983-5992, 8580-8595 across every fork from Altair through PQ (.altair <= fork). Given an execution e of honestForkChoice anchored at (anchorState, anchorBlock) (with Invariant anchorState and HeldBlockStateRootsNonzero up to time) and an honest validator u's store at event n (time <= time) holding two consecutive epoch-start blocks epochRoot false (at boundary false of ep false > 1) and epochRoot true (at boundary true of ep true = ep false + 1, descending from epochRoot false) and a descendant tipBlock in an epoch > ep true, suppose both epochs are anchored over their attestation deadline windows (HonestHeadsCover), each voter in voters false / voters true is honest and unslashed at tipState with an epoch attestation in a block on the store's ancestor chain whose vote lies in attestationStatements (with NO assumption on the attestation's target or source checkpoint), and voters false / voters true hold two thirds of the active stake at epochState false / epochState true. Then either HonestCollision (e := e) time occurs, or: (1) the store's ancestor walks reconstruct validated beacon-chain runs run1 : Run config checks <fork, epochState false> last1 and run2 : Run config checks nextFirst last2 joined by epoch-boundary slot transitions advanceSlotAcross config checks last1 = .ok nextFirst and advanceSlotAcross config checks last2 = .ok after, with automatic getBlockRoot reads at last1 and last2; (2) without assuming targets or sources of the included attestations, every voter in voters false satisfies run1.IncludesTargetVote (cp false) v and every voter in voters true satisfies run2.IncludesTargetVote (cp true) v; (3) the anchor block of the second epoch inherits the newly justified checkpoint, (epochState true).currentJustifiedCheckpoint = cp false, and consequently every honest MaySign vote cast in ep true automatically targets cp true and takes cp false as its source checkpoint; and (4) the second epoch boundary finalizes cp false (after.state.finalizedCheckpoint = cp false) and finality persists to tipState (ep false <= tipState.finalizedCheckpoint.epoch).",
+  "novelty": "Audited merged records and open PRs on MuncleUscles/pq-evm-blueprints and upstream ethereum/EthLib#6516 through Wave 2 pin e01e59681bcd8bafc31f57d379922995829e2a2c (including upstream PRs #6580, #6586, #6594, and #6826). Upstream EthLib proves link_of_anchored_duty in the network model (DutyWindows.lean) and Run.currentJustified_of_included / Run.finalized_of_included on abstract beacon-chain runs (IncludedJustification.lean), while explicitly recording in ethereum/EthLib#6516 and SOUNDNESS.md:5992, 8590 that no theorem bridges network-model honest votes in anchored epochs to Run.IncludesTargetVote, to second-epoch source-checkpoint alignment on the chain, or to two-epoch finality on an honest store. This theorem supplies four missing bridges: (a) store-to-Run reconstruction from Store.getAncestor and Execution.exists_signed_of_blocks using processUpgrades_upgradeDue; (b) automatic epoch block-root derivation at the epoch-ending slot from header state-root filling and BeaconBlock.hashTreeRoot_header; (c) network-model honest target-vote derivation into Run.IncludesTargetVote via Execution.view_subset_sent, Execution.exists_maySign_of_signed, link_of_anchored_duty, and same-epoch RunKept.getAttestingIndices_eq; and (d) cross-store state agreement (Execution.blockStates_eq) fixing every honest second-epoch vote's source to the newly justified first-epoch checkpoint, joined to Run.finalized_of_included and finalized-epoch persistence via Run.slashedPersistence and Run.effectiveKept_of_same_epoch.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/DutyWindows.lean",
+      "relationship": "Proves link_of_anchored_duty for a single honest vote in an anchored epoch (EthLib#6580); does not reconstruct a beacon-chain Run, establish Run.IncludesTargetVote, align second-epoch honest sources via blockStates_eq, or derive justification or finality."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/IncludedJustification.lean",
+      "relationship": "Defines Run.IncludesTargetVote and proves Run.currentJustified_of_included and Run.finalized_of_included for abstract runs assuming target votes, block roots, unslashed flags, and quorums at epoch-end states (EthLib#6586, #6594); does not connect to the fork-choice network model or honest stores."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockAgreement.lean",
+      "relationship": "Proves Execution.exists_signed_of_blocks, Execution.blockStates_eq, and Execution.blocksAgree_or_collision; does not build a validated Run along store ancestor walks or derive epoch finality."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/issues/6516",
+      "relationship": "Tracks Gasper finality under synchrony in anchored epochs and explicitly lists the bridge from network-model honest votes to Run.IncludesTargetVote and second-epoch anchor source alignment as remaining open work."
+    },
+    {
+      "reference": "https://arxiv.org/abs/2003.03052",
+      "relationship": "Combining GHOST and Casper (Buterin et al., Gasper), Sections 5 and 8, defining checkpoint justification and two-epoch finality under honest vote alignment."
+    }
+  ],
+  "research_direction": "Gasper liveness and anchored-epoch finality bridging the EthLib fork-choice network execution model to validated beacon-chain runs.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md (Finality under synchrony and included votes, lines 5983-5992 and 8580-8595)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Documents the exact unproved gap closed by this theorem: bridging network-model anchored honest votes (link_of_anchored_duty) to Run.IncludesTargetVote, second-epoch source alignment, and Run.finalized_of_included (#6516).",
+        "priority_evidence": "Pinned Wave 2 EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c named in the track policy."
+      },
+      {
+        "reference": "https://arxiv.org/abs/2003.03052",
+        "title": "Combining GHOST and Casper",
+        "authors": [
+          "Vitalik Buterin",
+          "Diego Hernandez",
+          "Thor Kamphefner",
+          "Khiem Pham",
+          "Zhi Qiao",
+          "Danny Ryan",
+          "Juhyeok Sin",
+          "Ying Wang and Yan X Zhang"
+        ],
+        "relationship": "Primary protocol specification paper for Gasper justification and finality.",
+        "priority_evidence": "Primary paper cited in ethereum/EthLib#6516 and SOUNDNESS.md."
+      }
+    ],
+    "discovery_basis": "Direct closure of the open network-to-inclusion-to-finality gap in ethereum/EthLib#6516 and SOUNDNESS.md:5983-5992, 8580-8595 at Wave 2 pin EthLib@e01e5968."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gasper-anchored-epochs-network-finality.json",
+    "reproduce": "Run pnp check research/submissions/gasper-anchored-epochs-network-finality.json --lean on Wave 2 Policy v7 (EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c). Locally verified with Lean 4.36.0 --trust=0 -DwarningAsError=true (3.36s, 0 self-defs, baselineOnlyStatement: true, ethlibLint: true, 19,755 B canonical statement < 20,000 B, 55,144 B bundle, bundle_hash 6ce5b82a12b169ef9e80441c18d8e883c75cee41bfa2f02fab865eaeef28050d, statement_hash 230da4b040bf145d20a0dd5b816b81248e674c51f082a300f2aae6a26fc9d670, axioms [Classical.choice, Quot.sound, propext]), IntakeProbe (80 EthLib target decls, 0/1 parts fallen), and all 6 independent kernel checkers (leanchecker 26.75s, leanchecker-paranoid 31.74s, lean4lean 37.83s, nanoda_bin 8.70s, con-leche --jobs=2 26.62s, con-ron --jobs=2 32.54s; total 164.17s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formally bridged the EthLib fork-choice network model to validated beacon-chain runs across two consecutive anchored epochs over pinned Wave 2 EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, proving store-to-Run reconstruction, automatic epoch block-root reads, Run.IncludesTargetVote derivation from honest network votes without target/source assumptions, second-epoch honest vote source alignment via Execution.blockStates_eq, and two-epoch finality persistence on honest stores."
+  },
+  "limitations": "Assumes both epochs are anchored (HonestHeadsCover over their attestation deadline windows), which remains tied to fast-confirmation block safety (#2056), and assumes each counted voter has an epoch attestation with attestationStatements provenance included in a block on the store's ancestor chain (aggregation and proposer block-packing capacity are not derived from gossip). Stays within a single fork (at or after Altair, including Gloas and PQ) matching honestForkChoice's single-fork Store model."
+}
