@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib#5566: Snappy copyBytes is an exact periodic frontier: effective-offset dichotomy, closed periodic form, split composition, suffix locality and recovery",
+  "claim": "Theorem Contribution.snappy_copybytes_periodic_frontier over ethereum/EthLib@e01e5968, directly over EthLib.Networking.Snappy.copyBytes in EthLib.Networking.Snappy.Block, the section 2.2 copy that appends len bytes to the decompressed output, each byte the one offset places back from the current end, with offset 0 read as 1. For every output byte list o and every offset, writing d for the effective offset max offset 1, the theorem pins the copy as an exact frontier in five clauses. (1) Dichotomy: if d does not exceed the output length, a copy of n bytes returns exactly the output followed by the periodic segment whose i-th byte is the byte of the last-d suffix at position i mod d; if d exceeds the output length, every positive-length copy fails with exactly the error copyOffsetTooLarge offset (output length). (2) Split composition: a copy of a+b bytes equals a copy of a bytes followed by a copy of b bytes at the same offset, as an Except bind. (3) Suffix locality: two outputs with the same last-d suffix append the identical segment under every copy length. (4) Prefix growth: longer copies extend shorter ones by prefix, with output sizes exactly the initial length plus the copy length. (5) Suffix recovery: an appended segment at least d bytes long determines the last-d suffix exactly, its first d bytes being that suffix. Together the clauses say the copy is governed by one quantity, the effective offset: it is the exact period of the appended run, the exact reachability threshold for success, and the exact information the appended segment carries about the output it extends.",
+  "novelty": "Crowding check run 2026-12-21 against the novelty index (5,400 rows) and GitHub PR search on this track. Index searches for copyBytes and Snappy return zero rows, and the normalized statement fingerprint matches no credited statement. GitHub search for copyBytes returns zero PRs and for the theorem name returns zero; the nearest open Snappy work is #4508 on the size of emitted copy elements (the encoding side), #4275 on literal headers, and #4362/#4598 on framed encoding and reading, none of which states a law about the bytes a copy appends. The pinned EthLib proofs for this module state the output size of a successful copy, a recurrence form of the copy for positive offsets within reach, and failure on empty output or on an offset past the start. They do not state the effective-offset frontier at max offset 1 (so the offset-0 collapse and its exact failure on empty output are absent), the closed periodic form of the appended segment, split composition of two copies, suffix locality, prefix growth in the copy length, or recovery of the suffix from the appended segment. This theorem is the first statement of the copy as a periodic frontier, with the effective offset as its single governing quantity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4508",
+      "relationship": "Open at submission time. Proves the exact size frontier of Snappy copy emission: how many bytes emitCopies writes for a copy of a given length and offset. It is about the encoding side, the elements a compressor emits, and states no law about the bytes copyBytes appends when decoding: no periodic form, no split composition, no suffix locality or recovery. This theorem is about the decoding copy itself."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Snappy/Block.lean",
+      "relationship": "Pinned EthLib proofs for the Snappy block decoder. They state the size of a successful copy, a recurrence characterization for positive offsets within reach (each new byte equals the byte offset places back), and failure for empty output and for offsets past the start. The recurrence does not give the closed periodic form, the split law, or the suffix fiber laws proved here, and the positive-offset hypothesis leaves the offset-0 collapse unstated; the proof here derives those laws from the copy definition by induction on the copy length."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Snappy/Block.lean",
+      "relationship": "Pinned EthLib source defining copyBytes: at each step it appends the byte max offset 1 places back from the current end, and fails with copyOffsetTooLarge when that reach passes the first byte. The effective offset max offset 1 is the only quantity the copy reads from the offset, and this theorem classifies exactly how success, the appended bytes, and their information content depend on it."
+    }
+  ],
+  "research_direction": "EthLib#5566 Snappy block copy: exact periodic frontier (effective offset, split composition, suffix locality and recovery)",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib commit e01e5968 in the track policy (Policy v7); the Snappy Block module was read in full. Its copy reads the effective offset max offset 1 at each step, and the accompanying proofs characterize the copy by a recurrence for positive offsets only.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Snappy/Block.lean",
+        "relationship": "The pinned definition of copyBytes and SnappyError.copyOffsetTooLarge; the theorem classifies the copy by its effective offset.",
+        "title": "EthLib Snappy block decoder: copyBytes"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Same pinned commit; the size lemma, the recurrence specification, and the two failure lemmas in this file delimit what upstream already states and confirm the closed periodic form, split composition, and suffix laws are absent.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Snappy/Block.lean",
+        "relationship": "Upstream copy lemmas; used here only as the boundary of prior art, with the frontier laws proved from the copy definition.",
+        "title": "EthLib Snappy block proofs: copy lemmas"
+      }
+    ],
+    "discovery_basis": "Reading the copy loop showed the offset enters in exactly one place: each step appends the byte max offset 1 places back, so the whole copy is governed by that effective offset and by the last effective-offset bytes of the output. Induction on the copy length, generalized over an already-appended periodic segment, gives the closed form: the appended segment is the repetition of that suffix, because the byte written at step k is the suffix byte at position k mod d whether it is read from the original output or from bytes the copy itself wrote. The split law is the same induction read at an intermediate length, suffix locality is immediate from the closed form, and suffix recovery reads the closed form backwards: the first d appended bytes are the suffix itself. The failure direction is the loop's own guard, with the effective offset making offset 0 fail exactly on empty output. Each clause was checked against the novelty index and GitHub PR search; the nearest open work covers copy emission size and states none of the copy clauses."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5566-snappy-copybytes-periodic-frontier.json",
+    "reproduce": "Run the trusted open-agent check on this record with --lean, or hosted preflight on the PR. Locally: in EthLib@e01e5968 run lake env lean --trust=0 on the bundle source with its imports prepended; exit 0, axioms propext, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x183D76A7882334550E80f3A09E54b27306e800F6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact periodic frontier of the EthLib Snappy copy: the effective-offset dichotomy between the closed periodic form and the exact copyOffsetTooLarge failure, split composition of consecutive copies, suffix locality of the appended segment, prefix growth in the copy length, and recovery of the last-effective-offset suffix from an appended segment at least one period long. The proof inducts on the copy length generalized over an appended periodic segment."
+  },
+  "limitations": "Classifies copyBytes at the pinned EthLib commit for arbitrary output lists, offsets, and copy lengths, including offset 0 through the effective offset max offset 1. It does not reprove the element loop of decompressElements, the preamble or literal laws, the framed format, or any property of the compressor's emitted elements; the periodic form is stated for the byte list the copy appends, not for the tag bytes that encode a copy element."
+}
