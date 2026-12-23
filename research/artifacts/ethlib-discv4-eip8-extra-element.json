@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Networking.Discv4.Packet",
+    "EthLib.Serialization.Rlp.Item"
+  ],
+  "source": "namespace Contribution\n\nopen EthLib.Serialization.Rlp (Item)\n\n/-- A Ping with a list as its first extra element is rejected, contrary to EIP-8. -/\ntheorem result :\n    ∃ items : List Item,\n      (EthLib.Networking.Discv4.Packet.ofItems 0x01 items).toOption = none ∧\n        items.length = 5 := by\n  refine ⟨[Item.scalar 555,\n    .list [.bytes ⟨#[127, 0, 0, 1]⟩, Item.scalar 30303, Item.scalar 30303],\n    .list [.bytes ⟨#[127, 0, 0, 1]⟩, Item.scalar 30303, Item.scalar 0],\n    Item.scalar 1700000000, .list []], ?_, rfl⟩\n  decide\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

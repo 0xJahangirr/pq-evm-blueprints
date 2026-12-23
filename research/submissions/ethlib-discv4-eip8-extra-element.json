@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib discv4 Ping reader rejects an EIP-8 additional list element instead of ignoring it",
+  "claim": "Defect counterexample at a supported entry point: at the live pin EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib.Networking.Discv4.Packet.ofItems for packet type 0x01 rejects a five-item Ping whose version is 555 and whose first additional element after expiration is an empty list. EIP-8 requires discovery implementations to ignore the ping version number and any additional list elements in any packet, and its test vectors say implementations should accept the encoded discovery packets with additional list elements as valid. Root cause: readEnrSeq reads the first item after the fixed Ping/Pong fields as the EIP-868 enr-seq scalar, so a list in that position fails the UInt64 scalar read instead of being ignored as an additional element; EthLib's own comment notes this rejects both EIP-8 packets. The Lean theorem is a single-instance existential witness over RLP items, proved by decide, with no dependencies.",
+  "novelty": "No open pq-evm-blueprints PR claims this root defect: a fresh title scan of 836 open research PRs found five discv4 titles (#4795 Pong replay, #4787 ENR sender binding, #2153 exchange state machine, #1714 packet/exchange classification, #1650 decode error precedence) and zero 'enr-seq' titles; none states EIP-8 additional-element rejection. Upstream EthLib open PRs/issues title-scanned read-only on 2026-12-22 show no discv4 EIP-8 item. None of the known rejected duplicate exemplars concerns this. The gap is documented in an EthLib code comment, which lowers expected significance; the contribution is the concrete kernel-checked fixture-style counterexample and the exact fix boundary (a non-scalar first extra element is an additional element to ignore, a scalar is enr-seq).",
+  "prior_art": [
+    {
+      "reference": "EIP-8, Specification and Test Vectors: https://eips.ethereum.org/EIPS/eip-8",
+      "relationship": "Normative clause contradicted: discovery implementations should not validate the ping version and should ignore additional list elements in any packet; the vectors should be accepted as valid."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Networking/Discv4/Packet.lean (readEnrSeq, Packet.ofItems)",
+      "relationship": "Pinned definitions under test; the comment at readEnrSeq records that EthLib rejects both EIP-8 packets."
+    }
+  ],
+  "research_direction": "EthLib spec-defect hunting: normative EIP clauses vs supported entry points",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8",
+        "title": "EIP-8 devp2p Forward Compatibility Requirements for Homestead",
+        "authors": [
+          "EIP-8 authors"
+        ],
+        "relationship": "Normative forward-compatibility rule and test vectors contradicted by the witness.",
+        "priority_evidence": "EIP-8 is Final since Homestead and long predates the pinned reader."
+      }
+    ],
+    "discovery_basis": "Found by auditing discv4 packet reading against EIP-8/EIP-868 interaction at the live pin. Collision checks: 836 open track PR titles scanned; upstream EthLib open PRs/issues title-scanned read-only. Search limits: title-level scan only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-discv4-eip8-extra-element.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-discv4-eip8-extra-element.json --lean; the single theorem Contribution.result is the existential witness statement in the artifact, against the pinned EthLib definitions named in the claim."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xEC60Dc4dEf2b229B73853C17ba0B3e62A5559FA1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the defect by auditing the pinned EthLib entry point against the cited normative clause, constructed the minimal concrete witness, verified the arithmetic/structure independently, ran collision checks against open track PR titles and upstream EthLib open PRs/issues, and wrote the existential-witness Lean statement and this record. AI-assisted research under the contributor's direction."
+  },
+  "limitations": "EIP-8 uses 'should', and EIP-868 later assigned the first extra position to enr-seq, so a jury may judge a list there as a malformed enr-seq rather than an additional element; the gap is also documented in EthLib comments. Scope is the packet-data reader: full packet decode additionally checks hash and signature, which this item-level witness does not claim."
+}
