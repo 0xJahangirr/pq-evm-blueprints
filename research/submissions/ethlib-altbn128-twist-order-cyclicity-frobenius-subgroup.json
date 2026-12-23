@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The alt_bn128 twist is cyclic of order q(2p−q): three exact G2 tests and the fibers of cofactor clearing",
+  "claim": "Contribution.result proves that the group of points on the EIP-197 twist over Fp2 has exactly qh elements and contains an element of order qh, where p and q are the base and scalar field moduli and h = 2p − q. Write u = BN_U and Q1, Q2, Q3 for the first three iterates of EthLib's frobenius on Q. For every Point2 passing isOnCurve, Q2 + [p]Q = [6u² + 1]Q1. The ECPAIRING subgroup test [q]Q = O is equivalent to each of (i) Q1 = [6u²]Q, (ii) [ATE_LOOP_COUNT]Q + Q1 + Q3 = Q2, and (iii) [u](Q + Q1 + Q2 − (Q3 + Q3)) + Q = O. These are equalities of executable points, not just their images in the group. The alternative tests use 127-, 65- and 63-bit scalars respectively. The last expression uses one multiplication by u. The equivalences include infinity and all on-curve inputs outside G2. Finally, on the mathematical group, [h] maps every point into Point2.torsion and every member of that subgroup has exactly h preimages, including zero.",
+  "novelty": "EthLib proves that [q]Q = O characterizes the span of P2 without counting the twist. Its pairing proofs already establish forward Frobenius identities on the untwisted subgroup. The missing step for replacing the guard is the converse on the full input domain. Here three additional points of certified prime order complete the cofactor alongside the pinned order-10069 point. Adding these four points to P2 gives an element of order qh. The elementary upper bound also permits 2qh; a cubic nonresidue calculation rules out points of order two and hence that case. Conjugation and scaling give an additive map directly on the twist. Checking five residues of one Chinese remainder representative identifies its action on the full generator and thus on every point. The trace equation follows modulo qh, and each test reduces to equality of two multiples whose scalar difference has gcd q with qh. This also handles mixed components. The cleared generator has order q, and the homomorphism theorem counts each fiber. The contribution is a Lean proof for these pinned operations, not the invention of the subgroup tests.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/46976b2a9bf99f727fb87dc8c809e3a3cdc6b445/EIPS/eip-197.md#definition-of-the-groups",
+      "relationship": "Defines the twist and G2. EthLib@e01e5968 Execution/Evm/Precompiles/AltBn128.lean:136–150,172–181 checks the order condition after decoding. The theorem compares this predicate, not the whole precompile."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/AltBn128",
+      "relationship": "G2Torsion.lean:12 and Twist.lean:22 explicitly leave the twist count open. G2Order.lean:42 gives P2's order q. G2Torsion.lean:40,69,109,137 gives the upper bound, a point of order 10069, and the torsion/span theorem. Twist.lean supplies the guarded group laws."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/AltBn128/PairingAte.lean#L35",
+      "relationship": "PairingAte.lean:35,98,119,163 computes the generator action, proves the action on the whole untwisted G2 and its iterates, and uses the ate congruence. The generator computation is repeated here. MillerChain.lean:115,485 proves compatibility with untwisting and preservation of q-torsion. These forward results do not establish the converses on the full twist."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Bls",
+      "relationship": "G2SubgroupSpan, G2Endomorphism, G2Subgroup and CofactorOnto are method analogues for a different curve. The group order, witness orders, Frobenius action and clearing scalar here are specific to alt_bn128."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2022/348",
+      "relationship": "Yu Dai, Kaizhan Lin, Chang-An Zhao and Zijian Zhou give fast subgroup tests on pairing-friendly curves. The last equivalence uses the BN identity with a single 63-bit seed multiplication, distributing the additive map differently from the client implementation."
+    },
+    {
+      "reference": "https://github.com/Consensys/gnark-crypto/blob/v0.18.1/ecc/bn254/g2.go#L201-L218",
+      "relationship": "See also g2.go:498–516. The production analogue computes [u]Q once and applies the map to it. go-ethereum@f62b1fe478416876e6054705c3c50a96fa38dcbc uses this version through core/vm/contracts.go:976–991, crypto/bn256/bn256_fast.go and crypto/bn256/gnark/g2.go:59 on amd64 and arm64."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2021/1130",
+      "relationship": "Michael Scott gives background on group membership tests for BLS pairing-friendly curves, not a proof about Ethereum's BN254 implementation."
+    },
+    {
+      "reference": "F. Vercauteren, Optimal Pairings, https://eprint.iacr.org/2008/096; J.-L. Beuchat et al., https://eprint.iacr.org/2010/354, §2",
+      "relationship": "Optimal pairing background and the BN optimal ate construction underlying the loop-count identity. The theorem proves that this identity also suffices for membership on the rational twist."
+    }
+  ],
+  "research_direction": "EIP-197 input validation: exact twist order, equivalent Frobenius subgroup predicates and cofactor clearing",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs",
+        "title": "EthLib cryptography proofs at e01e5968",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Uses the pinned group and torsion API, Pratt.prime_of_lucas, ShortWeierstrass and ScaledCurve.scaledHom. Adapts the counting argument of ShortWeierstrass.card_point_eq to Fp2 and repeats the kernel calculation of Ate.frobenius_generator without importing the pairing proof stack.",
+        "priority_evidence": "Pinned source at the cited revision, CC0-1.0. The point operations, P2, the order-10069 point and the original order check are upstream work."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2022/348",
+        "title": "Fast Subgroup Membership Testings for G1, G2 and GT on Pairing-friendly Curves",
+        "authors": [
+          "Yu Dai",
+          "Kaizhan Lin",
+          "Chang-An Zhao",
+          "Zijian Zhou"
+        ],
+        "relationship": "Source of the BN seed identity used for the third test. Here the multiplier acts on a sum of iterates, and the proof checks the kernel on EthLib's full rational twist.",
+        "priority_evidence": "IACR ePrint 2022/348, also referenced in gnark-crypto v0.18.1 ecc/bn254/g2.go:499."
+      }
+    ],
+    "discovery_basis": "The proof builds on supplied point coordinates, Frobenius residues, Lucas certificates and draft field and point calculations. The new group proof combines these data and checks a single scalar on the full twist. The comparison covers pinned EthLib, related track submissions, the cited literature and the client code, not an exhaustive priority search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-altbn128-twist-order-cyclicity-frobenius-subgroup.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-altbn128-twist-order-cyclicity-frobenius-subgroup.json --lean with Policy v7 (6504cc88f7) and the pinned EthLib@e01e5968 image. Check Contribution.result against statement hash 370e6b6b47978c4f2a72e681232b4f1c38fba0dcd96317e1ad92d591222834e6."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization and verification with AI assistance."
+  },
+  "limitations": "The count and map identities concern the EIP-197 sextic twist over Fp2, not arbitrary BN parameters or points over further extensions. The executable equivalences assume the on-curve check and do not remove it. They neither change the precompile nor prove Go code, gas savings or runtime performance. The cofactor statement counts mathematical fibers; it does not prove a hash-to-curve distribution or justify clearing an input instead of checking membership."
+}
