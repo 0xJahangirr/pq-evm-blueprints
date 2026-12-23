@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib ECDSA signWith candidate cap is failure-only: least cap threshold, same nonzero signature above it (formal)",
+  "claim": "At pinned EthLib@e01e5968, Curve.signWith is the shared ECDSA signing loop of SEC 1 section 4.1.3 over RFC 6979 deterministic nonce candidates, used by the secp256k1 and P-256 entry points with EthLib's candidate cap MAX_NONCES = 16 where RFC 6979 section 3.2 step h loops without a bound. For every curve instance, private key, hash integer and nonce-generator state, the cap dependence is exact: a cap of zero always returns none, and whenever some cap returns a signature there is a least positive cap m below which every cap returns none and at and above which every cap returns that same signature, whose r and s are both nonzero. A signature returned at MAX_NONCES therefore has least cap at most 16. So the EthLib cap is failure-only: raising or lowering it can only move signing between failure and the one deterministic signature, never substitute a different signature.",
+  "novelty": "Closed peer #5041 stated this cap-threshold root but its tracker stopped at the isolated checker before any merit review and it was never merged; search on 2026-12-23 for signWith and SignatureWithPoint in pq-evm-blueprints found only #5041, no open or merged twin. This is an independent reconstruction from the pinned definitions with own statement and proof, no bundle copied: stability of the returned signature under every larger cap, the least-cap threshold with none below it, nonzero r and s, and the MAX_NONCES corollary are proved for arbitrary curve instance data. AI-assisted formalization disclosed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5041",
+      "relationship": "Closed peer on the same cap-threshold root; tracker isolated checker failed before merit review, never merged. Independent reconstruction here; no proof or bundle copied."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc6979#section-3.2",
+      "relationship": "RFC 6979 section 3.2 step h: the unbounded deterministic nonce candidate loop that EthLib caps at MAX_NONCES = 16 candidates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1761",
+      "relationship": "Closed RFC 6979 nonce seed frontier: seed aliasing and candidate window. It does not classify signWith success as a function of the cap or prove cap stability of the returned signature."
+    }
+  ],
+  "research_direction": "EthLib ECDSA signing loop candidate-cap dependence: failure-only cap, least-cap threshold and signature stability",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Ecdsa/Curve.lean",
+        "title": "EthLib Cryptography Ecdsa Curve",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned Curve.signWith signing loop over RFC 6979 nonceNext/nonceReject candidates characterized here.",
+        "priority_evidence": "Pinned commit e01e5968 on ethereum/EthLib."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Rfc6979.lean",
+        "title": "EthLib Cryptography Rfc6979",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned MAX_NONCES = 16 candidate cap and nonce generator state.",
+        "priority_evidence": "Pinned commit e01e5968 on ethereum/EthLib."
+      }
+    ],
+    "discovery_basis": "Checker-failed peer root with no open twin: the signing loop consumes candidates in one fixed order, so success as a function of the cap is a sharp threshold and the returned signature is cap-stable."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ecdsa-signwith-cap-threshold.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-ecdsa-signwith-cap-threshold.json --lean on the pinned verifier. Selected theorem: EcdsaSignWithCap.signWith_cap_threshold."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x49B84407d6a9a2434cc02B19811E5E8F16f93caD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Rebuilt the checker-failed #5041 cap-threshold root independently, proved cap stability, the least-cap threshold, nonzero r and s and the MAX_NONCES corollary, and formalized it in Lean. Work done by an AI coding agent (Muse) operated by the account holder.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Only the cap dependence of Curve.signWith is classified, for arbitrary curve instance data; signature validity under Curve.verify, the RFC 6979 seed aliasing frontier, candidate acceptance probabilities, and low-s normalization after signWith are outside this result. The theorem is exact for the pinned EthLib definitions."
+}
