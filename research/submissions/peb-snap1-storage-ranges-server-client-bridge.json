@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib snap/1 GetStorageRanges: when a server may send a page and what the client verifies",
+  "claim": "For any request and storage view, if verifyStorageRanges returns noState, servesStorageRanges holds exactly when the account list is empty or storageRangesWanted is none. For a nonempty request this means a missing root or account. For honest pages, assume full server reads for the covered tries followed by one list per remaining root. Each covered secured trie has the stated root and strictly increasing hashed key paths. The wanted lists are the earlier whole ranges, the eligible slots of the last covered trie and the tail of unanswered account lists. Eligibility starts at the requested hash for one account and zero otherwise. Send those whole ranges and take a positive count of eligible slots, or all if fewer. The server permits this page iff it contains a slot or the remaining lists contain none. Sending the whole last trie without proof gives toEnd. With the boundary proofs specified below, the client gives more if count is below the eligible length and toEnd otherwise, or findCrossCollision returns a Keccak-256 collision between an honest and a supplied node. Conversely, with one root per account, any served page accepted other than as noState is a nonempty prefix of the wanted lists, with only its last list possibly shortened. The number of ranges plus the tail length equals the account count. If the page has no slots, neither the omitted suffix nor the tail has slots. Each range has a root at its index. For one account every returned hash is at least the start. For any distinct-key secured trie at that root, valueAt in the plain trie of hashed keys gives each returned value at its hash, or findPathCollision or findRangeCollision returns a Keccak-256 collision.",
+  "novelty": "The proof equates the byte and nibble cuts from raw reads. The tail can determine whether the server may send empty ranges, but only the last covered trie determines the client continuation flag. Strict order turns the greater-key test into a count comparison. In reverse, extracting order from the loop and final check discharges the interval and first-match conditions for every returned slot.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L3660-L3697",
+      "relationship": "Documents the server rule and client checks separately."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/Snap.lean#L472-L624",
+      "relationship": "Supplies the server prefix, progress and single account bounds."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/SnapRange.lean#L72-L130",
+      "relationship": "Characterizes noState and proves the zero path lower bound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/SnapRangeComplete.lean#L372-L516",
+      "relationship": "Proves client completeness for nonempty, empty and whole last ranges."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/SnapRangeBinding.lean#L163-L295",
+      "relationship": "Binds an in-range query. Here membership alone resolves the query to the entry."
+    }
+  ],
+  "research_direction": "EthLib execution layer state sync: snap/1 storage pages",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I compared the pinned server and client proofs and traced their different start comparisons and empty range rules."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peb-snap1-storage-ranges-server-client-bridge.json",
+    "reproduce": "Run pnp check research/submissions/peb-snap1-storage-ranges-server-client-bridge.json --lean with Policy v7 for EthLib e01e5968. The theorem is result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty proved the joint page rules with AI assistance using the EthLib Lean definitions and range proofs."
+  },
+  "limitations": "One decoded reply only. The storage view is given, not authenticated against the state root. Unanswered roots need only match the tail length. The count measures slots, not bytes. Boundary proofs require successful getProof reads in the plain trie at the start and last sent hash, with an empty right list if none is sent. All their nodes must occur in the supplied proof. The server already enforces the prefix and single account lower bound. The collision alternatives are explicit."
+}
