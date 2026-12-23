@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib scrypt parallel-lane exact frontier: block k of the mix is ROMix of block k, between whole mixed blocks",
+  "claim": "Over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (pq branch, Policy v7 pin), mixBlocks and romix (EthLib/Cryptography/Hash/Scrypt.lean), the parallel-lane step of scrypt (RFC 7914 section 6, step 2, called by scrypt on the expanded buffer from offset zero with an empty output) is exact, with no hypotheses: for every input, cost n, block size r, lane count and index k below the count, if mixing succeeds with output mixed, then mixed decomposes as pre ++ block ++ post where block is exactly romix of input block k (the 128*r-byte extract at k*(128*r)), pre is exactly k*(128*r) bytes (k whole mixed blocks before it) and post is exactly (count-k-1)*(128*r) bytes (the remaining whole mixed blocks after it). So no lane's output lands in another lane's position and no other bytes are interleaved. EthLib's scrypt is the ERC-2335 keystore KDF that decrypts a validator signing key, so lane cross-contamination would derive a key no other client derives; this is the block-k statement EthLib's SOUNDNESS.md records as missing, proved by splitting the lane mix at the seams around lane k.",
+  "novelty": "Dedup rechecked 2026-12-22: mixBlocks occurs in 0 pq-evm-blueprints PRs (GitHub search, open and closed) and in 0 credited bricks (live bricks index, 905 indexed); romix and scrypt likewise occur in 0 credited bricks. scrypt occurs in PRs none of which states lane composition, locality or block position: open #4819 is the ERC-2335 keystore KDF cost model (block counts, memory/work, least admitting limits), closed #4462/#3054 are Salsa20/8 bijections/classifications, closed #1683 is a PBKDF2/scrypt classification, and closed #1548/#4061 are ERC-2335 keystore frontiers about the cipher, checksum and dklen, not the mixing lanes. Merged slugs (981 submissions, 941 artifacts) and open PR titles (858, to #4799) contain no scrypt lane, mixBlocks or block-position claim. Upstream EthLib proves sizes and acceptance for each scrypt step and the ROMix fill table, and its SOUNDNESS.md states no theorem says block k of the mixed output is ROMix of block k of the input; this bundle proves that exactly.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Cryptography/Hash/Scrypt.lean",
+      "relationship": "Pinned definitions mixBlocks, romix, romixCore, validCost and scrypt proved about directly, imported as EthLib.Cryptography.Hash.Scrypt."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Cryptography/Keystore.lean",
+      "relationship": "The ERC-2335 keystore entry point whose scrypt KDF option calls Hash.Scrypt.scrypt to derive the key that decrypts a validator signing key; the territory use of the lane frontier."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4462 (closed, unmerged)",
+      "relationship": "Salsa20/8 double-round and rounds iterates are permutations. A single-block core bijection; it does not state lane composition, lane locality, first-failure location or block position in mixBlocks."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1683 (closed, unmerged)",
+      "relationship": "Exact PBKDF2 and scrypt classification, the only other PR mentioning romix. A classification of the steps, never merged or credited, and not the parallel-lane seam/locality/block-k frontier proved here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4061 (closed, unmerged)",
+      "relationship": "ERC-2335 keystore dklen rewrite and four-error classification. Keystore parameter handling, not the scrypt mixing lanes or their independence."
+    },
+    {
+      "reference": "RFC 7914 section 6 (scrypt)",
+      "relationship": "Normative step 2: each of the p blocks B[i] is replaced by scryptROMix of that block alone. The bundle proves the pinned mixBlocks realizes exactly that per-lane independence, at every seam and position."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4819 (open)",
+      "relationship": "ERC-2335 keystore KDF cost model exact law: SHA/HMAC/PBKDF2/scrypt block counts, memory and work, least admitting limits. A cost gate over Kdf.memory/work; it does not state that block k of the scrypt mix is ROMix of block k or any lane position."
+    }
+  ],
+  "research_direction": "Keystore KDF soundness: exact parallel-lane independence of EthLib scrypt mixing",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Hash/Scrypt.lean",
+        "title": "EthLib scrypt (RFC 7914)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions at e01e59681bcd8bafc31f57d379922995829e2a2c imported in the bundle with citations in the bundle header.",
+        "priority_evidence": "Policy v7 pin EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (pq branch) for pq-evm-blueprints; pinned source re-read as text on 2026-12-21 and diffed against the older local pin (only the PBKDF2 entry name changed; mixBlocks and romix are identical)."
+      }
+    ],
+    "discovery_basis": "Batch dedup scout 2026-12-21 across merged slugs (981 submissions, 941 artifacts), open PR titles (858, to #4799), live bricks index (905) and GitHub issue search by key function: mixBlocks returns 0 PRs and 0 bricks, romix/scrypt return 0 bricks, while neighbouring Salsa20/8, PBKDF2/scrypt classification and keystore families are occupied by open #4462 and closed #1683/#3054/#1548/#4061. EthLib SOUNDNESS.md records that no theorem states block k of the mixed output is ROMix of block k of the input; the bundle formalizes that gap exactly, splitting the lane mix at the seams around lane k in the proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-scrypt-parallel-lane-exact-frontier.json",
+    "reproduce": "pnp check research/submissions/ethlib-scrypt-parallel-lane-exact-frontier.json --lean (isolated Lean 4.36.0 checker with pinned EthLib imports)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xacfE6a1b80cb06Fb3C3799EAAd5C7CD5eDFF0985",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalization and proof of the scrypt parallel-lane exact frontier over the pinned EthLib declarations."
+  },
+  "limitations": "Lane-composition result over the pinned mixBlocks/romix/scrypt definitions only: it does not prove Salsa20/8, BlockMix or ROMix values against an independent RFC 7914 model, PBKDF2 expansion or compression values, keystore decryption, or any constant-time property, which EthLib does not claim for scrypt."
+}
