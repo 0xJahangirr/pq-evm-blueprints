@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib at the PQ fork: votes of the last slot before it fit no block, so a builder that withholds that slot's payload is never charged by the quorum",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibLastBlsSlotVotes.result proves the following. Before PQ a validator signs its vote with BLS, and a block can carry the vote only at a later slot. For the last slot before the PQ fork, every later slot is already at PQ, where a block proves its votes with leanXMSS signatures only. The lemma follows a chain from genesis across the fork. Assume that the accepted proofs of its blocks are sound, and that no leanXMSS key signed a vote for that last slot. Then no block of the chain, before or after the fork, carries a vote for that slot. So the payment of the bid of that slot has weight 0 at every state of the chain, and no slot step ever releases it. The weight is what charges a builder that wins a slot and then withholds its payload. At this slot that rule never works, also for a builder that registered its PQ key: the proposer is not paid through the quorum, however many validators voted for its block on time.",
+  "novelty": "The library bounds the weight of a payment by the votes that a run carries, and shows apart that a vote from PQ is a leanXMSS signature. No theorem joins the two at the fork, and SOUNDNESS.md does not mention the votes of the last slot. The earlier result on the last Heze bid treats a builder that did not register, whose payment the upgrade clears. Here the payment survives the upgrade and fails for another reason: its votes can never arrive.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/383",
+      "relationship": "The last Heze bid of a builder that did not register is dropped by the upgrade. It covers the fork slot and that builder only, and does not say that the votes of the slot are lost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4793",
+      "relationship": "Open: a lower bound on the payment weight from honest votes, for runs that do not cross into PQ. This lemma shows that such a bound fails for the last slot when the run crosses."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/PaymentWeight.lean",
+      "relationship": "Run.slotPaymentWeight_le bounds the weight by the voters of the slot in the run. The lemma shows that at this slot there are none."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/StarkSite.lean",
+      "relationship": "Run.xmssSignedIn_of_vote shows that a vote in a PQ block is a leanXMSS signature, under the soundness of the proof checks. The lemma uses it for votes on a slot before the fork."
+    }
+  ],
+  "research_direction": "Joins the inclusion delay, the new signature scheme and the payment quorum across the PQ fork: the quorum rule is empty for the last slot.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for last slot, last Heze, PQ fork votes, BLS votes across the upgrade, payment weight, payment quorum and withheld payload. The nearest hits are 383, 4793, 4841 and 3436. None says that the votes of the last slot before PQ fit no block.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Operations.lean",
+        "title": "EthLib, the attestation step",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Includes a vote only after the least delay, and adds the balance of new same-slot attesters to the weight of the payment. In Transition/Block.lean of the same library, the votes of a block are proved by leanXMSS keys from PQ, whatever the slot of the vote."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for last slot, last Heze, PQ fork votes, BLS votes across the upgrade, payment weight, payment quorum and withheld payload. The nearest hits are 383, 4793, 4841 and 3436. None says that the votes of the last slot before PQ fit no block.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/BuilderPayments.lean",
+        "title": "EthLib, the payments of builders",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Releases a payment only when its weight reaches the quorum, and drops it otherwise."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for last slot, last Heze, PQ fork votes, BLS votes across the upgrade, payment weight, payment quorum and withheld payload. The nearest hits are 383, 4793, 4841 and 3436. None says that the votes of the last slot before PQ fit no block.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732: Enshrined Proposer-Builder Separation",
+        "authors": [
+          "Francesco D'Amato",
+          "Barnabe Monnot",
+          "Michael Neuder",
+          "Potuz",
+          "Terence Tsao"
+        ],
+        "relationship": "Gives the quorum of same-slot votes that pays the proposer when the payload is withheld."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for last slot, last Heze, PQ fork votes, BLS votes across the upgrade, payment weight, payment quorum and withheld payload. The nearest hits are 383, 4793, 4841 and 3436. None says that the votes of the last slot before PQ fit no block.",
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "authors": [
+          "Justin Traglia",
+          "Mikhail Kalinin",
+          "Kevaundray Wedderburn",
+          "Potuz"
+        ],
+        "relationship": "Changes the signatures of attestations at the fork. It does not say what happens to the votes signed with BLS just before it."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for last slot, last Heze, PQ fork votes, BLS votes across the upgrade, payment weight, payment quorum and withheld payload. The nearest hits are 383, 4793, 4841 and 3436. None says that the votes of the last slot before PQ fit no block."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-fork-last-slot-votes-lost.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-pq-fork-last-slot-votes-lost.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The lemma assumes that no leanXMSS key signed a vote for the last slot. The honest duty before PQ signs with BLS only, but the rules do not forbid a validator with a registered key to sign such a vote with leanXMSS too. It also assumes that the proof checks of the run are sound, and that each registry holds at most 2^40 entries at the last state. It covers the release by the quorum: a next block that builds on the payload still pays the bid. The rules follow the source, so EthLib inherits the gap. The theorem is about the EthLib rules, not about a client."
+}
