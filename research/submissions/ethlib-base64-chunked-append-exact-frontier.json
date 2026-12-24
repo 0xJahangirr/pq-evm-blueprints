@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib base64 chunked-append exact frontier: three-byte alignment composes, one-character defect table, four-character decode composition",
+  "claim": "For the pinned EthLib URL-safe base64 declarations directly (ethereum/EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c: EthLib.Base.Base64.encodeList, encode and decodeList), concatenation composition is classified exactly, with no hypotheses. Encoding a concatenation equals the concatenation of the encodings whenever the first chunk has length divisible by three, at both the byte-list and ByteArray level. The length defect of an arbitrary split is exact: the sum of the two encoded lengths exceeds the encoded length of the concatenation by exactly one character when the chunk lengths modulo three are (1,1), (1,2) or (2,1), and by zero in every other residue case; hence in the three defect cases composition is impossible for every choice of bytes. Decoding composes at four-character alignment: decoding a concatenation whose first chunk has length divisible by four is the bind of decoding the first chunk and decoding the second chunk with its error positions shifted by the first chunk length, appending the byte outputs. The one remaining misaligned residue case (2,2), where lengths agree, is sharp in both directions: some byte pairs compose there and some do not, so alignment plus the defect table, not length alone, decides composition.",
+  "novelty": "No credited submission, indexed slug, or open/merged PR in this track states base64 append composition, the split length-defect table, or aligned decode composition (searches in provenance: encodeList append and base64 concat return zero PRs). The nearest priors classify canonical acceptance and roundtrip of a single text (closed #4165), the alphabet, error precedence and byte-length laws (closed #4618), the positioned sextet reader (closed #2218), the decoder length error (closed #3897) and a sextet saturation defect at an older pin (open #1117). None concatenates two chunks, characterizes when chunked encoding or decoding composes, or gives the exact one-character defect by length residues.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4165 (closed, not merged): EthLib URL-safe Base64 canonical exact frontier",
+      "relationship": "Single-text canonical acceptance: decode accepts exactly the encoder image, injectivity and exact encoded length of one input. It does not state append composition of two chunks, the split defect table, or decode composition. The present result uses a length formula only as a helper and claims the composition frontier."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4618 (closed, not merged): EthLib RFC 4648 section 5 Base64 alphabet, invalidLength precedence, pad-bit iff, and byte-length laws",
+      "relationship": "Alphabet and single-text error/length classification. No concatenation of chunks and no composition or defect statement."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2218 (closed, not merged): Exact EthLib Base64.readSextet positioned reader laws",
+      "relationship": "One sextet reader at a position. It does not compose decodeList over an aligned concatenation or shift error positions across a chunk boundary."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3897 (closed, not merged): Exact frontier of the base64 decoder length error",
+      "relationship": "The invalidLength error of a single text. No append composition on either the encode or decode side."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1117 (open): EthLib Base64.encodeSextet saturation defect at an older pin",
+      "relationship": "A single-sextet aliasing defect for out-of-range numerals at EthLib@7e6e4b91, where encodeSextet took a Nat; at the pinned e01e5968 it takes Fin 64. Disjoint from chunk composition."
+    }
+  ],
+  "research_direction": "EthLib URL-safe base64 (RFC 4648 section 5) chunked encoding/decoding composition exact frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Base/Base64.lean",
+        "title": "EthLib Base64: encodeList, encode, decodeList",
+        "relationship": "Defines the three-byte/four-character grouping, the unpadded URL-safe encoding used by the Engine JWT, ENR record text and DNS discovery names in EthLib, and the positioned decoder whose errors shift across an aligned chunk boundary.",
+        "priority_evidence": "Blob 5cccc4391ea4 at the pinned EthLib commit.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc4648#section-5",
+        "title": "RFC 4648 section 5: Base 64 Encoding with URL and Filename Safe Alphabet",
+        "relationship": "Normative source of the URL-safe alphabet and the three-octet to four-character grouping that makes three-byte alignment the exact composition boundary; EthLib Base64.lean cites the same section.",
+        "priority_evidence": "Section 5 and Table 2.",
+        "authors": [
+          "S. Josefsson"
+        ]
+      }
+    ],
+    "discovery_basis": "Three-gate search on 2026-12-22: (1) credited ledger - research branch submissions listing (1063 slugs) and artifacts listing (1023 slugs) contain no base64 slug and not this slug; (2) bricks index - slug and keyword scan of the credited submissions/artifacts listings plus the 400 most recent open PR titles has no base64 append/composition entry (no local bricks entry point; disclosed); (3) GitHub PR search (open+merged+closed) in MuncleUscles/pq-evm-blueprints: encodeList append 0, base64 concat 0, base64 append 1 (closed #2313, an EVM frame result), base64 composition 1 (open #5025, byte-order reversal); base64 nearest #4165/#4618/#2218/#3897 closed unmerged and #1117 open, distinguished in prior_art. Slug files on research checked 404 before opening; own open PRs in track 0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-base64-chunked-append-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-base64-chunked-append-exact-frontier.json --lean. Locally: Lean 4.36.0 --trust=0 exit 0 importing EthLib.Base.Base64 (EthLib e01e5968), axioms [propext, Quot.sound], no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x19Cba26820787c43b72f78dC67318864c1a448d5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the chunked-append composition and length-defect statement directly over the pinned EthLib base64 declarations, proved it in Lean 4.36.0 against EthLib e01e5968, and ran the three-way novelty search."
+  },
+  "limitations": "The statement classifies composition over concatenation for encodeList, encode and decodeList; it does not reclassify single-text canonical acceptance, the alphabet, or individual decoder errors, which are separate layers covered by the cited priors."
+}
