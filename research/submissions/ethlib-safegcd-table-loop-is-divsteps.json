@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The table loop of EthLib's field inverses computes exactly the Bernstein-Yang divsteps, for up to ten blocks and not for eleven",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibSafeGcdTableIsDivsteps.result proves the following. Take any words f and g with f odd, any starting matrix, and any delta of absolute value at most 2^62. Then k lookups in the table of 1024 packed entries, for k at most 10, return the same delta and the same four matrix words as 6k single divsteps. For the ten blocks of one jump of the inverse, both combinations of f and g with the rows of the matrix have sixty zero low bits, so the shift by 60 that follows drops nothing. The conditions are needed: with eleven blocks, with an even f, or with the least signed word as delta, there are inputs, given in the statement, on which the two loops differ.",
+  "novelty": "The library defines the fast loop jumpBlocks and the plain loop jump, and no theorem of the library mentions either. Its comments give the reasons why the table should agree: divsteps commute with scaling by an odd number, six low bits fix six steps, and a large delta acts as 6 or as -6. This lemma proves these reasons and joins them into one equality of the two loops. The bound of ten blocks is exact: each block uses up six correct low bits of a word of 64, so ten blocks still read correct bits, and an eleventh does not.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3768",
+      "relationship": "Merged: the matrix of the plain loop is linear in the starting matrix, and the parity of delta. It treats only the plain loop, not the table or its loop. The linearity is proved again here as a part of the helper on splitting a run, which also gives the words after the first steps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5309",
+      "relationship": "Open: the determinant of the matrix of the plain loop doubles at each step. It does not treat the table loop."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1769",
+      "relationship": "Closed, not merged: unfolds the definitions, among them the packed form of each table entry and the table loop at zero blocks. It does not state that the table loop agrees with the divsteps for any positive number of blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4237",
+      "relationship": "Merged: the checked inverse is the Euclidean inverse whatever the candidate is. It holds also for a wrong table, so it says nothing about the loop."
+    }
+  ],
+  "research_direction": "Ties the fast table loop behind the field inverses to the divsteps of the paper that it implements.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5518, for SafeGcd, divstep, jumpBlocks, jumpTable, unpackCoefficient and negInverseWord. The nearest hits are 3768, 5309, 1769 and 4237. None states that the table loop equals the plain loop.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/SafeGcd.lean#L41-L144",
+        "title": "EthLib, inverses by the divsteps of Bernstein and Yang",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the plain loop jump, the table jumpTable and the table loop jumpBlocks, whose agreement is proved here."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5518, for SafeGcd, divstep, jumpBlocks, jumpTable, unpackCoefficient and negInverseWord. The nearest hits are 3768, 5309, 1769 and 4237. None states that the table loop equals the plain loop.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/SafeGcd.lean#L230-L270",
+        "title": "EthLib, the jumps of the inverse",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Runs ten blocks per jump and then shifts by 60 bits, the use that the second part covers."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5518, for SafeGcd, divstep, jumpBlocks, jumpTable, unpackCoefficient and negInverseWord. The nearest hits are 3768, 5309, 1769 and 4237. None states that the table loop equals the plain loop.",
+        "reference": "https://gcd.cr.yp.to/safegcd-20190413.pdf",
+        "title": "Fast constant-time gcd computation and modular inversion",
+        "authors": [
+          "Daniel J. Bernstein",
+          "Bo-Yin Yang"
+        ],
+        "relationship": "Defines the divstep and shows that the low bits of the two numbers fix the next steps."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5518, for SafeGcd, divstep, jumpBlocks, jumpTable, unpackCoefficient and negInverseWord. The nearest hits are 3768, 5309, 1769 and 4237. None states that the table loop equals the plain loop."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-safegcd-table-loop-is-divsteps.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-safegcd-table-loop-is-divsteps.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The lemma is about one jump on words. It does not prove that thirteen jumps always reach zero, nor that the arithmetic on five or seven words is exact, so it does not prove that the candidate is always the inverse. The bound of 2^62 on delta is far above what the inverse reaches and is not the largest that works. The three failing inputs show that no condition can be dropped, but they do not list all inputs that fail."
+}
