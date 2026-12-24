@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Base reward per increment total-count exact frontier: min(N+1,(floor(C/k)+1)^2)-1 totals earn at least k, min N 3 earn the full scaled factor",
+  "claim": "For pinned EthLib@e01e5968, getBaseRewardPerIncrement is the per-increment reward stage of the Altair epoch rewards transition: every validator's base reward is its effective balance in whole increments times floor(I*F/isqrt(T)), where I = EFFECTIVE_BALANCE_INCREMENT, F = BASE_REWARD_FACTOR and T is the total active balance. Contribution.result counts total balances T = 0..N (N < 2^64, I > 0, F > 0, C = I*F < 2^64, the zero-total checked-division failure read as reward 0): the reward at T is exactly floor(C/isqrt(T)) for T >= 1; for every k >= 1 exactly min(N+1,(floor(C/k)+1)^2)-1 totals earn at least k; exactly 1+(N+1-min(N+1,(C+1)^2)) totals earn nothing; exactly min N 3 totals earn the whole scaled factor C, namely T = 1, 2, 3 where isqrt(T) = 1; and for every v >= 1 the totals earning exactly v are the difference of the neighbouring at-least counts, min(N+1,(floor(C/v)+1)^2)-min(N+1,(floor(C/(v+1))+1)^2).",
+  "novelty": "Transition connection: getBaseRewardPerIncrement is not a standalone division; it sets the per-increment base reward that the Altair epoch transition pays every participating validator, so the count of total balances earning at least k is exactly the range of total active stake over which the transition pays at least k gwei per increment. The quantitative obstacle is the square-root denominator: each reward level is a square-length plateau of totals, the at-least-k threshold is the square (floor(C/k)+1)^2 rather than a linear quotient, the zero-reward totals start exactly at (C+1)^2, and the full scaled factor C is earned at exactly the three totals 1, 2, 3. The first-failure classification and the mainnet census for this function do not state these total-balance counts or the exact-level distribution.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research slug base-reward-per-increment-first-failure-exact (closed PR #3521 Exact first-failure classification of EthLib getBaseRewardPerIncrement)",
+      "relationship": "Classifies success, overflow and zero-total division outcomes with error precedence for every preset and total; it does not count total balances by reward earned, nor give the square threshold (floor(C/k)+1)^2, the zero band from (C+1)^2, the three full-factor totals, or the exact-level distribution."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #1086 EthLib base-reward and sync-reward exact at mainnet",
+      "relationship": "Gives the per-increment isqrt interval and sync-reward collapse at mainnet parameter values; this result is for every preset with I, F > 0 and I*F < 2^64 and counts all total balances 0..N by reward level, which the mainnet census does not."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #2163 Exact EthLib integerSquareroot laws",
+      "relationship": "States range, monotonicity and square inversion for integerSquareroot alone; it does not connect the square root to the epoch-reward transition or count totals by per-increment reward."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #5095 Epoch component reward attesting-count exact frontier",
+      "relationship": "Counts attesting-increment values by the pre-Altair matched componentDelta reward floor(base*a/t), a linear double-floor threshold; this result counts total active balances by the Altair per-increment reward floor(C/isqrt(T)), whose thresholds are squares, a different transition stage and distribution."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #3813 Exact EthLib Altair-to-PQ reward deltas",
+      "relationship": "Classifies first errors and values of getFlagIndexDeltas and getInactivityPenaltyDeltas, which consume the base reward; it does not state how many total balances give each per-increment reward level."
+    }
+  ],
+  "research_direction": "Altair epoch rewards transition: exact total-active-stake thresholds for the per-increment base reward",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned commit e01e5968 (EthLib/Consensus/Participation.lean getBaseRewardPerIncrement, getBaseReward)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned definition of the per-increment base reward paid through getBaseReward in the Altair epoch rewards transition; the same value feeds flag deltas and the sync participant reward.",
+        "priority_evidence": "Three-gate sweep 2026-12-22: research tree 1034 artifacts contains only base-reward-per-increment-first-failure-exact for this function and no total-count slug; bricks index (1136 bricks) contains no getBaseRewardPerIncrement or base-reward entry; GitHub search getBaseRewardPerIncrement returns 2 closed PRs (#3521 first-failure classification, #1086 mainnet census), none open, and none counting total balances by reward earned. Nearest cards disclosed in prior_art."
+      }
+    ],
+    "discovery_basis": "Credited-slug, research-tree, bricks and GitHub open/merged-title and theorem-name sweeps 2026-12-22 found the first-failure classification credited and the mainnet census closed, but no exact count of total balances earning at least k, nothing, the full scaled factor, or exactly v per increment; those counts are the total-stake thresholds the Altair epoch transition imposes for each reward level."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/base-reward-per-increment-total-count-exact-frontier.json",
+    "reproduce": "Lean 4.36.0: extract artifact source, assemble import Init + artifact imports + namespace wrapper + source, run lean --trust=0 against EthLib oleans (local verification assembled the real EthLib.Consensus.Participation import; the pinned e01e5968 definition of getBaseRewardPerIncrement was checked identical via the GitHub contents API); exit 0, no warnings, and #print axioms Contribution.result gives propext, Classical.choice, Quot.sound, with no simp expansion of upstream definitions or structure projections and no new external congr_simp declarations."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA4Eb7bebD057b0a39Ea075C05Bd9F9e4472cC198",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored the exact base reward per increment total-count frontier: reward floor(C/isqrt(T)) at total balance T, the min(N+1,(floor(C/k)+1)^2)-1 count earning at least k, the zero band from (C+1)^2, the min N 3 full-factor totals, and the exact-level distribution as a difference of neighbouring at-least counts."
+  },
+  "limitations": "Counts total active balances T = 0..N with N < 2^64 for presets with I > 0, F > 0 and the checked product C = I*F below 2^64, reading the zero-total division failure as reward 0; the overflow and zero-total error classification is prior work and is not restated. Totals are counted in gwei, the unit the pinned definition reads, so each square plateau counts every gwei total in it."
+}
