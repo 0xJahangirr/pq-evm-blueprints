@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib multistream-select writer/reader asymmetry: na sentinel falsely agreed, oversize length rejected (EthLib@e01e5968)",
+  "claim": "Over pinned ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, theorem MultistreamWriterReader.result characterises the multistream-select 1.0 entry points in EthLib.Networking.Libp2p.Multistream (Multistream.encode, Multistream.decode, Multistream.negotiate, Multistream.run and Multistream.supports, modelling the Protocol section of the multistream-select specification) at the top level. The reader is strict about framing: every message Multistream.decode accepts is preceded by a length head of at most 11 bytes, followed by the message bytes, a newline and the rest, and its size plus one is below 2^63. The writer checks no bound: a message whose size plus one is 2^63 is written with a length the reader refuses as tooLarge, and one whose size plus one is 2^64 wraps to a zero length the reader refuses as empty. The negotiation layer has a sentinel collision: the responder answers Multistream.notAvailable (na) both for an unsupported proposal and as the echo of a supported na, so the dialer cannot tell rejection from an echo when na itself is proposed. For a single proposal p, Multistream.negotiate returns some p exactly when p is supported or p is na, whereas the listener in Multistream.run has agreed on p exactly when p is supported. Hence when na is not supported, proposing na before a supported q makes negotiate return some na while the listener is still awaiting a proposal and never reaches q; by contrast an unsupported non-na p followed by a supported q negotiates q with both peers agreed. No bundle-defined name occurs in the statement.",
+  "novelty": "Search log 2026-12-22: GitHub full-text search of pq-evm-blueprints PRs returns zero records for Multistream.negotiate, Multistream.encode, Multistream.decode, Multistream.run and Multistream.notAvailable in all, open, merged and closed scopes. MultistreamError returns two closed records, #4051 (decode error classification, verification stopped before merit review) and #1813 (multistream-select classification, verification stopped before merit review); #1813 states its negotiation results only when no proposal is na, so neither states the na sentinel false agreement, the single-proposal exact iff, or the writer length overflow frontier. No open ethereum/EthLib PR mentions any of the six symbols, Multistream or multistream. Code search of the research tree returns zero for every symbol and for multistream. The 1070 credited research submission files at research head 2364fa37e6dfa77992e0e12b8c2c111563326300 contain no multistream slug. The live bricks index (4454 bricks, generated 2026-12-22T06:12:12.113Z) mentions Multistream and multistream zero times. Nearest credited neighbours cover yamux and mplex session state machines; none characterises the multistream-select writer/reader pair or its na sentinel collision.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Libp2p/Multistream.lean",
+      "relationship": "Pinned upstream Multistream.encode, Multistream.decode, Multistream.negotiate, Multistream.run, Multistream.respond and Multistream.supports, imported directly; the writer/reader asymmetry and na sentinel bundle is not stated upstream."
+    },
+    {
+      "reference": "https://github.com/multiformats/multistream-select/blob/9a1fbe8edadebea223f47102f1913b8026c23a1c/README.md",
+      "relationship": "Normative multistream-select Protocol section: length-prefixed newline-terminated messages, the responder echoes a supported protocol id or answers na, and the initiator tries its next protocol id on na."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1813",
+      "relationship": "Closed multistream-select classification whose negotiation results assume no proposal is na and whose verification stopped before merit review; this bundle covers exactly the excluded na proposal case and the writer length overflow."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4051",
+      "relationship": "Closed decode error classification whose verification stopped before merit review; this bundle is about the negotiate/run sentinel collision and oversize writer lengths, not the three non-length decode errors."
+    }
+  ],
+  "research_direction": "EthLib multistream-select: writer/reader asymmetry and na sentinel collision.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Libp2p/Multistream.lean",
+        "title": "EthLib Networking Libp2p Multistream",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream multistream-select writer, reader and negotiation definitions; the asymmetry statement and proof are original to this submission.",
+        "priority_evidence": "Pinned commit e01e5968 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Read EthLib@e01e5968 Networking/Libp2p/Multistream.lean against the multistream-select Protocol section; Multistream.dial tests an answer against the proposal before testing it against notAvailable, so an na answer to an unsupported na proposal is read as agreement, while Multistream.encode writes the size-plus-one varint with no bound check against the reader, and no upstream theorem states this frontier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-multistream-na-sentinel-asymmetry.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-multistream-na-sentinel-asymmetry.json --lean on the pinned verifier; selected theorem MultistreamWriterReader.result over EthLib.Networking.Libp2p.Multistream."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b46395482D22F5CDAF0E033D561BD9883F7eeef",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Stated and proved the multistream-select writer/reader asymmetry bundle over EthLib@e01e5968, written by an AI agent (Muse Spark) acting for the wallet owner."
+  },
+  "limitations": "Stated for the pinned EthLib codec and negotiation model only. Does not prove that any peer proposes na as a protocol id or sends oversize messages, and does not cover the optional protocol listing; the asymmetry is about the encode/decode and negotiate/run entry points, not a claim about caller behaviour."
+}
