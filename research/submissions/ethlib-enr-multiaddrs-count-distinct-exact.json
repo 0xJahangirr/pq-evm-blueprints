@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib ENR multiaddrs count and distinctness frontier: at most four libp2p and two discovery addresses, no repeats, disjoint (formal)",
+  "claim": "Contribution.result proves the exact count and distinctness frontier of the pinned EthLib ENR multiaddr derivation (EthLib.Networking.Enr.Multiaddr endpointPorts / Enr.multiaddrs / RecordMultiaddrs): (1) for either endpoint pair and any port kind, endpointPorts collects at most two entries, never a repeat, exactly two iff both endpoints carry that port, and none iff neither does; (2) every record that yields multiaddrs yields at most four libp2p addresses (QUIC then TCP) and at most two discovery addresses (UDP), each list without repeats and the two lists disjoint. This bounds and separates exactly the addresses a beacon-API identity can advertise from one record.",
+  "novelty": "Duplicate sweep 2026-12-22: credited submissions index (1079 records on research) has no endpointPorts, RecordMultiaddrs or enr-multiaddrs slug; GitHub PR search of this repo (open and closed) returns 0 for endpointPorts and RecordMultiaddrs, and the closest hits are distinguished in prior_art. The count, no-repeat and disjointness statements over the pinned declarations are the contribution.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints PR #4581 Unauthenticated ENR yields authenticated addresses",
+      "relationship": "Authentication scope: signature and seq unchecked, multiaddrs succeed exactly when endpoints and the v4 key read. Here the shape of what is yielded: exact endpoint-port counts with both/none iff, at most four libp2p and two discovery addresses, no repeats in either list, and the lists disjoint; no authentication claim is shared."
+    },
+    {
+      "reference": "pq-evm-blueprints open PR #1902 Exact classification of EthLib ENR addresses and ports",
+      "relationship": "Reading endpoints and ports out of the record entries. Here the multiaddrs built from those endpoints: how many libp2p and discovery addresses result, that none repeats, and that the two lists share none; no entry-reading claim is shared."
+    },
+    {
+      "reference": "pq-evm-blueprints credited ethlib-multiaddr-binary-codec-exact-frontier",
+      "relationship": "The binary codec of a multiaddr. Here the ENR derivation that produces multiaddrs and its exact count and distinctness frontier; no encoding or decoding claim is shared."
+    }
+  ],
+  "research_direction": "ENR multiaddr derivation frontier: exact endpoint-port counts, libp2p/discovery bounds, no repeats, disjoint lists",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned Policy v7 EthLib commit e01e59681bcd8bafc31f57d379922995829e2a2c; Networking/Enr/Multiaddr.lean endpointPorts/Enr.multiaddrs/RecordMultiaddrs read from the pinned source compiled locally.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Enr/Multiaddr.lean",
+        "relationship": "Derives a record's libp2p (QUIC then TCP) and discovery (UDP) multiaddrs from its endpoints and secp256k1 peer ID.",
+        "title": "EthLib Networking.Enr.Multiaddr: record multiaddrs"
+      }
+    ],
+    "discovery_basis": "Three-gate sweep 2026-12-22 (1079 credited submissions, GitHub name search open+closed for endpointPorts/RecordMultiaddrs/multiaddrs, closest-PR review of #4581/#1902) found no count/distinctness result for the ENR multiaddr derivation on this track; the pinned definitions were read at the current pin and the exact frontier formulated and proved directly over the imported declarations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-enr-multiaddrs-count-distinct-exact.json",
+    "reproduce": "Local Lean 4.36.0 --trust=0 against the pinned EthLib@e01e5968 Enr.Multiaddr module closure (57 modules): exit 0, axioms propext/Classical.choice/Quot.sound, no sorry/admit/native_decide/bv_decide. Hosted: pnp preflight PR_NUMBER --wait after opening the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf60c5bec42a8c2d5fbdcb4c49c7c79d2e006b051",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted (Muse Spark via Muse harness, directed by the wallet owner): chose the ENR multiaddrs count/distinctness target after the duplicate sweep, formulated the endpoint-port and record-level statements, and proved and locally verified them over the pinned EthLib declarations.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Honest scope: counts, distinctness and disjointness of the derived address lists, and the both/none endpoint-port dichotomy. No claim about record authentication, endpoint or key reading, or multiaddr encoding."
+}
