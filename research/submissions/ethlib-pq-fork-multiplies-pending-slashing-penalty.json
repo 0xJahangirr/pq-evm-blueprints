@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The PQ fork multiplies the correlation penalty of validators slashed before it: unregistered stake leaves the total, the slashed sum stays",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPqForkSlashingPenalty.result proves the following. The correlation penalty divides the stake slashed in the recent window by the total active balance. upgradeToPq carries the slashings vector over whole, but makes every validator without a PQ registration exit at the fork epoch. The lemma takes any Heze state that upgrades with success, and compares the slashing step of the fork epoch on the state before the upgrade and on the state after it. The slashed sum is the same on both. The total active balance after the upgrade is the stake of the active registered validators only, or one increment if that is less. For each validator slashed before the fork whose penalty is due in that epoch, both penalties are given exactly. If the total active balance before is at least k times the one after, for any natural number k, and the scaled slashed sum is at most the total after, then the penalty after the fork is at least k times the penalty without it. Once the scaled slashed sum reaches the total after, the penalty is at least the effective balance in whole increments, so the whole stake is due. It holds for every preset and config, whether or not the slashed validator registered.",
+  "novelty": "The merged and open results on this penalty stay inside one fork, where the slashed sum and the total come from the same validator set. Here the upgrade changes the total in one step and leaves the sum. EIP-8530 says that slashed validators keep their withdrawable epoch so that their penalties still apply, and that a low registration shrinks the active set, with weaker finality as the consequence. It does not name the correlation penalty or the slashings vector, or say that the penalty of an old offence grows. SOUNDNESS.md does not record it either.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/817",
+      "relationship": "Merged: the stake that leaves at the upgrade to PQ, compared with the weak subjectivity period. It gives the same total active balance after the upgrade; it does not treat slashings or penalties."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1080",
+      "relationship": "Merged: exact slashing penalties by fork, with saturation when three times the slashed sum reaches the total. It takes one state and does not cross an upgrade."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/680",
+      "relationship": "Merged: the slashed buckets and the correlated debit over a run without blocks, at one fixed fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1269",
+      "relationship": "Open: from PQ, whether a validator's own slashing is still in the sum when its penalty is due. The slashing happens at PQ, not before the fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3863",
+      "relationship": "Closed: on a PQ chain the vector keeps the slashed stake of an epoch for its window. It concerns the sum, not the change of the total at the fork."
+    }
+  ],
+  "research_direction": "Composes the PQ upgrade with the slashing step and compares the penalty of one earlier offence on each side of the fork.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for processSlashings, slashingsSum, slashings vector, correlation penalty, PROPORTIONAL_SLASHING, total active balance at the PQ upgrade and unregistered exits. The nearest hits are 817, 1080, 680, 1269 and 3863. None relates the penalty of a slashing before the fork to the total active balance after the upgrade.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/UpgradePq.lean",
+        "title": "EthLib, upgrade to PQ",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "computeValidators ends the unregistered validators at the fork epoch; upgradePqFields copies the slashings vector."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for processSlashings, slashingsSum, slashings vector, correlation penalty, PROPORTIONAL_SLASHING, total active balance at the PQ upgrade and unregistered exits. The nearest hits are 817, 1080, 680, 1269 and 3863. None relates the penalty of a slashing before the fork to the total active balance after the upgrade.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/EpochUpdates.lean",
+        "title": "EthLib, epoch updates",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "processSlashings and slashingsSum."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for processSlashings, slashingsSum, slashings vector, correlation penalty, PROPORTIONAL_SLASHING, total active balance at the PQ upgrade and unregistered exits. The nearest hits are 817, 1080, 680, 1269 and 3863. None relates the penalty of a slashing before the fork to the total active balance after the upgrade.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/EpochUpdates.lean",
+        "title": "EthLib, proofs on epoch updates",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "processSlashings_balances_toNat_of_electra, the exact balances after the slashing step, used in the proof."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for processSlashings, slashingsSum, slashings vector, correlation penalty, PROPORTIONAL_SLASHING, total active balance at the PQ upgrade and unregistered exits. The nearest hits are 817, 1080, 680, 1269 and 3863. None relates the penalty of a slashing before the fork to the total active balance after the upgrade.",
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530",
+        "authors": [
+          "EIP-8530 authors"
+        ],
+        "relationship": "Specifies the key migration, the exits at the fork and that slashing penalties still apply."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for processSlashings, slashingsSum, slashings vector, correlation penalty, PROPORTIONAL_SLASHING, total active balance at the PQ upgrade and unregistered exits. The nearest hits are 817, 1080, 680, 1269 and 3863. None relates the penalty of a slashing before the fork to the total active balance after the upgrade."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-fork-multiplies-pending-slashing-penalty.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-pq-fork-multiplies-pending-slashing-penalty.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The comparison is for the slashing step on the state right before and right after the upgrade, in the fork epoch. The side without the upgrade is a hypothetical Heze epoch. Penalties due in later epochs use the same rule, but the lemma does not follow a chain to them, where new slashings and deposits also count. Both slashing steps are assumed to succeed. The factor bound needs the scaled slashed sum to be at most the total after the fork; beyond that the penalty is capped at the stake, and the second bound applies. The percentages are illustrations, not a forecast of registrations. EthLib follows the text of EIP-8530, so the gap is in the migration rule and not only in EthLib."
+}
