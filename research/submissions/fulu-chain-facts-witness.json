@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "construction",
+  "title": "EthLib Fulu-onward totality premises are satisfiable: a mainnet Fulu-fork-epoch state meeting the facts of a run and of a chain",
+  "claim": "Theorem M7FuluWitness.fulu_chain_facts_witness over EthLib@e01e5968 (no own definition in the statement): there is a ForkedBeaconState of Preset.mainnet with fork fusaka, current epoch Config.mainnet.FULU_FORK_EPOCH (411392) and slot 411392 * 32, such that (1) RunHolds Config.mainnet (RunStart.mainnet 411392) (2^57) 411392 holds at it (transition Invariant, Shaped, RunBounded at the mainnet start, quiet signers, sound pending consolidations, flags only at active validators, slashed exits assigned); (2) ChainHolds Config.mainnet (RunStart.mainnet 411392) BlockStep.mainnet (2^57) 411392 0 holds at it; (3) its effective balances are within 2^57 Gwei; (4) it has the room for one more block that Run.Honest.advanceSlotAcross_exists_ok_mainnet asks; and (5) for every SignatureChecks and every honest-validator model (honest set, payload votes, keys, VRF seeds, XmssSigning), the empty run from it is honest and its slot step advanceSlotAcross Config.mainnet checks succeeds, obtained from Run.Honest.advanceSlotAcross_exists_ok_mainnet with every premise discharged (no epoch end in the empty run, the next slot ends no epoch, no upgrade is due at it, no Gloas state). The witness has one validator (EthLib's Altair-witness validator and sync committee), 10^5 ETH, empty Electra queues, exit and consolidation queues at the fork epoch, zero participation and scores, and a zero proposer lookahead.",
+  "novelty": "EthLib SOUNDNESS.md (Totality, hypotheses of the honest run): 'No theorem gives the facts of a chain at a state from Fulu ... the witnesses of the facts of a run are at states before Altair or at the Altair fork epoch, and no witness covers a run across the Electra fork epoch.' The Fulu-onward theorems (Run.Honest.advanceSlotAcross_exists_ok and its mainnet and noExitAtBoundary forms, HonestBlockLimits/HonestRunSlotSteps) take the facts of a chain at a first state from Fulu as a premise, so without a witness they could be vacuous. This record gives the first state from Fulu meeting RunHolds and ChainHolds at the mainnet bounds, and applies the mainnet honest slot-step theorem to it with all premises met. EthLib's only witness (AltairWitness.lean) is at the Altair fork epoch, where the Electra fields (queues, churn, exit and consolidation epochs, lookahead) do not exist. No pq-evm-blueprints PR builds such a witness (titles searched: witness, Fulu, ChainHolds, non-vacuous).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/SOUNDNESS.md",
+      "relationship": "States that no theorem gives the facts of a chain at a state from Fulu (the gap closed here)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/Totality/AltairWitness.lean",
+      "relationship": "EthLib's Altair-epoch witness; its validator and sync committee are reused, the Fulu fields are new."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/Totality/ChainRun.lean",
+      "relationship": "RunHolds.toChainHolds_step and BlockStep.mainnet, reused."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/HonestRunSlotSteps.lean",
+      "relationship": "Run.Honest.advanceSlotAcross_exists_ok_mainnet, applied to the witness."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/Totality/Run.lean",
+      "relationship": "RunHolds (the facts of a run), the object."
+    }
+  ],
+  "research_direction": "Non-vacuity of EthLib's consensus totality theorems",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The agent read the SOUNDNESS.md list of hypotheses of the honest run, found the statement that no witness covers states from Fulu, and built a one-validator Fulu state meeting RunHolds and ChainHolds at the mainnet bounds, following the Altair witness. Rebuilt 2026-12-20 for the pnp.fun fb01d2c8 pin (EthLib@e01e5968), statement text unchanged: EthLib removed the EIP-8205 preregistrations, so the explicit Fulu witness state no longer lists the two preregistration fields; deprecated dif_pos replaced."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fulu-chain-facts-witness.json",
+    "reproduce": "pnp check research/submissions/fulu-chain-facts-witness.json --lean. Locally: pnp check --lean (pnp.fun fb01d2c8, isolated image 25ea569a, EthLib@e01e5968, policy 6504cc88) passes, production_verified, all 6 kernel checkers, axioms propext/Classical.choice/Quot.sound only, statement_hash f1971784959d3d7e90b2ab3a733fe0dbed305ab6a75f1543597957b5ce7e54de, bundle 00e9ef109de24140a22600abcfd2dc949013b3e0347f4f92b0341745d347c6f2."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found that EthLib has no state from Fulu meeting the facts of a chain that its Fulu-onward totality theorems assume, built one at the mainnet Fulu fork epoch, and applied the mainnet honest slot-step theorem to it."
+  },
+  "limitations": "(1) The witness is a constructed state, not one reached from a genesis: it shows the premises can hold together at Fulu, not that the mainnet chain meets them. (2) Part (5) covers the empty run and one slot step; longer runs still need the signers and draws premises at epoch ends, which this record does not discharge. (3) Gloas and later forks are not covered (their sized-state premise). (4) A statement about EthLib's model of the consensus specs at e01e5968."
+}
