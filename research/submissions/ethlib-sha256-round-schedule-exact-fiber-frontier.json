@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib SHA-256 round and message-schedule exact fiber frontier: every round and schedule step has exactly one preimage, 0 hypotheses",
+  "claim": "One theorem, Sha256RoundScheduleFiber.sha256_round_schedule_exact_fiber, gives the exact fiber frontier of EthLib.Cryptography.Hash.Sha256.round, Sha256.Window.next and Sha256.rounds, the round function, message-schedule step and sixteen-round block of FIPS 180-4 section 6.2.2 that the SHA-256 compression (and with it the 0x02 precompile, SSZ merkleization and BLS hash-to-curve) is built from, with 0 hypotheses. For every constant K, message word W and output state there is exactly one input state with round s K W = out: six registers are read off the shifted output, T1 is recovered from the a register, and d and h follow by subtraction. For a fixed state and constant, a message word taking s to out exists if and only if out shifts s in the six untouched registers and out.e + (bigSigma0 s.a + maj s.a s.b s.c) = out.a + s.d, and then the word is unique. The schedule step Window.next is likewise a permutation: every window of sixteen words has exactly one predecessor, recovered from the last word backwards, each old word by subtracting the two sigma terms and the tapped word. Consequently every sixteen-round block rounds w t is a permutation of the working state for every window and offset, so the 64 rounds of one compression block lose no information about the working state before the Davies-Meyer feed-forward.",
+  "novelty": "Upstream EthLib proves that its SHA-256 equals a specification model and states the word-level laws of the rotations, Ch, Maj and sigmas; it characterizes neither the round function nor the message schedule as maps. Credited work has no SHA-256 slug, and open or closed SHA-256 work prices the precompile, bounds compression budgets, or treats padding and digest fibers; none states that a round, a schedule step, or a sixteen-round block is a permutation with unique fibers. This submission proves exactly that, together with the exact image of a round in its message word, with 0 hypotheses.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Proofs.Hash.Sha256 (upstream, pinned EthLib@e01e5968)",
+      "relationship": "Proves IV/K from primes, sigma/Ch/Maj agreement with a specification model, padding and hash equality with the model. No statement about round, Window.next or rounds being bijective, or about their fibers, is made there."
+    },
+    {
+      "reference": "closed PR #3052 EthLib SHA-256 word laws; closed PR #2541 SHA-256 precompile laws; open PR #1431 joint SHA-256/RIPEMD-160/IDENTITY precompile classification",
+      "relationship": "Word-level rotation/Ch/Maj/sigma laws and precompile pricing, gas and output shapes. The round and schedule maps and their unique preimages are not classified there; the open PR body mentions neither round, window, schedule nor fiber."
+    },
+    {
+      "reference": "credited ethlib-chacha20-quarter-round-bijection-frontier; credited ethlib-ethash-compress-fnv-exact-fiber-frontier",
+      "relationship": "The same exact-fiber shape for the ChaCha20 quarter round and the Ethash FNV compression. Different pinned functions, different inverses: SHA-256 register shift with T1/T2 recovery and the sixteen-word schedule recurrence recovered backwards."
+    }
+  ],
+  "research_direction": "EthLib SHA-256 exactness: round, message-schedule and sixteen-round block permutations with unique fibers and the exact message-word image",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Four-gate dedup fresh on 2026-12-23: 1123 credited submission slugs on the research branch (no sha256 slug), 869 open and 4412 closed PR titles (SHA-256 hits are precompile pricing, padding, digest fibers and collision pricing; none mentions the round or schedule fiber), and GitHub symbol search in the track repository for Sha256.round, Window.next, smallSigma0, bigSigma0 and the theorem name (total_count 0 each). Open PR #1431 body checked: no round/window/schedule/fiber content. ethereum/EthLib open PRs (4) and issues (21) checked: none touches SHA-256 rounds. round, Window.next, rounds, bigSigma0 and maj exist at the policy EthLib pin e01e5968 with the shapes used here, verified by compiling the assembled artifact source against the pinned modules with Lean 4.36.0 --trust=0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-sha256-round-schedule-exact-fiber-frontier.json",
+    "reproduce": "The import EthLib.Cryptography.Hash.Sha256 is listed in the artifact bundle imports array, not in the source; the source contains no import lines. The Lean source was verified locally in verifier assembly form (import Init, the bundle imports, a wrapping namespace, then the source) with Lean 4.36.0 --trust=0, exit 0 in about 4 seconds, against EthLib@e01e5968 modules compiled from the pinned tree; #print axioms gives propext and Quot.sound only. No sorry, native_decide or bv_decide, and no unfolding of upstream definitions: the proof uses bundle-local rfl restatements of the round and schedule field equations and explicit inverse constructions. No conjunct of the root statement is closed by simp_all with the pinned definitions (0 of 4)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x36A13A134494ed64476BD5AbCe91298a098914E8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Audited the blueprints queue after the Ethash compress/fnv credit, hunting a fresh family distinct from the builder-bid and Poly1305-clamp candidates. Chose the SHA-256 round and message schedule, whose fiber structure upstream leaves uncharacterized, stated the exact unique-preimage frontier for the round, the schedule step and the sixteen-round block plus the exact message-word image, and proved it by explicit inverse constructions recovered register by register and word by word backwards."
+  },
+  "limitations": "The theorem classifies only round, Window.next and rounds exactly as written; it does not classify compress with its Davies-Meyer feed-forward, the padding, or the hash, and it makes no collision or preimage claim for SHA-256 itself: the permutation statement is about the working state and schedule window before the feed-forward, which is where the compression loses information."
+}
