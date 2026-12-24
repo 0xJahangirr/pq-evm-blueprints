@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "contributions": "Original Lean proof that the EthLib fork-choice latest-vote replacement relation is a strict order across the Gloas boundary, over pinned EthLib.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc"
+  },
+  "claim": "Over ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, LatestMessageReplacementOrderFrontier.result proves that the latest-vote replacement order of the EthLib consensus fork choice is a strict order across the Gloas boundary. Before Gloas a vote ranks by its target epoch and from Gloas by its slot, while two votes on opposite sides of Gloas compare by epoch, a point the upstream source leaves open. For every preset and every two forked latest messages a and b, if a replaces b then b does not replace a, and for every third message c, if b replaces c then a replaces c. So no cycle of replacements can bring back an earlier vote, whatever forks the votes come from and whatever the slots per epoch of the preset. The statement has no bundle-defined names and anchors only the upstream replacement relation that recordVote applies when an attestation is recorded.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/latest-message-replacement-order-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/latest-message-replacement-order-frontier.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "This is about the replacement relation itself, for arbitrary forked latest messages and presets. It does not prove that a validated attestation has the target epoch of its slot, that recordVote folds keep a maximal vote of a list, or anything about equivocator removal, vote weights or the GHOST walk. It says nothing about commits after the pinned revision.",
+  "novelty": "Upstream EthLib defines the cross-Gloas comparison by epoch as its own choice, since the source compares target epochs before Gloas and slots from Gloas and leaves the boundary open, but proves no order property of the resulting relation. The credited enumeration-order result for the GHOST child choice starts from already weighed entries and says nothing about how the latest votes behind the weights were recorded. The new step is the strict-order law across the unit change from epoch to slot: asymmetry and transitivity for every preset and every combination of forks, which needs the epoch of a Gloas vote to be the quotient of its slot rank and the epoch of an earlier vote to equal its rank. A handler classification that only restates the recordVote branch does not give this, and its rank-only summary does not hold across the boundary.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Consensus/ForkChoice/Store.lean (ForkedLatestMessage.replaces, ForkedLatestMessage.epoch, LatestMessage.rank, getLatestMessageEpoch)",
+      "relationship": "Pinned upstream definitions proved about: the replacement relation for the latest vote of a validator, its epoch reading at the fork of the vote, and its rank, target epoch before Gloas and slot from Gloas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1304",
+      "relationship": "Credited enumeration-order invariance of the LMD-GHOST child choice over already weighed entries; this submission proves the order law one layer earlier, for the recording of the latest votes that the weights read."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+      "relationship": "Normative source of the Gloas payload vote in attestation data, the fork from which a latest vote carries its slot and payload presence instead of only its target epoch."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Duplicate search over credited and open pq-evm-blueprints records for ForkedLatestMessage and LatestMessage.rank found no records, and live open pull request search found none either. Reading the pinned replacement relation then showed the cross-Gloas epoch comparison is marked as EthLib's own choice where the source leaves the boundary open, with no order theorem; the epoch and rank readings make the relation a strict order because a Gloas epoch is the quotient of its slot rank.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c is the Policy v7 EthLib revision for the pq-evm-blueprints track.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Store.lean",
+        "relationship": "Defines ForkedLatestMessage.replaces with the cross-Gloas epoch comparison marked as EthLib's choice, plus the epoch and rank readings whose quotient relation gives the strict order proved here.",
+        "title": "EthLib.Consensus.ForkChoice.Store at the pq-evm-blueprints track pin"
+      },
+      {
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "priority_evidence": "Merged on pq-evm-blueprints research; duplicate searches for ForkedLatestMessage returned no credited records.",
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1304",
+        "relationship": "Credited child-choice enumeration-order invariance whose limitations say nothing about weight computation; this submission supplies the missing order law for recording the latest votes behind those weights.",
+        "title": "EthLib LMD-GHOST child choice is enumeration-order exact"
+      }
+    ]
+  },
+  "research_direction": "IV-G EthLib consensus layer: fork-choice latest-vote replacement strict order across the Gloas boundary",
+  "schema_version": 3,
+  "title": "EthLib latest-vote replacement is a strict order across the Gloas boundary: no two votes replace each other, and replacement is transitive"
+}
