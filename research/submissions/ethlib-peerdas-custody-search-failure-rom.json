@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib PeerDAS custody search on a random oracle: fails w.p. at most C(G,k-1)((k-1)/G)^f and at least ((k-1)/G)^f; at the export's 2^16 fuel, at most 2^-1475",
+  "claim": "EIP-7594 has each node custody the columns of a few groups chosen from its node ID. EthLib@e01e5968 specifies the choice as getCustodyGroups: hash the ID, then the next IDs, until count distinct groups are hit, with a fuel bound. Its docstring says 'No bound on the search is proved', its C-ABI exports take custodyFuel = 2^16 ('No bound on the search is proved, so EthLib picks this one'), and SOUNDNESS.md says that no theorem bounds the steps the search needs (L13010) and that none shows it succeeds for fewer than all groups (L2237). CustodySearchFuel.result bounds the chance of failure in EthLib's own random-oracle form of the search, queryCustodyGroups, run on a lazy random oracle from an empty cache (upstream's evalWithAnswerFn_queryCustodyGroups gives getCustodyGroups when the oracle answers with SHA-256). Failure is a result Except.error. With G = NUMBER_OF_CUSTODY_GROUPS dividing 2^64, k = count < G and f = fuel:\n(1) if f <= 2^256, Pr[fail] <= C(G, k-1) ((k-1)/G)^f;\n(2) if k >= 1, Pr[fail] >= ((k-1)/G)^f for every f;\n(3) mainnet at custodyFuel = 2^16: for every node ID and every count <= 128, Pr[fail] <= 2^-1475;\n(4) there, count 127 gives Pr[fail] >= 2^-1492, so for that count the chance lies within 17 bits of the bound in (3);\n(5) mainnet with count SAMPLES_PER_SLOT = 8, the sampling size of a node with at most 8 groups: Pr[fail] <= 2^-128 for every fuel >= 40;\n(6) and Pr[fail] >= 2^-128 for every fuel <= 30.\nSo at the export's fuel the search fails with chance at most 2^-1475 for every count, and for a sample of 8 groups the chance is at least 2^-128 up to 30 IDs of fuel and at most 2^-128 from 40 IDs on.\nProof. (1) A union bound over the (k-1)-sets of groups, carried along the search as a potential: with j distinct groups held and f steps left it is C(G-j, k-1-j) ((k-1)/G)^f, and one fresh draw, whose group is uniform because G divides 2^64, averages it exactly, by (G-j) C(G-j-1, k-2-j) = (k-1-j) C(G-j, k-1-j). The IDs id, id+1, ... differ modulo 2^256 within 2^256 steps, so every query is fresh. (2) The runs where every draw lands among the groups 0 to k-2; an invariant says that every cached answer names a held group. (5) also uses that one more unit of fuel never raises the failure chance, by induction over the run. (3) to (6) follow from (1), (2) and integer inequalities checked by the kernel, such as 126^1365 * 2^31 <= 128^1365, raised to the 48th power.",
+  "novelty": "No earlier record or upstream theorem bounds the failure chance of EthLib's custody search (searches below). Upstream at the pin proves, in the same random-oracle model, that a node asking k groups, of which a are served, accepts its sample with chance at most C(a, k)/C(G, k) (prEvent_queryCustodyGroups_served_le); a failed search counts there as a rejection, so nothing bounds how often an honest node fails. Its deterministic theorems assume that the search succeeds (SOUNDNESS.md L2236), and L2237 says that the only theorem showing success is for nodes that custody all 128 groups (getSamplingColumns_mainnet_all). Credited pr-170 (500) proves an acceptance bound of the same kind on EthLib's sampler. Credited pr-766 (225) gives the exact deterministic success condition for a given hash window, and credited pr-763 (150) lists 'No liveness, hash distribution ... claim' among its limitations. Credited pr-153 (300), to which pr-170's limitations point, is a written proof with no Lean, on an ideal uniform hash stream, of joint miss probabilities of several samplers under withholding at 256 steps, with an exhausted search counted as a failure or conditioned away; it does not bound the chance that the search runs out of fuel. This record is the liveness side in the random-oracle model: an exact union-bound potential, a matching lower bound, the export's fuel and the fuel that a sample of 8 groups needs for 2^-128. Searched 23 Dec 2026, 07:45 to 08:25 UTC, for custody, PeerDAS, 7594, sampling and fuel: titles and claims in the evidence index (3,522 entries, every status) and in the records at the 2,003 undecided pull request heads (to #5372). pr-4537 and pr-4568 (same title, no verdict) are deterministic; their limitations say they do not guarantee 'success at a client budget such as 2^16 for arbitrary IDs' and concern 'deterministic selection, not ... probabilities'. At the pq head 2c96c6d6 (23 Dec 2026) both quoted SOUNDNESS.md lines remain and no failure bound is proved.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7594",
+      "relationship": "The normative source: each node maintains a deterministic set of column subnets and custodies their data as a function of its node ID; the security considerations analyse (pseudo)randomized sampling of k = SAMPLES_PER_SLOT of m = NUMBER_OF_CUSTODY_GROUPS samples. This record bounds how often EthLib's search for a node's groups runs out of fuel when the hash is a random oracle."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/DataAvailability/Custody.lean#L95",
+      "relationship": "getCustodyGroups (L98) and its docstring 'No bound on the search is proved: it ends only if the hashes hit count distinct groups'; Exports/Custody.lean L31-34 fixes custodyFuel = 2^16 because 'No bound on the search is proved'. Parts (3) and (4) bound the failure chance at that fuel."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13010",
+      "relationship": "'The PeerDAS custody search fails after 2^16 node IDs in the export, where its source loops on, and no theorem bounds the steps it needs.' Also L2236-2237: the sampling theorems assume the search succeeds, and 'no theorem shows it for fewer groups'. Answered here in the random-oracle model, not for SHA-256."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DataAvailability/SamplingRandomOracle.lean#L50",
+      "relationship": "queryCustodyGroups (L50) is the object of every part; evalWithAnswerFn_queryCustodyGroups (L77) ties it to getCustodyGroups; prEvent_queryCustodyGroups_served_le (L548) is upstream's acceptance bound in the same model. The private helpers at L100-298 (uniform group of a fresh digest, one search step) are copied unchanged into the bundle, with private removed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/170",
+      "relationship": "Credited 500: EthLib's Fulu sampler on a random oracle accepts unrecoverable data w.p. <= C(63,s)/C(128,s), counting a failed search as a rejection. Same model and object; this record bounds the failures that it counts as rejections. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/766",
+      "relationship": "Credited 225: exact deterministic fuel threshold and success condition of the custody search for a given hash window. This record gives the probability of that condition in the random-oracle model. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/763",
+      "relationship": "Credited 150: exact custody sampling and resumable first-hit scans; its limitations say 'No liveness, hash distribution, ... or availability-probability claim'. This record is such a liveness claim in the random-oracle model. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4537",
+      "relationship": "No verdict on 24 Dec 2026 (and pr-4568, same title): deterministic termination at fuel up to 2^256 - (128 - s); its limitations exclude a guarantee at a client budget such as 2^16 and any probability. Parts (3), (5) and (6) are about exactly that budget question, in the random-oracle model. Not used."
+    }
+  ],
+  "research_direction": "EthLib PeerDAS custody search on a random oracle: failure chance at a fuel bound, and the fuel that a target chance needs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7594",
+        "title": "EIP-7594: PeerDAS - Peer Data Availability Sampling",
+        "authors": [
+          "Danny Ryan",
+          "Dankrad Feist",
+          "Francesco D'Amato",
+          "Hsiao-Wei Wang",
+          "Alex Stokes"
+        ],
+        "relationship": "The source of the custody rule whose EthLib search is bounded here. EthLib's getCustodyGroups specifies it, and its random-oracle form queryCustodyGroups is the object of the theorem.",
+        "priority_evidence": "The EIP text and EthLib's definitions, docstrings, SOUNDNESS.md lines and theorems named in the prior art are public at the commit that the track pins, e01e59681bcd8bafc31f57d379922995829e2a2c, before this record was written. Claimed here: the union-bound potential and its exact averaging step, the lower bound, the fuel monotonicity on the oracle, and the mainnet numbers."
+      }
+    ],
+    "discovery_basis": "A scan of the SOUNDNESS.md lines that are still open at the pq head for gaps no record cites found L13010 and the custodyFuel docstring; the credited records on the search are deterministic (pr-766, pr-763, pr-949) or count failure as rejection (pr-170). Search limits are in the novelty field."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-peerdas-custody-search-failure-rom.json",
+    "reproduce": "pnp check research/submissions/ethlib-peerdas-custody-search-failure-rom.json --lean on the pinned Policy v7 verifier. Selected theorem: CustodySearchFuel.result; no dependencies; 3 imports. A run of scripts/verify_full_lean.py in the official image (protocol da044c0f, image open-math-full-lean-v7@sha256:25ea569a, policy 6504cc88, EthLib@e01e5968) on 23 Dec 2026 passes all six checkers, with axioms propext, Classical.choice, Quot.sound and no definition of its own in the statement. With the site's intake probe on, the statement has 6 parts and none falls. The rendered statement is 31,884 bytes and the bundle 46,504 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Written and checked by an AI coding agent (Claude Code, model claude-opus-5-5) working for the owner of the GitHub account brilliantnodes, the contributor of record. Ours: the choice of the target, the duplicate checks, the statement, the potential and its averaging identity, the freshness and cache invariants, the lower bound, the fuel monotonicity and the mainnet bounds. Definitions, the public theorems used and the copied private helpers come unchanged from ethereum/EthLib@e01e5968 (CC0-1.0)."
+  },
+  "limitations": "(1) Random-oracle model, as in EthLib's own sampler bound and pr-170: the hash calls are answered by a lazy uniform oracle from an empty cache. Nothing is claimed for SHA-256 itself or for a chosen node ID; an ID ground to make the search slow is not covered, and the chance is over the oracle, not over IDs. (2) Part (1) needs f <= 2^256, one cycle of IDs, after which queries repeat; part (5) holds for all larger fuel by monotonicity. (3) G must divide 2^64 so that a digest's group is uniform; on mainnet G = 128. (4) The upper bound is a union bound: within 17 bits of the truth for count 127 at the export's fuel (the chance lies between 2^-1492 and 2^-1475, parts 3 and 4), but loose by up to the factor C(G, k-1) in general, and the least fuel with chance at most 2^-128 at count 8 is not pinned down: parts (5) and (6) place it between 30 and 40. (5) One node and one search: the custody and sampling column functions built on it are not restated, and failures of several nodes on one oracle are not bounded jointly. (6) No defect of EthLib is reported; the result shows that the export's fuel is ample in this model."
+}
