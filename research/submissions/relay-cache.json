@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The exact registration query budget for reconstructing a relay response from Beacon v2 duties",
+  "claim": "A client has two consecutive Beacon proposer duties replies and can query the relay for individual registrations. Which queries determine the entire ordered validator response? On a run from genesis at or after Fulu and before PQ, under the stated slot and root bounds, both v2 calls succeed. Reading their JSON gives two epochs of valid public key texts, indices and slots. Filtering these rows through a cache reproduces validatorsResponse exactly iff its optional records agree with getValidatorRegistration on the duty keys. For every fixed registry, all other registries consistent with the observations give the same list iff the queries cover every scheduled key after hex decoding. A budget suffices exactly when it reaches the number of distinct decoded keys, including those without a registration.",
+  "novelty": "A missing row could be an omitted duty or a missing registration. I first prove totality and alignment through both dependent-root reads, the shift by one epoch, the JSON field reads and 64-bit slot checks. The slot then uniquely identifies the source duty before filtering, so equality of ordered lists recovers every cache hit and miss. For each registry I can insert a different record at any uncovered key while preserving all observed answers, including errors. Counting the distinct decoded queries gives a lower bound even with aliases. Selecting one original text per decoded key attains it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L12537-L12547",
+      "relationship": "The existing account relates relay entries to a proposer schedule. I derive the ordered answer from two actual Beacon v2 JSON replies and prove the least registration query budget."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Duties.lean#L380-L412",
+      "relationship": "I prove both calls succeed, including in the Fulu fork epoch, then read the three public fields of each returned JSON object."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/RelayApi.lean#L160-L184",
+      "relationship": "The target is the existing validatorsResponse, whose scheduledEntries skips slots with no registration. I align both pages before that filtering."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/RelayApi.lean#L400-L418",
+      "relationship": "The observations are the answers of getValidatorRegistration on arbitrary strings. My lower bound preserves every answer on a proposed list of queries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5238",
+      "relationship": "My earlier relay-window work compares slices at two snapshots given direct schedule access. This result starts from v2 JSON at one snapshot and determines the information needed from the separate text query API."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5524",
+      "relationship": "The open whole-epoch proof studies slot and proposer sequences on success. Here both responses are proved to succeed, and the theorem relates their JSON and public query transcripts to the ordered relay list."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4571",
+      "relationship": "Shows which error code is possible for proposer answers on chains. I use Run.assignedProposers from pinned EthLib and prove success of both pages under explicit history and arithmetic bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/836",
+      "relationship": "Finds the last registration after insertions. I use individual insertions to construct a different registry undetectable by any query set missing a scheduled key."
+    }
+  ],
+  "research_direction": "IV-H. Extend the EthLib SOUNDNESS.md account of relay validators with a cross-API reconstruction theorem and a matching lower bound on registration queries.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L12537-L12547",
+        "title": "Registration coverage in the two-epoch relay response",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The existing account relates relay entries to a proposer schedule. I derive the ordered answer from two actual Beacon v2 JSON replies and prove the least registration query budget.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Duties.lean#L380-L412",
+        "title": "Beacon duties and the v2 dependent root",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I prove both calls succeed, including in the Fulu fork epoch, then read the three public fields of each returned JSON object.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/RelayApi.lean#L160-L184",
+        "title": "The ordered registration list",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The target is the existing validatorsResponse, whose scheduledEntries skips slots with no registration. I align both pages before that filtering.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/RelayApi.lean#L400-L418",
+        "title": "The single-key registration query",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The observations are the answers of getValidatorRegistration on arbitrary strings. My lower bound preserves every answer on a proposed list of queries.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I compared the pinned EthLib definitions, SOUNDNESS.md and its duty, assignment and relay proofs with the Blueprints credit index, proof catalogue and open pull requests. The closest results I found concern one successful duty page, reuse across snapshots and registration insertion. This search covers the track and upstream sources, without claiming priority across all literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/relay-cache.json",
+    "reproduce": "Run pnp check research/submissions/relay-cache.json --lean. In RelayCache inspect page, rootAvailable and decodeAll for the public inputs, rebuild and recover for ordered equality, and changeOne, support and minimum for the tight bound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, formulated and proved the JSON reconstruction criterion, the per-registry necessity of every decoded key and the exact query budget. I also replayed synthetic Fulu states against the pinned endpoints."
+  },
+  "limitations": "The history is a Genesis and Run in EthLib. The fork is at least Fulu and before PQ, and the configured Fulu epoch has passed or started. The seed lookahead is positive, the historical buffer spans at least two epochs, and its length plus the current epoch start is at most 2^64. The cost counts single-key queries at one snapshot. The alternative registries range over the API type, without a signature-validity or admission-history restriction. The proof does not model a changing relay, HTTP transport, or validator key formats after PQ."
+}
