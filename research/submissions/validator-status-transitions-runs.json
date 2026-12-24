@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib: on every run at every fork a validator's Beacon API status only moves forward, except withdrawal_done to possible and queued to initialized at Electra",
+  "claim": "ValidatorStatusRuns.result, over ethereum/EthLib at the pinned commit e01e5968, with no dependency and no definition of its own in the statement. Conjunct 1. Take a preset with ordered caps (CapOrder, true for mainnet and minimal), a genesis built from deposits (Genesis), runs g to x and x to y (Run, any forks, the PQ upgrade included), an index i holding v at x and w at y, and any balances b, c. Then validatorStatus (BeaconApi/Validators.lean:152) at the current epochs satisfies: ctorIdx of the status of v at x is at most that of w at y, in the schema order pending_initialized, pending_queued, active_ongoing, active_exiting, active_slashed, exited_unslashed, exited_slashed, withdrawal_possible, withdrawal_done; or the status goes from withdrawal_done to withdrawal_possible; or it goes from pending_queued to pending_initialized and x.fork < Electra <= y.fork. Conjunct 2. The upgrade to Electra makes the second exception happen: for every upgradeToElectra pre = ok post and every validator of pre with no activation epoch, its record in post has status pending_initialized at every epoch below FAR_FUTURE_EPOCH, for any balance, so a validator queued in pre is initialized again. The new step, which no upstream lemma gives, is that a set activation eligibility epoch is never changed by any block, at any fork (all slashings, attestations, deposits, exits, BLS changes, execution requests and Gloas parent payloads), by any epoch stage (registry updates set it only when unset), or by any upgrade except the one to Electra, whose reset (Transition/Upgrade.lean:271) unsets it for each validator not yet activated. The rest combines it with upstream run facts that hold across PQ: Run.exitStep (epoch forward, withdrawable epochs kept once reached), Run.loweredLifecycle (activation kept, exits only lowered), Run.slashedPersistence and Run.exitWithdrawableOrder. So the PQ upgrade needs no exception: its forced exits only move a status forward. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "The new argument is the eligibility step: a set activation eligibility epoch is never changed by any block at any fork, by the registry updates (they set it only when unset), or by any upgrade except the one to Electra. Upstream keeps it only through the other epoch stages within one fork (eligibilityKept_epochStage, EligibilityGrant.lean:66), and Run.eligibility_le_finalized (ActivationExitOrder.lean:1827) only bounds the eligibility of activated validators, which says nothing about a pending one. The order then exposes an exception: pending_queued becomes pending_initialized again at the Electra upgrade, and conjunct 2 proves the reset for every validator not yet activated. withdrawal_done to withdrawal_possible is the other backward edge. Exited validators becoming slashed is forward in the schema order. No status-transition theorem exists at the pin or at origin/pq f3019e95: the Beacon API proofs give one status per state before PQ (validatorStatus_holds, _unique, _active_iff, validatorStatus_unique_of_run at ValidatorsReachable.lean:32). Prior PRs are single-state or static: #2828 and #2529 classify the status function, #4954 and #2583 classify the PQ boundary of one state, #475 covers new legacy deposits from PQ, #5276 the whole validators answer, and #1988, #2053, #2083, #2086 and #5068 are static lifecycle windows. Upstream #7166 (post-pin) proves that one exit keeps the validator slashable; it says nothing about statuses or eligibility. Duplicates checked 2026-12-24: PR searches for validatorStatus, validator status, status transition, lifecycle, status order, withdrawal_done and withdrawal_possible; our runs and open PRs; and e01e5968..origin/pq by conclusion (status, eligibility, slashable).",
+  "limitations": "The balances b and c are any, so the theorem does not say which steps give withdrawal_done to withdrawal_possible (a deposit top-up does). Conjunct 2 is a fact about every application of upgradeToElectra, not a run built here; a run from genesis that reaches Electra with a queued, unactivated validator applies it. The order is the constructor order of ValidatorStatus, which is the order of the schema. The status is taken at each state's current epoch, as the validators answer does. The preset must order its caps (CapOrder), as Run.exitStep needs. The block lemmas instantiate upstream BlockOperationLaws.processBlock, as RegistryLifecycle.lean (line 778) does for the activation and exit epochs; the per-validator eligibility facts, the registry-update and upgrade cases and the Electra reset are new. Upstream theorems used: Run.exitStep, Run.loweredLifecycle, Run.slashedPersistence, Run.exitWithdrawableOrder, eligibilityKept_epochStage, BlockOperationLaws.processBlock, processRegistryUpdates_invariant_of_electra, foldActivateValidator_of_queue, upgradeToPq_validator, and the mutator step lemmas.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Validators.lean#L152",
+      "relationship": "validatorStatus, the function whose value along runs this record orders; ValidatorStatus (L43) lists the statuses in schema order."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/ValidatorsReachable.lean#L32",
+      "relationship": "validatorStatus_unique_of_run: one status per validator of a single state before PQ. This record relates the statuses of two states of a run, at every fork."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/EligibilityGrant.lean#L66",
+      "relationship": "eligibilityKept_epochStage: eligibility kept by the non-registry epoch stages, one fork. Used; this record adds blocks, registry updates, upgrades and runs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Upgrade.lean#L271",
+      "relationship": "The Electra reset that unsets the eligibility epoch of each validator not yet activated; conjunct 2 shows it gives pending_initialized."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ExitStep.lean#L263",
+      "relationship": "Run.exitStep and Run.loweredLifecycle (L256): the exit, withdrawal and activation facts along runs across PQ, used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/RegistryLifecycle.lean#L778",
+      "relationship": "registryLifecycle_processBlock and its siblings, whose structure the block and epoch lemmas here follow for the eligibility epoch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2828",
+      "relationship": "Merged: classification of the validator status export at one state. Static; this record is about runs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4954",
+      "relationship": "Closed: the second status at the PQ upgrade for one state. This record shows the PQ upgrade only moves statuses forward."
+    }
+  ],
+  "research_direction": "EthLib Beacon API answers along runs: invariants that relate the answers of two states of one run, at every fork",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the statuses, the transition and the runs, and proves the run facts and step lemmas used here.",
+        "priority_evidence": "No upstream theorem at the pin or at origin/pq f3019e95 relates statuses or eligibility epochs of two states of a run."
+      }
+    ],
+    "discovery_basis": "A search of the Proofs tree and of e01e5968..origin/pq by conclusion found only single-state status theorems; building the order exposed the Electra reset."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/validator-status-transitions-runs.json",
+    "reproduce": "Run pnp check research/submissions/validator-status-transitions-runs.json --lean (Policy v7, EthLib@e01e5968). The axioms of ValidatorStatusRuns.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the eligibility lemmas, the status order, the Electra reset proof and the submission, written with Claude (Anthropic). The definitions, run facts and step lemmas used are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
