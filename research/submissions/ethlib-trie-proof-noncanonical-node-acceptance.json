@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib trie proof verifier accepts Appendix D non-canonical nodes: sparse branch, extension-to-leaf, five-byte child (formal)",
+  "claim": "Over pinned ethereum/EthLib@e01e5968 EthLib.Execution.Trie.verifyProof, for every hash function, three root encodings that the composition of Appendix D of the Yellow Paper never builds certify a key and value exactly as the canonical leaf roots do, with distinct encodings and no hash-collision assumption. A sparse branch root (sixteen empty children, value 0x76, 18 bytes) certifies the empty key as 0x76, as does the canonical three-byte leaf root. An extension root whose child is a leaf certifies key 0x00 as 0x76, as does the canonical leaf root for that key. A branch root whose first child reference is five bytes, neither empty nor a 32-byte hash, also certifies the empty key as 0x76. Appendix D builds a branch only when at least two of its children and value are set, an extension only above a branch, and a byte-string child reference only when it is empty or a hash; the pinned decodeNode and walk check none of the three, so one key and value carry two distinct root encodings.",
+  "novelty": "Fresh dedup 2026-12-24: research slugs (1237) hold trie hex-prefix codec, node-embedding threshold, prepare-data, root order-independence and split-point cards, none stating non-canonical node acceptance by verifyProof; open PR5543 is the distinct empty-leaf-value defect and open PR2711 covers EL trie export entries, and Appendix D proof-node searches return no competing card. Neighbouring embedding-threshold work concerns the inline-versus-hash size boundary, not branch sparsity, extension child shape or off-path child references. This card joins the top-level EIP-1186 entry verifyProof across three Appendix D shape rules and pairs each accepted non-canonical root with the canonical leaf root certifying the same key and value under every hash function.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Execution/Trie/Proof.lean (decodeNode, resolve, walk, verifyProof)",
+      "relationship": "Defines the pinned Merkle proof verifier; its step comments write the trie in Appendix D notation and note the empty-extension check, with no sparsity, extension-child or child-reference shape check."
+    },
+    {
+      "reference": "Yellow Paper Appendix D, composition c and node reference n; EIP-1186 account and storage proofs",
+      "relationship": "Normative source: c builds a branch only for at least two set children/value or a key ending there, an extension only above a branch, and n holds a child by bytes only as empty or a 32-byte hash; EIP-1186 proofs start from the root node encoding."
+    }
+  ],
+  "research_direction": "EthLib Merkle Patricia trie proof verification: Appendix D canonical node shapes at the EIP-1186 entry point",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Trie/Proof.lean",
+        "title": "EthLib trie Merkle proof verifier",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the pinned declarations; proof is original.",
+        "priority_evidence": "Fresh dedup 2026-12-24 against research slugs and open PR titles; no competing Appendix D non-canonical node card found."
+      }
+    ],
+    "discovery_basis": "Fresh authenticated GitHub dedup 2026-12-24: verifyProof/decodeNode/Appendix D/non-canonical node searches and 1237 research slugs checked; open #2711 export entries and #5543 empty-leaf are distinct defects, slug absent from research."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-trie-proof-noncanonical-node-acceptance.json",
+    "reproduce": "Run pnp format on both JSON files, pnp check the submission, then hosted preflight; locally Lean 4.36.0 lean --trust=0 on imports plus artifact source exits 0 with axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc63021383cBCe556b5241804A5D1875b0e05627B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of non-canonical node acceptance by the pinned EthLib trie proof verifier."
+  },
+  "limitations": "Witnesses are unsecured tries (secured=false) with single-node proofs at the root; secured key hashing, range proofs, inline-versus-hash size thresholds and empty-value reading are excluded. Root encodings are shown distinct; hash values themselves are not claimed distinct for an arbitrary hash function."
+}
