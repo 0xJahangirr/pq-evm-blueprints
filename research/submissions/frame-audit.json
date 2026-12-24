@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Recover an EIP-8141 atomic rollback and its exact gas and log effects from settled receipts",
+  "claim": "BatchBoundary.result starts with a successful processFrameTransaction at any modeled fork. Designate any complete atomic batch by its flags, after an empty prefix or an unflagged frame. The prefix, batch and suffix may otherwise have arbitrary length. The theorem reconstructs two actual loop boundaries and shows that the second one resumes every continuation, including one returning an error. Between batch completion and settlement, each batch receipt keeps its status, execution gas and logs. Its state gas can only decrease.\n\nEither every status in the settled interval is success, or the interval has successes, exactly one failure, then skips. In the latter case the theorem identifies the input frame, its actual preceding run and concrete executeFrame failure. It reconstructs the final interval from the receipts before the failure, the failing receipt and the number skipped. The intermediate checkpoint restores the pre-batch receipts exactly, including earlier state gas, and restores the journal, approval context and transaction state except for reads and created accounts taken from the failed call. Deleting the entire interval from the settled receipt list gives exactly the transaction state gas sum and ordered logs.",
+  "novelty": "The proof works back from a completed transaction to the call and checkpoint. No caller provides the failed frame, loop trace, batch snapshot or parent-state agreement. The key invariant compares a fixed prefix with each live loop and each saved checkpoint, so a later rollback cannot reintroduce a wiped log or state charge. A second induction identifies the unique failure even at the closing frame and proves that applying refunds before unrolling makes no difference to the reconstructed receipts. The same argument covers any later batches.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2772",
+      "relationship": "Credited proof dependency. Its pointwise theorem for one application of applyRefunds gives the receipt relation and the identity after unrolling. The proofs here follow that relation across an arbitrary continuation, including later checkpoint resets."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FrameBatch.lean#L31-L143",
+      "relationship": "This result starts from an executing or already skipped frame. I use the skip theorem after deriving the failed execution and checkpoint from the accepted whole transaction. The closing frame can itself be the failure."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FrameGasBound.lean#L84-L272",
+      "relationship": "The capped checkpoint invariant and case analysis of executeFrame inform my proof. My invariant compares the full earlier receipts and their current state gas with a fixed boundary snapshot. I separately show only the loop can skip."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/FrameProcess.lean#L399-L546",
+      "relationship": "The statement uses this actual transaction entry point and the frame loop. The success and failure alternatives reconstruct the frame executions and explain final settled receipts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1181",
+      "relationship": "An earlier three-frame execution with an assumed two-frame failing batch and block identity. I handle arbitrary batch length and position, derive block preservation, and connect the restored state to the actual settled receipt interval."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1180",
+      "relationship": "Earlier loop receipt history and log erasure. I derive the exact failure position and prior execution, reconstruct all final receipts in the failed interval and prove the settlement equalities."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1862",
+      "relationship": "Execution and settlement on a previous pin. The new input is any closed batch of the settled transaction, without an assumed execution trace or failure. The proof carries the checkpoint through all later refunds and rollbacks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4943",
+      "relationship": "Adjacent work on approvals and journal warmth. Here the entire approval context and journal return to their pre-batch values at the cut. The transaction suffix is arbitrary."
+    }
+  ],
+  "research_direction": "EthLib EIP-8141 frame transactions, arbitrary closed batches and cross-frame state gas.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2772",
+        "title": "Exact EIP-8141 frame receipt refill netting (applyRefunds) classification for EthLib",
+        "authors": [
+          "stephanbananine122-code"
+        ],
+        "relationship": "Credited proof dependency. Its pointwise theorem for one application of applyRefunds gives the receipt relation and the identity after unrolling. The proofs here follow that relation across an arbitrary continuation, including later checkpoint resets.",
+        "priority_evidence": "Revision 2bacb4c805b6eb41ba51a79fb02abbccb658b7ed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FrameBatch.lean#L31-L143",
+        "title": "EthLib batch failure and skip resumption",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "This result starts from an executing or already skipped frame. I use the skip theorem after deriving the failed execution and checkpoint from the accepted whole transaction. The closing frame can itself be the failure.",
+        "priority_evidence": "Revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FrameGasBound.lean#L84-L272",
+        "title": "Capped receipts during the loop",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The capped checkpoint invariant and case analysis of executeFrame inform my proof. My invariant compares the full earlier receipts and their current state gas with a fixed boundary snapshot. I separately show only the loop can skip.",
+        "priority_evidence": "Revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/FrameProcess.lean#L399-L546",
+        "title": "EIP-8141 execution, receipt updates and settlement",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The statement uses this actual transaction entry point and the frame loop. The success and failure alternatives reconstruct the frame executions and explain final settled receipts.",
+        "priority_evidence": "Revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Inspected the pinned frame loop, EthLib proofs and SOUNDNESS.md, open EthLib and research PRs, pnp list, credited bricks and the evidence index. The cited results provide the closest steps found. No general priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-audit.json",
+    "reproduce": "Run pnp check research/submissions/frame-audit.json --lean. Inspect move, Protect.refund, traverse, cut, restore, analyze, compare, decompose and BatchBoundary.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2772-2bacb4c805b6-b2d52412d2d4",
+      "use": "Identify all four fields of previously emitted receipts after the refunds of each executed frame.",
+      "importance": "The pointwise netting theorem supplies the inductive order that survives later execution and checkpoint resets. It proves that a rolled-back zero state charge cannot be changed by a later refund."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved the cut and checkpoint invariants, analyzed arbitrary failed and successful batches and related execution witnesses to settled receipts and gas. Reused the cited EthLib lemmas and the verified refund theorem."
+  },
+  "limitations": "This is a correctness theorem about the pinned EthLib functions. It assumes the transaction processor returned an output. It makes no inclusion, reachability, live-node or independent protocol-conformance claim. The execution environment stays fixed for continuation equality. The rollback state is the intermediate state at the batch boundary. Later calls and fee credits may change it. The interval still contributes execution gas. The theorem does not remove the input frames or re-execute a shortened transaction."
+}
