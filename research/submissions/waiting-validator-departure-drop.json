@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A key waiting for activation loses at most its reference drop and one increment before its exit is charged, from Electra (SOUNDNESS L5829, EthLib@e01e5968)",
+  "claim": "WaitingDeparture.result, over ethereum/EthLib at the commit the track pins (e01e5968), with no definition of its own in the statement. Let a run from genesis reach x and a branch continue it to y. Premises of Run.departureDrop_le_keyLoss: the preset orders its caps, its largest effective balances are whole numbers of increments, the withdrawability delay is positive, y is before PQ, the epoch of y is at most high + 1, and `events` are the balance events of the branch (Run.balanceEvents high, the steps that start by epoch high + 1, so all of them). Two more premises: x is at Electra or later, and the epoch of x is after the Altair fork epoch. For a key i let D(i) = runningDrop (referenceDebit i) (referenceCredit i) events: the largest fall below its start, over the prefixes of the events, of a balance that takes the reference debits and credits of i. Then:\n(1) for each departure charge c of the branch whose key is not active at x, effectiveAt x c.index - c.amount is 0 when the key is outside the registry of x or D(c.index) = 0, and is at most D(c.index) + EFFECTIVE_BALANCE_INCREMENT - 1 otherwise;\n(2) for every choice of exit epochs, Run.departureDrop is at most the sum over the chosen charges of keyLoss for a key active at x, and of the bound of (1) for any other key.\nSo no term of the departure drop is left as itself: each is bounded from the balance events of the branch and, for a key active at x, its balances at x. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Closes EthLib SOUNDNESS.md line 5829 (e01e5968), from Electra: \"A waiting key can become active during the run and exit with a positive term; `preActiveStake x` counts it among the joins but does not bound that term, and no theorem bounds it.\"\nNew:\n1. A balance floor along runs: at every state from Electra and past the Altair fork epoch, a key that waits for activation, with no exit and no slashing, has a balance of at least its effective balance. Upstream has this for a key with no activation epoch or one more than an epoch away (Internal.run_eligible_balance, run_slot_scheduled_reserve); the last epoch before activation, and the blocks in it, are new. The nearest upstream bounds in that epoch are weaker: they charge penalty and sync debits of the key as losses (epoch_free_step, PqEntryCohortFloor.lean; FloorTrace.run_of_le_cap_general_any_fork, FirstDrop.lean).\n2. The case check that carries the floor through that last epoch, over each balance event of a block and of the epoch transition. It combines upstream facts: getExpectedWithdrawals_capped, Run.syncCommittee_activation_settled and balanceEvents_sites_any_fork. That a queued partial withdrawal names a key already active is upstream's too, but private (PartialsAt, CapStepR.run_all in ValidatorStep.lean); it is proved again here and not claimed as new.\n3. The effective balance of a waiting key never falls, through the step that activates it, so its fall starts at its activation.\n4. No balance event charges or credits a key (referenceDebit, referenceCredit) while it waits, so the drop over the whole branch bounds the drop after activation.\nRun.departureDrop_le_keyLoss covers only keys active at x and leaves every other term as itself. Searches of all PRs, records and evidence reports for departureDrop, preActiveStake, keyLoss, escapeDrop and waiting or pending activation found none on this gap.",
+  "limitations": "Scope note: the collision box of AGENTS.md names DepartureQueue and stake drift bounds before PQ as in flight (EthLib#5698, #5630-#5685). All pull requests in those numbers were merged on 2026-12-07 and are part of the pinned library (#5651 is a closed issue). Run.departureDrop and its keyLoss bound came later (#5927, #5955, merged 2026-12-10) and are pinned too; at the pin SOUNDNESS.md L5829 still says of this term that no theorem bounds it. This record bounds that term from Electra. Its statement restates no theorem of those pull requests; the proof uses some of them, and proves again a private invariant of the partial-withdrawal queue that #5677 extended to Gloas.\nBranches that start before Electra are not covered: the Electra upgrade moves the balance of a key with no activation epoch to the deposit queue and sets its effective balance to zero. The epoch of x must be after the Altair fork epoch, because the first sync committees, drawn at the Altair upgrade, can seat a key that activates one epoch later. That premise is a hypothesis, not derived from the fork schedule. PQ states are excluded, as in Run.departureDrop_le_keyLoss. The bound of (1) is not keyLoss: it omits the credits outside the reference (escapeCredit) and does not use the balance of the key at x or the hysteresis band, so it can be larger. No claim is made that keyLoss itself fails for a waiting key, and no run is given that attains the bound. No run is exhibited at all: neither one that meets the premises nor one where a waiting key has a positive term. D reads the events of the whole branch, also those after the charge. The bound is in terms of balance events; no closed form in the inactivity leak or in stake is given, and the bound is not carried into the accountable-safety theorems. The part after activation uses upstream's effectiveFall_le_keyLoss_any_fork. This reports no defect; the result is about EthLib's model at the pinned commit.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5823-L5829",
+      "relationship": "States the gap closed here, from Electra: no theorem bounds the term of a key that waits for activation at x in Run.departureDrop."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/IntervalBounds.lean#L5094",
+      "relationship": "Run.departureDrop_le_keyLoss: bounds the terms of keys active at x by keyLoss and leaves the others unchanged. Used unchanged for part (2)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/IntervalBounds.lean#L4801",
+      "relationship": "effectiveFall_le_keyLoss_any_fork: the fall of a key active at both ends of a run. Used unchanged from the state where the waiting key becomes active."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/IntervalBounds.lean#L978",
+      "relationship": "referenceDebit (L978), referenceCredit (L988), escapeCredit (L1002) and keyLoss (L1060), with runningDrop (IntervalFunding.lean L3638): the definitions of the bound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ValidatorStep.lean#L6914",
+      "relationship": "Internal.run_eligible_balance (L6914) and run_slot_scheduled_reserve (L6941): the reserve of keys with no activation epoch or a distant one. Used unchanged; the last epoch before activation is proved here. The same file has the invariant that each queued partial withdrawal names a key activated by the current epoch (PartialsAt L1645, CapStepR.run_all L6719); it is private, so it is proved again here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/DepartureQueue/Window.lean#L1407",
+      "relationship": "Run.departureDrop, with Run.departureCharges (Charges.lean L62) and Run.departure_charge_site (Charges.lean L301), used unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/PinDriftBound/SeatDebits.lean#L282",
+      "relationship": "blockStep_sync_split: the sync aggregate debits only seated keys. Used unchanged in the block step of the floor."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/SyncCommitteeProvenance.lean#L1775",
+      "relationship": "Run.syncCommittee_activation_settled: past the Altair fork epoch, each key of the current sync committee is activated. Used unchanged; the source of the premise on the epoch of x."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: bounds of the active-set change and the accountable-safety terms along runs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the transition, runs, balance events, departure charges and keyLoss, and proves the bound for keys active at x.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work. Only the balance floor of waiting keys through the last epoch before activation, the split at activation and the resulting bounds are claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md line 5829 says that no theorem bounds the term of a key that waits for activation in Run.departureDrop."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/waiting-validator-departure-drop.json",
+    "reproduce": "Run pnp check research/submissions/waiting-validator-departure-drop.json --lean (Policy v7, EthLib@e01e5968). The axioms of WaitingDeparture.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the balance floor of waiting keys, the split at activation and the submission, written with Claude (Anthropic). The step, reserve, replay, sync-committee and keyLoss lemmas, and the invariant of the partial-withdrawal queue, are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
