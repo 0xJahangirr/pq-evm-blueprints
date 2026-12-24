@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib fork-choice checkpoint update composition exact frontier: epoch-max, tie keeps held, dominance",
+  "claim": "For every fork-choice store and checkpoints, the pinned EthLib realized checkpoint update moves the justified and finalized checkpoints to exactly the greater epoch, never regresses, and keeps the held checkpoint on a tie or a lower epoch while taking the new one exactly on a greater epoch. Composition is exact: a strictly dominating later update makes the earlier update invisible, a dominated later update changes nothing, equal-epoch composition keeps the first checkpoint, and the update is idempotent. Realized and unrealized updates commute, each leaves the other pair, the clock, the known blocks and the latest messages untouched, and the unrealized pair obeys the same epoch-max and no-regression law.",
+  "novelty": "Upstream defines the realized and unrealized checkpoint updates as two separate conditional replacements, used inside block import and the epoch tick. This proves their joint state-transition frontier as one result: epoch-max with tie-keeps-held, strict-dominance and dominated composition dichotomy with first-wins ties, idempotence, realized/unrealized commutation, and a full frame. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3109",
+      "relationship": "Closed pulled-up tip classification; it mentions updateCheckpoints and updateUnrealizedCheckpoints inside computePulledUpTip but does not state their epoch-max, tie, composition, idempotence, commutation or frame frontier. No theorem used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4873",
+      "relationship": "Open fork-choice tick characterization across skipped slots. Different proposition: clock advancement, not the checkpoint update composition law proved here. No theorem used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+      "relationship": "Pinned EthLib defines updateCheckpoints and updateUnrealizedCheckpoints; the composition frontier is new. Definitions imported unchanged."
+    }
+  ],
+  "research_direction": "Stateful consensus fork choice: exact justified/finalized checkpoint update composition frontier.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib Consensus ForkChoice Handlers (pinned)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned definitions imported unchanged; exact checkpoint update composition frontier is new.",
+        "priority_evidence": "Pinned EthLib commit e01e5968 in live Policy v7 predates this submission."
+      }
+    ],
+    "discovery_basis": "Dedupe 2026-12-22: updateCheckpoints and updateUnrealizedCheckpoints searches over pq-evm-blueprints PRs returned only closed pulled-up tip #3109; checkpoint-composition returned no checkpoint update competitor; exact slug file absent (404). Scanned slashing-protection, optimistic-sync, PTC, churn, gossip router/operations, light-client, engine node, filter table and frame surfaces, all occupied by open or closed claims."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/forkchoice-checkpoint-update-composition-exact-frontier.json",
+    "reproduce": "Run Policy v7 Lean 4.36.0 verifier on artifact bundle (imports: EthLib.Consensus.ForkChoice.Handlers) and audit Contribution.result; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x424f1e9f681E35E3CaC06595013C16edCe6CD360",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted formalization: exact fork-choice checkpoint update composition frontier with epoch-max, tie-keeps-held, dominance dichotomy, idempotence, realized/unrealized commutation and frame; no theorem of another record is used.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Checkpoint update transitions only: how block import and the epoch tick compute the checkpoints they feed in, and head selection from the updated store, are not classified. Merit risk disclosed: each update is a conditional replacement upstream, offset by the joint composition dichotomy, first-wins tie law and realized/unrealized commutation."
+}
