@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The upgrade to PQ lets every queued exit leave at once but keeps the end of the exit queue, so later exits wait behind nobody",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPqForkGhostExitQueue.result proves the following. An exit from Electra on waits in a queue, and the state stores the end of that queue in earliestExitEpoch. The same fact is also in the registry, as the exit epochs of the validators that wait. upgradeToPq changes one copy and not the other. The theorem takes any chain from genesis to the last Heze state, with at least two slots per epoch, and its upgrade to PQ. It proves that in the PQ state no validator waits to exit: each has the far future as exit epoch or has an exit epoch at or before the current epoch. It then takes any validator with no exit that starts to exit in this state. Its exit epoch is at least the old Heze earliestExitEpoch, however far that is, its withdrawable epoch is the usual delay after that, and the state records its exit epoch as the new end of the queue, so the next exit waits as well. Last, it changes only the stored queue start to the current epoch. In that state the same exit succeeds, and for a balance within the exit churn of one epoch the validator leaves at the current epoch plus one plus the seed lookahead, the first epoch that the rules allow. So the whole wait beyond that epoch comes from the stale field.",
+  "novelty": "The new point is that at this fork the exit queue holds no validator, for every chain from genesis. Starting an exit at Heze removes the PQ registration, so everyone in the queue is unregistered, and the upgrade makes every unregistered validator exit at once. The stored queue end is then a fact about validators that have left. Existing results say that the upgrade keeps the field, or describe how one exit is placed in a given queue. None says who is left in the queue, or what the kept field does to the registered validators. The upgrade to Electra derives the same field from the exit epochs of the registry, so EthLib already has the rule that PQ lacks. SOUNDNESS.md does not mention the case.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/817",
+      "relationship": "Merged: unregistered stake leaves at the upgrade outside the exit churn, against the weak subjectivity period. One part notes that the upgrade keeps earliestExitEpoch and the churn left. It does not say that the queue is empty or that later exits wait for it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/520",
+      "relationship": "Merged: when the upgrade keeps the exit epochs already set. It is about the validators that leave, not about the queue they leave behind."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4256",
+      "relationship": "Merged: the exact conditions of initiateValidatorExit on one state. It takes the stored queue as given."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1233",
+      "relationship": "Merged: from PQ, exits queued in turn in one state. It also takes the stored queue as given."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2902",
+      "relationship": "Closed: the value of the earliest exit epoch at the upgrade to Electra, where it is computed from the registry. PQ is not treated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3402",
+      "relationship": "Closed: each Heze registration names a validator with no exit. This property is taken here from EthLib's own theorem for reachable states."
+    }
+  ],
+  "research_direction": "Compares the stored end of the exit queue with the exit epochs across the PQ upgrade, and what the difference costs those who stay.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for earliestExitEpoch, earliest exit epoch, exit queue, exit churn at the PQ upgrade and initiateValidatorExit, and SOUNDNESS.md for the same names. The nearest hits are 817, 520, 4256, 1233, 2902 and 3402. None states that the queue is empty after the upgrade or that later exits wait for it.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/UpgradePq.lean",
+        "title": "EthLib, upgrade to PQ",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "computeValidators moves the exits, and upgradePqFields carries earliestExitEpoch over. In the same library, placeInChurnQueue of Churn.lean starts each exit from the stored queue, and initiateValidatorExit of Mutators.lean removes the PQ registration and sets the exit epoch."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for earliestExitEpoch, earliest exit epoch, exit queue, exit churn at the PQ upgrade and initiateValidatorExit, and SOUNDNESS.md for the same names. The nearest hits are 817, 520, 4256, 1233, 2902 and 3402. None states that the queue is empty after the upgrade or that later exits wait for it.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Upgrade.lean",
+        "title": "EthLib, earlier upgrades",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "upgradeToElectra computes the same field from the exit epochs of the registry."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for earliestExitEpoch, earliest exit epoch, exit queue, exit churn at the PQ upgrade and initiateValidatorExit, and SOUNDNESS.md for the same names. The nearest hits are 817, 520, 4256, 1233, 2902 and 3402. None states that the queue is empty after the upgrade or that later exits wait for it.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PqRegistrationsLiveRun.lean",
+        "title": "EthLib, live PQ registrations",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "In each state reached from genesis a registration names a validator with no exit."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for earliestExitEpoch, earliest exit epoch, exit queue, exit churn at the PQ upgrade and initiateValidatorExit, and SOUNDNESS.md for the same names. The nearest hits are 817, 520, 4256, 1233, 2902 and 3402. None states that the queue is empty after the upgrade or that later exits wait for it.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7251",
+        "title": "EIP-7251",
+        "authors": [
+          "EIP-7251 authors"
+        ],
+        "relationship": "Background: the exit queue by balance and its first value."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for earliestExitEpoch, earliest exit epoch, exit queue, exit churn at the PQ upgrade and initiateValidatorExit, and SOUNDNESS.md for the same names. The nearest hits are 817, 520, 4256, 1233, 2902 and 3402. None states that the queue is empty after the upgrade or that later exits wait for it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-upgrade-keeps-ghost-exit-queue.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-pq-upgrade-keeps-ghost-exit-queue.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem is about the first PQ state. Later PQ states are covered only through the recorded end of the queue after one exit. It gives no lower bound for the old earliestExitEpoch, which depends on how many exits were queued at Heze; when that queue was short the delay is zero. Partial withdrawal requests take exit churn too, so a part of the old queue can come from registered validators whose pending partial withdrawals stay after the upgrade; no validator exit waits there. The comparison with the reset queue assumes that the balance fits the exit churn of one epoch; a larger balance needs more epochs in both cases. The numbers on days are arithmetic in the text and are not in the formal statement. The consolidation queue is carried over in the same way but is not treated. The upgrade rules in the EIP text may carry the field as well, in which case the defect is in the rules; no client was tested."
+}
