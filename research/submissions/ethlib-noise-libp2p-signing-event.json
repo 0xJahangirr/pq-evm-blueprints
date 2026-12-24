@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A completed libp2p Noise handshake is a signing event: the remote identity signed this session's static key, or its payload signature is an ECDSA forgery",
+  "claim": "Closes the gap at SOUNDNESS.md line 1613 of pinned EthLib@e01e5968, \"No theorem here states a signing event or the identity of the peer that sent the messages\". NoiseIdentitySigningEvent.result: for a produced libp2p Noise XX state whose complete returns a remote and the two transport ciphers, and for any list keys of Noise static keys that the returned identity has signed the libp2p statement for, the handshake's remote static key is the remote's static key, the payload signature decodes to ECDSA scalars (r, sc), and either remote.staticKey is one of keys, or (signedStatic remote.staticKey, r, sc) is an Ecdsa.IsForgery Sha256.hash32 remote.identityKey (keys.map signedStatic): the winning pair of the chosen-message game that EthLib's own secp256k1 module defines, over the statements the identity signed. So completion is a signing event for this session's static key under the unforgeability EthLib assumes, and not merely the functional check that Produced.complete_authenticates states. The step that makes the event name one key is signedStatic_injective: the statement is the fixed prefix noise-libp2p-static-key: followed by the 32 bytes of the key, so one signed statement authorizes exactly one Noise static key, and a session whose static key the identity never signed for yields the forgery. Both are proved over the pinned definitions, with no assumption on the peer's messages: they are any bytes that the reads accept.",
+  "novelty": "Searched 2026-12-22 over the research artifacts and submissions on origin/research (head b69e1473) and over the pull requests of MuncleUscles/pq-evm-blueprints for the Noise identity payload, signedStatic, authenticatePayload, complete_authenticates and IsForgery. The one neighbouring submission, noise-payload-canonical-v2, proves canonical-encoding and malleability laws for decodePayload and encodePayload at an older pin: the codec of the payload, not what completion implies about who signed. Upstream at this pin proves the functional chain - authenticatePayload_ok, Produced.remote_ok, Produced.complete_authenticates - and SOUNDNESS.md says in the same paragraph that these are functional statements and that no theorem states a signing event. No theorem upstream mentions IsForgery outside the secp256k1 module, and none states that the signed statement determines the static key.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 EthLib/Networking/Proofs/Noise/Identity.lean: Produced.complete_authenticates, Produced.remote_ok, authenticatePayload_ok",
+      "relationship": "The functional premise this result uses: a completed handshake verifies the payload signature over the prefixed static key. SOUNDNESS.md line 1613 records that no theorem turns it into a signing event."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Cryptography/Proofs/Secp256k1/Ecdsa.lean: IsForgery",
+      "relationship": "The winning condition of the chosen-message game that this result reduces to. It is used nowhere outside the secp256k1 module at this pin."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Networking/Libp2p/PeerId.lean: verify, decodeSignature",
+      "relationship": "The verification the handshake runs: a strict DER low-s signature and ECDSA over the SHA-256 hash. The result reads its scalars out of the completed handshake."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research/submissions/noise-payload-canonical-v2.json",
+      "relationship": "Canonical-encoding and malleability laws for the payload codec at an older pin. Disjoint: it says nothing about completion or about who signed the static key."
+    },
+    {
+      "reference": "https://github.com/libp2p/specs/blob/dbb98ec63ed3e371e56151dfea694319ab65ed87/noise/README.md#the-libp2p-handshake-payload",
+      "relationship": "The rule this result formalizes: the payload carries a signature of the prefixed Noise static key under the identity key, and a peer that fails it MUST be disconnected."
+    }
+  ],
+  "research_direction": "EthLib networking soundness: turning the functional handshake statements into the events they are meant to witness",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Took the SOUNDNESS.md gap lines of the Noise and libp2p identity section one by one. Line 1613 names a signing event; EthLib already has the game predicate for it in the secp256k1 module, so the gap was a missing reduction, not missing machinery."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-noise-libp2p-signing-event.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem NoiseIdentitySigningEvent.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "The result is the reduction, not a probability bound: EthLib assumes the unforgeability of ECDSA on secp256k1 and does not prove it, and this result inherits that. It says nothing about the secrecy of the Noise keys, nothing about the responder's view of the initiator's own identity, and nothing about which concrete peer holds the identity key. The list of signed statements is a parameter: the result holds for every list, which is what makes it a statement about the signing event, but it does not say that any particular peer signed. Low-s and strict DER are EthLib's reading of BIP 62, and the result reads the scalars through that decoder."
+}
