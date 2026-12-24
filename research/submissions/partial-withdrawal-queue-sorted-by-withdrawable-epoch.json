@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib pending partial withdrawals stay sorted by withdrawable epoch along every run, so no due entry ever waits behind an immature one",
+  "claim": "Theorem PartialQueueOrder.pending_partial_withdrawals_sorted_along_runs over EthLib@e01e5968, with no definition of its own in the statement. Object: the CL queue `pendingPartialWithdrawals` (EIP-7002 partial withdrawals, from Electra) and the earliest exit epoch of the EIP-7251 exit churn. Proved for every preset, config and signature checks, and every `Run config checks x y` (slots with fork upgrades, and signed blocks with their state root checked), across every fork through PQ: (1) if at x the withdrawable epochs never decrease along the queue (List.Pairwise of <=) and every entry is withdrawable at most MIN_VALIDATOR_WITHDRAWABILITY_DELAY after the earliest exit epoch, the same holds at y; (2) from any start before Electra (every genesis before Electra) every state of the run has that form; (3) hence at every epoch the withdrawable entries form a prefix of the queue: for i < j, if entry j is withdrawable by an epoch, so is entry i. The payment read `getPendingPartialWithdrawals` stops at the first entry not yet withdrawable, masking every later entry; on reachable states that masking never hides a withdrawable entry. Why: each partial withdrawal request appends an entry withdrawable MIN_VALIDATOR_WITHDRAWABILITY_DELAY after the epoch that the exit churn returns (computeExitEpochAndUpdateChurn), which is at least the earliest exit epoch and becomes the new one; every exit (requests, voluntary exits, slashings, ejections) only moves the earliest exit epoch on; the payment drops a prefix; every other block, slot, epoch and upgrade step keeps both; the upgrade to Electra starts an empty queue. Proof: per-step lemmas plugged into EthLib's relation laws `BlockOperationLaws.processBlock`, `BlockInputLaws.walk` and `EpochFrameLaws.processEpochAltair_rotationSplit`, then induction over the run with `processUpgrades_induction`.",
+  "novelty": "No EthLib theorem states an order on the queue of pending partial withdrawals (no Pairwise/Sorted fact on it in the proof tree). EthLib proves the analogous order for the consolidation queue (Run.pendingConsolidationsOrdered, before PQ; merged #511 across PQ); nothing exists for the partial-withdrawal queue, and here it holds through PQ with no hypothesis on the delays or the backlog. Merged #3401 shows, for any state, that one payment reads a due prefix and that the first entry not yet withdrawable masks every later entry; nothing said whether a later, already withdrawable entry can be masked on a state the chain reaches. Part (3) answers it: never, along every run from a start before Electra. Merged #3051 bounds the FIFO progress of a mature prefix; closed #3246 classifies one request. New here: the run invariant (queue sorted by withdrawable epoch, entries trailing the earliest exit epoch by at most the withdrawability delay) and its consequence that withdrawable entries always form a prefix.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Transition/Withdrawals.lean",
+      "relationship": "getPendingPartialWithdrawals, the payment read that stops at the first entry not yet withdrawable (the masking that part 3 shows harmless on reachable states)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Transition/Requests.lean",
+      "relationship": "processWithdrawalRequest and requestPartialWithdrawal, which append an entry withdrawable MIN_VALIDATOR_WITHDRAWABILITY_DELAY after the exit-churn epoch (used)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Churn.lean",
+      "relationship": "computeExitEpochAndUpdateChurn_first / _earliest: the exit churn returns an epoch at least the earliest exit epoch and records it (used)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/PartialWithdrawalQueue.lean",
+      "relationship": "Frame lemmas of the departure queues (used for the steps that keep the queue and the earliest exit epoch) and updatePendingPartialWithdrawals_toList (the payment drops a prefix)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/511",
+      "relationship": "Merged: consolidation-queue order across the PQ upgrade, under backlog hypotheses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3401",
+      "relationship": "Merged: one payment reads a due prefix and the first immature entry masks the later ones, on any state. This record shows the masked entries are never withdrawable on reachable states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3051",
+      "relationship": "Merged: FIFO progress bound for a mature prefix of the queue. No order of the queue along runs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Proofs/Transition/PendingConsolidations.lean",
+      "relationship": "Run.pendingConsolidationsOrdered: the same order invariant (Pairwise on withdrawable epoch, within the earliest consolidation epoch + MIN delay) for the consolidation queue, from genesis, before PQ; this record is the partial-withdrawal counterpart."
+    }
+  ],
+  "research_direction": "Run invariants of the Electra-to-PQ withdrawal queues in EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "While proving run invariants of the partial withdrawal queue, the agent noticed that merged #3401 leaves open whether the payment read can mask a withdrawable entry on reachable states, proved that the queue stays sorted by withdrawable epoch along every run, and checked BP titles, upstream proofs and lane notes for duplicates. Rebuilt 2026-12-20 for the pnp.fun fb01d2c8 pin (EthLib@e01e5968), statement text and statement_hash unchanged: EthLib removed the EIP-8205 preregistrations, so the parent payload step and the epoch laws lost their preregistration parts; deprecated if_pos/if_neg/dif_pos replaced; helper docstrings and comments dropped."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/partial-withdrawal-queue-sorted-by-withdrawable-epoch.json",
+    "reproduce": "pnp check research/submissions/partial-withdrawal-queue-sorted-by-withdrawable-epoch.json --lean. Locally: pnp check --lean (pnp.fun da044c0f, isolated image 25ea569a, EthLib@e01e5968, policy 6504cc88) passes, production_verified, all 6 kernel checkers, axioms propext/Classical.choice/Quot.sound only, statement_hash d8137080c003e8d383e7eda0e188de47cc4bcfc2e36445bd55e2617727352c01, bundle cdaac7ca38e66b13f7566f6505bbc7df224ffe49fc263ff4b62cd2bde4b925ca."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found and proved the order invariant of the partial withdrawal queue along every run."
+  },
+  "limitations": "(1) The order is stated from starts before Electra, or from any start that already has the order (part 1); a state built by hand need not have it. (2) Part 3 is the prefix property of the queue; it does not restate the caps of the payment read (MAX_PENDING_PARTIALS_PER_WITHDRAWALS_SWEEP, builder withdrawals first) or which entries are paid rather than dropped. (3) No bound on the length of the queue is stated here."
+}
