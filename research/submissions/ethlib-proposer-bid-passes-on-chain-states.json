@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Gloas, a bid on the prepared forkchoice update passes the bid step exactly under four conditions, with no premise on the state (SOUNDNESS L7525-7537)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibProposerBidPassesOnChain.result proves the following. Take any preset and any fork from Gloas. A chain processes a block of that fork, then the slots up to a later slot. On that state a proposer prepares its forkchoice update with prepareExecutionPayloadGloas. A bid is built from a payload that extends the head of the update with the RANDAO mix of its attributes, for the slot of the attributes. Let the parent, header and withdrawal steps of the block of that bid succeed, where a block on a full parent carries the requests of the payload that the store holds. Then the state after those steps has the head of the update as its latest block hash and records the withdrawals of the attributes. The bid step accepts the bid exactly when four conditions hold: its builder passes the builder checks, its blob commitments fit the limit of the current epoch, the payload has a block hash other than its parent hash, and the slot before the slot of the state plus SLOTS_PER_HISTORICAL_ROOT is below 2^64. For a bid that the proposer built itself with getSelfBuiltExecutionPayloadBid, the condition on the builder always holds and the other three decide.",
+  "novelty": "SOUNDNESS.md at the pinned commit proves three checks of the bid step for such a bid, and lists what those theorems assume of the state of the proposer: the two hashes of the latest bid differ, the latest block hash is the parent hash of the latest bid, and the state records the root of its latest block header as the root of the slot before. The library leaves all three to the caller. This lemma derives them from the chain, from one processed block of the fork and the slots after it. The third one is derived only with a bound on the slot, because the read of the block roots adds SLOTS_PER_HISTORICAL_ROOT to a 64 bit slot. The lemma shows that this bound is needed: it is one side of an equivalence and not a premise. The result is also stronger than the three checks. It decides the whole bid step in both directions, with the slot, the genesis check, the builder, the blobs and the block hash, so it names every way in which a bid that follows the update can still fail there.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2377",
+      "relationship": "Open: classifies the bid check on any state, as a list of conditions on that state. It has no proposer, no forkchoice update and no chain, and does not show which conditions hold for an honest bid."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/720",
+      "relationship": "Merged: an honest payload reveal passes after one block import from PQ. It is about the envelope after the block, not about the bid step of the block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4627",
+      "relationship": "Closed: a counterexample on the state right after the upgrade from Fulu to Gloas. That state has no block of its fork before it, so it is outside this lemma."
+    }
+  ],
+  "research_direction": "Discharges the premises that the theorems on the forkchoice update of a proposer take on its state, and decides the whole bid step.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for prepareExecutionPayloadGloas, checkExecutionPayloadBid, getExecutionPayloadBid, latestBlockHash, self-built bids, the bid step and lines 7524 to 7539 of the notes. The nearest hits are 2377, 720 and 4627. None derives the three assumptions or decides the bid step for a bid built on a prepared update. The lines are still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7525-L7537",
+        "title": "EthLib, soundness notes on the payload preparation from Gloas",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the three assumptions on the state of the proposer that this lemma derives."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for prepareExecutionPayloadGloas, checkExecutionPayloadBid, getExecutionPayloadBid, latestBlockHash, self-built bids, the bid step and lines 7524 to 7539 of the notes. The nearest hits are 2377, 720 and 4627. None derives the three assumptions or decides the bid step for a bid built on a prepared update. The lines are still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/PreparePayload.lean",
+        "title": "EthLib, proofs on the forkchoice update of a proposer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Proves the three checks of the bid step under those assumptions; the proof uses these theorems."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for prepareExecutionPayloadGloas, checkExecutionPayloadBid, getExecutionPayloadBid, latestBlockHash, self-built bids, the bid step and lines 7524 to 7539 of the notes. The nearest hits are 2377, 720 and 4627. None derives the three assumptions or decides the bid step for a bid built on a prepared update. The lines are still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Payload.lean",
+        "title": "EthLib, the payload steps of the transition",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines checkExecutionPayloadBid and checkBidBuilder, on which the lemma is stated."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for prepareExecutionPayloadGloas, checkExecutionPayloadBid, getExecutionPayloadBid, latestBlockHash, self-built bids, the bid step and lines 7524 to 7539 of the notes. The nearest hits are 2377, 720 and 4627. None derives the three assumptions or decides the bid step for a bid built on a prepared update. The lines are still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/HonestBuilder.lean",
+        "title": "EthLib, the honest builder",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines getExecutionPayloadBid and getSelfBuiltExecutionPayloadBid."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for prepareExecutionPayloadGloas, checkExecutionPayloadBid, getExecutionPayloadBid, latestBlockHash, self-built bids, the bid step and lines 7524 to 7539 of the notes. The nearest hits are 2377, 720 and 4627. None derives the three assumptions or decides the bid step for a bid built on a prepared update. The lines are still in SOUNDNESS.md on the current pq branch of the library."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-proposer-bid-passes-on-chain-states.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-proposer-bid-passes-on-chain-states.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The block before must be of the same fork as the proposal, so the first proposal after an upgrade is not covered. The parent, header and withdrawal steps are taken to succeed; the lemma decides the bid step, not the later steps of the block. The payload is taken to follow the update, as the execution layer is asked to do, and nothing is said of the validity of the payload itself. The requests carried on a full parent are taken to be those of the payload in the store. The builder checks of an external builder stay a condition and are not opened here."
+}
