@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "When the Beacon API can serve both attestation reward tables for every validator filter",
+  "claim": "RewardService.result proves a response guarantee for EthLib at e01e5968. Use the mainnet or minimal preset and a successful processEpoch. The input may either satisfy the fork-specific effective balance cap directly or come from a run from genesis. From Altair, require every successful input total-active-balance read to be at least 2^44 Gwei. There is no stake floor before Altair.\n\nAt the last slot of a non-genesis epoch, a query for the previous epoch succeeds for every list of validator identifiers. There is one intermediate state and one ideal table for all filters. Its effective balances are strictly increasing. Each total table names exactly the indices selected on the original input. Both lists fit the signed fields, and the theorem gives the entire JSON envelope. For all other epochs and slots it proves the exact epochNotKnown response.\n\nThe intermediate theorem idealBefore needs only the pre-Altair rewards step after genesis and the effective balance cap. It establishes existence of the ideal list even if the first eligible validator at a given balance missed every vote.",
+  "novelty": "A successful rewards step does not directly price hypothetical matching votes for a non-voter. I recover the base for each eligible index from the component fold, preserve eligibility through first occurrence selection and sorting, and bound the numerator of each of the three matched rewards before division. In a leak I prove that four base rewards less the proposer share can be added to a zero penalty array, and the all-matched target prevents an extra charge. The inclusion part at one slot also computes.\n\nAcross forks the response proof shares the table across all filters and transports active balance from the input. In the Altair branch the empty eligible list yields an empty ideal table immediately. Otherwise a successful score update at the first eligible index already witnesses the leak test, so the caller supplies no finality hypothesis. The two credited results supply complementary range and existence arguments. This fills the pre-Altair existence gap at SOUNDNESS.md L11581 and establishes the converse to the endpoint postcondition under the stated assumptions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11576-L11594",
+      "relationship": "IV-I. Line 11581 records the missing existence theorem for ideal rewards. The pinned proof of total rewards provides the other table."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Rewards.lean#L1363-L1493",
+      "relationship": "The endpoint postcondition assumes a successful response. This contribution constructs the response from a successful epoch transition, for every filter."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4665",
+      "relationship": "Closest result and direct dependency. Supplies the ideal list from Altair given stake, balance and finality bounds on the rewards state. Here the stake bound is on the input, the cap can come from genesis and the score update supplies the finality information for every nonempty list."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4607",
+      "relationship": "Direct dependency. Excludes an out-of-range error before Altair on a capped registry. Its base reward estimate also bounds the hypothetical matched products used here to construct the ideal list."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5292",
+      "relationship": "Open at comparison. Reconciles entries with deltas for a successful empty filter. The result here constructs both tables and quantifies over all filters."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Rewards.lean#L214-L357",
+      "relationship": "The checked endpoint and the distinct-balance representatives come directly from this file."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/EpochParticipation.lean#L388-L425",
+      "relationship": "A nonempty eligible list witnesses the finality read after justification."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ValidatorCaps.lean#L254-L266",
+      "relationship": "Supplies the fork-specific cap at the end of a run from genesis."
+    }
+  ],
+  "research_direction": "IV-I. Complete the ideal-rewards existence argument before Altair and derive the endpoint response across forks.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11576-L11594",
+        "title": "Beacon API attestation rewards",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "IV-I. Line 11581 records the missing existence theorem for ideal rewards. The pinned proof of total rewards provides the other table.",
+        "priority_evidence": "EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Rewards.lean#L1363-L1493",
+        "title": "Attestation rewards postconditions",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The endpoint postcondition assumes a successful response. This contribution constructs the response from a successful epoch transition, for every filter.",
+        "priority_evidence": "EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4665",
+        "title": "EthLib Beacon API ideal attestation rewards compute whenever the Altair+ rewards step does, under mainnet-scale bounds (lifts SOUNDNESS L11581)",
+        "authors": [
+          "Mandros7"
+        ],
+        "relationship": "Closest result and direct dependency. Supplies the ideal list from Altair given stake, balance and finality bounds on the rewards state. Here the stake bound is on the input, the cap can come from genesis and the score update supplies the finality information for every nonempty list.",
+        "priority_evidence": "Research pull request #4665 in MuncleUscles/pq-evm-blueprints."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4607",
+        "title": "Before Altair, EthLib's attestation rewards answer never fails rewardOutOfRange on states reached from genesis (SOUNDNESS L11636-11638, EthLib@e01e5968)",
+        "authors": [
+          "filipmm"
+        ],
+        "relationship": "Direct dependency. Excludes an out-of-range error before Altair on a capped registry. Its base reward estimate also bounds the hypothetical matched products used here to construct the ideal list.",
+        "priority_evidence": "Research pull request #4607 in MuncleUscles/pq-evm-blueprints."
+      }
+    ],
+    "discovery_basis": "Read the pinned SOUNDNESS entry, the endpoint and transition proofs. Searched ETHPQ bricks for ideal and attestation rewards and compared open Blueprints submissions. Reused #4665 and #4607, and compared #5292. This search covers the named repositories and index at review time."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/reward-service.json",
+    "reproduce": "Run pnp check research/submissions/reward-service.json --lean. Inspect representatives, componentReads, priced, penalty and idealBefore for the new pre-Altair argument. Check inputs and sameBalance for the transition facts. The final result joins the two dependencies in construct and builds each response with serve. The PR gives a reproducible fixture replay."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4607-4d520b223f7f-9e01c2e84779",
+      "use": "Exclude the out-of-range error on both capped states and pre-Altair runs from genesis.",
+      "importance": "This removes the final signed integer gate after proving that the two lists exist."
+    },
+    {
+      "id": "pr-4665-e75cd8649413-b327cb0125ae",
+      "use": "Supply the Altair and later ideal list under the published balance and finality hypotheses.",
+      "importance": "Complements the new pre-Altair existence proof to obtain actual API answers on both sides of the fork."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, proved ideal rewards compute before Altair, transported the balance read, derived the nonempty finality condition, assembled the filter-independent API guarantee, and tested it on pinned and synthetic states."
+  },
+  "limitations": "Assumes processEpoch succeeds. The stake hypothesis from Altair is a sufficient bound, with no claim that every reachable state meets it. The two named presets are covered. The result concerns EthLib's typed endpoint and its encoded data, excluding store flags, client software and network delivery. It gives no new reduction for signatures. The small fixtures that miss the stake bound and the synthetic changes of balances and eligibility are separate checks. No reachability claim is made for those states."
+}
