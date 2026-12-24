@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8045 along any EthLib run from Gloas: a validator slashed at a state of epoch E proposes only slots stored then, none from epoch E+MIN_SEED_LOOKAHEAD+1 on",
+  "claim": "EIP-8045 (Last Call, requires EIP-7917) removes slashed validators from the proposer draw. Its test cases ask that slashed validators are not selected and that slashings do not affect the existing proposer_lookahead, and its security considerations say that with EIP-7917 the stored selection 'would not be affected by slashings processed after the fact'. EthLib@e01e5968 filters slashed validators from Gloas in proposerCandidates and proves the filter for one draw (getBeaconProposerIndices_spec: each proposer drawn for an epoch names a validator unslashed at the state of the draw). SlashedProposerWindow.result proves what these rules give along a run.\nSetting: any preset, config and signature checks; a state y with Fork.glamsterdam <= y.fork; any EthLib Run from y to x (slot steps with their epoch processing and fork upgrades, and signed blocks); E the current epoch of y, L = MIN_SEED_LOOKAHEAD, S = SLOTS_PER_EPOCH and B = (E + L + 1) * S. Lookahead position k of a state is the slot k + (its current epoch) * S. The only hypothesis is the fork of y; fy and fx name the lookahead fields and follow from it and the run.\n(1) Every lookahead position of x whose slot is below B has a position of y's lookahead with the same slot, and the two entries are equal, whatever the run did in between: blocks with slashings, epoch steps, the upgrades to Heze and PQ.\n(2) Every lookahead position of x whose slot is B or later holds an index whose validator record at y, if it has one, has slashed = false.\n(3) If getBeaconProposerIndex x.state = ok p (the index that processBlockHeader compares with a block's proposer), then for x.slot < B, p is y's lookahead entry for slot x.slot, and for x.slot >= B, p names no validator slashed at y.\nSo a validator slashed at y can be the proposer only of a slot below B, and only of a slot that y's lookahead already gave it. B is the first slot of epoch E + L + 1: on mainnet (L = 1, S = 32) the validators slashed at a state of epoch E can be proposers only up to the end of epoch E + 1. EthLib's processBlockHeader refuses a block whose proposer is slashed (error proposerSlashed), so these are the only slots at which a validator slashed at y is the proposer that check meets.\nProof: two invariants kept by every step. Frozen: the slot is not before y's, and each entry for a slot that y's lookahead covers is y's entry. A block or a slot inside an epoch keeps the lookahead, an upgrade copies it and the epoch step shifts it by one epoch (processProposerLookahead_spec), so an entry moves with its slot and the newly drawn epoch lies past y's lookahead. Avoids: no entry for a slot at or after B names the slashed position. At y no entry is that late; a newly drawn epoch is drawn among validators unslashed at the state of the draw (getBeaconProposerIndices_spec, from Gloas), and the position stays slashed (slashedFlagAt_advanceSlot, Step.slashedPersistence). Part (3) reads getBeaconProposerIndex as the lookahead entry at slot mod S.",
+  "novelty": "EIP-8045's run-level claims (test cases 1 and 3, and the security consideration on slashings processed after the fact) as one theorem over EthLib's own transition, with the slot B at which the stored choices give way to draws that exclude the validators slashed at y. Upstream EthLib at the pin proves the filter for one draw (proposerCandidates_spec, getBeaconProposerIndices_spec) and one lookahead step (processProposerLookahead_spec). Its run theorems on the lookahead (Run.lookaheadActive and the PQ versions) are about activity and start from genesis. No upstream theorem relates the lookahead to the slashed flags along a run, and no line of SOUNDNESS.md names EIP-8045; checked at the pin and at the pq and master heads of 22 Dec 2026 (0c319230, 20ebf0ed). On this track, credited #815 shows that from Fulu the proposer read trusts the lookahead entry 'without validating activity, slashing or registration', for any state; this record shows what that entry is on every state that a run reaches from Gloas: y's stored choice below B, and no validator slashed at y from B on. Credited #494 is the sibling run invariant for activity, and credited #945 the replay law of one lookahead step on its own output, with no blocks and no slashings. Rejected #996 was about indices with no validator record in proposerCandidates; this record needs no fact about them. Searched 22 Dec 2026, 22:40 to 23:20 UTC: the titles of the evidence index (3,403 entries), the 1,096 credited records on research, and the record titles and claims at the heads of the 2,011 pull requests that the index does not list (up to #5263), for 8045 and 7917, and for slash with lookahead or proposer. No entry states a lookahead or proposer fact about slashed validators along a run.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8045",
+      "relationship": "The normative source. Specification: get_beacon_proposer_indices draws from active and unslashed validators. Test cases 1 and 3 and the security considerations on EIP-7917's stored selection are the claims that parts (1) to (3) prove along a run. Test case 2 (a complete lookahead with slashed validators) is not addressed."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Proposers.lean#L186",
+      "relationship": "getBeaconProposerIndices_spec (L186): from Gloas each drawn proposer names a validator unslashed at the state of the draw, through the filter proposerCandidates (Consensus/Proposers.lean L68); processProposerLookahead_spec (L292): the epoch step shifts the lookahead by one epoch and appends the drawn epoch. Both used unchanged; they give the step of each invariant at an epoch boundary."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/LookaheadActive.lean#L230",
+      "relationship": "Run.lookaheadActive, upstream's run invariant for the activity of lookahead entries, from genesis and before PQ. This record follows its proof pattern for a different property (slashed flags) from any Gloas state, PQ included."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ProposerLookahead.lean#L252",
+      "relationship": "upgradeNext_proposerLookahead, used unchanged: from Fulu an upgrade copies the lookahead. Also used unchanged: processEpoch_lookahead_cut and processBlock_proposerLookahead (Proofs/Transition/SyncCommitteeProvenance.lean L1328 and L1294), where the epoch step changes the lookahead and that a block keeps it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Block.lean#L51",
+      "relationship": "processBlockHeader refuses a block whose proposer is slashed (proposerSlashed) after comparing the block's proposer with getBeaconProposerIndex; part (3) is about that index. Not used in the proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/815",
+      "relationship": "Credited: exact proposer selection; component (5) shows that the Fulu read trusts the lookahead entry for any state, and (7) the pre-Gloas and Gloas behaviour of one draw with a slashed candidate. Not used; this record answers what the trusted entry is on states reached by a run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/494",
+      "relationship": "Credited: lookahead proposers are active along a run across PQ. Sibling invariant (activity, not slashing); not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/996",
+      "relationship": "Rejected: indices with no validator record kept by proposerCandidates. This record makes no claim about them; part (2) says only that an index with a record at y is unslashed there."
+    }
+  ],
+  "research_direction": "EthLib EIP-8045 with EIP-7917 along runs: when a validator slashed at a state can still be the proposer",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8045",
+        "title": "EIP-8045: Exclude Slashed Validators from Proposing (Last Call), with its test cases and security considerations",
+        "authors": [
+          "Francesco D'Amato",
+          "Barnabas Busa"
+        ],
+        "relationship": "The source of the claims proved: slashed validators are not selected, slashings do not affect the stored lookahead, and after slashings only non-slashed validators are selected. This record proves them along EthLib runs and locates the slot from which the second holds.",
+        "priority_evidence": "The EIP text and EthLib's definitions and theorems named in the prior art are public at the commit that the track pins, e01e59681bcd8bafc31f57d379922995829e2a2c, before this record was written. Claimed here: the two run invariants, the window bound B and the reading of getBeaconProposerIndex on both sides of it."
+      }
+    ],
+    "discovery_basis": "A scan of rarely cited EIPs in this track's records found EIP-8045 named by one rejected entry (#996) and touched by one credited one (#815, a single draw). Its test cases and security considerations make run-level claims that no record states. Search limits are in the novelty field. Not searched: client code or other repositories, since the statement is about EthLib's model only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip8045-slashed-proposer-window.json",
+    "reproduce": "pnp check research/submissions/ethlib-eip8045-slashed-proposer-window.json --lean on the pinned Policy v7 verifier. Selected theorem: SlashedProposerWindow.result; no dependencies; 4 imports. A run of scripts/verify_full_lean.py in the official image (protocol da044c0f, image open-math-full-lean-v7@sha256:25ea569a, policy 6504cc88, EthLib@e01e5968) on 22 Dec 2026 passes all six checkers in about 7 minutes, with axioms propext, Classical.choice, Quot.sound and no definition of its own in the statement. With the site's intake probe on, the statement has 3 parts and none falls. The rendered statement is 22,024 bytes and the bundle 23,996 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Written and checked by an AI coding agent (Claude Code, model claude-opus-5-5) working for the owner of the GitHub account brilliantnodes, the contributor of record. Ours: the choice of the target, the duplicate checks, the statement, the two invariants and their step and run proofs, and the reading of the proposer accessor. Definitions and the public theorems used come unchanged from ethereum/EthLib@e01e5968 (CC0-1.0)."
+  },
+  "limitations": "(1) No witness: that y's lookahead can hold a validator slashed at y (a slashing processed after its draw) is not shown by a concrete state; part (1) shows that such an entry stays. So B is the point where the guarantee starts, not a proved attained bound. (2) EIP-8045's test case 2, that a complete lookahead is drawn when validators are slashed, is not addressed: steps that fail are simply not in a run. (3) The run starts at any state at Gloas or later, reachable or not; before Gloas slashed validators are drawn (credited #815, component 7) and nothing is claimed there. (4) 'Slashed at y' is the flag in y's registry; a validator slashed later has its own bound, from the theorem applied at a later state. An index with no record at y gets no claim beyond that. (5) EthLib's model of the transition only: fork choice, gossip and missed-slot accounting are not modelled. (6) No defect of EthLib is reported."
+}
