@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Keymanager keystore import batch: append-only local-key growth counted by imported statuses, replay is duplicate",
+  "claim": "Over pinned EthLib Consensus.KeymanagerApi.LocalKeys importKeystorePairs/importKeystore (Keymanager API POST /eth/v1/keystores, ERC-2335 keystores with EIP-3076 slashing protection): batch import grows the local keys only by appending a suffix whose length is exactly the number of imported statuses; remote keys are untouched, and with no slashing-protection file the protection record is unchanged. A keystore imported once is a duplicate on immediate replay, with the state unchanged.",
+  "novelty": "No credited card states the append-only state-growth law of importKeystorePairs counted exactly by imported statuses with remote keys and (absent a protection file) the protection record fixed, nor that immediate replay of an imported keystore is a duplicate. The credited gate-frontier card covers only the whole-request refusal gates of importKeystores.",
+  "prior_art": [
+    {
+      "reference": "ERC-2335: BLS12-381 Keystore.",
+      "relationship": "Normative keystore format each batch element decrypts; it does not state the batch state laws."
+    },
+    {
+      "reference": "EIP-3076: Slashing Protection Interchange Format.",
+      "relationship": "Normative protection record loaded per imported key; it does not state when the record is unchanged."
+    },
+    {
+      "reference": "Credited card on the Keymanager import-keystores gate frontier (pq-evm-blueprints research).",
+      "relationship": "Covers length-mismatch masking, blank-batch deferral and HTTP gates of importKeystores; it does not state importKeystorePairs append-only growth or replay-duplicate laws proved here."
+    }
+  ],
+  "research_direction": "Validator-client key management soundness over pinned EthLib definitions: batch import state transitions, slashing-protection loading and duplicate handling.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-3076",
+        "title": "EIP-3076: Slashing Protection Interchange Format",
+        "relationship": "Normative source of the protection record the batch loads.",
+        "priority_evidence": "EIP-3076 defines the interchange format and minimal import strategy.",
+        "authors": [
+          "Sajida Zouarhi",
+          "Wouter Kampmann",
+          "Carl Beekhuizen"
+        ]
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-2335",
+        "title": "ERC-2335: BLS12-381 Keystore",
+        "relationship": "Normative source of the keystore each pair decrypts.",
+        "priority_evidence": "ERC-2335 defines the keystore JSON and decryption.",
+        "authors": [
+          "Carl Beekhuizen"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched 1096 credited submission slugs and 1056 artifact slugs on the research branch (import-batch 0, import-all 0; keymanager-batch-migration is a delete-then-post migration composition, not these batch laws), and issue search by function name (importKeystorePairs 0; importKeystores 1 closed gate-frontier card; importKeystore 2, one open remote-known-key defect and the gate card): no credited or open card states the append-only growth and replay laws."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keymanager-import-batch-state-frontier.json",
+    "reproduce": "Lean 4.36.0, imports ['EthLib.Consensus.KeymanagerApi.LocalKeys']: timeout 180 lake env lean --trust=0 on the bundle source exits 0; #print axioms Contribution.result gives exactly [propext, Classical.choice, Quot.sound]; no sorry, native_decide or bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after slug and function-name collision searches; stated and proved the append-only growth and replay-duplicate laws over pinned EthLib; verified locally with lean --trust=0 and axiom audit."
+  },
+  "limitations": "Classifies the batch state transition of importKeystorePairs/importKeystore for arbitrary keystore/password strings, protection file and initial state; it does not prove keystore decryption correctness, BLS key derivation, protection-record contents after a load, or the whole-request HTTP gates."
+}
