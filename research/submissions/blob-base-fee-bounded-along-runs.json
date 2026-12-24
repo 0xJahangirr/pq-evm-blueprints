@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Blob base fee below 2^256 on every block of a run from Dencun, fork blob schedules, first fee below 2^256: blob payment bounds each rise (SOUNDNESS L13095)",
+  "claim": "BlobFeeAlongRuns.result, over ethereum/EthLib at the pinned commit e01e5968, with no definition of its own in the statement and no dependency. It has three parts.\n(1) Payment. At any fork from Dencun, if a block passes stateTransition on any chain and its header records positive blob gas used, then GAS_PER_BLOB (2^17) times getBaseFeePerBlobGas, at the block's excess blob gas and under the blob schedule that the chain gives the block (chainBlobSchedule, custom schedules included), is below 2^256.\n(2) A block from Dencun that passes stateTransition, whose parent (the last recent block of its chain) is before Dencun, has excess blob gas 0.\n(3) Runs. Let ChainRun chain blocks hold, let the chain configuration set no blob schedule of its own at any block of the run (blobScheduleAt = none), and let the first block, if it is from Dencun, have getBaseFeePerBlobGas (blobSchedule fork) below 2^256 at its excess. Then every block of the run from Dencun has that fee below 2^256, and for every block of the run from London and every fork next at or after its own and from Dencun, the excess that the block passes on to a child at next (expectedExcessBlobGas under blobSchedule next) also gives a fee below 2^256 under blobSchedule next. There is no bound on the length of the run, and blocks may change fork, through BPO1, BPO2, Glamsterdam, Hegota and PQ. By part (2) and getBaseFeePerBlobGas_zero, the premise on the first block holds when the chain's last block is before Dencun. The premise of no own blob schedule holds on mainnet, Hoodi and Sepolia (mainnet_blobScheduleAt, hoodi_blobScheduleAt, sepolia_blobScheduleAt).\nAxioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Addresses SOUNDNESS.md lines 13094-13096 (e01e5968): from an excess of 0 a chain needs 1507 (Dencun) or 2260 full blocks to reach the overflow excess, \"On the way the fee passes the supply of ether, so no blob transaction could pay it. A chain configuration or a test can still start from any excess.\" Upstream bounds blob gas used times the blob fee by the supply (stateTransition_supply_le, stateTransition_supply_le_of_lt_glamsterdam), but the supply is an unbounded natural, so that gives no 2^256 bound without a supply premise. No theorem at the pin bounds the blob fee by a word from payment, and the only bound along blocks, excessBlobGas_le_of_stateTransition, grows with the number of blocks. ChainRun.baseFee_lt_two_pow_256 does this for the base fee only.\nNew here: (a) the payment step for both ordinary blob transactions (sender balance, a 256-bit word) and EIP-8141 frame transactions (fee budget, below 2^256 by the static rules); (b) a margin, checked by kernel evaluation of the fake exponential: under every mainnet schedule, a fee with GAS_PER_BLOB times it below 2^256 puts the excess more than 21 full blobs below the threshold, so one block's rise cannot cross it; (c) the thresholds do not fall across forks; (d) the run induction, which turns the 1507/2260-block count into a bound for all lengths, with only the first block's fee assumed, as the line requires.\nDuplicate check on 2026-12-22 (all PRs by any author up to #5123, records on research and evidence reports): #4978 (open) restates the one-block threshold and the sharp 1507/2260 counts, without payment or runs; #4836 (merged) gives the fee-1 frontier; #434 and #447 bound one excess step across schedule changes or along header histories; #3677 is the abstract Lindley recursion. None derives a bound along runs. Our #5128 treats the base fee near 2^256 (L13059) with the same frame route; this record is the blob fee, shares no lemma with it and does not depend on it.",
+  "limitations": "Part (3) assumes that the chain sets no blob schedule of its own at the blocks of the run; with a chain-set schedule (EIP-7892) the thresholds are not evaluated, and a lower update fraction can break the bound. It assumes the fee of the first block of the run below 2^256: a genesis or a configured first excess can exceed it, and nothing is said then. Part (1) holds under any schedule but bounds GAS_PER_BLOB times the fee only for blocks that use blob gas. The bound is one way: no theorem here shows that a run can bring the fee near 2^256, so sharpness along runs is not proved; the threshold itself is exact by upstream's getBaseFeePerBlobGas_blobSchedule_lt_iff. Every mainnet schedule from BPO2 on is the BPO2 schedule in blobSchedule, so later forks are covered as EthLib defines them. The BLOBBASEFEE instruction is not restated; upstream's toNat_blobBaseFee_of_lt turns part (3) into its non-abort case. The docstring of stateTransition says it fails from Hegota; stateTransitionWith has no such gate in the code, so the frame case is proved, but whether a Hegota or PQ block can pass is not shown here. Upstream theorems used: getBaseFeePerBlobGas_blobSchedule_lt_iff, getBaseFeePerBlobGas_mono, the calcExcessBlobGas case lemmas, chainBlobSchedule_of_none, blobGasUsed_eq/le_of_stateTransition, checkInclusion_no_overdraw, the frame inclusion and fee lemmas, and the header and transition step lemmas. The payment lemma follows the route of the private two_mul_baseFee_lt_of_frame for both transaction kinds, with the balance step of stateTransition_baseFee_mul_txGas_lt. calc_le_add follows calcExcessBlobGas_le, the margin follows the kernel-evaluation pattern of getBaseFeePerBlobGas_blobSchedule_lt_iff, and the run induction follows ChainRun.baseFee_lt_two_pow_256.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13094",
+      "relationship": "States the gap addressed here (L13094-13096): the 1507/2260-block count from an excess of 0, and the prose remark that payment keeps the fee from passing the supply."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/BaseFeeChain.lean#L54",
+      "relationship": "ChainRun.baseFee_lt_two_pow_256, the same bound for the base fee along runs. Its induction is followed; the blob fee needs the payment step and the threshold margins instead."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Fees/BlobBaseFee.lean#L299",
+      "relationship": "getBaseFeePerBlobGas_blobSchedule_lt_iff and blobBaseFeeOverflowExcess: the exact mainnet thresholds, used unchanged; with getBaseFeePerBlobGas_mono, calcExcessBlobGas_of_lt/of_below/eq_sub and chainBlobSchedule_of_none (L444)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/ExcessBlobGas.lean#L107",
+      "relationship": "blobGasUsed_le_of_stateTransition and blobGasUsed_eq_of_stateTransition (L129), used for the rise and to find a blob transaction. excessBlobGas_le_of_stateTransition (L177) bounds the excess by the run length; not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Inclusion.lean#L364",
+      "relationship": "checkInclusion_no_overdraw: the sender's balance covers the blob fee. Used for ordinary transactions."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/BaseFeeBound.lean#L256",
+      "relationship": "Private two_mul_baseFee_lt_of_frame: its route through checkFrameInclusion_eq_ok_iff, validateFrameTransaction_ok and frameFees_isOk_iff is adapted for the blob part of the frame fee budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4978",
+      "relationship": "Open and earlier: the one-block threshold iff and the sharp 1507/2260 full-block counts. It does not use payment and states no run invariant. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4836",
+      "relationship": "Merged: the fee-1 frontier and antitonicity in the update fraction. #434, #447 and #3677 treat one excess step or the abstract recursion. None is used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: word bounds of block environment fields derived along runs from payment",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the blob fee, the excess update, the header check, the transition and runs, and proves the one-block lemmas and thresholds used here.",
+        "priority_evidence": "Those definitions and lemmas are upstream's and predate this work. Only the payment step, the margins and the statement along runs are claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md line 13095 says in prose that payment keeps the blob fee from passing the supply; the base fee has the matching run theorem and the blob fee had none."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/blob-base-fee-bounded-along-runs.json",
+    "reproduce": "Run pnp check research/submissions/blob-base-fee-bounded-along-runs.json --lean (Policy v7, EthLib@e01e5968). The axioms of BlobFeeAlongRuns.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the payment lemma, the margin and threshold lemmas and the run induction, with their proofs, and the submission, written with Claude (Anthropic). The blob fee, excess, inclusion and transition lemmas are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
