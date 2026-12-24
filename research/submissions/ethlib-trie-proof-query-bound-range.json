@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The range-proof collision bound with nothing left assumed: its query budget counted from the adversary and the size of the claim it makes",
+  "claim": "Over ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, Contribution.prEvent_rangeWins_le_of_bounded_claims concludes the same probability bound as the pinned EthLib.Execution.Trie.RandomOracle.prEvent_rangeWins_le -- that a node the adversary sends shares its hash with a different honest node with chance at most Q squared over 2^256 -- from hypotheses that only the adversary and its own claim supply: a query bound q on the adversary itself, and caps m, e, p on the three lists it returns, the trie entries, the range ends and the sent proof, giving Q = q + (e * (m + 16*m*66 + 1) + (e*67 + p)). No parameter of the bound is left for a caller to invent. The pinned theorem instead assumes a query bound on rangeExperiment, the whole experiment including the extraction that builds both honest proofs, which nothing in the pinned tree derives, and which the generic experimentWith_queryBound cannot supply, because that lemma demands one uniform bound over every claim while the adversary picks the size of the trie. The count is structural, and two of its steps are new at the pin. First, the proof-tree construction: Contribution.isQueryBoundP_composeStepM counts the node composition generically in the value built beside each node, giving 16 * obj.length * (fuel + 1) queries, so proofTreeAuxM, prepareProofM and getProofM are each counted from their own definitions. Second, the length of a proof: Contribution.proofBelow_length_le shows a proof reaches at most fuel + 1 nodes below the tree, by carrying the predicate that bounds ProofNode.proofBelow through the support of every step rather than by any notion of depth, and Contribution.longestPath_le_of_keys shows the range trie is 64 nibbles deep because its keys are 32-byte hashes. Those two give the 67-node proof and the 16*m*66 node queries that make Q finite.",
+  "novelty": "The pinned tree proves no query bound for any trie-building computation. A repository-wide grep at the pin finds no theorem named for a query bound of patricializeM, patricializeStepM, composeStepM, proofTreeAuxM, prepareProofM, getProofM, prepareDataM or keyPathM, and finds prEvent_rangeWins_le only at its own declaration, so the headline result about the range check -- the collision-resistance argument a post-quantum hash has to carry for snap-sync range proofs -- rests on a hypothesis nobody can discharge. Every other random-oracle module in the tree closes this loop with an extraction bound and the generic lemma; the trie modules cannot, both because the claim size is adversarial and because no one had counted the construction. Counting it needed the composition step in a form the proof tree can use, which is what isQueryBoundP_composeStepM provides by abstracting the value carried beside each node, and it needed a bound on the number of nodes a proof lists, which is a statement about ProofNode.proofBelow that the pinned Proofs/Trie/Proof.lean does not make: it relates proofBelow to a fuel-indexed pure walk, but proves no bound on its length. The predicate-through-support argument used here avoids a depth function altogether, which matters because ProofNode.branch holds its children as a function and a depth recursion over it is not structural. The result is the first bound in this tree whose query budget is a function of the claim alone.",
+  "prior_art": [
+    {
+      "reference": "EthLib/Execution/Proofs/Trie/RangeRandomOracle.lean (pinned): prEvent_rangeWins_le, rangeExperiment, extractRange, RangeWins, collision_of_extractRange.",
+      "relationship": "The theorem this result makes usable, and the definitions it counts. The pinned theorem assumes IsQueryBoundP (rangeExperiment adversary) outright; the module proves no query bound of its own, and nothing else in the pinned tree supplies one."
+    },
+    {
+      "reference": "EthLib/Cryptography/Proofs/Merkle/RandomOracle/Basic.lean (pinned): experimentWith_queryBound, prEvent_experimentWith_le.",
+      "relationship": "The generic bound for this experiment shape. It requires the extraction to be bounded uniformly over every claim, so it cannot be applied to a trie whose size the adversary chooses; the support-restricted step proved here weakens that to the claims in the support of the adversary."
+    },
+    {
+      "reference": "EthLib/Execution/Proofs/Trie/Proof.lean (pinned): proofBelow_zero, proofBelow_succ, proofBelow_extension, proofBelow_branch, getProof_eq, getProof_of_prepareProof, walks_proofTreeAux.",
+      "relationship": "The pinned facts about ProofNode.proofBelow. They identify the tree walk with a fuel-indexed pure walk and characterise which nodes it lists; none of them bounds how many nodes it lists, which is the fact this result needs and proves."
+    },
+    {
+      "reference": "EthLib/Execution/Proofs/Trie/Root.lean (pinned): longestPath_le_iff, foldl_longestPath, longestPath_filter_le; EthLib/Execution/Proofs/Trie/HexPrefix.lean: length_bytesToNibbleList.",
+      "relationship": "The pinned arithmetic about key paths, used to show the range trie is 64 nibbles deep. They say nothing about the queries a construction over such a trie makes."
+    },
+    {
+      "reference": "EthLib/Serialization/Proofs/Ssz/RandomOracle.lean (pinned): combineM_queryBound, zeroRootM_queryBound, subtreeAtM_queryBound and its private isQueryBoundP_exceptT_bind.",
+      "relationship": "The nearest worked examples of counting calls through an ExceptT computation, for SSZ Merkle roots over fixed-size structures. They do not reach the Patricia trie, and the ExceptT helpers there are private, so the helpers proved here are not re-exports."
+    },
+    {
+      "reference": "My own earlier submissions against the same pin: the block-body claim bound (research/submissions/ethlib-body-random-oracle-claim-bound.json) and the state and storage claim bound (research/submissions/ethlib-state-random-oracle-claim-bound.json).",
+      "relationship": "Those weaken the same shape of hypothesis for the body and the state and storage experiments, but each still takes the witness queries of a claim as an assumed bound, because neither counts the proof construction. This result counts it, and so leaves no query parameter assumed; it is about a different experiment, and the proof-tree and proof-length bounds it rests on appear in neither."
+    }
+  ],
+  "research_direction": "What the post-quantum collision-resistance arguments in the pinned tree actually assume, and which of those assumptions no caller can supply",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "EthLib's random-oracle argument for the range check, and the trie proof construction it runs over",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions proved about: prEvent_rangeWins_le, rangeExperiment, extractRange, RangeWins (EthLib/Execution/Proofs/Trie/RangeRandomOracle.lean); getProofM, prepareProofM, ProofTrie.proofM, proofTreeAuxM, ProofNode.proofBelow, ProofNode.ofChildren (EthLib/Execution/Trie/Proof.lean); composeStepM, prepareDataM, keyPathM, longestPath, mapMVector, encodeChildM (EthLib/Execution/Trie/Root.lean).",
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c named in the claim; a repository-wide grep for prEvent_rangeWins_le returns only its own declaration, and a grep for query-bound theorems of composeStepM, proofTreeAuxM, prepareProofM, getProofM, prepareDataM, keyPathM and patricializeM returns nothing at the pin, so the hypothesis is undischarged and the count it needs does not exist there."
+      }
+    ],
+    "discovery_basis": "Screened the pinned random-oracle modules by what supplies each theorem's query-bound hypothesis rather than by subject, then followed the hypothesis of the range check to what it would take to discharge it: a count of the proof construction. Reading Root.lean showed the node composition is shared between the root construction and the proof tree, so one generic lemma covers both; reading Proof.lean showed the missing fact is the length of a proof, which follows from a predicate carried through the support of each step, with no depth function needed. The range trie turned out to need no cap on its keys at all, since its keys are the 32-byte hashes themselves."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-trie-proof-query-bound-range.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-trie-proof-query-bound-range.json --lean."
+  },
+  "dependencies": [],
+  "limitations": "The bound is not claimed tight. The proof-tree count charges sixteen child slots at every level of the construction, 16 * m * 66 queries for a trie of m entries, where a real construction visits only the slots its keys occupy, and the proof-length bound of 67 nodes is the worst case of a 64-nibble path. Both are upper bounds, which is what the probability bound needs, but a sharper count of either would sharpen Q. The caps m, e and p are required only on the claims in the support of the adversary, which is the weakest form that can work: an adversary free to return lists of unbounded length admits no finite query bound at all, so no theorem of this shape can drop them. What is closed here is the range experiment. The indexed, state, storage and body experiments of the same tree each still carry a parameter of their own, and closing those needs the key-size cap or the secured-trie depth argument for each, which this result does not state.",
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: original Lean proof. A generic query count for EthLib's node composition, hence for its proof trees; a bound on how many nodes a Merkle-Patricia proof lists, carried through the support of each step with no depth recursion; the depth of a trie from its keys; and the resulting form of the pinned range-proof collision bound, whose query budget is a function of the adversary and its own claim."
+  }
+}
