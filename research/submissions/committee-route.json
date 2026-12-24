@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "One sync committee history across light client receipts and forced updates",
+  "claim": "Start from any successful EthLib light client bootstrap. Process any finite sequence of update receipts and timeout checks on a fixed fork with fixed config, genesis validators root and signature checks. A failed call retains its input store. No ordering of the clock readings or the packets is assumed.\n\nCommitteeRoute.result gives a single committee c(k) per period k that agrees with every current committee, every known next committee and every successful signature selection at the corresponding step clock. Write H for the finalized period plus one if the next committee is known. H starts at the bootstrap period and increases by at most one per step.\n\nEvery step from H=k to H=k+1 has a receipt i and a unique installation step j. The update at i has both attested and signature slots in period k. Validation at i passes, including the next committee branch and the aggregate check under c(k) on the computed signing root. Its nonempty committee is c(k+1). Immediately after j the current period is k and the next committee is known. Either i=j with at least two thirds participation, or i<j and the same update stays best from just after i until a timeout strictly past the deadline at j. In that case i is the unique start of the final uninterrupted cache interval, including with duplicate receipts.\n\nFor k<l, installation for k precedes receipt for l. Thus the number of learned periods plus the sum of installation delays is at most the number of calls.",
+  "novelty": "The closest store results describe one transition, the bootstrap (#4147), a threshold (#3526) and committee selection (#4441). The missing step is a trace invariant for the delayed update. At any nonempty cache, recover the receipt, the two period numbers at validation and the entire uninterrupted interval. Reprocessing a copy preserves the original start. The forced path may substitute an attested header for the finalized header. In either path the selected header cannot outrun the attestation. A period increase squeezes attestation and signature into the same last known period. This identifies the predecessor committee at the earlier receipt. I then extract one cut per period, construct a single history valid at every prefix, and charge disjoint receipt-to-installation intervals. No finality quorum is assumed on the timeout path.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L8241-L8273",
+      "relationship": "IV-I. The pinned account gives the effect of one processed or forced update. Its pairwise overlap result below explicitly omits forced updates. Here the question across periods is where each installed committee came from."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Sync.lean#L87-L170",
+      "relationship": "The single-step equations describe applying a stored best update. I prove that it was validated during the right period and reconstruct the exact run of the cache up to use."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Sync.lean#L290-L367",
+      "relationship": "I use the public postcondition for the committees and cached winner, proving when a step may increase the last known period."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4147",
+      "relationship": "Closest credited store proof and direct dependency. The successful half fixes the bootstrap committee, empty next committee and empty cache. The new result starts there and covers a whole run."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Sync.lean#L965-L1023",
+      "relationship": "Reuse the period, relevance, branch and aggregate checks to recover the receipt and keys for each installation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3526",
+      "relationship": "The safety threshold and signer counts determine when the optimistic header moves. Here the object tracked through rotation is the actual committee and its source."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4441",
+      "relationship": "The signature slot selects one of two committee fields. I identify the selected value with one shared history and relate that value to the update which installed it, even through timeouts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5099",
+      "relationship": "An API answer may span consecutive periods. The client theorem accepts arbitrary input orders, duplicates, errors and interleaved timeout checks. It needs no range response or full node."
+    }
+  ],
+  "research_direction": "IV-I. Prove where every committee in a light client run comes from, including use of a cached update after a timeout.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L8241-L8273",
+        "title": "The light client store",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "IV-I. The pinned account gives the effect of one processed or forced update. Its pairwise overlap result below explicitly omits forced updates. Here the question across periods is where each installed committee came from.",
+        "priority_evidence": "EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Sync.lean#L87-L170",
+        "title": "Application and timeout",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The single-step equations describe applying a stored best update. I prove that it was validated during the right period and reconstruct the exact run of the cache up to use.",
+        "priority_evidence": "EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Sync.lean#L290-L367",
+        "title": "Ordinary processing",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I use the public postcondition for the committees and cached winner, proving when a step may increase the last known period.",
+        "priority_evidence": "EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4147",
+        "title": "Light client store initialization is exact: success iff, first-failure error taxonomy, zero safety threshold",
+        "authors": [
+          "lten033700473"
+        ],
+        "relationship": "Closest credited store proof and direct dependency. The successful half fixes the bootstrap committee, empty next committee and empty cache. The new result starts there and covers a whole run.",
+        "priority_evidence": "569ac4f4624b54ffc1bcefc21edc06cc5a480e97."
+      }
+    ],
+    "discovery_basis": "Read the pinned light client chapter and the validation, processing, application and forced update equations. Compared the track index, open research PRs, EthLib pull requests and the live proof catalogue. Replayed and imported the successful bootstrap characterization. Found no proof in those sources of the full sequence of disjoint committee receipts including cache residence across failed calls."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/committee-route.json",
+    "reproduce": "Run pnp check research/submissions/committee-route.json --lean. Inspect applied, receive, retain, on_timeout, step_name, branch and elapsed. The public theorem uses only baseline types and the two public API calls. The PR includes a separate replay against fixed-fork cases."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4147-569ac4f4624b-22006e07fe6a",
+      "use": "Identify the current, empty next and absent cached update after a trusted bootstrap.",
+      "importance": "Initializes the committee history before the first received update."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, identified the stable period numbers of a cached winner, proved the two installation cases, reconstructed one committee history from the crossing times and bounded the total time spent waiting."
+  },
+  "limitations": "Fixed preset and store fork throughout. No upgrade events or external writes. The clock can be arbitrary. Idle time outside calls does not enter the delay sum. Only the source of an installed committee is certified. A history is determined on reached periods and may be extended arbitrarily elsewhere. A raw committee value may recur in different periods. The aggregate predicate records which checks passed, without assuming their cryptographic soundness. There is no claim of canonical chain truth, finality safety, liveness or equivalence of clients on different input streams."
+}
