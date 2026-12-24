@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From London to BPO5, receipts of valid blocks (gas limit < 2^64) fit EIP-7975's checks and gas used / 8, after refunds (SOUNDNESS L5096, EthLib@e01e5968)",
+  "claim": "RefundPaid.receipts_of_stateTransitionWith, over ethereum/EthLib at e01e5968, with no definition of its own in the statement. Take any block that passes stateTransitionWith (default verifiers, seal check on or off) at a fork from London up to but excluding Glamsterdam. Before Fusaka, assume also that the gas limit in its header is below 2^64. Then the eth/69 wire forms of its receipts (WireReceipt.ofConsensus) each encode, and their sizes satisfy:\n(1) 8 times their sum is at most the gas used in the block header, which at these forks counts gas after refunds;\n(2) checkPartialReceipts (EIP-7975) passes against the gas limits of the transactions and of the block;\n(3) from eth/70, a node that holds the first of these receipts keeps every part that a server holding the list answers by the rule: receiveReceiptsPart_held_of_servesReceipts with its size premise discharged.\n\nSOUNDNESS.md (L5096) says of the premise in (2): 'No theorem derives that premise from the transition of the block', and warns that it can fail before London, when refunds could reach half the gas used. The question for these forks is whether refunds, still up to a fifth of the gas used, can push the gas a block counts below 8 per log byte. They cannot, and the cap of a fifth is not used.\n\nThe reason is an invariant of execution. Give each storage slot a credit: 1900 if it is accessed and not cleared, 19900 more if it was filled from zero, 2800 more if it went from one nonzero word to another. Then 8 * (log bytes) + (gas held) + (refund counter) + (credits) never rises along a successful frame, through nested calls, creations and reverts. Each SSTORE pays for the refund it earns and the credit it leaves; clearing a clean slot is tight, 2900 + 1900 = 4800.",
+  "novelty": "New:\n1. The block total of EIP-7975 for London to BPO5. #4088, #4724 and upstream #7041 prove it only from Glamsterdam, where EIP-7778 keeps refunds out of the gas of a block. #7041 says that before Glamsterdam the total stays an assumption.\n2. The slot-credit potential, and its proof over every instruction, call, creation, revert and code deposit: 8 * (log bytes) + gas + refund counter + credit never rises. It needs no bound on the refund and no assumption on the pre-state.\n3. A transaction law: 8 * (log bytes) + 21000 is at most the gas used after refunds. EIP-7702 authorizations (25000 paid, 12500 refunded) and access list keys (1900 each) are paid by the intrinsic gas.\n\nNot new: upstream #6183 already proves that each receipt encodes, and the count and per-receipt checks in (2), for a valid block at every fork, under the same 2^64 assumption before Fusaka. Those theorems are absent from the pinned commit, so they are proved again here. Only the total was open, and upstream master still assumes it before Glamsterdam.\n\nReused: upstream's log potential (LogPrice.eight), its frame induction and its slot-counting lemmas, unchanged. The proofs for the call and creation steps and for precompiles adapt private proofs of upstream's Evm/Call/LogsPaid.lean; those for rollback and code deposit adapt its Evm/Call/Refund.lean. The wire-size and list lemmas and the outline of the block step are taken from credited #4088 (pyggie), whose size lemmas port upstream #6183. Its theorem covers disjoint forks, so it is not a dependency. #798 telescopes SSTORE net costs for one warm slot; it has no logs, frames or cold access.",
+  "limitations": "Forks before London and from Glamsterdam are excluded: before London SOUNDNESS.md says the total can fail, and from Glamsterdam it is #4088, #4724 and upstream #7041. Before Fusaka the theorem assumes a header gas limit below 2^64. In EthLib a gas limit is an unbounded number, and without that bound a receipt might be too long for RLP; the assumption is unrelated to refunds and is not needed from Fusaka on. The block runs with the chain's own proof verifiers (the default of stateTransitionWith). Only the eth/69 and later wire form is covered, not the eth/68 receipts with a Bloom filter. Part (3) covers parts that continue a held prefix with one list per answer, as the upstream theorem does. The result is about the pinned model, not deployed clients.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5096",
+      "relationship": "States the gap closed here for London to BPO5: no theorem derives the premise that the complete receipt list passes checkPartialReceipts from the transition of the block."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/Receipts.lean#L900",
+      "relationship": "receiveReceiptsPart_held_of_servesReceipts assumes that premise. Part (3) applies it with the premise proved. The checks and wire forms (Execution/Network/Receipts.lean L232 and L61) are used unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4088",
+      "relationship": "Credited (pyggie): the same conclusion from Glamsterdam, for blocks without frame transactions. Its wire-size and list lemmas and the outline of its block proof are reused here with attribution. Its gas argument does not apply, as these forks count gas after refunds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4724",
+      "relationship": "Credited (kimpers): mixed blocks and whole eth/70 messages from Glamsterdam. It covers no fork before Glamsterdam, and nothing is taken from it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/7041",
+      "relationship": "Upstream after the pin (merged 2026-12-22): the block total from Glamsterdam. It states that before Glamsterdam the total stays an assumption. Its checkPartialReceipts_of_stateTransitionWith still takes the total as a premise for forks before Glamsterdam. This record proves it for London to BPO5."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/LogsPaidSteps.lean#L363",
+      "relationship": "LogPrice.potential_instruction: upstream's bound of log bytes by gas, which ignores refunds. It is one of the four terms of the potential used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/Refund.lean",
+      "relationship": "Upstream's lower bound on the refund counter by cleared slots. The credit here goes the other way, an upper bound that also counts accessed, filled and changed slots; its slot-counting lemmas are used unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/798",
+      "relationship": "Credited (PowerVANO): SSTORE net metering is path independent for warm writes to one slot. No logs, refund counter of a frame, cold access or reverts."
+    }
+  ],
+  "dependencies": [],
+  "research_direction": "IV-H (EthLib#5604): execution-layer networking, receipt sizes of valid blocks against gas counted after refunds",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library: the block transition, the EVM, the receipts, the checks of EIP-7975, the log potential, the frame induction and the slot-counting lemmas.",
+        "priority_evidence": "Those definitions and theorems are upstream's and earlier. Only the statements listed as new are claimed."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4088",
+        "title": "EthLib valid blocks without frame txs pass EIP-7975 receipt size checks",
+        "authors": [
+          "pyggie"
+        ],
+        "relationship": "Source of the wire-size and list lemmas and of the outline of the block step, adapted to this pin.",
+        "priority_evidence": "Merged on the research branch before this work. Those lemmas are credited to it, not claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/pull/6183",
+        "title": "proof(network): bound each wire receipt of a valid block",
+        "authors": [
+          "Caspar Schwarz-Schilling"
+        ],
+        "relationship": "Upstream origin of the wire-size lemmas that #4088 ports. It also proves the count and per-receipt checks for valid blocks at every fork and takes the total as a premise.",
+        "priority_evidence": "Merged upstream on 2026-12-12; its per-receipt bound and count check are not claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md names the premise as underived. A table of every refund source from London to BPO5 suggested a credit per slot that pays each refund in advance; the case of a clean clear is exactly tight, and the proof followed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/receipts-fit-london-to-glamsterdam.json",
+    "reproduce": "Run pnp check research/submissions/receipts-fit-london-to-glamsterdam.json --lean (Policy v7, EthLib@e01e5968). The axioms of RefundPaid.receipts_of_stateTransitionWith are propext, Classical.choice and Quot.sound."
+  },
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement for London to BPO5, the slot-credit potential and its proof over instructions, frames, transactions and blocks, and the submission, written with Claude (Anthropic). The wire-size and list lemmas are from #4088 (pyggie), after upstream #6183. The log potential, frame induction and slot-counting lemmas are upstream's (EthLib contributors), and the call, creation and precompile step proofs adapt upstream's private proofs in LogsPaid.lean, the rollback and code deposit proofs those in Refund.lean.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
