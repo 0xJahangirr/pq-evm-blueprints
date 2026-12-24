@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib fork choice: getProposerHead has no answer for any slot until a first block follows the anchor, so the proposers of a new chain get no parent",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibProposerHeadGenesis.result proves the following. A proposer builds on the block that getProposerHead picks: the head, or its parent when a late head should be replaced. The function first looks up the parent of the head in the store. The anchor of a store, the genesis block or the block of a checkpoint sync, has a parent that the store does not hold. The lemma shows the result. Part 1: take any store that the handlers build from an anchor that is not its own parent, by any ticks, votes, slashings and payloads. While it holds a single block, getProposerHead has no answer, for any head, slot and fork. Part 2: with more blocks it still has none whenever the head is the anchor and the parent of the anchor is not held. Part 3: this is not a failure of the fork choice. Before Gloas, start the store from the anchor and tick its clock through any list of times. Then getHead gives the anchor at every slot, while getProposerHead fails on that head at the current slot. So from genesis on, the proposer of slot 1 gets an error in place of a parent, and so does the proposer of each later slot, since no block comes that would end it.",
+  "novelty": "The library has the exact choice when all lookups succeed, and a version for reachable stores that takes the parent of the head as known. Neither says that this premise fails at the start of every chain, for every slot, and SOUNDNESS.md does not mention the function. The lemma quantifies over all stores that the handlers build and all lists of ticks, and proves that the head exists in the same store, so the error comes from the re-org helper alone.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/StoreEntries.lean",
+      "relationship": "ReachableAt.getProposerHead_eq gives the choice in a reachable store under the premise that the store holds the parent of the head. It does not treat a head without a held parent."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HeadTotality.lean",
+      "relationship": "getHead_exists proves that the head can be computed under size bounds, with the parent of the anchor not held. It says nothing on the choice of the proposer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2917",
+      "relationship": "Classifies getProposerHead given that every store lookup succeeds. The lemma here is about the store in which one of them cannot."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1994",
+      "relationship": "Classifies the re-org tests of the proposer head. It does not look at the anchor or at a new chain."
+    }
+  ],
+  "research_direction": "Runs the store from its anchor and shows that the head exists while the proposer's choice of a parent fails at every slot.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for getProposerHead, proposer head, re-org, reorg, anchor, genesis and checkpoint sync. The nearest hits are 2917, 1688, 1994 and 2372. None treats a head whose parent the store does not hold, or the start of a chain.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/ProposerHead.lean",
+        "title": "EthLib, the head on which a proposer builds",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Holds getProposerHead, which reads the parent block before any test. Its text describes when the parent replaces the head and does not name the error at the anchor."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for getProposerHead, proposer head, re-org, reorg, anchor, genesis and checkpoint sync. The nearest hits are 2917, 1688, 1994 and 2372. None treats a head whose parent the store does not hold, or the start of a chain.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Store.lean",
+        "title": "EthLib, the store that starts from an anchor",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "getForkchoiceStore puts the anchor block alone in the store, so the parent that it names is not held."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for getProposerHead, proposer head, re-org, reorg, anchor, genesis and checkpoint sync. The nearest hits are 2917, 1688, 1994 and 2372. None treats a head whose parent the store does not hold, or the start of a chain.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Exports/ForkChoice.lean",
+        "title": "EthLib, the exported read of a store",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Reads the head, then the proposer head at the current slot when asked, and fails as a whole when that fails."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for getProposerHead, proposer head, re-org, reorg, anchor, genesis and checkpoint sync. The nearest hits are 2917, 1688, 1994 and 2372. None treats a head whose parent the store does not hold, or the start of a chain."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-proposer-head-no-parent-at-genesis.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-proposer-head-no-parent-at-genesis.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Re-org helpers are optional in the specification, and a client without them, or one that falls back to the head on an error, is not affected. The specification has the same lookup, so this is a gap that EthLib inherits and does not report. Part 3 is stated before Gloas and for a clock that is only ticked; parts 1 and 2 hold at every fork and with any votes. It asks that the anchor is not after the first slot of its epoch, as at genesis. Whether a proposer has a parent is shown at the level of the function, not of a client."
+}
