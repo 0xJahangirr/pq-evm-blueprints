@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141: new proof bytes leave every frame transaction unchanged, for any frames and any code, at protocol verifiers (open case of #4877)",
+  "claim": "FrameProofBytes.result, over ethereum/EthLib@pq e01e5968, with no definition of its own in the statement and no dependency. Take any fork, block environment, validation, frame transaction environment env, fees, base fees, state and precompile map, and any data : Frame → ByteArray with upstream ProofDataKeepsClaim data env.tx.frames (the new data of each proof frame has its length and starts with its claim). Suppose every proof frame f of env.tx.frames targets a protocol verifier (isProtocolVerifier fork (env.tx.resolveTarget f) = true) and proveProtocolInput gives the new input, verifierInput of the replaced environment at replaceProofData data f, the same verdict as verifierInput env f, at the frame's gas f.limits.execution.toNat - accountAccessCost fork false. This is #4877's hypothesis, asked of each proof frame. Then processFrameTransaction on { env with tx := { env.tx with frames := env.tx.frames.map (replaceProofData data) } } equals processFrameTransaction on env: the same state, payer, receipts, gas settlement and logs, or the same error. Nothing is assumed about the number, order or modes of the frames, atomic batches, or the code at any VERIFY, SENDER or default-code target. The artifact is above 32 KiB, so these are the theorems that carry the argument: instruction_viewFree, messageInstruction_map and step_map (one step commutes with the map of frame views, for every opcode); runFrame_map, process_map and processMessage_map (frame runs, messages and creations, by strong induction on the gas, for any lawful gas meter); prepareFirstFrame_map (the first frame's preparation, in its success and its error branch); executeFrame_nonproof and executeFrame_proof (one frame); runFrames_congr and processFrameTransaction_congr (the loop and the settlement). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Closes the open case of credited #4877, which proves this conclusion only for one transaction shape at Hegota: a proof frame, a VERIFY frame that runs one fixed 21-byte account, and a SENDER frame with no selector. Its proof pins the one HASCLAIM slice that this code builds. Upstream FrameWitness.lean proves invariance under replaceProofData only for the frame queries (provesClaim, txParam, frameParam, frameData) and for admission, and #499 likewise only for admission and observations. Nothing upstream lifts it to executeFrame, runFrames or processFrameTransaction for arbitrary code. The new step is that the interpreter commutes with replacing the frame view of the transaction environment, uniformly over the instruction table. Take a map R of views that gives each view new proof bytes of the same length and claim. Then every instruction function, the CALL and CREATE families with their resumes, step, runFrame, processMessageWith and processCreateMessageWith commute with mapping the view in every frame's message, child frames included, for any code and any lawful gas meter. The second new step is the error direction at the top: prepareFirstFrame never reads the view, so it commutes with the map in its error branch too, which the failed-receipt path of a frame needs. Routine parts, grouped here: the per-opcode cases; defaultVerifyCode and setDelegateOperation through provesClaim_replaceProofData; the protocol proof frame through upstream proveClaim_of_isProtocolVerifier; and the loop and settlement steps, which are #4877's generalized to any frame list and any fork. The instruction-level pattern follows upstream StateFree (Noninterference.lean) and Padding's keepReads_map, and the message induction follows ObserveMap's process_map. Duplicates: I searched all PRs for replaceProofData, ProofDataKeepsClaim, proof bytes, proof data, proof frame, processFrameTransaction, frame view and 4877. Only #4253, #4876 and #4877 (the fixed-code case) prove this conclusion.",
+  "limitations": "(1) Every proof frame must target a protocol verifier, and that verifier must give the new input the same verdict. This is #4877's hypothesis, asked of each proof frame. The general statement is false for contract verifiers: their code receives the proof in its calldata and can branch on it, so new proof bytes can change the verdict and the reads of the claim, and with them the transaction's result. (2) The verdict hypothesis is not discharged: whether a protocol verifier accepts the new proof is a property of that verifier. (3) Only processFrameTransaction is covered. Admission under new proof bytes is upstream (checkFrameTransaction_replaceProofData). (4) The frame-transaction layer is at FrameGasMeter, the meter of EthLib's frame transactions. The interpreter lemmas hold for any lawful gas meter.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4877",
+      "relationship": "Credited (900): the same conclusion for a proof frame, a VERIFY frame running a fixed 21-byte account and a SENDER frame with no selector, at Hegota. This record removes the shape and code conditions. Its lemmas are private, so it is not a dependency; its loop and settlement steps (runFrames_congr, processFrameTransaction_congr) are restated here for any frame list and fork."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FrameWitness.lean#L280",
+      "relationship": "replaceProofData, ProofDataKeepsClaim and the query-level invariance (provesClaim_replaceProofData, txParam_, frameParam_, frameData_replaceProofData), which this record lifts to the whole interpreter and the frame loop."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean#L258",
+      "relationship": "proveClaim_of_isProtocolVerifier and executeFrame_of_proof, used for the proof frames at protocol verifiers."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Noninterference.lean#L133",
+      "relationship": "The StateFree pattern, an instruction that commutes with a change outside its reads, proved over the dispatch. Here the change is the frame view, and the property is proved for every instruction, the calls and the creations."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Padding/Basic.lean#L79",
+      "relationship": "keepReads_map, accessAddress_eq and the Except lemmas, used for the instruction groups that read accounts and storage."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/ObserveMap.lean#L127",
+      "relationship": "The strong induction on gas over processMessageWith and processCreateMessageWith that process_map here follows, for a map of the frame view instead of the observer state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Interpreter.lean#L399",
+      "relationship": "runFrame_of_running_eq_false and the other runFrame step lemmas, used by runFrame_map."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/e20631d9bdb1971a07c4670519237f5477c8d6cf/EIPS/eip-8141.md#proof-frames",
+      "relationship": "EIP-8141 proof frames and protocol verifiers, the rules that EthLib's proveClaim and executeFrame implement and that this record's theorem is about."
+    }
+  ],
+  "research_direction": "IV-H / EIP-8141: proof-byte independence of frame transaction execution, for any frames and code",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4877",
+        "title": "EIP-8141: new proof bytes keeping each proof frame's length and claim leave a frame transaction's whole result unchanged under the memory-slice HASCLAIM",
+        "authors": [
+          "DaveDave-infosec"
+        ],
+        "relationship": "Credited record whose fixed-code, three-frame case this generalizes.",
+        "priority_evidence": "Merged and credited (900 points) on 2026-12-22, before this work."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library: the interpreter, the frame transaction semantics, replaceProofData and the lemmas used here.",
+        "priority_evidence": "Those definitions and lemmas are upstream's. Only the commutation lemmas, the frame-level lemmas and the main theorem are claimed."
+      }
+    ],
+    "discovery_basis": "#4877 states its result for one transaction shape and code. Reading its proof and FrameWitness.lean showed that the frame view enters execution only through the frame queries, so the invariance should hold for any code once the interpreter is shown to commute with the view."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-proof-bytes-any-frames.json",
+    "reproduce": "Run pnp check research/submissions/frame-proof-bytes-any-frames.json --lean (Policy v7, EthLib@e01e5968). The axioms of FrameProofBytes.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The commutation of the interpreter with the frame view, the first-frame and frame lemmas, the main theorem, their proofs and the submission, written with Claude (Anthropic). The loop and settlement steps follow credited #4877 (DaveDave-infosec). EthLib definitions and lemmas come unchanged from ethereum/EthLib@e01e5968 (CC0-1.0).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
