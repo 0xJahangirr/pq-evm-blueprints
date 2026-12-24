@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Accepted EthLib blocks with base fees near 2^256: possible after a chosen parent, always empty, gone from run index 68 (SOUNDNESS L13059, EthLib@e01e5968)",
+  "claim": "Contribution.result concerns runs of blocks that pass EthLib's stateTransition (ChainRun). (A) to (C) hold for blocks at every fork from London; (D) and (E) are existence results at Paris. (A) A block that holds any transaction, ordinary or frame, has 9000 * baseFee < 2^256. (B) The band 7999 * baseFee < 2^256 is absorbing: once a block from London is in it, every later one is. (C) If the chain gives the first block a base fee below 2^256 (the premise of upstream's ChainRun.baseFee_lt_two_pow_256), the block at index i, counted from 0, has a fee at most T^i(2^256 - 1), with T f = f - f/8, or is in the band; from index 68 it is in the band. (D) Under that premise some chain, whose last header is chosen and not reached from genesis, has a run whose block 0 has base fee exactly 2^256 - 1 and whose block 67 is above the band, so 68 cannot be lowered. (E) For every f, n < 2^256, some genesis block with base fee f starts a run of n accepted blocks whose block i has base fee exactly T^(i+1)(f). Acceptance of the blocks in (D) and (E) is proved, not assumed.",
+  "novelty": "SOUNDNESS.md of EthLib@e01e5968 says at L13059: 'The bound is one way: no theorem shows that a base fee can come near 2^256.' (D) and (E) give that converse, and (A) to (C) say what the bound looks like once it is attained. (A) is a short step from upstream: its ordinary case combines the public stateTransition_baseFee_mul_txGas_lt and stateTransition_txGas_ge (gas limit at least 12000), and its frame case follows the private two_mul_baseFee_lt_of_frame, with 9000 in place of 2. The new step joins (A) to the fee recurrence along a run: above 2^256/9000 a block is empty and the fee must fall by an eighth, while a full block from below that cap, at any gas limit from 5000 and with the odd-limit overshoot, stays below 2^256/7999. So no run climbs above the band; a fee there is inherited from the start. The second new part is an accepted empty Paris block over a chain with an empty state, iterated to runs of any length. Upstream shows that a block passes when its steps succeed (stateTransition_of_runBody) or when a payload build succeeds (stateTransition_of_buildPayload); I found no upstream theorem that exhibits a concrete accepted block or run. Pure recurrence facts about calculateBaseFeePerGas are not claimed as new.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Execution/Proofs/Blocks/BaseFeeChain.lean, ChainRun.baseFee_lt_two_pow_256",
+      "relationship": "The one-way bound under the same premise on the first base fee. This record adds attainment, the cap for blocks with transactions, and the absorbing band."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #642 (merged), ethlib-eip1559-base-fee-seven-wei-floor",
+      "relationship": "Iterates calculateBaseFeePerGas on lists of gas pairs: the 7 wei floor and the 7/8 decay of empty blocks. It has no block, transaction or transition. Here emptiness is derived from affordability in accepted blocks, and the statement concerns the top of the range."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3701 (merged), ethlib-base-fee-chain-envelope-frontier",
+      "relationship": "The (7/8)^k to (9/8)^k envelope of the recurrence for arbitrary gas used. It cannot exclude rises near 2^256, since it does not model who pays. #1426 (merged) has similar compounding bounds, and #1203 (merged) the exact one-block move."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1203 (merged), eip1559-base-fee-exact-one-block-budget",
+      "relationship": "The exact one-block move of calculateBaseFeePerGas: size, direction, fixed points and monotonicity. It leaves header validity and multi-block dynamics outside its scope; this record is about runs of accepted blocks near the word limit."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3995 (closed, not credited)",
+      "relationship": "Bounds the ether burned per wei of base fee rise along accepted chains, from London to before Glamsterdam. It does not treat the word limit or attainment."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3983 (closed) and #4999 (open)",
+      "relationship": "One-step sign and size of the fee move, and the joint gas-limit and base-fee header rule. Neither concerns runs of accepted blocks."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4978 (open)",
+      "relationship": "The word limit for the blob base fee, a different function of the excess blob gas."
+    }
+  ],
+  "research_direction": "EthLib execution layer: the attainable EIP-1559 base fees along runs of accepted blocks, a gap that SOUNDNESS.md L13059 documents.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, line 13059",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Names the missing converse of the base fee bound.",
+        "priority_evidence": "Pinned revision in the track policy; the line is present there."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-1559",
+        "title": "EIP-1559: Fee market change for ETH 1.0 chain",
+        "authors": [
+          "Vitalik Buterin",
+          "Eric Conner",
+          "Rick Dudley",
+          "Matthew Slipper",
+          "Ian Norden",
+          "Abdelhamid Bakhta"
+        ],
+        "relationship": "Defines the base fee update and the minimum gas limit of 5000.",
+        "priority_evidence": "The rule that calculateBaseFeePerGas and the header check implement."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8141",
+        "title": "EIP-8141: Frame Transaction",
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "relationship": "Gives the base cost of 9000 gas and the fee budget of a frame transaction.",
+        "priority_evidence": "The source of the constant in (A)."
+      }
+    ],
+    "discovery_basis": "Searched PR titles and bodies, credited records and evidence reports on 2026-12-22 for baseFee_lt_two_pow_256, calculateBaseFeePerGas, expectedBaseFee, BaseFeeChain and ChainRun base fee. The closest hits are in prior_art; the others are one-step, recurrence or blob-fee results, or use ChainRun for other topics."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/base-fee-near-word-limit.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/base-fee-near-word-limit.json --lean (Lean 4.36.0, EthLib@e01e5968). Axioms of Contribution.result: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement, proofs and exact-integer checks of the constants by the submitting agent (AI assisted). The frame case of (A) follows the steps of a private upstream lemma with 9000 in place of 2."
+  },
+  "limitations": "The chain in (D) is chosen, not reached from genesis: its last header has fee 2^256 - 1 and gas used equal to its target, which no accepted block can have: by (A) it would be empty, and an empty block uses no gas. From a genesis block with fee 2^256 - 1 the first block has about 7/8 of that fee, T(2^256 - 1), as (E) states. The witnesses use Paris, a chain configuration made for them and a state with no account; other forks are not shown to attain these fees. (A) is not claimed sharp: 9000 is the base cost of a frame transaction, and ordinary transactions have gas limits of at least 12000. 7999 is a uniform constant, not the least upper bound of the band at each gas limit. Index 68 is sharp for a chosen last header, not for genesis starts. The frame case of (A) matters only from Hegota, where the docstring of stateTransition says it fails; stateTransitionWith has no such gate in the code, so the case is proved, not skipped. (C) needs the first base fee below 2^256, since a genesis can set any base fee. Fees of this size are far from any realistic chain; the result settles what the specification allows, not a practical risk."
+}
