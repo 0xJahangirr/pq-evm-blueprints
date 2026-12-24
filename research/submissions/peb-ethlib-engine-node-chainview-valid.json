@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Reachable EthLib Engine nodes yield valid RPC chain views from a matching anchor with unknown parent",
+  "research_direction": "EthLib Engine API to execution JSON-RPC: ChainView.Valid for reachable nodes (SOUNDNESS.md lines 9920 to 9930)",
+  "claim": "Fix any successful Node.ofAnchor whose fork is active at its number and timestamp and whose header state root matches the supplied post-state. For every network ID and trusted setup, a non-self-parent anchor gives an initial view satisfying ChainView.Valid false. For every Node.Reachable state that knows no block under the anchor's parent hash, chainView succeeds and every view it returns satisfies ChainView.Valid false. This includes every newPayload, forkchoice update, build, getPayload and custody adoption in Reachable. The result also applies explicitly after forkchoiceUpdatedCustodyStep when its output node satisfies the same absence condition. At every fuel bound, the ancestor walk takes exactly that many hashes, or all available hashes if fewer, from the reversed canonical chain. At each canonical successor the Engine parent state is the RPC state and the Engine chain is the RPC chain with history restricted to its last 255 entries. For every canonical or side record, the fork is active and the header commits to its post-state. Either its parent hash is the anchor's parent hash, or its fork is at least Paris and it satisfies ChainView.Follows false on the node's chain at its valid parent. This checks the transition, receipts, logs and any retained access list, not just block membership.",
+  "novelty": "EthLib proves which records appear and that the node can replay their bodies. That does not identify the transition on the RPC chain before each canonical block. I preserve the checked request for deferred payloads and the successful state transition for executed ones. During recursive validation a set of accepted blocks protects the pending calls from being overwritten. Decreasing block numbers then bound the parent walk by the number of stored hashes. This identifies the Engine's 255-block history at each parent with the last 255 entries of the RPC history, even after a reorganization. Applying EthLib's history lemmas transfers both the transition and the body output. The resulting validity proof also establishes parent-relative execution for non-anchor side records, which ChainView.Valid alone does not demand.",
+  "limitations": "The anchor is an input, not an executed block. Successful ofAnchor already entails a hashable header, empty-body commitments and the required total difficulty for proof of work. It does not check the supplied state root or active fork, which are hypotheses. Absence of the anchor's parent hash in the final node already implies absence in earlier nodes and excludes a self-parent anchor. It is not inferred from hash properties. With that absence condition, the pinned replay theorem already gives view existence without the two matching hypotheses. The new conclusion is validity. The custody clause specializes reachability, not a separate transition system. The seal flag is false. The proof does not require a 255-block bound on the chain, validate the anchor's prehistory, or claim that RPC methods with extra preconditions always succeed. For example, the hypotheses allow a Paris genesis with zero parent hash, empty state and body, followed by empty children. A separate execution check reached 258 canonical records with the parent hash of genesis absent. This example is not a hypothesis or part of the proof.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L9920-L9930",
+      "relationship": "Describes the node view, replay and the unknown-parent assumption. The result connects these guarantees to RPC validity."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node/View.lean",
+      "relationship": "Provides record lookups and canonical hash order used here. Its initial view theorem gives a singleton without proving RPC validity."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/View.lean",
+      "relationship": "Defines the actual ChainView.Valid and ChainView.Follows propositions and the full canonical history used by RPC."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node/Replay.lean",
+      "relationship": "Provides chainView_isSome and imports the ancestry stability results. The proof strengthens the body replay argument of ReplayRuns.lean to preserve execution and the resulting state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/History.lean",
+      "relationship": "Supplies runBody_drop_recent and stateTransition_drop_recent. The proof establishes their history and fork conditions on actual Engine records."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4912 (eth-config-pruned-genesis)",
+      "relationship": "Studies genesis context in eth_config after pruning, not whether a reached Engine state supplies a valid RPC view."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4911 (simulate-first-calls-fork)",
+      "relationship": "Establishes the fork boundary for simulated calls. This proof derives active forks and transitions for stored records."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4990 (ethlib-receipt-logs-numbering-exact)",
+      "relationship": "Relates receipt and log numbering on records. This proof connects the records themselves to body execution."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I compared the pinned Engine node replay theorems with the validity hypothesis used by execution RPC. They use different histories for the same block. This original Lean proof connects them by tracking checked payloads, successful transitions and the length of the valid parent walk."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peb-ethlib-engine-node-chainview-valid.json",
+    "reproduce": "Run pnp check research/submissions/peb-ethlib-engine-node-chainview-valid.json --lean with the Policy v7 image pinned for EthLib e01e59681bcd8bafc31f57d379922995829e2a2c and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized the Engine transition invariant and proved RPC view validity with AI assistance, building on the EthLib contributors' Lean proofs of node replay and block history."
+  }
+}
