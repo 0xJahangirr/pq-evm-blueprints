@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Dencun to pre-Hegota: accounts with nonce 0, no code and storage only vanish along chains; Glamsterdam lists rebuild on first-state premises (SOUNDNESS L13680)",
+  "claim": "AccessListRebuildChains.result, over ethereum/EthLib at the pinned commit e01e5968, with no definition of its own in the statement and no dependency. Let chain.Reaches (fun _ fork _ => .dencun <= fork /\\ fork < .hegota) last: last is reached from chain by blocks that pass stateTransition, each at a fork from Dencun and before Hegota (forks may change on the way). Assume only of the first state chain.state that each code read there has its Keccak-256 hash and DelegationHashesHaveNonce (no account with nonce 0 has the code hash of an EIP-7702 indicator).\n(1) Invariant. For every fork before Hegota, RebuildReady fork chain.state holds at last.state: every code read has its hash, no account with nonce 0 holds a delegation by code hash (DelegationsHaveNonce), and PlainKept chain.state: each account with nonce 0 and no code in last.state had nonce 0 and no code in chain.state, and each of its storage words is 0 or its word in chain.state. So the set of accounts with nonce 0, no code and a nonzero storage word in last.state is contained in that set in chain.state, whatever the blocks wipe.\n(2) Rebuild. Take any Glamsterdam block (fork < Hegota) with stateTransition last block checkSeal = ok post, and its recent hashes and body output. If chain.state is State.Rebuildable (no account with nonce 0 and no code holds storage), or else if every address whose storage that body wipes satisfies WipeAllowed chain.state, then the hash in the header is the hash of the built list and every balance, 64-bit nonce, code hash and storage word after the block is its last change in the list or else its value in last.state: the four rebuild conclusions of stateTransition_rebuild_of_wipeAllowed for that body output (whose existence that theorem and stateTransition_eq_ok give), with no premise on last.state. In the Rebuildable case there is no premise on the block beyond passing its transition.\nAxioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "EthLib's stateTransition_rebuild_of_wipeAllowed (BodyFollow.lean L127) takes three premises on the state before each block: codes under their hashes, DelegationsHaveNonce, and that the body wipes no account that had nonce 0, no code and storage. Its docstring (L120-122) and SOUNDNESS.md L13680-13686 call the last an assumption on the run and argue in prose when it holds. No theorem at the pin carries any of the three along blocks: keepsFollowable_rebuildReady states the per-call step, but the folds over a body are private helpers of applyBody_tracks, which exports only the builder's Tracks, and no public theorem concludes RebuildReady, PlainKept or Rebuildable after a body, a block or a chain (searched by conclusion over Proofs/Blocks, Proofs/Evm/Call, Proofs/Transactions and Proofs/State; BlockChain.Reaches.hasCodes/noncesFit and goodAt are other properties). New here: the property relative to a fixed first state is a chain invariant, because the step keeps it with no condition on the wipes; so the set of plain accounts with storage only shrinks, and all three premises move to the first state (the wipe transfer itself follows RebuildEnd.wipes_zero), the wipe premise vanishing when that state is Rebuildable. #684 (closed) assumed a rebuildable state before every block of its replay; here that comes from the first state. Duplicates checked 2026-12-22 (all PRs by any author up to #5141, records on research, evidence reports): only #636 uses these premises, as hypotheses, from Hegota, so this record does not discharge them for it; #2343 (closed) and #5080 (open) are one-call creation or wipe classifications.",
+  "limitations": "Only forks from Dencun and before Hegota. Before Dencun the invariant can fail (SELFDESTRUCT deletes old accounts, which then become plain). At Hegota DelegationsHaveNonce asks for stored codes, which the hash form gives only with every code stored; Hegota blocks are left out. The first state must have its codes under their hashes and no nonce-0 account at an indicator hash; these are assumed, not derived from a genesis. On mainnet the first state is not Rebuildable (the 28 accounts of EIP-7610), so the per-block wipe premise remains, only re-indexed to the first state: the SOUNDNESS gap is narrowed, not closed. EthLib activates no EIP-7610 storage check, so a creation there wipes it; that no creation reaches these addresses is not proved. Part (2) gives nonces mod 2^64; the exact form follows from part (1), Reaches.noncesFit and stateTransition_rebuild_nonce_of_wipeAllowed under the extra premise chain.state.NoncesFit, not restated. Upstream theorems used: keepsFollowable_rebuildReady, RebuildReady.start, Rebuildable.wipeAllowed, stateTransition_rebuild_of_wipeAllowed, Reaches.invariant, stateTransition_eq_ok, applyBody_steps, startSystemCalls_eq_ok, applyTransactions_unfold, foldlM_ok_invariant_of_visits, applyBodyTransaction_cases, applyTransaction_steps, blockRequests_eq_ok, readRequest_eq_ok, checkedSystemCall_ok, daoTransfer_of_paris_le, payRewards_of_paris_le, runAsTransaction_eq_ok, BodyState.joinCall_eq_ok, HasNonceOrCode.congr, getCode_empty_hash, applyChanges and incorporateTxIntoBlock read lemmas. The body fold follows goodAt_applyBody and the private helpers of applyBody_tracks (startSystemCalls_tracks, applyTransactions_tracks, readRequests_tracks, BodyState.joinCall_keeps, runAsTransaction_pure); the code read after a block follows the private getCode_ofBlock_applyChanges; the transfer of a first-state wipe to a later state follows RebuildEnd.wipes_zero, and ready_congr follows RebuildEnd.rebuildReady.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13680",
+      "relationship": "States the gap (L13677-13686): the rebuild assumes that the block wipes no account with nonce 0, no code and storage, an assumption on the run argued in prose. Part (2) moves it to the first state and removes it for a Rebuildable one."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/BodyFollow.lean#L127",
+      "relationship": "stateTransition_rebuild_of_wipeAllowed, applied at each block with the premises from part (1); keepsFollowable_rebuildReady (L91), the per-call step, is folded here; Rebuildable.wipeAllowed (L71) gives the Rebuildable case."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/AccessListRebuild.lean#L326",
+      "relationship": "applyBody_tracks and its private helpers (startSystemCalls_tracks, applyTransactions_tracks, readRequests_tracks, runAsTransaction_pure): the same fold, with the builder; it exports only Tracks. The fold here keeps only the property, so it needs no wipe premise."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/StorageInvariant.lean#L240",
+      "relationship": "goodAt_applyBody, a public body fold for another property, whose step-by-step route through applyBody_steps is followed."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/Rebuild.lean#L292",
+      "relationship": "PlainKept, RebuildReady, WipeAllowed and RebuildReady.start (L292-325), the upstream names used in the statement."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Reaches.lean#L39",
+      "relationship": "BlockChain.Reaches.invariant, which lifts the block step to chains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/636",
+      "relationship": "Merged, misaka-eth: takes the premises of stateTransition_rebuild_of_wipeAllowed as hypotheses, from Hegota. It is outside the fork range here, so it is not discharged. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/684",
+      "relationship": "Closed, Lord-Bogdanoff, at EthLib 7e6e4b91: a Glamsterdam replay of block access lists that assumes RebuildableBlock of the state before every block. Here the per-block premises come from the first state. Not used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: per-block assumptions of the access-list rebuild carried along chains as invariants",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the transition, the block access list and the rebuild property, and proves the per-call step and the one-block rebuild used here.",
+        "priority_evidence": "Those definitions and lemmas are upstream's and predate this work. Only the body and block folds of the property and the chain statement are claimed."
+      }
+    ],
+    "discovery_basis": "BodyFollow.lean L120-122 and SOUNDNESS.md L13680-13686 leave the wipe premise as an assumption on each block's run; the step lemma keeps the property with no condition on wipes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/access-list-rebuild-along-chains.json",
+    "reproduce": "Run pnp check research/submissions/access-list-rebuild-along-chains.json --lean (Policy v7, EthLib@e01e5968). The axioms of AccessListRebuildChains.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the body and block folds of the rebuild property, the transfer lemmas and the chain argument, with their proofs, and the submission, written with Claude (Anthropic). The step, rebuild and transition lemmas are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
