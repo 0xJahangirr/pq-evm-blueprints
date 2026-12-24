@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact JSON-RPC 2.0 error object codec frontier for EthLib: round-trip, injectivity, whitelist precedence, exact field failures (formal)",
+  "claim": "For EthLib at the pinned revision, Contribution.result classifies exactly, with no hypotheses, the JSON-RPC 2.0 error object codec (section 5.1: integer code, string message, optional data) formed by the writer rpcErrorJson and the reader rpcErrorOfJson in EthLib.Serialization.JsonRpc. (1) Every RpcError value round-trips: reading its written object returns exactly that value, for absent data and for every present data value alike. (2) The writer is injective: the written object determines the error value. (3) Member whitelist precedence: an object holding any member other than code, message and data is rejected with the exact unknown-member reason, even when code and message are well formed, and even when the code is the non-integer 1/10, so the whitelist is checked before the code is read. (4) Exact field failures: an object with only a message fails as missing code; a non-integer code with a well-formed message fails as code not an integer; a non-string message with a well-formed code fails as message not a string. (5) Data presence is exact: data null reads back as present null, while an absent data member reads back as absent, so the two are never conflated.",
+  "novelty": "New exact frontier for the pinned rpcErrorJson/rpcErrorOfJson codec pair. Upstream proves the integer reader frontier and object-member lemmas, and credited neighbours classify the response envelope, the Engine error table and the EL error-code table, but no upstream or credited statement gives the codec classification itself: round-trip for every error value, writer injectivity, unknown-member rejection taking precedence over a non-integer code, the three exact field-failure reasons, and present-null versus absent data. The obstacle is that mkObj stores members in a sorted key map, so acceptance and precedence must be transported through member-set and lookup invariance rather than list order.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3946",
+      "relationship": "Merged: exact frontier of the integer reader alone (ok iff the exponent power divides the mantissa). Different: it classifies one field reader; it does not state the error object codec round-trip, injectivity, member whitelist precedence, or data presence proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4342",
+      "relationship": "Open: execution JSON-RPC request/response envelope acceptance, where an error member must read as an error object. Different layer: envelope member sets and version/id gates; it takes the error object reader as a black box and does not classify the codec or its failure precedence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4092",
+      "relationship": "Merged: response object frontier (three members, version, id, result/error exclusivity) with reader errors passed through. Different: the error value is whatever the pinned reader returns; the codec itself is not classified."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4247",
+      "relationship": "Merged: Engine API status/error frontier, including the shape of the RPC error object for the seven EngineError pairs. Different: a fixed seven-pair table with null data, not the general codec over every code, message and data value."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3075",
+      "relationship": "Closed unmerged: EL error-code table and conversion to RpcError. Different object: the code table conversion, not the JSON codec reader/writer pair."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2262",
+      "relationship": "Closed: Engine API error-object and params-rewrite export census. Different: export classification, not the codec frontier."
+    }
+  ],
+  "research_direction": "EthLib JSON-RPC surface: exact error object codec frontier for the section 5.1 reader/writer pair.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate dedup 2026-12-23: rpcErrorOfJson and rpcErrorJson zero hits in dedup base and bricks (bricks rpcerror only #1344 frame defects); GitHub search rpcError 5 hits and error object 42 hits, nearest neighbours #3946/#4342/#4092/#4247/#3075/#2262 all different layers, distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/blueprints-jsonrpc-error-object-codec-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/blueprints-jsonrpc-error-object-codec-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8D48C6E0025341cf3efbC29A7126738dA53f0f08",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design (exact codec frontier: round-trip, injectivity, whitelist precedence over non-integer code, exact field failures, present-null versus absent data), collision analysis, and Lean 4.36 formalization over pinned EthLib, with AI assistance. Local lean --trust=0 exit 0 in assembled form; axioms exactly propext, Classical.choice, Quot.sound; triviality probe 0/8 components fall to fixed tactics."
+  },
+  "limitations": "Scope is the error object codec pair and its exact failure precedence on objects built from distinct member names; envelope acceptance, the integer reader divisibility frontier, and error-code tables are out of scope."
+}
