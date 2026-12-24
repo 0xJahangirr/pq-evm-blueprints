@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Word64 four-word frontier: add4/sub4 top-word blindness, carry/borrow iff, low-word inverses, mac/mulHigh exact (formal)",
+  "claim": "For pinned EthLib@e01e5968 Word64 four-word arithmetic, the fifth (top) word of an Acc4 is invisible to add4 and sub4: replacing either input's top word by any value leaves the result unchanged. The add4 carry word is at most one and equals one iff lowValue a + lowValue b reaches 2^256; the sub4 borrow word is at most one and equals one iff lowValue a < lowValue b. The two operations are exact inverses on the low four words in both orders. The wide mac high word is exactly the quotient of a*b+w+c by 2^64, and mulHigh a b is zero iff a*b < 2^64.",
+  "novelty": "No prior card mentions add4, sub4, mac or mulHigh. New here: add4/sub4 are blind to both inputs' top words (any replacement of either top word leaves the result unchanged), the add4 carry word is 1 iff the low-word sum reaches 2^256, the sub4 borrow word is 1 iff lowValue a < lowValue b, add4/sub4 are exact inverses on the low four words in both orders despite the dropped top words, the mac high word is exactly the quotient of the total by 2^64, and mulHigh vanishes iff the product is below 2^64.",
+  "prior_art": [
+    {
+      "reference": "closed PR #4740 (Word64 wide-arithmetic frontier: rawOfNat truncation, pairLimbs, addWithCarry/subWithBorrow unrestricted carry)",
+      "relationship": "Closest prior work, same module: covers rawOfNat/pairLimbs/addWithCarry/subWithBorrow only; never states add4/sub4 top-word blindness, carry/borrow iff thresholds, low-word inverse laws, or mac/mulHigh quotient and vanishing criteria."
+    },
+    {
+      "reference": "closed PR #1731 (Word64 four/six-limb classification)",
+      "relationship": "Limb classification at an older pin; does not state the Acc4 top-word blindness or the exact carry/borrow iff and inverse frontier at this pin."
+    },
+    {
+      "reference": "closed PR #1732 (Montgomery limbs and CIOS product classification)",
+      "relationship": "Montgomery/CIOS product work; does not characterize add4/sub4/mac/mulHigh as standalone four-word operations."
+    },
+    {
+      "reference": "open PR #5323/#5324/#5343/#5344/#5353 (own blueprints claims)",
+      "relationship": "Own in-judging blueprints claims on history/SSZ topics; unrelated function family."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS / bug-hunting: exact frontier of the Word64 four-word add/sub/mac operations and their dropped top word (objective 1).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib Cryptography/Word64.lean at https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Word64.lean and derived the top-blindness, carry/borrow, inverse and quotient laws. Dedup: slug submissions/artifacts 404/404 pre-build, to recheck post-build; bricks add4/sub4/mulHigh/slug 0; PR slug/top-blindness/add4/sub4/mulHigh 0, Word64 only closed #4740/#1731/#1732 distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-word64-four-word-top-blindness-frontier-exact.json",
+    "reproduce": "Assemble imports + source and run lean --trust=0 (Lean 4.36.0); #print axioms Contribution.result gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8E1c15F099CD4Ad1Ae93d7467911023f446414C3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Stated and proved the exact frontier."
+  },
+  "limitations": "Classifies the four-word operations and their top word; it does not prove Montgomery reduction or field arithmetic correctness."
+}
