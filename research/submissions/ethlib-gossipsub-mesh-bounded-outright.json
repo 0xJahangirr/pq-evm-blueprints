@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib's gossipsub mesh is bounded outright: at most 16 peers after a heartbeat, with no bound left as a hypothesis",
+  "claim": "Over pinned EthLib@e01e5968, GossipMeshBounds.result proves the cardinality of a consensus-layer gossipsub mesh after one heartbeat as an absolute number. For every slot duration and slots per epoch on which gossipsubParameters succeeds, every ClientChoices that satisfies ClientChoices.Valid, every lawful Select, and every rank, standing, time, router state and topic: the mesh of that topic after heartbeat holds at most 16 peers, at most 12 of them not outbound, holds no peer twice, and holds no peer whose standing is negative. No bound is left as a hypothesis. This is what SOUNDNESS.md records as missing: of ClientChoices.Valid, the bounds that gossipsub v1.1 puts on the values it leaves to the client, it says \"No theorem assumes it: each takes the bounds it needs as hypotheses\", and the header of Networking/Proofs/Gossip/Heartbeat.lean says of the upper bounds that they \"need a target at most the high bound. The consensus layer sets them so\", which no upstream theorem proves. The artifact discharges both: gossipsubParameters_bounds reads D = 8, D_low = 6 and D_high = 12 off gossipsubParameters, and valid_dOut_le_four turns the v1.1 bound 2 * dOut <= D of ClientChoices.Valid into dOut <= 4, so the upstream bound D_high + dOut becomes 16. Two further theorems show the result is not vacuous: select_first_lawful proves that Select.first, the fixed choice that the library offers for replays, is lawful, which no upstream theorem states, and exists_valid_choices exhibits client choices that satisfy ClientChoices.Valid for those parameters.",
+  "novelty": "Searched 2026-12-22 over the research artifacts and submissions on origin/research and over the pull requests of MuncleUscles/pq-evm-blueprints for heartbeat_mesh_le, mesh bounds, D_high and the heartbeat theorems. No result states the cardinality of the mesh after a heartbeat, in any form. Two neighbouring results overlap in their steps and are disclosed here: ethlib-gossipsub-parameters-exact-spec already proves the fixed fields of gossipsubParameters exactly, including D = 8 and D_high = 12, so gossipsubParameters_bounds restates known ground as a step; ethlib-gossipsub-unsubscribed-mesh-graft-promise-defects already takes ClientChoices.Valid as a hypothesis of a defect theorem about receiveRpc, publish and the scored heartbeat, so it is no longer true that nothing anywhere assumes it, although no upstream theorem does and that submission draws no bound from it. What is new here is the conclusion: the mesh bound of the heartbeat with every bound discharged, the arithmetic step from the v1.1 bound to dOut <= 4, and the lawfulness of Select.first.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 EthLib/Networking/Proofs/Gossip/Heartbeat.lean: heartbeat_mesh_le, heartbeat_mesh_le_inbound, heartbeat_mesh_nodup, heartbeat_no_negative",
+      "relationship": "The upstream bounds, each taking p.D <= p.D_high as a hypothesis and stating the bound in terms of p.D_high + c.dOut. This result supplies that hypothesis from the parameters and turns the bound into a number."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Networking/Gossip/Router.lean: ClientChoices.Valid, Select.Lawful, Select.first",
+      "relationship": "The definitions this result assumes and instantiates. SOUNDNESS.md records that no theorem assumes ClientChoices.Valid, and nothing upstream proves Select.first lawful."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Networking/Gossip/Parameters.lean: gossipsubParameters",
+      "relationship": "The consensus layer's own parameters, read here for D, D_low and D_high."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research/submissions/ethlib-gossipsub-parameters-exact-spec.json",
+      "relationship": "Already proves the fixed fields of gossipsubParameters exactly, so the first step of this result restates its ground. It states nothing about the heartbeat or the mesh."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research/submissions/ethlib-gossipsub-unsubscribed-mesh-graft-promise-defects.json",
+      "relationship": "Takes ClientChoices.Valid as a hypothesis of defect theorems about the scored router. It draws no bound from it and states no mesh cardinality."
+    },
+    {
+      "reference": "https://github.com/libp2p/specs/blob/dbb98ec63ed3e371e56151dfea694319ab65ed87/pubsub/gossipsub/gossipsub-v1.1.md#outbound-mesh-quotas",
+      "relationship": "The source of the bounds D_out < D_low and 2 * D_out <= D that ClientChoices.Valid states and this result uses."
+    }
+  ],
+  "research_direction": "EthLib networking soundness: turning the bounds that gossipsub's theorems assume into facts of the consensus layer's own parameters",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "SOUNDNESS.md names ClientChoices.Valid as a definition that no theorem assumes, and the header of the heartbeat proofs says the consensus layer sets the target below the high bound without proving it. Both point at the same missing step: the parameters and the v1.1 bounds together make every hypothesis of the heartbeat bounds a fact, and then the bound is a number."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gossipsub-mesh-bounded-outright.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem GossipMeshBounds.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "The bound is of one heartbeat from any router state, not an invariant of a run: a state whose mesh is already larger is not excluded, because the heartbeat prunes it to within the bound. Lawfulness of the choice among candidate peers stays a hypothesis, as upstream states it, and this result only shows it is satisfiable. Nothing is claimed about the peers that gossipsub actually selects, about the scored router of Score.lean, or about the fanout, the gossip or the control messages that the same heartbeat produces."
+}
