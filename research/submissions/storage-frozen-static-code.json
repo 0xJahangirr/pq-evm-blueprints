@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Cancun to before Hegota, a contract whose code has no SSTORE, DELEGATECALL or CALLCODE instruction keeps exactly its storage on every EthLib chain",
+  "claim": "StorageFrozen.result, over ethereum/EthLib at the pinned commit e01e5968 (import EthLib.Execution.Proofs.Blocks.StorageInvariant), with no dependency and no definition of its own in the statement. Take an address and a code with CodeHyp (its hash is not the empty-code hash, and it is no delegation indicator) and no byte 0x55 (SSTORE), 0xf4 (DELEGATECALL) or 0xf2 (CALLCODE) at any position in opcodePositions code. The data of PUSH1-PUSH32 is skipped, so these bytes may sit in push data. Then:\n(1) For every fork before Hegota, every gas meter with LawfulGasMeter and every storage invariant Inv, FramesKeepCode address code fork Meter Inv holds. This is the per-code premise of EthLib's contract storage invariant BlockChain.Reaches.goodAt (Call/StorageInvariant.lean L421): every call that runs the code at the address and ends with no error keeps the account's code and keeps its storage in Inv.\n(2) On every chain whose blocks all lie in Cancun..before Hegota and each satisfy EthLib's BlockApart for the code (the form that upstream's HistoryRing.ring_of_reaches uses), an account that holds the code at the start holds it at the end, with exactly the same storage.\n(3) The same with any blocks, assuming only that no other code has the code's Keccak-256 hash. That premise implies BlockApart for every block.\nNew argument: a frame at the address that runs the code is followed step by step. Every instruction other than SSTORE, DELEGATECALL and CALLCODE keeps the frame's message, its code, and the account's code and storage (kept_instruction, with SELFDESTRUCT through selfdestructTransfer, which keeps an account that holds code). A CALL or STATICCALL that the frame sends runs the code that the state holds at the address it calls (kept_callStep). So a call back to the address runs this same code and falls under the same frame invariant through upstream's runner. A creation never targets the address, which holds code (kept_createStep). The frame's pc stays at an opcode position of its code (PcBoundary.OnB, ported from our #1367), so each byte it runs is one of the allowed ones. The frame induction (framesKeepCode_of_pcInv) follows upstream's goodAt_runFrame. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "EthLib's storage invariant along chains, BlockChain.Reaches.goodAt (Blocks/StorageInvariant.lean L394), takes FramesKeepCode for the code it follows. At the pin, upstream discharges it only for the EIP-2935 history ring (HistoryRing.lean L212); after the pin it adds the EIP-4788 rings (EthLib #7086, aeda819b35) and all meters for the history ring (#7081). Credited #4780 and #4858 prove it for those two ring codes. Each of these covers one concrete code. This record discharges it for a whole class of codes defined by their bytes, for every gas meter and every storage invariant. The goodAt machinery then applies to any such contract: its storage is frozen on every chain. Upstream's StepRules route SSTORE through one opcode-agnostic field, so they cannot follow a frame at the address. This proof instead dispatches each instruction group and the call and creation steps itself, and it handles calls back to the address, which upstream's step_eq_child_callsCode excludes. Related: credited #5181 proves the ether analog (ether sent to a code with no CALL-family, CREATE or SELFDESTRUCT byte is locked; byte-level, any blocks). Its frames at the address send no message; here they may CALL or STATICCALL, also back into the address. Credited #620 and #1360 prove that a code with no SETCODEFROM byte is immutable, which concerns the code, not the storage. Our credited #1367 proves the opcode-position invariant at EthLib@7e6e4b91; its import EthLib.Execution.Proofs.Evm.Instructions.SetCodeFrom does not exist at e01e5968, so it cannot be a dependency here. Its PcBoundary section is ported (disclosed) and is not the novelty. Duplicates checked 2026-12-24: PR searches for FramesKeepCode, goodAt, CodeHyp, storage frozen, storage immutable, SSTORE, DELEGATECALL, CALLCODE, opcodePositions and keeps its storage; open PRs; our own runs; upstream commits e01e5968..origin/pq. None proves FramesKeepCode or a frozen storage for a class of codes.",
+  "limitations": "(1) Before Hegota only. From Hegota, goodAt also needs framesFrame (the FrameGasMeter of EIP-8141 frames) and IndicatorsApartFrom, and the SETSELFDELEGATE and frame opcodes run. These are not covered. (2) The criterion is syntactic and sufficient, not necessary: a code with an unreachable SSTORE is not covered, and opcode positions are EthLib's scan, which skips only PUSH1-PUSH32 data. (3) Chains must meet BlockApart for the code (conjunct 2) or the code must have a unique hash (conjunct 3), as in upstream's ring results and in #5181. (4) The account must hold the code at the chain's start. Creation of the account is not followed. (5) The PcBoundary section is a port of our credited #1367 to e01e5968, adjusted to the pin: runsOwnCode removed, TXTRACE and EVENTDATACOPY gone, SETCODEFROM replaced by SETSELFDELEGATE, and the call landing reproved for callStepUsing with checkGas. Upstream lemmas used include goodAt_runFrame's case structure via runFrame_induct, keepsAt_staticStep, keepsAt_incrementNonce, keepsAt_selfdestructTransfer, runBurns_of_childGood, step_eq_child_deployable, HoldsCode.not_deployable, accessDelegation_code, CodeHyp.noDelegateAt and BlockChain.Reaches.goodAt.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/StorageInvariant.lean#L421",
+      "relationship": "FramesKeepCode, the premise discharged here for every code with no SSTORE, DELEGATECALL or CALLCODE instruction, every lawful gas meter and every storage invariant before Hegota."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/StorageInvariant.lean#L394",
+      "relationship": "BlockChain.Reaches.goodAt, the chain invariant applied to obtain conjuncts (2) and (3); BlockApart is its upstream collision condition."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/SystemCall/HistoryRing.lean#L212",
+      "relationship": "Upstream's only FramesKeepCode discharge at the pin, for the single EIP-2935 history ring code; ring_of_reaches uses the same BlockApart form."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5181",
+      "relationship": "Merged, credited (misaka-eth): the ether analog, ether locked in a code with no CALL-family, CREATE or SELFDESTRUCT byte, any blocks. Same style of byte criterion; not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1367",
+      "relationship": "Merged, credited (ours): the opcode-position invariant PcBoundary.OnB at EthLib@7e6e4b91. Ported to e01e5968 here, because its import does not exist at the pin."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/620",
+      "relationship": "Merged, credited (misaka-eth): a code with no SETCODEFROM byte is immutable. It concerns the code, not the storage; not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1360",
+      "relationship": "Merged, credited (brilliantnodes): the SETCODEFROM immutability along chains with BlockApart proved; not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4780",
+      "relationship": "Merged, credited (playfaculty): frame safety for every meter and the EIP-2935 storage ring, one concrete code. #4858 does the same for the EIP-4788 ring. Not used."
+    }
+  ],
+  "research_direction": "EthLib contract storage invariant: discharging FramesKeepCode for classes of codes, so that goodAt applies beyond the system ring contracts",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines FramesKeepCode, GoodAt, BlockApart and the chain invariant goodAt, and proves the step and run lemmas used here.",
+        "priority_evidence": "Upstream discharges FramesKeepCode only for the ring contracts; only the class result and its proof are claimed."
+      }
+    ],
+    "discovery_basis": "Scout of the premises of BlockChain.Reaches.goodAt: FramesKeepCode is discharged only for the 4788 and 2935 rings, and no PR proves it for a class of codes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/storage-frozen-static-code.json",
+    "reproduce": "Run pnp check research/submissions/storage-frozen-static-code.json --lean (Policy v7, EthLib@e01e5968). The axioms of StorageFrozen.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the frame-at-address step lemmas, the frame induction, the chain corollaries and the submission, written with Claude (Anthropic). PcBoundary is ported from our credited #1367. EthLib definitions and lemmas are upstream's (EthLib contributors, CC0-1.0).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
