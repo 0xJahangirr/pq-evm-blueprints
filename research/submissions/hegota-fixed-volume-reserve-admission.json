@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A single fixed-volume split certifies Hegota frame admission across both EIP-7918 reserve regimes",
+  "claim": "For a schedule with target 2d and maximum 3d blobs (d positive), initial excess at least one target and a fixed volume w at most 3d, consider every whole-blob split k,w-k over two Hegota updates. The execution fees f,g for the updates are fixed across splits. If reserve binds initially or initial excess plus volume is below two targets, zero is a maximizer of final excess. Otherwise take the last k below reserve at the second test, defaulting to zero. A positive selected index uniquely maximizes excess. For a common statically valid frame transaction, when each environment uses the induced blob price and a common execution base fee and passes capacity and nonce checks, checkFrameInclusion succeeds for all splits iff the transaction budget covers requiredMaxFee at that single maximizing split.",
+  "novelty": "The result fixes total volume, so increasing first-block demand reduces second-block demand. It derives a maximizing split across the reserve switch, including the first-step reserve and shortfall cases, and lifts that selection to the native frame admission test. This is a uniform theorem over schedules and budgets, not an enumerated history. It makes no claim to a new protocol defect.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/700",
+      "relationship": "Fixed volume before Fusaka. The present two-step theorem handles the reserve switch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/682",
+      "relationship": "Reserve clock and admission frequency on a particular history. The header construction used in a separate prototype is absent here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/465",
+      "relationship": "Characterizes excess order reversal with fixed usage. Here both usages vary under a fixed sum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/646",
+      "relationship": "Greedy optimization counterexample across upgrades, rather than a uniform split rule for a single schedule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/434",
+      "relationship": "One-step envelope across schedules. The volume constraint couples two updates here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3982",
+      "relationship": "Reserve threshold in excess. We select the last eligible split by finite induction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3861",
+      "relationship": "Effect of higher blob fees on settlement. We establish the exact budget test before execution."
+    }
+  ],
+  "research_direction": "Execution layer: EIP-7918 excess dynamics and EIP-8141 fee budget adequacy",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched public track and EthLib pull requests for EIP-7918, fixed volume, packing, reserve and frame fees. Compared relevant proofs including #434, #465 and #682 and the scope of #700. No exact equivalent found in the reviewed set. Keyword search is not exhaustive and does not cover private work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hegota-fixed-volume-reserve-admission.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/hegota-fixed-volume-reserve-admission.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdf951C890dC37866a752306B5164924cae3334B7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "AI-assisted research, split classification and Lean proof using pinned EthLib declarations. Prior work informed the comparison. No external research bundle is imported."
+  },
+  "limitations": "Conditional fee result. Schedules outside the 2:3 ratio, lower initial excess, larger volumes and split-dependent execution fees are outside scope. Environment prices and non-fee checks are premises. No proof of joint header or body realizability, actual execution, transaction selection or uniqueness of rounded prices. No claim that finding the split is constant-time."
+}
