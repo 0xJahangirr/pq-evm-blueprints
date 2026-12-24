@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "When two pending transaction filters give different replies to the same JSON-RPC batch",
+  "claim": "Install a pending filter in the same initial table before and after a nonempty gap of arrivals. Give both tables the same later append-only arrival log, view and arbitrary JSON array. The complete final tables agree iff the batch contains a decoded poll or uninstall of this identifier. The JSON replies differ iff the first such operation is a poll that is not a notification. In that case both replies are arrays with the same prefix and suffix. The differing entry has that poll's request ID and its index is the number of preceding non-notifications. The early result contains the gap followed by the common tail and the late one contains just the tail, in order with multiplicity.",
+  "novelty": "An arbitrary prefix can allocate more filters, move or remove other cursors, return errors and run notifications. I couple tables that differ in one first lookup cell, allowing arbitrary common prefixes and tails in storage. All six filter methods and the fallback preserve this relation until the target is polled or removed. That operation makes the full states equal. I lift this to the actual StateM batch fold, keeping a count of emitted replies separately from operations. A silent poll can synchronize the states without producing an entry. A response round trip and the strict length difference prove the converse for visible polls, without distinct hashes or distinct request IDs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/FilterChanges.lean#L110-L251",
+      "relationship": "I compare the full outputs of serve after installing one pending filter at two different arrival counts. Both runs use EthLib dispatch, including operations on other filters."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Methods.lean#L308-L369",
+      "relationship": "The actual reader with a null ID runs notifications. A successful poll can advance a cursor without emitting an array element."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/FilterChanges.lean#L266-L442",
+      "relationship": "The second poll at an unchanged view is empty and identifiers grow. The proofs there do not compare full tables or localize an edit to the response array of an arbitrary mixed batch."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Request.lean#L93-L138",
+      "relationship": "I use response_responseJson to show that a nonempty arrival gap changes the serialized response by array length, even for duplicate hashes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4731",
+      "relationship": "My earlier log replay theorem follows successful log polls along a chain history. Its conclusion is about a block and its logs. Here the method sequence is arbitrary, with uninstalls, notifications and errors, and the comparison covers the whole state and JSON result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4786",
+      "relationship": "The positional report result treats one pending filter at a supplied arrivals list. I assume append-only arrivals and compare two executions of the full batch server."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4918",
+      "relationship": "This proposal classifies the table operations separately. I need a two-table invariant through other identifiers and the first synchronizing operation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5300",
+      "relationship": "This covers the subscription server. My result compares the two histories of an installed filter on FilterTable.serve and identifies an exact index and payload for the only possible difference."
+    }
+  ],
+  "research_direction": "IV-H. Prove the pending-arrival and batch semantics of the stateful execution JSON-RPC API in EthLib SOUNDNESS.md.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/FilterChanges.lean#L110-L251",
+        "title": "Installed filters and FilterTable.serve",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I compare the full outputs of serve after installing one pending filter at two different arrival counts. Both runs use EthLib dispatch, including operations on other filters.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Methods.lean#L308-L369",
+        "title": "Notification recognition and ordered batch evaluation",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The actual reader with a null ID runs notifications. A successful poll can advance a cursor without emitting an array element.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/FilterChanges.lean#L266-L442",
+        "title": "Poll, freshness and allocation invariants",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The second poll at an unchanged view is empty and identifiers grow. The proofs there do not compare full tables or localize an edit to the response array of an arbitrary mixed batch.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Request.lean#L93-L138",
+        "title": "Response round trip",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I use response_responseJson to show that a nonempty arrival gap changes the serialized response by array length, even for duplicate hashes.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I checked the pinned RPC sources, SOUNDNESS.md, EthLib PRs and issues including #6519 and #7073, the Blueprints index, research branch, open PRs and FilterTable bricks. I compared the credited #4731 log replay with #4786, #4918 and #5300. I found no full batch comparison for pending cursors in those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/filter-batch.json",
+    "reproduce": "Run pnp check research/submissions/filter-batch.json --lean. In FilterBatch inspect Pair, answering, wire, batch, changed, packed and result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I designed the paired-table invariant, proved the first-operation and response-index characterizations, and wrote independent batch replays."
+  },
+  "limitations": "This concerns one array passed to the pinned FilterTable.serve, using the API's ordered interpretation of batches and its append-only arrivals input. It includes an empty batch and malformed elements. The two installations use one starting view and the same identifier. The proof neither constructs the pool log nor asserts a scheduling rule for other clients. It does not cover subscription delivery, transport, or chain reorganization semantics for log filters."
+}
