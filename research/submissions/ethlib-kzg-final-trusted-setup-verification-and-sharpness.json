@@ -1,0 +1,85 @@
+{
+  "attribution": {
+    "contributions": "Formalization and verification with AI assistance.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE"
+  },
+  "claim": "Given represented subgroup points, the anchored pairing chains characterize a unique scalar. For its monomial powers, the three basis checks are equivalent to well-formedness. The theorem also covers proper subsets of monomial tests and either generator anchor under the stated conditions. Over pinned EthLib@e01e59681b, G1 generator order is discharged directly via Bls.G1.modulus_smul_eq_zero_of_sigmaHom and Bls.G1.sigmaHom_generator (no outer G1-order hypothesis); Arms (2) and (3) require no outer hypotheses, while Arms (1) and (4) are conditional on Bls.PairingLaws: (1) Conditional on Bls.PairingLaws, for any TrustedSetup whose 4096 G1 and 65 G2 monomial points represent scalars in Fr, the two generator anchors (index 0 represents Fr.one in G1 and G2), all 4095 consecutive G1 pairing checks pairingEq g1[i] g2[1] g1[i+1] g2[0], and all 64 consecutive G2 pairing checks pairingEq g1[0] g2[j+1] g1[1] g2[j] hold iff there exists a unique τ : Fr whose powers Fr.powNat τ i.val and Fr.powNat τ j.val are represented by g1Monomial and g2Monomial, including τ = 0. (2) Given represented g1LagrangeBrp points and monomial powers of τ on g1Monomial and g2Monomial, TrustedSetup.WellFormed τ, TrustedSetup.LagrangeOfMonomial, all 4096 compressed monomial-degree MSM equations G1.compress (G1.msm g1LagrangeBrp.toArray (Array.ofFn fun i => Fr.powNat (evalDomain i) d.val)) = G1.compress (g1Monomial.get d), and all 4096 compressed bit-reversed inverse-DFT equations via fftG1Vector 12 with inverse roots ((domainRoot 4096).inverse)^k and scaling (Fr.ofNat 4096).inverse are pairwise equivalent. (3) For every proper subset S ≠ Finset.univ of Fin 4096 and every τ : Fr, there exists a setup with represented g1LagrangeBrp and exact monomial powers of τ passing the compressed MSM check for every d ∈ S yet violating LagrangeOfMonomial and WellFormed τ' for every τ'. (4) Conditional on Bls.PairingLaws, for every τ : Fr and anchorG1 : Bool, dropping either the G2 anchor (anchorG1 = true) or the G1 anchor (anchorG1 = false) admits a setup with represented points, the anchored side representing (1, τ) at indices 0 and 1, the unanchored index-0 point non-infinity, all 4095 G1 and 64 G2 pairing checks passing, LagrangeOfMonomial, and all 4096 compressed MSM checks passing, yet ¬WellFormed τ' for every τ'.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-kzg-final-trusted-setup-verification-and-sharpness.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/ethlib-kzg-final-trusted-setup-verification-and-sharpness.json --lean against the pinned EthLib@e01e59681b Docker image and confirm all six independent proof checkers pass with standard axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "kind": "lemma",
+  "limitations": "Arms 1 and 4 are conditional on EthLib's Bls.PairingLaws interface because invoking EthLib's concrete Bls.pairingLaws instance (via CeremonyChecks.pairingEq_iff / Bls/PairingAte.lean:194-195) fails the isolated nanoda checker under the 8 GiB memory limit (measured 239.5 MB export, SIGKILL at 8,173 MiB). Similarly, EthLib's Bls/G1Order.lean:53-64 proof of G1.modulus_smul_generator via 255-bit kernel reduction fails nanoda under the 8 GiB cap (measured 178.1 MB export, SIGKILL at 8,173 MiB), so this proof discharges G1 generator order directly via Bls/G1Endomorphism.lean (modulus_smul_eq_zero_of_sigmaHom and sigmaHom_generator, passing nanoda at 2.8 GiB) and locally adapts the six helper families that transitively reference G1/G2.modulus_smul_generator or Bls.pairingLaws. Subgroup membership is stated via generator-multiple representatives (∃ a, G1.Represents ... a and ∃ b, G2.Represents ... b), which on valid inputs is equivalent to inSubgroup = true by Bls/KeyValidate.lean:33-41,126-134. In EthLib@e01e59681b SOUNDNESS.md §D3, this advances line 14422 (the Python test's additional checks on the final setup) rather than line 14426 (whether the concrete embedded setup satisfies these conditions). The theorem proves algebraic equations on decoded TrustedSetup arrays, not execution of scripts/KnownAnswers.lean, bindings/python/tests/kzg/test_trusted_setup.py, TrustedSetup.ofHex, or pairingCheck on the 8,257 concrete hex points, and does not establish ceremony provenance or secrecy of τ. Because i = 0 and j = 0 test the same equation pairingEq g1[0] g2[1] g1[1] g2[0], the theorem proves that no proper subset of the degree tests suffices, and each generator anchor is necessary in its stated setting, rather than joint minimality of every check.",
+  "novelty": "Extends pinned EthLib@e01e59681b KZG trusted-setup verification to address SOUNDNESS.md §D3 line 14422 (distinct from line 14426 on the concrete embedded setup): CeremonyChecks.checksSufficient (lines 377-395) and checksSufficient_of_subgroupChecks (lines 475ff) prove sufficiency for sequencer updates under previous-point and public-key non-infinity hypotheses (yielding a nonzero update as a consequence), and LagrangeCoefficients.lean proves only the LagrangeOfMonomial-to-WellFormed direction. Discharging G1 generator order via Bls/G1Endomorphism.lean (modulus_smul_eq_zero_of_sigmaHom, sigmaHom_generator) without an outer G1-order hypothesis, this zero-local-definition theorem establishes: (a) PairingLaws-conditional iff characterization of the final 4095 G1 + 64 G2 consecutive pairing chains and both generator anchors, covering τ = 0 and unique ∃! τ; (b) four-way equivalence of WellFormed, LagrangeOfMonomial, all-4096 compressed monomial-degree MSMs, and the compressed bit-reversed fftG1Vector 12 inverse DFT (no PairingLaws hypothesis); (c) sharpness for every proper degree subset S ≠ Finset.univ at any fixed τ (no PairingLaws hypothesis); and (d) PairingLaws-conditional sharpness for dropping either generator anchor with the unanchored index-0 point non-infinity while passing all pairing, LagrangeOfMonomial, and all-4096 compressed MSM checks yet failing WellFormed for every τ'. Local helpers adapt pinned EthLib lemmas from Bls/G1Order.lean (nsmul_generator_mod, ofFr_add, ofFr_mul, addOrderOf_toPoint_generator lines 76-79), Bls/Represents.lean (ofFr_injective, Represents.unique, sum_nsmul_ofFr, represents_msm), Bls/PairingLaws.lean (Represents.neg), Bls/KeyValidate.lean (line 28), Kzg/CeremonyChecks.lean (add_neg_mul_eq_zero_iff lines 203-205, pairingEq_iff), and Kzg/LagrangeCoefficients.lean (WellFormed.of_lagrangeOfMonomial) to avoid the 8 GiB nanoda OOM on G1/G2.modulus_smul_generator and Bls.pairingLaws.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681b EthLib/Cryptography/Proofs/Kzg/CeremonyChecks.lean and SOUNDNESS.md §D3",
+      "relationship": "CeremonyChecks.checksSufficient (lines 377-395) and checksSufficient_of_subgroupChecks (lines 475ff) prove sufficiency of sequencer contribution updates under previous-point and public-key non-infinity hypotheses, and pairingEq_iff (lines 210-216) equates pairingEq to scalar equality via Bls.pairingLaws. SOUNDNESS.md §D3 line 14422 notes that no theorem covers the additional final-setup checks run by the Python test (distinct from line 14426 on the embedded setup). This theorem characterizes the final setup's consecutive G1/G2 pairing chains (including τ = 0 and unique τ) and generator-anchor sharpness conditional on Bls.PairingLaws."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681b EthLib/Cryptography/Kzg/{Constants,TrustedSetup}.lean and EthLib/Cryptography/Proofs/Kzg/{LagrangeCoefficients,Commitment,FftG1}.lean",
+      "relationship": "Constants.lean (lines 16, 19, 25, 47) specifies 4096 field elements per blob, 48 bytes per commitment or proof, and 65 G2 points; TrustedSetup.lean (lines 28-34) defines the two 4096-point G1 vectors (with only the Lagrange vector bit-reversed) and one 65-point G2 vector; Commitment.lean (lines 36-47, 135) defines WellFormed and the G1 compression bridge; LagrangeCoefficients.lean (lines 96-140) proves basis-coefficient identities and WellFormed.of_lagrangeOfMonomial; FftG1.lean (lines 76, 196, 220) proves the radix-2 G1 FFT formula. This theorem proves the full four-way equivalence on decoded setups and shows no proper degree subset S ≠ Finset.univ suffices."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681b scripts/KnownAnswers.lean and bindings/python/tests/kzg/test_trusted_setup.py",
+      "relationship": "scripts/KnownAnswers.lean (lines 155-183) runs TrustedSetup.ofHex, subgroup checks, and the bit-reversed scaled inverse DFT via fftG1. bindings/python/tests/kzg/test_trusted_setup.py runs sampled monomial-degree commitment checks for nine degrees via blob_to_kzg_commitment (lines 126-131), the 64 G2 and 4095 G1 pairing loops (lines 134-143), and generator-anchor checks (lines 146-149). Neither test checks all 4096 degree equations; this theorem proves algebraic equations on decoded arrays rather than test-harness execution."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681b EthLib/Cryptography/Proofs/Bls/{Represents,G1Endomorphism,PairingLaws,PairingAte,KeyValidate,G1Order,G2Order,G1Msm,Compress}.lean",
+      "relationship": "PairingAte.lean (lines 194-195) derives Bls.pairingLaws from bilinearity; G1Order.lean (lines 53-64, 76) and G2Order.lean (lines 66, 86) prove generator torsion and order r via checked model computations and curve bridges; G1Endomorphism.lean (lines 114-124, 207-220) proves [r] g1 = 0 via Scott's endomorphism; Represents.lean (lines 47-81, 101-109) proves ofFr_injective, Represents.unique, sum_nsmul_ofFr, and represents_msm; KeyValidate.lean (lines 28, 33-41, 126-134) proves modulus_smul_toPoint_mul_generator and inSubgroup = true ↔ ∃ scalar, Represents ... on valid inputs. This proof reuses G1Endomorphism and G1Msm directly and adapts the G1Order/Represents/PairingLaws/KeyValidate helpers to stay within nanoda's 8 GiB cap."
+    },
+    {
+      "reference": "Kate, Zaverucha, and Goldberg, Constant-Size Commitments to Polynomials and Their Applications (ASIACRYPT 2010); EIP-4844 and EIP-7594",
+      "relationship": "Defines the PolyCommit_DL KZG commitment scheme (ASIACRYPT 2010), 4096 field elements per blob and 48-byte commitments/proofs (EIP-4844), and cell extensions and KZG proofs (EIP-7594); the concrete two 4096-point G1 vectors (bit-reversed Lagrange vector only) and 65-point G2 vector are specified in EthLib Kzg/TrustedSetup.lean:28-34, Kzg/Constants.lean:16,19,25,47, Proofs/Kzg/Commitment.lean:36-47, and the setup tests."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Extension of pinned ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c SOUNDNESS.md §D3 (line 14422) and KZG/BLS proof modules (CeremonyChecks, LagrangeCoefficients, FftG1, Commitment, Bls/Represents, Bls/G1Endomorphism, PairingLaws, PairingAte, KeyValidate, G1Order, G2Order, G1Msm, Compress).",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c: EthLib/Cryptography/Proofs/Kzg/{CeremonyChecks,LagrangeCoefficients,FftG1,Commitment}.lean and EthLib/Cryptography/Kzg/Constants.lean.",
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Kzg",
+        "relationship": "Pinned KZG trusted-setup definitions and lemmas (TrustedSetup at Kzg/TrustedSetup.lean:28-34, WellFormed, WellFormed.of_lagrangeOfMonomial, LagrangeOfMonomial, fftG1Vector, evalDomain, domainRoot, CeremonyChecks.pairingEq, CeremonyChecks.add_neg_mul_eq_zero_iff lines 203-205, and CeremonyChecks.pairingEq_iff) extended and adapted.",
+        "title": "EthLib KZG proofs at e01e59681b"
+      },
+      {
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c: EthLib/Cryptography/Proofs/Bls/Represents.lean (lines 47-81, 101-109).",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Bls/Represents.lean",
+        "relationship": "Pinned BLS12-381 scalar-representation lemmas (ofFr_injective, Represents.unique, sum_nsmul_ofFr, represents_msm) adapted over Scott's G1 endomorphism order proof and PairingLaws to stay within nanoda's 8 GiB cap.",
+        "title": "EthLib BLS12-381 Represents proofs at e01e59681b"
+      },
+      {
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c: EthLib/Cryptography/Proofs/Bls/{G1Endomorphism,PairingLaws,PairingAte,KeyValidate,G1Order,G2Order,G1Msm,Compress}.lean.",
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Bls",
+        "relationship": "Pinned BLS12-381 endomorphism, pairing, order, subgroup, compression, and MSM proofs: G1Endomorphism (modulus_smul_eq_zero_of_sigmaHom, sigmaHom_generator) and G1Msm (toPoint_msm) are used directly, while G1Order (nsmul_generator_mod, ofFr_add, ofFr_mul, addOrderOf_toPoint_generator lines 76-79), PairingLaws (Represents.neg), and KeyValidate (modulus_smul_toPoint_mul_generator line 28) are adapted over Scott's order proof.",
+        "title": "EthLib BLS12-381 proofs at e01e59681b"
+      },
+      {
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c: SOUNDNESS.md §D3 (lines 14399-14428, especially line 14422).",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "relationship": "Documents in §D3 line 14422 that no theorem covers the additional final trusted-setup checks run by the Python test.",
+        "title": "EthLib SOUNDNESS.md §D3 at e01e59681b"
+      }
+    ]
+  },
+  "research_direction": "EthLib KZG final trusted-setup verification characterization and check sharpness (SOUNDNESS.md D3)",
+  "schema_version": 3,
+  "title": "EthLib KZG final trusted-setup verification: pairing-chain, Lagrange/FFT/MSM equivalence, and check sharpness"
+}
