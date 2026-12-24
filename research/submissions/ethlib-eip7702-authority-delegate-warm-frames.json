@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7702: exact first-frame warm set and persistence of recovered authorities and the resolved delegate across transaction steps",
+  "claim": "For every fork from Pectra and transaction with tx.to = some target, Contribution.result identifies exactly the accessed addresses of a successfully prepared first frame. They are the union of the transaction's starting addresses, every authority recovered from an in-scope tuple in tx.authorizations, and the delegate selected by delegatedAddress from the recipient's code after applyAuthorizations, provided the recipient is not a protocol verifier. Recovery counts even when the authority later refuses the tuple. The theorem obtains the successful fold result from preparation, without assuming pre-warmth, successful acceptance, distinct authorities or zero value. At any gas meter, every address in that union remains in the accessed set and accessAddress returns false for coldness in every RunReaches frame and every waiting RunStack caller. This includes nested calls and callers resumed after a failed subcall. The second part lifts the fact to processTransactionWith: an arbitrary state observer preserves its invariant if it does so on refunds and child endings and at steps given the actual gas purchase, authorization fold and warm-address guarantee. It covers Nat before Glamsterdam and StateGasMeter from Glamsterdam, including Hegotá, with arbitrary precompile routing and lifted rules.",
+  "novelty": "SOUNDNESS.md, Transaction gas (lines 3355-3364), explicitly excludes the authorities and delegate from the starting-address result. The fold's preservation lemma only transports old members. I prove both directions of the new membership criterion by tracking the insertion before refusal or payment and inducting over the successful fold. I then reduce the recipient read to the post-fold state even for a value transfer and account for the verifier exclusion. This gives exactness at preparation and a lower bound thereafter. For the transaction lift, processTransactionWith_inv_of_firstFrameRuns does not expose the connection between the prepared message target and tx.to or the purchased state. I retain these and the allocated reservoir through the transaction binds, reusing the meter dispatch, first-frame and reachability combinators. Consequently the observer can identify the delegate from the actual authorization result, not from a hypothesized warm set or the pre-transaction code.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Execution/Proofs/Transactions/AccessListWarm.lean:41,326 and Process.lean:1072,1108,1200",
+      "relationship": "The starting-address invariant covers the substate before preparation. I extend its observer pattern using the meter and message lifts while preserving the recipient, purchase and gas split."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Execution/Proofs/Transactions/Authorization.lean:162,501,648 and FirstFrame.lean:270",
+      "relationship": "state_payAuthorization, applyAuthorization_cases and prepareFirstFrame_call_steps supply local facts. mem_accessed_foldlM_applyAuthorization preserves prior membership but does not characterize which new addresses appear."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib/Execution/Proofs/Evm/Call/AccessesRun.lean:69,93, ReachedRun.lean:107 and Proofs/Transactions/RefundStack.lean:95",
+      "relationship": "RunReaches.accessesLe and RunStack.accessesLe_caller provide persistence. I instantiate these with the computed EIP-7702 set and use accessAddress_fst_of_mem and the observed message rules rather than redoing interpreter induction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1912 (eip7702-delegation-resolution-exact)",
+      "relationship": "Classifies accessDelegation for call instructions. This proof concerns transaction preparation, including the authorization list, and warmth throughout the subsequent run rather than the price of a single delegated call."
+    }
+  ],
+  "research_direction": "IV-H: EthLib transaction gas soundness for EIP-7702 authorities and delegation across EIP-2929 revert scopes",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#transaction-gas",
+        "title": "EthLib soundness: Transaction gas",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Identifies the missing preparation-time addresses after processTransactionWith_inv_of_startAddressesWarm. The fork range follows the executable definition rather than the prose about Hegotá.",
+        "priority_evidence": "The pinned document explicitly describes the limitation at line 3361."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution",
+        "title": "EthLib transaction processing and EVM reachability proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The formalization extends the CC0-1.0 EthLib transaction and observer proofs. Transactions/Authorization.lean and Transactions/Process.lean define the fold, preparation and dispatch being proved about.",
+        "priority_evidence": "Policy v7 pins this revision. Transactions/Process.lean:587 defines processTransactionWith by the Glamsterdam meter split."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7702#behavior",
+        "title": "EIP-7702: Set Code for EOAs",
+        "authors": [
+          "Vitalik Buterin",
+          "Sam Wilson",
+          "Ansgar Dietrichs",
+          "lightclient"
+        ],
+        "relationship": "Step 4 adds a recovered authority before code and nonce checks. The recipient's resolved delegate is distinct from an arbitrary address named by a tuple.",
+        "priority_evidence": "The published behavior section specifies the order of authorization processing."
+      }
+    ],
+    "discovery_basis": "Compared the pinned transaction gas discussion and proofs against local submissions, credited titles and open PR titles for EIP-7702, warmth and delegation. The new proof connects exact membership to reached frames and the transaction observer. This search is not a claim of global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip7702-authority-delegate-warm-frames.json",
+    "reproduce": "With the pinned Policy v7 image and tools, run pnp check research/submissions/ethlib-eip7702-authority-delegate-warm-frames.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "[{\"contributor\": \"playfaculty\", \"role\": \"formalization with AI assistance\"}]"
+  },
+  "limitations": "This concerns call transactions, including all set-code transactions, not top-level creations or the separate EIP-8141 frame transaction pipeline. It is exact at preparation only; later frames may add more warm addresses. It does not warm every address named in an authorization or every delegate discovered during a nested call. The delegate condition uses the post-fold code and the fork's protocol-verifier guard. The reachability statement requires successful preparation. The observer rule requires an .ok outer run (which can include a revert or halt); a preparation halt has no step to observe. The result does not prove admission, sufficient gas, the price of the initial delegate access, or an invariant of child-ending events."
+}
