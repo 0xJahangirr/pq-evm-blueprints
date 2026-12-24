@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib eth_config future fork times exact frontier: supported times strictly ascending, head is next",
+  "research_direction": "EIP-7910 eth_config future configuration times over pinned EthLib fork schedules",
+  "claim": "At EthLib@e01e5968, configFutureTimes, the list that decides the next and last future configurations of the EIP-7910 eth_config report, has this exact frontier. A time is in the list exactly when it is a fork time of the schedule, it is strictly after the head timestamp, and the fork active at that time (read at max genesisTime time) exists and is at most Glamsterdam. The list is strictly ascending with no repeated time, every entry is after both the genesis time and the head timestamp, and its head, when present, is the least such future supported fork time, so the next configuration is read at the earliest supported future fork and unsupported later forks never appear.",
+  "novelty": "GitHub search in this track re-run on 2026-12-24 returns total 0 for configFutureTimes and for the exact slug, and total 1 (the closed eth_config classification #1961) for configSupported, eth_config future times and config future fork times; no open submission states the future-times list law. Upstream EthLib proofs give only the membership unfolding mem_configFutureTimes in terms of configSupported; the supported-fork existential form, strict ascending order, no duplicates, genesis/head lower bounds and head-minimality proved here are not stated there.",
+  "limitations": "The fork schedule, block number and head timestamp are universally quantified; nothing is claimed about which forks a concrete chain config activates, about the config objects read at those times, or about fork-block activations, which carry no time and so never enter this list. Support is EthLib's Glamsterdam cap exactly as configSupported defines it.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1961 (closed): Exact classification of the EthLib eth_config API (EIP-7910)",
+      "relationship": "Classifies the eth_config API surface; it does not state the configFutureTimes membership, order or head-minimality frontier proved here, and the function name search returns no hit in it."
+    },
+    {
+      "reference": "ethereum/EthLib Execution.Proofs.Rpc.Config mem_configFutureTimes at e01e5968",
+      "relationship": "Upstream membership unfolding in terms of configSupported; this submission adds the supported-fork existential characterization, strict ascending order, no duplicates, lower bounds and head-minimality."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #5159 (closed 2026-12-24, merit-rejected 0 points): ethlib-fcr-finality-due-exact-frontier",
+      "relationship": "The author's fast-confirmation finality-due submission in this track (core Store.blockShouldBeFinalized), Lean-verified but merit-rejected with no retry; it shares no function or mechanism with the eth_config future-times frontier here, whose core is configFutureTimes/configSupported. Its predecessor #4869 was closed invalid pre-merit on a stale Store signature."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-config-future-times-exact-frontier.json",
+    "reproduce": "Locally lean --trust=0 (Lean 4.36.0) on the artifact source with imports [EthLib.Execution.Rpc.Config, EthLib.Base.Proofs.List] against oleans built from pinned EthLib@e01e5968 exits 0; proof_gate (pin LEAN_PATH) reports PASS with canonical exact render and compiler-message bytes recorded in GATE.md, axioms propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark-1.3"
+    },
+    "contributions": "Selected configFutureTimes after dedup by core function name and generic eth_config terms (total 0 for the function), read the pinned source at EthLib@e01e5968, stated the supported-time membership, strict order and head-minimality frontier, and proved it in Lean 4.36.0 against oleans built from the pinned commit with only the allowed axioms.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xF889F289cC2C045eD67494D0A994641c820af381"
+  },
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Searched GitHub PRs in MuncleUscles/pq-evm-blueprints by configFutureTimes (total 0), exact slug (total 0), configSupported / eth_config future times / config future fork times (only closed #1961) on 2026-12-22 and re-checked 2026-12-24, and read the pinned Execution.Rpc.Config source and its upstream proofs at EthLib@e01e5968; no prior statement of the order/head frontier exists there.",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "title": "EthLib Execution.Rpc.Config at e01e5968",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Config.lean",
+        "relationship": "Pinned definitions characterized by this submission (configFutureTimes and configSupported).",
+        "priority_evidence": "Definitions present at the pinned commit with only a membership unfolding in upstream proofs."
+      }
+    ]
+  }
+}
