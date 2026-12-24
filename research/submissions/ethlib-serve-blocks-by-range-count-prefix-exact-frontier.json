@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib ReqResp blocks-by-range count frontier: widening the count only extends the served prefix, refusal is count-invariant (formal)",
+  "claim": "Anchored to the pinned EthLib consensus ReqResp serving entry EthLib.Consensus.serveBlocksByRange, with zero self-definitions in the root statement. For every configuration, fork, block history, start slot, step and two counts with the first at most the second, and no hypothesis on the history (in particular no assumption that its blocks are sorted, linked or complete): the narrower blocks-by-range request is refused with resourceUnavailable exactly when the wider one is, and whenever both requests are answered with block lists, the narrower answer is a prefix of the wider answer. The count is both the width of the requested slot range and a cap on the number of blocks served, alongside the fork request limit; both roles are monotone in the count, so widening a request only extends the served list and never rewrites, reorders or drops a block already served, and never turns a refusal into an answer or an answer into a refusal.",
+  "novelty": "First exact count-monotonicity frontier for serveBlocksByRange: a fresh sweep on 2026-12-24 found the slug and theorem name free (research artifacts and submissions both 404; GitHub search in the track repository 0 hits for the slug and for the theorem name, and 1 hit for serveBlocksByRange prefix, the open coverage-calls item #5352), and no occurrence of BlocksByRangeAnswer in the live bricks index (serveBlocksByRange itself occurs only inside other statements). The closed serving classification (#1903) and the closed step-ignored result (#3744) classify a single answer and the role of the step; neither states how two answers at different counts relate, that the refusal is invariant under widening the count, or that the narrower served list is a prefix of the wider one. This is not an attestation, aggregate, participation-flag, payload, PTC, DAO or storage-override family; it is the pagination boundary of the ReqResp block-serving entry point.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #1903 Exact classification of EthLib ReqResp serving and backfill",
+      "relationship": "Classifies a single serving answer and the backfill checks. It does not compare answers at two counts, state that resourceUnavailable is invariant under widening the count, or that the narrower served list is a prefix of the wider one; that two-request frontier is proved here with no hypothesis on the history."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #3744 ReqResp blocks by range: step is ignored by serving and validity, empty range below earliest slot is refused",
+      "relationship": "Shows the step plays no role and a start below the earliest available slot is refused. It does not state the count frontier: refusal equivalence between two counts and the prefix relation between their served lists, where the count acts both as slot-range width and as a block cap."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #5352 feat(reqresp): prove the minimum calls for complete block-range coverage",
+      "relationship": "Counts calls needed for complete coverage of a range. It does not state the single-server monotonicity proved here: for one history, widening the count preserves refusal exactly and extends the served list by a prefix."
+    }
+  ],
+  "research_direction": "EthLib consensus ReqResp serving: exact count-monotonicity frontier of beacon_blocks_by_range.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ReqResp/Serving.lean",
+        "title": "Exact blocks-by-range count-prefix frontier for pinned EthLib (formal)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned serveBlocksByRange, BlockHistory and BlocksByRangeAnswer definitions whose two-count behaviour is classified exactly here.",
+        "priority_evidence": "Read at the pinned EthLib@e01e5968 policy stack and compiled against a fresh checkout of EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c with Lean 4.36.0; imported module EthLib.Consensus.ReqResp.Serving."
+      }
+    ],
+    "discovery_basis": "On 2026-12-24 swept the research slugs (slug free, artifacts and submissions 404), GitHub search in the track repository (slug 0 hits, theorem name 0 hits, serveBlocksByRange prefix 1 hit: open #5352 coverage calls; nearest serving items #1903 serving/backfill classification and #3744 step-ignored), and the live bricks index (BlocksByRangeAnswer 0 occurrences). Attestation, aggregate, participation-flag, indexed-payload, headers, PTC, DAO-extra-data and storage-override families were excluded as recently judged, credited, or in review. Blueprints policyHash 6504cc88, protocolCommit 89ed6956, clientCommit da044c0f and EthLib e01e5968 were refreshed from main .open-math before selecting and had not rotated."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-serve-blocks-by-range-count-prefix-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Consensus.ReqResp.Serving] (pinned EthLib@e01e5968): run lean --trust=0 with the pinned EthLib oleans on LEAN_PATH on the artifact source with the imports prepended (source has no import head; imports are in the bundle array), and in verifier-assembled wrapped form (imports plus a fresh namespace wrapping); both compile exit 0 with zero warnings and axioms propext/Classical.choice/Quot.sound only. The root statement has zero self-definitions and references only upstream serveBlocksByRange and BlocksByRangeAnswer."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the ReqResp blocks-by-range count frontier after dedup sweeps (research slugs, GitHub search, live bricks index) excluding recently judged attestation, PTC and DAO families, and stated and proved the exact refusal-invariance and served-prefix monotonicity in Lean 4.36.0 anchored to pinned EthLib.Consensus.ReqResp.Serving, compiled against a fresh pinned EthLib checkout."
+  },
+  "limitations": "Exactness is operational for the pinned entry: it compares two counts at one start slot, step, fork and history, but does not prove that the history is the node's canonical chain, that served blocks are valid responses under the client-side check (which also needs ascending slots and parent linkage), or that coverage of a range needs any particular number of calls; the history is taken as given, with no sortedness hypothesis."
+}
