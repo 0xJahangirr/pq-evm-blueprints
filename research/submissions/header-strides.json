@@ -1,0 +1,104 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Every eth BlockHeaders reply a node can serve from one cache, with a sharp length for each start",
+  "claim": "Take any header list accepted by EthLib checkHeaders, or the canonical encodings of a nonempty mixed-fork ChainRun whose first block number fits UInt64. For a new GetBlockHeaders request choose any list of cache positions, allowing repetitions and arbitrary order. Message.checkHeaderResponse accepts exactly when the request IDs agree and, if the list is nonempty, its first header matches the start and its positions are a prefix of this sequence.\n\nLet s be the cache spacing and t the requested spacing, both one plus skip. Move forward in the cache when directions agree and backward otherwise. Let d be the distance in positions to that end of the cache. If s divides t, use step t/s and length 1 + floor(d/(t/s)). Otherwise use only the starting position. Cap either length by the request limit. Every matching start admits that full selection with the right request ID, even at limit zero.",
+  "novelty": "This gives a complete query plan from the cache spacing, direction, length and the start test. No hash uniqueness assumption or table of parent links is required. The proof eliminates decoded numbers from the second request by cancelling the original affine offsets. Exact bounds in the falling case prevent truncated subtraction. A new request that needs parent checks must use original neighbours, in one of two orientations, so every such check follows from the old response. Repeated positions cannot pass, even for a singleton accepted by hash alone. A second induction turns these edge constraints into an exact prefix and constructs in-bounds positions attaining the cap. The chain case uses #4905 to supply the original response.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4935-L4945",
+      "relationship": "The existing facts describe one response and the numbers, step and parent links that it obeys. My result classifies all replies that can be formed from that response for another request."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Network/Message.lean#L323-L330",
+      "relationship": "The theorem uses the actual message gate, including request IDs, the start check, empty answers and shorter replies."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/Blocks.lean#L231-L369",
+      "relationship": "I reuse the number formulas, exact falling bound and parent theorem to transfer acceptance to arbitrary ordered selections of cached headers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4905",
+      "relationship": "Closest credited result. Consecutive canonical headers from a chain run pass a matching forward number request. I derive all accepted selections for new requests in either direction, including different starting points, hash origins and skips."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/7138",
+      "relationship": "The upstream port of #4905 establishes the same contiguous forward baseline. The present proof uses its credited dependency at this pin."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2498",
+      "relationship": "The former adjacent-header rule classifies one edge. It used HeaderRequest.next. At this pin I use nextNumber and the current EthLib proofs to relate two requests across the whole cache."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1343",
+      "relationship": "This prior submission concerns error precedence for one answer. I classify the successful selections and construct the longest one for each matching anchor."
+    }
+  ],
+  "research_direction": "IV-H. Make the EthLib eth header response rule usable for serving new requests from cached or locally validated data.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4935-L4945",
+        "title": "The block headers of the eth protocol",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The existing facts describe one response and the numbers, step and parent links that it obeys. My result classifies all replies that can be formed from that response for another request.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Network/Message.lean#L323-L330",
+        "title": "Eth message response gate",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The theorem uses the actual message gate, including request IDs, the start check, empty answers and shorter replies.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/Blocks.lean#L231-L369",
+        "title": "Numbers and parent links in an accepted response",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I reuse the number formulas, exact falling bound and parent theorem to transfer acceptance to arbitrary ordered selections of cached headers.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4905",
+        "title": "Validated chain runs produce accepted consecutive BlockHeaders replies (SOUNDNESS.md L4945)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Closest credited result. Consecutive canonical headers from a chain run pass a matching forward number request. I derive all accepted selections for new requests in either direction, including different starting points, hash origins and skips.",
+        "priority_evidence": "Credited head a8bc956a9db83ab86c86308ba607564eb7e73777."
+      }
+    ],
+    "discovery_basis": "I compared the pinned execution networking proofs and soundness account, the HeaderRequest bricks, evidence reports, active research titles and upstream header PRs including #7138. I found no proof classifying every secondary selection or attaining its exact maximum at each start. The search is limited to those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/header-strides.json",
+    "reproduce": "Run pnp check research/submissions/header-strides.json --lean. Inspect pair for the number and parent transfer, steps and prefixes for the closed form, maximal for attainment and result for the chain bridge."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4905-a8bc956a9db8-bce0ec15223c",
+      "use": "Reuse the verified chain-to-wire proof to obtain an accepted contiguous header list directly from a mixed-fork ChainRun and its encoding.",
+      "importance": "The stride calculation assumes an accepted source. This bridge discharges that premise for canonical chain data, so a server need not run the response validator on its own full cache first."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived the spacing and length formulas, proved the cross-request parent and number rules in Lean, constructed the maximum, applied the verified chain theorem and tested the formula on pinned execution fixtures."
+  },
+  "limitations": "The theorem starts with typed messages. Wire decoding, block validity and chain choice for peer data remain separate checks. The maximum counts positions at one matching start in one cache. The argument allows multiple headers matching the same hash and assumes no collision resistance. Combining several caches falls outside the result."
+}
