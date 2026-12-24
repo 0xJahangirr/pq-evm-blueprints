@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A shortest EthLib transaction pool replay that preserves every original queued promotion at every cut",
+  "claim": "For any initial pool, arrival trace and fixed account nonces, keep the first arrival at each sender and nonce missing from the initial pool and needed by an originally queued transaction that becomes pending. Applying this same selection rule to every prefix produces a sublist of that prefix and a prefix of one replay. At every cut, each original queued transaction is pending in the full run exactly when it is pending in the replay. For any competing batch, covering all final promotions is equivalent to supplying every retained key. Such a batch is at least as long as the replay, with equality exactly when its list of keys is a permutation of the replay keys. Thus the lower bound already holds for the weaker task of covering just the final promotions, even allowing unrelated transactions and a different order.",
+  "novelty": "Two transactions can rely on the same earlier nonce. Counting gaps separately double counts work, and choosing the last copy of a necessary nonce can delay a promotion. First I prove that keepFirst preserves the whole old list as a prefix under append, including payload identity. I translate actual pending membership of an old queued transaction into an obligation to fill precisely the missing keys in its interval. A promotion at a cut persists to the end, so each missing key used there passes the full trace test. Its first arrival was already present at that cut. Finally I prune an arbitrary covering batch by the same test. Its retained keys are a permutation of the original replay keys, giving the tight lower bound and equality case without restricting the competitor to the given trace.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/TxPool.lean#L49-L121",
+      "relationship": "I use keepFirst, isPending and both lists of poolSplit directly. The account nonce function is held fixed across arrivals, as in repeated calls to poolSplitAtHead at one head."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/TxPool.lean",
+      "relationship": "I apply mem_queued_iff for listing and the lower bound, and isPending_iff for coverage of a nonce interval. Neither alone says that a particular old representative survives a batch."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Base/Proofs/List.lean",
+      "relationship": "I use eraseDupsBy_sublist, map_eraseDupsBy and nodup_eraseDups to derive a sublist of actual transactions whose projected keys are distinct."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/6561",
+      "relationship": "The upstream implementation and proofs concern one split for a supplied pool. I study the full sequence of such splits as the pool is extended."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4691",
+      "relationship": "The closest credited proof gives a run bound, the pending and queued tests and a count partition for one pool. I need the pinned interval theorem and preservation of individual representatives under append. A snapshot count cannot identify the least arrival sequence that suffices across all cuts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4926",
+      "relationship": "This closed proposal considers prepending one key already present and equality of two Boolean tests. Here old transactions keep their payloads, new keys can fill gaps, and many queued transactions can move at once."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5219",
+      "relationship": "This closed proposal characterizes the fuel-limited nonce run on natural numbers. My result is about old representatives in poolSplit after arbitrary multi-sender batches."
+    }
+  ],
+  "research_direction": "IV-H. Minimize arrival logs for reproducing the transitions of queued transactions in the EthLib execution JSON-RPC pool split at a fixed head.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/TxPool.lean#L49-L121",
+        "title": "The split used by the three transaction pool methods",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I use keepFirst, isPending and both lists of poolSplit directly. The account nonce function is held fixed across arrivals, as in repeated calls to poolSplitAtHead at one head.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/TxPool.lean",
+        "title": "Proofs for a single transaction pool",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I apply mem_queued_iff for listing and the lower bound, and isPending_iff for coverage of a nonce interval. Neither alone says that a particular old representative survives a batch.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Base/Proofs/List.lean",
+        "title": "EthLib list proofs",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I use eraseDupsBy_sublist, map_eraseDupsBy and nodup_eraseDups to derive a sublist of actual transactions whose projected keys are distinct.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I read the pinned transaction pool implementation and proofs, searched EthLib PRs and issues, checked Blueprints research artifacts, open PRs, evidence and bricks for poolSplit, nonceRun, pendingRun and txpool, and compared the Lean statements of #4691, #4926, #4759 and #5219. I found no replay minimum preserving the promotion of every original queued transaction at every cut in those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/txpool-replay.json",
+    "reproduce": "Run pnp check research/submissions/txpool-replay.json --lean. In TxpoolReplay inspect firstPrefix, promotes, fullMem, cover, replayPrefix and optimal, then result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, I designed the offline selection rule, proved prefix preservation, coverage, minimality and its equality case, and prepared a separate executable check."
+  },
+  "limitations": "The replay is computed offline. The test uses the eventual promotions in the complete trace, and each cut is compared with its filtered cut. Only pending membership of the original queued representatives is preserved. Counts and the contents of the entire pool can differ. An arbitrary permutation of the required keys need only cover the final promotions. The result assumes append-only inputs and fixed account nonces, with no claims about admission, eviction, reorgs, fee policies or signature validity. It minimizes the number of retained arrivals, with no runtime or byte optimality claim."
+}
