@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib epoch committees count frontier: length formula, filter dichotomies and empty-answer iff (formal)",
+  "claim": "For every preset, fork, config, beacon state, epoch and optional committee-index and slot filters, whenever pinned EthLib epochCommittees answers successfully, the answer length is exactly the number of epoch slots passing the slot filter times the number of committee indices below getCommitteeCountPerSlot passing the index filter. Hence the length is at most SLOTS_PER_EPOCH times the per-slot committee count, equals that product with no filters, equals SLOTS_PER_EPOCH for a single in-range index with no slot filter, and equals the per-slot count for a single in-epoch slot with no index filter (when SLOTS_PER_EPOCH is nonzero). Every returned committee lies in the epoch, has index below the per-slot count, and matches both filters. The answer is empty iff the per-slot count is zero, SLOTS_PER_EPOCH is zero, the index filter names an out-of-range index, or the slot filter names a slot outside the epoch. Zero self-defined names in the statement, zero wrapper structs.",
+  "novelty": "Pinned EthLib proves only epochCommittees_mem (membership characterization) and epochCommittees_partition (the unfiltered membership partition), and SOUNDNESS.md describes exactly those two plus the empty answer for an index filter naming no committee. No pinned theorem states the count frontier: the exact length product formula over the two filters, the three exact-length dichotomies, the universal bound, and the four-way empty-answer iff including the degenerate SLOTS_PER_EPOCH = 0 case. Incremental rescan 2026-12-24: epochCommittees only closed #4506/#1975, theorem name zero hits, no open same-family work.",
+  "prior_art": [
+    {
+      "reference": "Pinned EthLib epochCommittees_mem and epochCommittees_partition",
+      "relationship": "Membership characterization and unfiltered partition; no length formula, filter dichotomies, bound or empty-answer iff. Proof unfolds pinned definitions only, no Proofs module."
+    },
+    {
+      "reference": "Closed #1975 committees entry classification",
+      "relationship": "Committees endpoint entry classification; no exact count formula or empty-answer iff."
+    },
+    {
+      "reference": "Closed #1604 committee endpoint gates",
+      "relationship": "Endpoint gate behavior; does not count successful answer length."
+    },
+    {
+      "reference": "Open #2897 committees export classification",
+      "relationship": "Export classification; no length product formula or filter dichotomy."
+    },
+    {
+      "reference": "Credited #1980 getBeaconCommittee",
+      "relationship": "Single-committee query; does not characterize the epoch committees list answer count."
+    }
+  ],
+  "research_direction": "EthLib Beacon API committees endpoint: exact epochCommittees count frontier over pinned Committees",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate search (credited/research ledger, bricks index, open+merged+closed PR titles and theorem names) at reserve preparation, incremental rescan 2026-12-21 before claiming: core keywords, theorem name and slug zero hits except disclosed neighbours."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-epoch-committees-count-exact-frontier.json",
+    "reproduce": "Lean 4.36.0 assembled form (imports + artifact source) checked with lean --trust=0 exit 0; axioms exactly propext, Classical.choice, Quot.sound; triviality simulated per top-level conjunct with fixed tactics, zero closed."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF337D2e8d58CfE71DaAc88bD0cB440b717Dd0bd5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact frontier statement, proof, duplicate search and submission record prepared by the contributor agent."
+  },
+  "limitations": "Characterizes only the count and filter-matching of successful epochCommittees answers; does not state returned validator sets, shuffle behavior, committee contents beyond slot/index matching, or error behavior when epochSlots, the shuffle, or a committee computation fails. The degenerate SLOTS_PER_EPOCH = 0 case is included explicitly in the empty-answer iff. The characterized behavior is intended EthLib behavior, not claimed as a defect."
+}
