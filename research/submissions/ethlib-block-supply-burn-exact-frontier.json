@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib block supply frontier: post plus burned plus losses equals pre plus created; Glamsterdam losses vanish, pre-Glamsterdam header burn exact (formal)",
+  "claim": "For every successful pinned EthLib stateTransition, there are recent hashes, a body output and certified BlockLosses such that post.supply + burnedWei env output + losses.total = chain.state.supply + createdWei block exactly, at every fork. From Glamsterdam the losses total is 0, so post supply plus the body burned fees equals pre supply plus created wei, with no header term. Before Glamsterdam the body burnedWei equals headerBurnedWei of the block header exactly, so post supply plus header-stated burned fees plus losses equals pre supply plus created wei. The header therefore determines the burn exactly only before Glamsterdam; from Glamsterdam the exact accounting must read the body gas counts, as SOUNDNESS states the header gasUsed no longer gives the burned fees.",
+  "novelty": "First exact supply accounting frontier for the top-level EthLib stateTransition entry point composing the all-fork certified-loss equality with its two fork regimes: Glamsterdam loss vanishing and pre-Glamsterdam header-burn exactness. Upstream states the all-fork equality, the Glamsterdam equality and only a pre-Glamsterdam inequality against header fees separately; no prior blueprints claim states this supply family, and the pre-Glamsterdam part strengthens the header bound to an equality with the same losses term.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Execution/Proofs/Blocks/Supply.lean and Burn.lean at EthLib pin e01e59681bcd8bafc31f57d379922995829e2a2c: stateTransition_supply_eq, stateTransition_supply_of_glamsterdam, stateTransition_supply_le_of_lt_glamsterdam, headerBurnedWei, burnedWei, createdWei.",
+      "relationship": "Upstream proves the three ingredients separately and only an inequality for header fees before Glamsterdam. This claim composes them over one hashes/output/losses witness and strengthens the pre-Glamsterdam header statement to burnedWei = headerBurnedWei with the exact losses-inclusive supply equality."
+    },
+    {
+      "reference": "EthLib SOUNDNESS.md, The supply of ether: from Glamsterdam header gasUsed is the larger of execution gas before refunds and state gas, so it does not give the burned fees; theorems take fees from the body.",
+      "relationship": "The stated mismatch this characterization closes: exact burn accounting is header-determined before Glamsterdam and body-determined from Glamsterdam, with losses vanishing exactly in the latter regime."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS rule characterization: exact supply accounting at the top-level EL stateTransition entry point across fork regimes.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Screened EthLib SOUNDNESS stated mismatches against GitHub pq-evm-blueprints PRs (open, closed and merged) on 2026-12-23 by title family, key functions, theorem name and slug: supply/burn/created-wei, headerBurnedWei/burnedWei/createdWei, stateTransition_supply, Glamsterdam supply header and slug searches all total 0; local research submissions/artifacts grep no hits."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-block-supply-burn-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-block-supply-burn-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6609AC868d93152eFaF58DC94966b9c8dcee7554",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact EthLib block supply frontier in Lean against pinned EthLib: all-fork post plus burned plus certified losses equals pre plus created, Glamsterdam losses vanish, and pre-Glamsterdam body burn equals header burn exactly."
+  },
+  "limitations": "Only successful stateTransition runs; losses are the certified BlockLosses witness, not a classification of which SELFDESTRUCT or deletion produced them. No claim that header fees equal body fees from Glamsterdam, and no frame-transaction supply statement."
+}
