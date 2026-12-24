@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "discv5: nonce repeats past the 2^32 counter wrap, the n^2/2^97 bound and the n^2/2^33 pair count of SOUNDNESS L4019-4022 proved",
+  "claim": "Discv5NonceWrap.result, over ethereum/EthLib at the pinned commit e01e5968, with no definition of its own in the statement and no dependency. Fix the counter c : UInt32 at which a session starts. Message i of the session has the nonce counterNonce (c + UInt32.ofNat i) tail_i (EthLib's layout: the counter in 4 big-endian bytes, then 8 random bytes).\n(1) Bound. For every n, let t : Fin n -> Fin 8 -> Fin 256 range over all assignments of 8 tail bytes to n messages (byte k of tail i is UInt8.ofNat (t i k)). The number of assignments under which some pair i < j has equal nonces, times 2^97, is at most n (n - 1) 2^(64 n). Under uniform random tails this is the statement that a repeat has chance at most n (n - 1) / 2^97 <= n^2 / 2^97; at n = 2^40 that is below 2^-17.\n(2) Pair count. For every n, the number of pairs i < j < n with c + i = c + j as UInt32, times 2^33, is at most n (n - 1): at most n^2 / 2^33 pairs share a counter.\n(3) Exact. For all naturals i, j and tails t1, t2: counterNonce (c + i) t1 = counterNonce (c + j) t2 iff i % 2^32 = j % 2^32 and t1 = t2.\n(4) Run. For any node, peer and run of n sealInSession calls from sessions s_0 .. s_n with s_0.counter = c (call i seals plaintext i with randoms r_i in s_i and returns bytes_i and s_(i+1)), each packet bytes_i with i < n decodes under Packet.decode to the masking IV of r_i, the nonce counterNonce (c + i) r_i.nonceTail and the node's message authdata. So (1)-(3) speak about the nonces that EthLib's node actually puts on the wire.\nAxioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "SOUNDNESS.md L4014-4022 says that the discv5 counter is UInt32 and wraps after 2^32 messages, and then states in prose, with no theorem cited, that of n messages at most n^2/2^33 pairs share a counter and that with uniform random bytes the chance of any repeat is at most n^2/2^97. Upstream proves only the case below the wrap: counter_add_ne (Node.lean L791) for fewer than 2^32 messages, counterNonce_ne (L766) and seal_nonce_distinct (L805) for different counters. I searched the whole EthLib Proofs tree by conclusion (Finset.card, Fintype.card, card_biUnion, birthday, counterNonce, nonceTail, 2^33, 2^97): no theorem counts tails or pairs past the wrap; the birthday bounds of the random-oracle files (BlobRandomOracle, DepositRandomOracle and others) bound hash collisions of OracleComp adversaries and do not apply to this layout. New here: the pair count (2), by counting for each message the later messages with its residue mod 2^32, and the bound (1), by a union bound over those pairs, where each pair fixes one tail of 64 bits (an injection that drops one coordinate). Both prose numbers of SOUNDNESS become theorems, each slightly sharper (n (n - 1) in place of n^2); the constants 2^33 and 2^97 are SOUNDNESS's own, and the only nonce in the statement is EthLib's counterNonce. Part (4) ties them to runs of sealInSession. #4872 (open, gqzy999) gives the deterministic characterization of equal nonces, which is part (3) here, and targets the missing number of messages per key (SOUNDNESS L4017); it counts neither pairs nor tails, and its own limitations say that it does not estimate the probability of a tail repeat after the wrap, which is (1) here. This record does not depend on it, and its contribution is the counting in (1) and (2). Duplicates checked 2026-12-22 over all PRs up to #5202 (titles, and searches for counterNonce, nonceTail, 2^97, share a counter), records on research and evidence reports.",
+  "limitations": "(1) is a counting statement over all tail assignments, equivalent to a probability bound for tails drawn independently and uniformly; it says nothing about the random generator that a node uses, and the record does not model one. SOUNDNESS itself notes that the random bytes are an input of EthLib, so uniqueness rests on the caller. The bound is the union bound: it is of the right order only when n is well above 2^32, and for n <= 2^32 (where no pair shares a counter, by counter_add_ne) it is not tight. It covers the nonces of one session key, sealed by sealInSession from one starting counter; the handshake packet, sealed at counter 0 under the same key, and the peer's direction are not included, and a new handshake brings new keys. Nothing about AES-GCM security under a repeated nonce is proved. Part (3) is the characterization of #4872 (open), proved independently here from counterNonce_ne and Vector.append_inj. Upstream theorems used: counterNonce_ne, counter_sealInSession, decode_sealInSession; Mathlib counting lemmas (card_le_card_of_injOn, card_biUnion_le, Fin.removeNth, Fin.insertNth_self_removeNth, sum_range_reflect, sum_range_id_mul_two).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4019",
+      "relationship": "States the gap (L4014-4022): the counter wraps after 2^32 messages; at most n^2/2^33 pairs share a counter and a repeat has chance at most n^2/2^97, in prose only. Parts (2) and (1) prove these two numbers."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Discv5/Node.lean#L791",
+      "relationship": "counter_add_ne: counters differ for fewer than 2^32 messages. The case below the wrap; this record covers every n."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Discv5/Node.lean#L766",
+      "relationship": "counterNonce_ne: different counters give different nonces. Used for part (3)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Discv5/Node.lean#L805",
+      "relationship": "seal_nonce_distinct: two sealed packets at different counters carry different nonces. Below the wrap only; not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Discv5/Node.lean#L373",
+      "relationship": "decode_sealInSession and counter_sealInSession (L784), used for the run of part (4)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Discv5/Node.lean#L224",
+      "relationship": "counterNonce, the nonce layout, whose docstring says that after a wrap two nonces repeat only if their 8 random bytes repeat; the statement is over this definition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4872",
+      "relationship": "Open, gqzy999: the deterministic iff for equal nonces (part (3) here) and the bijection of the layout. It gives no pair count and no bound. Not used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: numerical prose claims about networking widths turned into theorems over EthLib's own definitions",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines counterNonce, sealInSession and Packet.decode and proves counterNonce_ne, counter_sealInSession and decode_sealInSession, used here.",
+        "priority_evidence": "Those definitions and lemmas are upstream's and predate this work. Only the pair count, the bound, the run lemma and their proofs are claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md L4019-4020 states the two numbers in prose with no theorem cited, and upstream proves only the case below the wrap."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/discv5-nonce-repeat-after-wrap.json",
+    "reproduce": "Run pnp check research/submissions/discv5-nonce-repeat-after-wrap.json --lean (Policy v7, EthLib@e01e5968). The axioms of Discv5NonceWrap.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the pair count, the union bound, the run lemma and their proofs, and the submission, written with Claude (Anthropic). The nonce layout and the seal and decode lemmas are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
