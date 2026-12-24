@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib receiptInfosFrom append composition: any split, threaded index, cumulative gas and log count, same first error (formal)",
+  "claim": "Anchored to the pinned EthLib execution RPC entry BlockRecord.receiptInfosFrom, the core that builds the receipt objects of a block for eth_getBlockReceipts, with zero self-definitions in the root statement. For every block record, chain config, starting index, prior cumulative gas, prior log count and two lists of transaction-receipt pairs, with zero hypotheses on the pairs: building the receipt objects of the appended list in one run equals building the first list, then building the second list started at the index advanced by the length of the first, at the cumulative gas of the last pair of the first (or the prior cumulative gas when the first list is empty), and at the prior log count advanced by the total logs of the first list, and appending the two answers. The equality is exact including failure: the first error of either part, in order, is the error of the unsplit run, so no receipt object is dropped, duplicated or renumbered by a split and no error is masked or reordered.",
+  "novelty": "First exact append-composition frontier naming BlockRecord.receiptInfosFrom: a fresh sweep on 2026-12-24 found the slug and theorem name free (research artifacts and submissions both 404), zero GitHub hits in the track repository for the slug and the theorem name, and no occurrence of receiptInfosFrom in the live bricks index. The closed receipt classification (#1931) classifies the transaction-receipt and block-receipts answers of one unsplit run; it does not state that a run splits at an arbitrary point with the index, cumulative-gas and log-count state threaded exactly, including the empty-first-part boundary and first-error precedence. The merged log-prefix result (#4191) composes eth_getLogs answers across canonical views sharing a prefix; it is about log queries over views, not about splitting the receipt-object builder of one block. This is not an attestation, aggregate, participation-flag, payload, PTC, DAO or simulate-override family; it is the composition boundary of the block-receipts entry point.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #1931 Exact classification of the EthLib eth_getTransactionReceipt and eth_getBlockReceipts answers",
+      "relationship": "Classifies the receipt answers of one unsplit run, the only GitHub hit for receiptInfosFrom. It does not prove the append composition: that splitting the pairs anywhere, threading index, last cumulative gas and total log count, and appending the part answers reproduces the unsplit answer with the same first error."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints merged PR #4191 Ethereum log queries preserve shared history across canonical chain views",
+      "relationship": "Composes eth_getLogs matched-receipt computations across two canonical views with a shared prefix. It does not split BlockRecord.receiptInfosFrom within one block, thread its cumulative-gas and log-count state, or cover its receipt-object errors."
+    },
+    {
+      "reference": "ethereum/EthLib pinned EthLib.Execution.Rpc.Receipt BlockRecord.receiptInfosFrom and BlockRecord.receiptInfos",
+      "relationship": "Upstream definitions whose recursion threads index, cumulative gas and log count pair by pair. The frontier here is the exact two-part composition law of that recursion at an arbitrary split point, with zero hypotheses, which upstream does not state."
+    }
+  ],
+  "research_direction": "EthLib execution RPC receipts: exact split composition of the eth_getBlockReceipts receipt-object builder.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Receipt.lean",
+        "title": "Exact receiptInfosFrom append composition frontier for pinned EthLib (formal)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned BlockRecord.receiptInfosFrom definition whose split composition is proved exactly here.",
+        "priority_evidence": "Read at the pinned EthLib@e01e5968 policy stack and compiled against the pinned EthLib checkout at e01e59681bcd8bafc31f57d379922995829e2a2c with Lean 4.36.0; imported module EthLib.Execution.Rpc.Receipt."
+      }
+    ],
+    "discovery_basis": "On 2026-12-24 swept the research slugs (slug free, artifacts and submissions 404), GitHub search in the track repository (slug 0 hits, theorem name 0 hits, receiptInfosFrom 1 hit: closed classification #1931, not merged; nearest composition result merged #4191 on eth_getLogs across views), and the live bricks index (no receiptInfosFrom or logInfos occurrence). Attestation, aggregate, participation-flag, indexed-payload, headers, PTC, DAO-extra-data and simulate storage-override families were excluded as recently judged, credited, or in review; estimateGas, header-getter and matchingLogs compositions were also excluded after finding closed or merged neighbours covering them (#1919, #1941, #4191). Blueprints policyHash 6504cc88, protocolCommit 89ed6956, clientCommit da044c0f and EthLib e01e5968 were refreshed from main .open-math before selecting and had not rotated."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-receipt-infos-from-append-exact-composition.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Execution.Rpc.Receipt] (pinned EthLib@e01e5968): run lean --trust=0 with the pinned EthLib oleans on LEAN_PATH on the artifact source with the import prepended (source has no import head; imports are in the bundle array), and in verifier-assembled wrapped form (imports plus a fresh namespace wrapping); both compile exit 0 with zero warnings and axioms propext/Classical.choice/Quot.sound only. The root statement has zero self-definitions and references only upstream BlockRecord.receiptInfosFrom, BlockRecord, ChainConfig, Transaction and Receipt."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the receiptInfosFrom append-composition frontier after dedup sweeps (research slugs, GitHub search, live bricks index) excluding recently judged attestation, PTC and DAO families and the already-covered estimate, header and log compositions, and stated and proved the exact split law in Lean 4.36.0 anchored to pinned EthLib.Execution.Rpc.Receipt, compiled against the pinned EthLib checkout."
+  },
+  "limitations": "Exactness is operational for the pinned entry: it classifies how the receipt-object builder composes over a split of its input pairs, but does not prove that the pairs are the block's transactions and receipts in order, that each receipt object matches any client, or that eth_getBlockReceipts as a whole matches the specification; the block record, config and pair lists are taken as given."
+}
