@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib at the Gloas fork: with an empty fork slot, a correct head vote earns no head reward: the state asks for index 1, the fork choice takes only 0",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibForkSlotHeadVote.result proves the following. From Gloas a vote for an older block carries an index: 1 when the payload of that block is present, else 0. The head flag needs that index to match the payload bit of the state. The lemma shows that the state and the fork choice disagree on the last Fulu block. The upgrade marks every earlier payload as available, so the bit of that block is 1. Take the first Gloas block, at the fork slot or later in the fork epoch, and a vote in it for the right head at an empty slot. The payload vote matches exactly when the index is 1. But a Fulu block has no payload envelope: in every store that the handlers build, across the fork, its payload is never verified. So the fork choice takes such a vote only with index 0, and the gossip rules never accept index 1. Hence no vote that the fork choice takes earns the head flag, at any inclusion delay. Every validator that votes in those slots, honest and on time, loses its head reward and cannot avoid it.",
+  "novelty": "The library proves the payload match from a given bit, and the check of the fork choice from a given store. No theorem puts the two sides together at the fork, and SOUNDNESS.md does not mention the case. The proof follows the bit from the upgrade through the empty slots to the first Gloas block, and uses an invariant over all stores built across the fork for the other side.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Participation.lean",
+      "relationship": "payloadMatches_of_not_sameSlot and payloadMatches_of_head read the match from the bit of the state. They do not say what the bit is after the upgrade, nor what a store accepts."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/ReachableForks.lean",
+      "relationship": "Reachable.payload_fork shows that a held payload belongs to a block from Gloas on. The lemma uses it for the store side."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3763",
+      "relationship": "A different defect of stores with Fulu and Gloas blocks: the proposer boost fails on a missing timeliness entry. It is not about payload votes or rewards."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/538",
+      "relationship": "Says which payload bit a vote is checked against from PQ. It does not treat the Gloas fork or the store."
+    }
+  ],
+  "research_direction": "Joins the payload bit that the upgrade writes with the payload votes that a store across the fork can take, and shows that they never agree.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for execution payload availability, payloadMatches, payload vote, attestation index, head flag, timely head, fork slot and mixed fork. The nearest hits are 3763, 538, 1098 and 4267. None compares the bit after the upgrade with the votes that a store accepts.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Upgrade.lean",
+        "title": "EthLib, the upgrade to Gloas",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Sets each payload bit to 1 but that of the fork slot, with the comment that the payloads before the fork count as available."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for execution payload availability, payloadMatches, payload vote, attestation index, head flag, timely head, fork slot and mixed fork. The nearest hits are 3763, 538, 1098 and 4267. None compares the bit after the upgrade with the votes that a store accepts.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Participation.lean",
+        "title": "EthLib, the flags of an attestation",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Compares the index of a vote with the bit at the slot of the parent block, and needs the match for the head flag."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for execution payload availability, payloadMatches, payload vote, attestation index, head flag, timely head, fork slot and mixed fork. The nearest hits are 3763, 538, 1098 and 4267. None compares the bit after the upgrade with the votes that a store accepts.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, the handlers of the fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "validatePayloadVote takes an index of 1 only when the store holds the verified payload of the block."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for execution payload availability, payloadMatches, payload vote, attestation index, head flag, timely head, fork slot and mixed fork. The nearest hits are 3763, 538, 1098 and 4267. None compares the bit after the upgrade with the votes that a store accepts.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732: Enshrined Proposer-Builder Separation",
+        "authors": [
+          "Francesco D'Amato",
+          "Barnabe Monnot",
+          "Michael Neuder",
+          "Potuz",
+          "Terence Tsao"
+        ],
+        "relationship": "Gives the index of an attestation its meaning as a vote on the payload."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for execution payload availability, payloadMatches, payload vote, attestation index, head flag, timely head, fork slot and mixed fork. The nearest hits are 3763, 538, 1098 and 4267. None compares the bit after the upgrade with the votes that a store accepts."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gloas-fork-empty-slot-head-reward.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-gloas-fork-empty-slot-head-reward.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The loss needs at least one empty slot at the fork, and lasts until the first Gloas block. Only the head flag is lost; the source and target flags and the validity of the block do not change. A missed head flag has no penalty. The state is the one that the first Gloas block starts from, in the fork epoch; the steps of the block before its attestations can only set the bit of its parent to 1. The rules follow the source, so EthLib inherits the mismatch and does not report it. The theorem is about the EthLib rules, not about a client."
+}
