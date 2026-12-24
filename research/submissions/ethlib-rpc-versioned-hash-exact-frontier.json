@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib RPC versioned hash exact frontier: writer injective, reader reads it back, every version byte accepted (formal)",
+  "claim": "For EthLib at the pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c, Contribution.result classifies the JSON-RPC versioned-hash codec EthLib.Execution.Rpc.versionedHash and versionedHashJson, the reader and writer used for the blobVersionedHashes field of a blob transaction read over the execution JSON-RPC API, with no hypotheses. For every field name and every versioned hash h, reading the written form back succeeds and returns exactly h: versionedHash what (versionedHashJson h) = .ok h. The writer is injective: if versionedHashJson h' = versionedHashJson h then h' = h, so no two distinct versioned hashes share one written form and no field is aliased or lost. And the reader imposes no version check at all: for every byte b there is a versioned hash h' whose first byte is b and whose written form the reader accepts and reads back as h'. In particular every one of the 256 possible first bytes is accepted, not only the EIP-4844 KZG version byte 0x01, so a blob hash read over JSON-RPC can carry any version byte into the transaction reader; only a later validity check, not this reader, can refuse it. The root statement references only EthLib and core declarations.",
+  "novelty": "Three-gate search on 2026-12-23: (1) credited research-branch slugs (1148 submissions in the recursive tree) contain no versioned-hash codec result; the only versioned slug is an Engine versioned-method specification, a different object. (2) pnp bricks over 1097 indexed bricks returns 0 for the symbols EthLib.Execution.Rpc.versionedHash and versionedHashJson and 0 for a blob-versioned-hash RPC query. (3) GitHub PR search in MuncleUscles/pq-evm-blueprints returns 0 for versionedHashJson and for Rpc.versionedHash, open or closed; the three versionedHash hits are the KZG commitment-to-versioned-hash fiber (#3059), the KZG versioned-hash laws over EthLib.Cryptography.Kzg.VersionedHash alone (#2248, which does not import the RPC reader), and an engine_getBlobs segment result (#4733), none of which states the RPC reader/writer roundtrip, the writer injectivity, or that every version byte is accepted. The neighbouring JSON-RPC base-types result (#2391) classifies the generic quantity and fixed-bytes readers, and the withdrawal-object fiber (#4211) is a different object; neither states this codec frontier. EthLib itself documents that the version byte is not checked here and states no readback law.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Execution/Rpc/Json.lean",
+      "relationship": "Defines Rpc.versionedHash as fixedBytes 32 with the comment that the version byte is not checked here, and versionedHashJson as dataJson of the 32 bytes. The present result is the exact codec frontier: reader after writer is the identity, the writer is injective, and every first byte is accepted."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Execution/Rpc/Transaction.lean",
+      "relationship": "The supported top-level caller: transactionOfJson reads the blobVersionedHashes field of a blob transaction with Rpc.versionedHash, so an accepted hash with a non-0x01 version byte reaches the transaction reader."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#2248 and #3059 (closed)",
+      "relationship": "KZG versioned-hash laws and the commitment-to-versioned-hash fiber over EthLib.Cryptography.Kzg.VersionedHash. They classify hashes produced from commitments, whose first byte is always 0x01, and do not import or classify the JSON-RPC reader, which accepts every first byte."
+    },
+    {
+      "reference": "EIP-4844 (versioned hash, VERSIONED_HASH_VERSION_KZG = 0x01)",
+      "relationship": "Normative source of the version byte: a KZG versioned hash begins with 0x01. The reader frontier shows this byte is not enforced at the JSON-RPC reading step, for any of the other 255 values."
+    }
+  ],
+  "research_direction": "EthLib execution JSON-RPC: exact versioned-hash reader/writer frontier and unchecked EIP-4844 version byte.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Json.lean",
+        "title": "EthLib execution RPC JSON forms",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines Rpc.versionedHash and versionedHashJson over the pinned EthLib revision, noting the version byte is not checked.",
+        "priority_evidence": "Pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c named in the track policy."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-4844",
+        "title": "EIP-4844: Shard Blob Transactions",
+        "authors": [
+          "Ethereum contributors"
+        ],
+        "relationship": "Defines the versioned hash and its 0x01 KZG version byte, the byte this reader does not enforce.",
+        "priority_evidence": "Pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c named in the track policy; EIP-4844 is cited in the EthLib Kzg.VersionedHash module."
+      }
+    ],
+    "discovery_basis": "Three-gate search across credited slugs (1148), pnp bricks (1097, symbol matches 0) and open plus closed PR titles/keywords: versionedHashJson and Rpc.versionedHash return 0 PRs, no credited slug covers the RPC versioned-hash codec, and EthLib states no readback law while documenting that the version byte is not checked. The non-obvious part is that acceptance is exact on the writer image with an injective writer, yet the version byte ranges over all 256 values."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-rpc-versioned-hash-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check on this submission with --lean. Locally the artifact source with imports [EthLib.Execution.Rpc.Json] compiles under Lean 4.36.0 with --trust=0, exit 0, also in the wrapped namespace form, and #print axioms Contribution.result gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A0Bb66E18685edd000d5116A39DcDd7af48D388",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact RPC versioned-hash codec frontier: hex digit and byte readback, the 0x marker and lowercase-digit gates of the JSON-RPC byte reader, and the fixed 32-byte readback, giving reader-after-writer identity, writer injectivity and acceptance of every version byte."
+  },
+  "limitations": "This classifies the pinned EthLib JSON-RPC versioned-hash reader and writer as defined. It does not classify later blob-transaction validity checks, which may refuse a non-0x01 version byte, nor KZG commitment hashing, nor the acceptance of arbitrary non-canonical strings beyond the writer image and the stated version-byte witnesses."
+}
