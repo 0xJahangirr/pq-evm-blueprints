@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "After the PQ fork, payload committee seats of unregistered validators stay in the majority count, so one proposer can drop a timely payload",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPqForkSilentPayloadSeats.result proves the following. From Gloas, a committee votes on whether the payload of a block came on time. A timely majority protects the builder: the next head keeps the payload even if the next proposer ignores it. upgradeToPq cuts each Heze committee to its first PTC_SIZE_PQ seats, also the seats of validators that did not register, whose keys it replaces by hashes. The majority is still taken over all seats. The theorem takes a Heze state, its upgrade, any run to the state after a PQ block in the epochs whose committees Heze drew, and a store that holds this block with no payload vote yet. Then any payload votes of registered validators follow, mixed with any steps that leave the records of the block alone. If at least half of the seats have no registration, payloadTimeliness root true returns false at the end, even if every registered member voted that the payload was on time. So in the next slot, when the boosted block is a child that builds without the payload, shouldExtendPayload returns false whatever the votes on blob data say, and every head of getHead that goes through the block leaves the payload out.",
+  "novelty": "The new point is the lost protection: over any order of accepted payload votes in the store, a committee carried over the fork cannot reach a timely majority once half of its cut seats have no registration, and then one proposer decides on the payload alone. Existing results show that such a seat can belong to an inactive validator, count the signers that the cut removes, or assume the timely majority as given. None says that the majority can be out of reach for all votes, and none follows this to the head. The docstring of the upgrade says that the duties of unregistered validators are missed. It does not say that the missing votes also count against the votes of the others. SOUNDNESS.md lists builder reveal safety under the assumption of a timely majority and does not name this case.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3481",
+      "relationship": "Merged: payload committee members are active, except in the epochs that the upgrade carries over. It shows that an unregistered validator can keep a seat. It does not treat votes, the majority or the fork choice."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/543",
+      "relationship": "Merged: how many indexed signers of one aggregate the cut of the committee removes. It is about removed seats, not about silent seats that stay."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4176",
+      "relationship": "Merged: when the message of a member that signs with its PQ key is recorded after the cut. The unregistered members and the majority are outside it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1259",
+      "relationship": "Merged: when a batch of payload votes changes the next head in a PQ store. The majorities are read from the store; it does not say that one cannot be reached."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4503",
+      "relationship": "Merged: builder reveal safety from a timely majority to the payment. The majority is an assumption there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3736",
+      "relationship": "Closed: the cut can flip a majority for vote lists chosen by hand. It has no registry, no store and no head."
+    }
+  ],
+  "research_direction": "Joins the committees that the PQ upgrade carries over with the majority rule: what unregistered seats do to a revealed payload.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for PTC, payload committee, payloadTimeliness, ptcMajority, cutPtcWindow, shouldExtendPayload and unregistered seats, and SOUNDNESS.md for the same names. The nearest hits are 3481, 543, 4176, 1259, 4503 and 3736. None states that the timely majority is out of reach after the fork.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/UpgradePq.lean",
+        "title": "EthLib, upgrade to PQ",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "upgradeToPq carries the cut committees over, and computeValidators replaces the keys of unregistered validators. The proof file Transition/PtcKept.lean shows that a committee stays the same along a run inside its lookahead."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for PTC, payload committee, payloadTimeliness, ptcMajority, cutPtcWindow, shouldExtendPayload and unregistered seats, and SOUNDNESS.md for the same names. The nearest hits are 3481, 543, 4176, 1259, 4503 and 3736. None states that the timely majority is out of reach after the fork.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/PayloadVotes.lean",
+        "title": "EthLib, payload votes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "ptcMajority divides the number of all seats; shouldExtendPayload reads it. The proof file ForkChoice/PayloadReveal.lean shows that a payload that is not extended leaves the next head on the empty node."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for PTC, payload committee, payloadTimeliness, ptcMajority, cutPtcWindow, shouldExtendPayload and unregistered seats, and SOUNDNESS.md for the same names. The nearest hits are 3481, 543, 4176, 1259, 4503 and 3736. None states that the timely majority is out of reach after the fork.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, fork choice handlers",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "onPayloadAttestationMessage records the votes at the seats of the signer."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for PTC, payload committee, payloadTimeliness, ptcMajority, cutPtcWindow, shouldExtendPayload and unregistered seats, and SOUNDNESS.md for the same names. The nearest hits are 3481, 543, 4176, 1259, 4503 and 3736. None states that the timely majority is out of reach after the fork.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732",
+        "authors": [
+          "EIP-7732 authors"
+        ],
+        "relationship": "Background: the payload committee and builder reveal safety."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for PTC, payload committee, payloadTimeliness, ptcMajority, cutPtcWindow, shouldExtendPayload and unregistered seats, and SOUNDNESS.md for the same names. The nearest hits are 3481, 543, 4176, 1259, 4503 and 3736. None states that the timely majority is out of reach after the fork."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-silent-payload-seats.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-pq-silent-payload-seats.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The votes in the run come from registered validators. This is an assumption: the upgrade gives an unregistered validator a key that is a hash of its old key, and the theorem does not prove that nobody can sign under it. The condition on half of the seats is a hypothesis; the shares in the impact text are binomial arithmetic and are not in the formal statement. Once the condition fails, the theorem says nothing. The payload is dropped only when the boosted block of the next slot builds without it; an honest proposer still builds on a payload that no majority calls late, so one proposer that ignores the payload is needed. The last part also takes as given that the empty node of the block is in the filtered tree and that the head goes through the block. The start is a store with no timeliness vote for the block, which is how a PQ block enters it. The docstring of the upgrade notes that EIP-8530 keeps the committees whole; the seats without a registration are carried over there as well. No client was tested."
+}
