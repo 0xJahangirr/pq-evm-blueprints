@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib's Noise handshake hash binds the whole transcript, or the two runs collide at a named step: the colliding SHA-256 inputs, not a bare existential",
+  "claim": "Closes the gap at SOUNDNESS.md line 1559 of pinned EthLib@e01e5968, \"No theorem assumes or bounds the collision resistance of SHA-256, and none binds the whole transcript of a handshake\". NoiseTranscriptPinned.result: if two runs of the libp2p Noise XX handshake reach one handshake hash as the associated data of message 3 - the fold of Noise.mixHash over the five transcript parts from the prologue mix, as Networking/Proofs/Noise/Handshake.lean builds it - then they used one prologue and one pair of wire messages, bytewise and in full, or else one step of the two transcripts hashed two different inputs to one digest. The collision is named and not merely asserted to exist: the witnesses are a prefix of each transcript of the same length and the element mixed next, and the two colliding inputs are exactly what the runs hash there, each the handshake hash after that prefix followed by those bytes. This is the discipline of the library's own one-step lemma, Noise.eq_or_collision_of_hash_mixHash_eq, lifted to a run of any one length by fold_mixHash_pinned, which keeps the witnesses through the induction. Because the witnesses must satisfy two structural equations against the transcripts, no collision that the two runs do not themselves hash can discharge the disjunct, so the statement is not the vacuous one that an unpinned existential over all pairs would give. The transcript parts are the message splits of the pinned proofs: bytes 0 to 32 and the rest of message 1, then bytes 0 to 32, 32 to 80 and the rest of message 2.",
+  "novelty": "Searched 2026-12-22 over the research artifacts and submissions on origin/research (head b69e1473) and over the pull requests of MuncleUscles/pq-evm-blueprints for the Noise transcript, mixHash and handshake-hash binding. The three mixHash submissions cover the genesis-file field of that name, not the Noise symmetric state. Upstream at this pin proves the one-step statement and the fold lemmas for the chaining key and the cipher (chainingKey_foldl_mixHash, cipher_foldl_mixHash), but no theorem lifts the one-step collision disjunction to a run, and SOUNDNESS.md line 1559 records that none binds the transcript. An earlier version of this result, PR 5158, stated the collision as an unpinned existential over all byte-array pairs; it was withdrawn for that reason and this filing replaces it with the named-witness form.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 EthLib/Networking/Proofs/Noise.lean: eq_or_collision_of_hash_mixHash_eq",
+      "relationship": "The one-step statement this result lifts, and the source of its discipline: it names the two inputs that collide rather than asserting that some pair does."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Networking/Proofs/Noise.lean: chainingKey_foldl_mixHash, cipher_foldl_mixHash",
+      "relationship": "Fold lemmas over the same runs for the other two fields of the symmetric state. Neither binds the transcript, and neither carries a collision disjunction."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Networking/Proofs/Noise/Handshake.lean: remoteStatic_readMessage_writeMessage_readMessage",
+      "relationship": "The theorem whose associated data this result is about: it decrypts the static key of message 3 under exactly this fold of mixHash over the five transcript parts."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints pull/5158",
+      "relationship": "This author's withdrawn earlier version, whose collision disjunct was an unpinned existential and so held with no hypothesis used. Closed; this filing is the repair."
+    },
+    {
+      "reference": "https://github.com/libp2p/specs/blob/dbb98ec63ed3e371e56151dfea694319ab65ed87/noise/README.md",
+      "relationship": "The handshake this is about: libp2p Noise XX, whose message 3 is authenticated under the handshake hash of everything before it."
+    }
+  ],
+  "research_direction": "EthLib networking soundness: what a handshake hash binds, with the collisions it rests on named",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Took the SOUNDNESS.md gap lines of the Noise section. Line 1559 names two missing pieces, a transcript binding and a collision bound; the library's own one-step lemma had both in miniature, so the work was to lift it to a run without losing the named witnesses."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-noise-transcript-binding-pinned.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem NoiseTranscriptPinned.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "The binding is functional and relative to collisions: it assumes nothing about SHA-256 and gives no probability bound, exactly as the library's one-step lemma does. It covers the hash that authenticates message 3 of the XX pattern with the splits the pinned proofs use; a different pattern or a different split is a different fold. It says nothing about secrecy, nothing about the ciphers derived from the handshake, and nothing about which peer sent the messages: the two runs may be any two whose folds agree."
+}
