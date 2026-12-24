@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Solady fullMulDiv runtime in EthLib processMessage: exact floor(x*y/d) over 512 bits, exact success condition and gas",
+  "claim": "FullMulDiv.processMessage_fullMulDiv is stated over EthLib@e01e5968 for every message, at any fork from Shapella, whose code is the 217-byte Solidity runtime of Solady v0.1.26 fullMulDiv(uint256,uint256,uint256), whose code address is no precompile or protocol verifier, and whose calldata is shorter than 2^255 bytes. With x, y and d the three argument words and the one-counter gas meter, it proves three facts. (1) processMessage ends with no error if and only if the call sends no value, has at least 100 bytes of calldata and the selector 0xa8ceabdb, x*y < d*2^256 over the integers, and the gas is at least 241 when x*y < 2^256 and at least 564 otherwise. (2) Each such end returns exactly the 32-byte word floor(x*y/d), uses exactly 241 or 564 gas, and leaves the state and the substate unchanged. (3) A call with no value, enough calldata and the right selector, whose quotient does not fit a word or whose divisor is 0, reverts with the four bytes of FullMulDivFailed() and uses exactly 316 gas when it has at least 316. The proof runs the whole contract: the free memory pointer, the selector dispatch, the value and calldata checks, the word path, the 512-bit path and the error path.",
+  "novelty": "This is a refinement of a complete compiled Solidity contract to integer division, not a rule for one opcode or one block. No single step of the arithmetic is claimed as new mathematics. The new result is the machine-checked composition, for a general 256-bit divisor and down to the bytes: the high word follows from MULMOD by 2^256-1, d AND -d is the greatest power of two that divides d, the seed (3m) XOR 2 inverts an odd m modulo 16, six Newton steps take the error to 16^64 = 2^256 = 0, and the OR of the two shifted words is the low word of the exact quotient. The success condition is an equivalence that includes the gas threshold and covers calls that move ether. EthLib runs a called contract with processMessage (processRunner in Logic/Message.lean), so the theorem states what a proof about a calling contract needs from this callee: when it succeeds, the word, the gas and the unchanged state. No such caller is proved here. The closest result is the open #5547 by the same contributor, a 29-byte runtime that returns the 512-bit product. It is the first step of this algorithm, and its record excludes the division, the inverse and larger contracts, which are the subject here. Searches on 2026-12-24 found no proof of the division in this track, in its 1,153 merged artifacts at research commit 57092858, or in EthLib at the pin. The search is by keyword, so it does not exclude a result under unrelated wording.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Vectorized/solady/blob/acd959aa4bd04720d640bf4e6a5c71037510cc4b/src/utils/FixedPointMathLib.sol#L452-L512",
+      "relationship": "The Solidity source of the function, by the Solady authors under the MIT license, after the algorithm of Remco Bloemen. The runtime in the theorem is this source behind a one-function wrapper contract. The source explains the steps in comments and tests them; the file contains no proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5547",
+      "relationship": "An open pull request by the same contributor. It proves that a 29-byte runtime returns the 512-bit product of two words, with the same MULMOD identity as the private lemma high_word here. It covers no division, no inverse, no selector or revert path, and it is stated for a frame. The present proof is independent, and its artifact does not import that result."
+    },
+    {
+      "reference": "https://github.com/Philogy/remco-mul-verification",
+      "relationship": "A Lean project that verifies the high word of the full product and the special case of a divisor fixed to 2^128. Its README states that scope. It does not treat a general divisor, the Newton inverse, bytecode, gas or reverts. Its proofs are not used here."
+    },
+    {
+      "reference": "https://github.com/0xProject/0x-settler/pull/511",
+      "relationship": "An open pull request with Lean proofs of 512-bit square and cube roots. Its files include a lemma that recovers the high word of a product from MULMOD by 2^256-1, the same identity as the private lemma high_word here. No proof of mulDiv was found in its Lean files. Its proofs are not used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3925",
+      "relationship": "A merged result. It proves that five Newton steps of EthLib negInverseWord invert a word exactly when it is odd, over UInt64. The idea that a step squares the error is the same as in the private lemma newton_sq here. That result has another seed and width, and it treats one library function, with no product, division, bytecode, gas or revert. Its proofs are not used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3324",
+      "relationship": "An open record that gives the exact integer value of DIV, MOD, ADDMOD and MULMOD one instruction at a time. The present theorem composes a whole runtime, where each such value is an intermediate word."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4524",
+      "relationship": "An earlier merged result by the same contributor on one 8-byte Solidity return block from an assumed entry stack. The present theorem starts from a message call, so no entry stack or memory is assumed. It is not a dependency."
+    }
+  ],
+  "limitations": "The theorem is about the literal 217 bytes, compiled with solc 0.8.37 (--optimize --via-ir --no-cbor-metadata --evm-version cancun) from a wrapper contract with one external function. Other compilers, settings, contracts that inline the function, fullMulDivUp, fullMulDivUnchecked and the OpenZeppelin and Uniswap versions are not covered, although the private arithmetic lemmas do not depend on the bytecode. The link from the source to the bytes is a reproducible compilation, not a proof of the compiler. The gas meter is the one-counter meter; the state gas meter of EIP-8037 from Glamsterdam is not treated. Calls that are not valid are proved to end without success, but their output and gas are not stated. Calldata of 2^255 bytes or more is excluded. The contract is a general arithmetic library function, not a post-quantum verifier.",
+  "research_direction": "EVM bytecode refinement in EthLib: exact full-precision multiply-divide of a Solidity runtime at processMessage level",
+  "attribution": {
+    "contributions": "AI-assisted. Claude Opus 5.6 in Claude Code selected the target, searched prior work, designed the statement, wrote the Lean proof, compiled the Solidity runtime, compared it with the specification on 60,000 generated inputs in a separate interpreter, ran the checks and drafted this record, at the direction of the contributor. The algorithm and the Solidity source are by Remco Bloemen and the Solady authors. The EVM semantics and program logic are by the EthLib contributors.",
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-6",
+      "harness": "Claude Code"
+    }
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/solady-fullmuldiv-exact.json",
+    "reproduce": "Run pnp check research/submissions/solady-fullmuldiv-exact.json --lean with the pinned pq-evm-blueprints configuration. The declaration is FullMulDiv.processMessage_fullMulDiv. To reproduce the bytes, compile a contract whose only function is fullMulDiv(uint256 x, uint256 y, uint256 d) external pure returns (uint256) and returns FixedPointMathLib.fullMulDiv(x, y, d) of Solady v0.1.26, with solc 0.8.37 --optimize --via-ir --no-cbor-metadata --evm-version cancun --bin-runtime."
+  },
+  "dependencies": [],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/Vectorized/solady/blob/acd959aa4bd04720d640bf4e6a5c71037510cc4b/src/utils/FixedPointMathLib.sol#L452-L512",
+        "title": "Solady FixedPointMathLib, fullMulDiv",
+        "authors": [
+          "Solady contributors",
+          "Remco Bloemen"
+        ],
+        "relationship": "Source of the algorithm and of the compiled runtime that the theorem names.",
+        "priority_evidence": "Tag v0.1.26, commit acd959aa4bd04720d640bf4e6a5c71037510cc4b."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Steps.lean",
+        "title": "EthLib symbolic steps of EVM code",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The proof runs the straight-line parts of the code with these steps, and with the rules for MLOAD, MSTORE, RETURN and REVERT.",
+        "priority_evidence": "Track-pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Callee.lean",
+        "title": "EthLib lift from a frame run to a message",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "processMessage_map_val, processMessage_map_val_value and at_startFrame carry the run of the frame to processMessage.",
+        "priority_evidence": "Track-pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "The Solidity source states in comments that the inverse doubles its correct bits and that the division is exact. The theorem turns this into a machine-checked statement about the compiled contract. The gas prices 241, 564 and 316 were read from an interpreter run and then proved."
+  }
+}
