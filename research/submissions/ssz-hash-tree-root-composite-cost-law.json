@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib SSZ hash_tree_root of composite values: hash calls = children + n - 1 + d - s2(n - 1) (bounded) or n + 2u - s2(.) (EIP-7916), + mix-in",
+  "claim": "Theorem MerkleizeHashCount.ssz_htr_composite_cost_law over EthLib@e01e5968 (no own definition in the statement). Object: EthLib's SSZ root hashTreeRootAtM (Serialization/Ssz/Codec/Root.lean; hashTreeRootM runs it at the type's nesting), run with any counting hasher: a Hasher (StateM N) whose hash returns H(b) and adds 1 to the state and whose zero-subtree lookup is free, from state 0. Write s2(x) = (Nat.digits 2 x).sum. (1) For every type and value whose merkleLayout is nested (containers, vectors and lists of composite values, unions) with n > 0 positions under a bounded tree of capacity cap >= n and length mix-in mix, and whose children root without error under the budget, the root under budget + 1 makes exactly (sum over the positions of the children's hash calls, 0 for an empty position) + (n - 1 + depthFor cap - s2(n - 1)) + [mix is present] hash calls; (2) for nested layouts on an EIP-7916 progressive spine (progressive lists of composite values, progressive containers) with levelStart u < n <= levelStart (u + 1), the count is the children's sum + (n + 2u - s2(n - 1 - levelStart u)) + [mix]. Packed layouts (lists and vectors of basic values) are not counted here. E.g., by hand (basic children cost 0), a container of 5 basic fields (the BeaconBlockHeader shape) costs 4 + 3 - 1 = 6 hash calls. Proof: every counted computation adds a count independent of its start state, so the children add; the tree over the n child roots by induction on d (upstream subtreeCost_saturated); progressive windows cost 4^k - 1 except the last, plus one spine hash each.",
+  "novelty": "EthLib counts the hashes of an SSZ root by type in HashBound.lean: children plus the own tree plus the mix-in, exact for the padded expanded tree (bounded_messages_length: 2^depthFor cap - 1 per bounded tree) and an upper bound for the monadic root (hashTreeRootAtM_queryBound in RandomOracle.lean; progressive trees 4 per leaf). With EthLib's Hasher, whose zero subtrees come from a table, that bound is not attained. New here: the exact count of hashTreeRootAtM with any counting Hasher on nested layouts: the own tree costs n - 1 + depthFor cap - s2(n - 1) (bounded; this is the sum over levels of ceil(n / 2^l), whose closed form is Legendre's digit-sum identity) or n + 2u - s2(n - 1 - levelStart u) (EIP-7916 progressive), plus the children's counts and the mix-in, with the state-independence (shift) property that makes the children's counts add.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/Ssz/HashBound.lean",
+      "relationship": "Upstream count by type (hashBound, ownCalls, nestedCalls): exact for the padded tree, a bound for the monadic root (hashTreeRootAtM_queryBound). Made exact here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Ssz/Codec/Root.lean",
+      "relationship": "hashTreeRootAtM, layoutChunksWithM (the counted code). No count."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Ssz/Merkle/Tree.lean",
+      "relationship": "Hasher, subtreeAtM, merkleizeBoundedUncheckedM, mixInM (counted)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Ssz/Merkle/Merkleize.lean",
+      "relationship": "progressiveWindows, spineM, depthFor (the progressive spine counted in part 2); ProgressiveLevels.lean gives levelStart."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/Ssz/Merkle/MerkleizeCost.lean",
+      "relationship": "Upstream subtreeCost and subtreeCost_saturated (used); subtreeCost_lt is a bound only."
+    },
+    {
+      "reference": "Legendre's formula; Mathlib Nat.Prime.sub_one_mul_multiplicity_factorial",
+      "relationship": "Classical identity sum_k floor(x/2^k) = x - s2(x) behind the closed form n - 1 + d - s2(n - 1); proved here for the tree over the child roots of hashTreeRootAtM."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5250",
+      "relationship": "Open: at most chunks * d + d * d oracle calls for one bounded tree; the oracle hasher pays for zero subtrees. Here they are free, so neither count implies the other."
+    }
+  ],
+  "research_direction": "Exact cost semantics of SSZ hash_tree_root",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The agent read the SSZ rooting code and hash-count proofs of EthLib@102cfcdc, found bounds but no exact count of the hash calls of hash_tree_root on composite values, and checked BP PR titles (3,770) for merkleization / hash-count duplicates. Rechecked 2026-12-23 at EthLib@e01e5968 (pnp.fun@da044c0f) against BP PRs to #5300 and the credited evidence index."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ssz-hash-tree-root-composite-cost-law.json",
+    "reproduce": "pnp check research/submissions/ssz-hash-tree-root-composite-cost-law.json --lean. Locally: verify_open (pnp.fun da044c0f, policy 6504cc88, image 25ea569a, EthLib@e01e5968) pass, production_verified, statement_hash 195bb4f21b9cf28b58aa0c7bf0bbbdde247d83c557ffcfd52c78cac9c84c4029, bundle 9ccdf164aed9be3ea2bc722d2fe6d517c1f5519b0d2cd084253dc4eedf03989a; theorem MerkleizeHashCount.ssz_htr_composite_cost_law; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found that no theorem counts the hash calls of EthLib's SSZ root on composite values and proved the exact additive law."
+  },
+  "limitations": "(1) Packed layouts (lists, vectors and bitlists of basic values) are not counted here. (2) Zero-subtree lookups are free (EthLib's table). (3) The law assumes the children root without error under the budget (hashTreeRootM gives the type's nesting); the empty composite (n = 0) is excluded."
+}
