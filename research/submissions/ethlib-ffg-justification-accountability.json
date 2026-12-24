@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "End-to-end genesis-to-justification supermajority, sub-2/3 impossibility, and two-run 1/3 slashable quorum intersection across all forks",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, FfgAccountabilityRun5V2.result proves as one unified end-to-end theorem from initializeBeaconStateFromEth1 across arbitrary-length multi-slot, multi-block, multi-fork ChainStep runs (Phase 0 through PQ, including Phase 0 to Altair PendingAttestation translation into EpochParticipation target flags) whose accepted blocks cast only votes in votes: (1) Core provenance: Invariant, JustifiedEarly, JustifiedSeparated, PendingVoted, TargetFlagsVoted, and active, unslashed and LinkVote provenance for every index that targetIndices counts, which is getUnslashedAttestingIndices before Altair (at any epoch) and getUnslashedParticipatingIndices from Altair (past the first two epochs); (2) Supermajority lower bound (Layer A): whenever processJustificationAndFinalization moves currentJustifiedCheckpoint (above the 1.5-increment active-stake floor), there exists a list indices of unslashed active validators whose effective balances sum to at least 2/3 of the current active effective balance (2 * stake active <= 3 * stake indices.toFinset), and every member cast a vote in votes with LinkVote targeting the new currentJustifiedCheckpoint; (3) Sub-2/3 impossibility converse (Layer B): past the first two epochs, whenever any finset bound covering all active unslashed validators in the current or previous epoch with a matching LinkVote in votes holds strictly less than 2/3 of current active effective balance, processJustificationAndFinalization cannot justify that epoch (and for current = true, justificationBits.bits[0] = false); and (4) Two-run 1/3 slashable quorum intersection (Layer C): for any second genesis-to-ChainStep run (votes2, genesis2, last2, steps2) sharing the current active validator set and effective balances, if both runs justify the current epoch with distinct roots (root1 != root2), then there is a finset slashable of active validators holding at least 1/3 of active effective balance (stake active <= 3 * stake slashable) such that every member cast votes vote1 in votes and vote2 in votes2 satisfying isSlashableAttestationData vote1.2 vote2.2 = true.",
+  "novelty": "Bridges genesis-to-ChainStep all-10-fork target-vote provenance directly through processJustificationAndFinalization into three results: (A) concrete 2/3 effective-balance supermajority lower bound on unslashed active LinkVote voters in votes whenever currentJustifiedCheckpoint advances (both pre-Altair and post-Altair); (B) matching sub-2/3 impossibility converse showing justificationBits.bits[0] = false and no checkpoint jump to an epoch whose LinkVote voters hold strictly less than 2/3 of active stake; and (C) two-run 1/3 slashable double-vote quorum intersection (isSlashableAttestationData = true) for conflicting current-epoch justifications, for two runs from any two genesis states with no shared prefix, at any forks from Phase 0 through PQ. Closest merged result: part (3b) of pq-gasper-accountable-safety-across-upgrade already gives same-epoch justified uniqueness or double-voting quorums with a drift bound, without HashEvidence, for two validated runs that share a prefix from genesis. Layer C is a related result under different hypotheses; layers A and B and the ChainStep provenance are not stated there. On 2026-12-24 the artifacts of all 1,242 merged submissions and the 866 other open PRs were searched for the justification, target-vote and slashing identifiers used here, and the closest matches were read; none states this theorem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/FfgJustification.lean",
+      "relationship": "Supplies TargetFlagsVoted.attester and single-step FFG justification lemmas; composed here with genesis-to-ChainStep provenance, supermajority lower bounds, sub-2/3 impossibility, and two-run 1/3 slashable intersection."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/FfgStake.lean",
+      "relationship": "Supplies justificationTest_iff_stake bridging checked Gwei justification tests to Finset effective-balance stake comparisons."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/TargetUpgrades.lean",
+      "relationship": "Supplies single-upgrade preservation lemmas (JustifiedEarly, JustifiedSeparated, PendingVoted, TargetFlagsVoted) composed inductively across full ChainStep runs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/FfgSlackChain.lean",
+      "relationship": "Supplies blockStepVotes, the votes that a block step casts, used here to state that each run casts only votes in the given set. Its slack-justification results along chains keep a churn term and do not state the 2/3 bound, the sub-2/3 converse or the two-run intersection proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/pq-gasper-accountable-safety-across-upgrade.json",
+      "relationship": "Closest merged result. For two validated runs that share a prefix from genesis, it proves accountable safety for conflicting finalized checkpoints, and in part (3b) that same-epoch justified checkpoints are equal or expose double-voting quorums with a drift bound, without HashEvidence. Layer C here overlaps in theme with (3b) but takes two ChainStep runs from any two genesis states, with no shared prefix, and assumes equal active sets and balances instead of a drift term. Layers A and B and the genesis-to-ChainStep vote provenance are not stated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1733",
+      "relationship": "Open PR classifying the epoch-justification surface and first-read error propagation; no genesis-to-ChainStep runs, no LinkVote supermajority/impossibility bounds, and no two-run slashable intersection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4971",
+      "relationship": "Closed PR stating plausible liveness in Casper FFG model form; disjoint from justification supermajority bounds and conflicting-justification quorum intersection."
+    }
+  ],
+  "research_direction": "EthLib consensus end-to-end Casper FFG genesis-to-justification supermajority, threshold impossibility, and accountable safety across all forks",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Chain.lean",
+        "title": "Pinned EthLib ChainStep multi-fork transition relation",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the ChainStep inductive relation over ForkedBeaconState used as the induction spine of the end-to-end theorem.",
+        "priority_evidence": "Identifier search on 2026-12-24 over the artifacts of all 1,242 merged submissions and the 866 other open PRs on MuncleUscles/pq-evm-blueprints, with the closest matches read. No submission states this theorem; the closest is pq-gasper-accountable-safety-across-upgrade, part (3b)."
+      },
+      {
+        "reference": "https://arxiv.org/abs/2003.03052v3",
+        "title": "Combining GHOST and Casper (Gasper)",
+        "authors": [
+          "Vitalik Buterin",
+          "Diego Hernandez",
+          "Thor Kamphefner",
+          "Khiem Pham",
+          "Zhi Qiao",
+          "Danny Ryan",
+          "Juhyeok Sin",
+          "Ying Wang and Yan X Zhang"
+        ],
+        "relationship": "Protocol specification defining 2/3 supermajority links, justification rules, and double-vote accountable safety (1/3 slashing threshold).",
+        "priority_evidence": "Foundational Gasper specification; no existing blueprint submission composes EthLib target-vote provenance along ChainStep runs from genesis into 2/3 justification bounds, sub-2/3 impossibility, and two-run 1/3 slashable double-vote intersection."
+      }
+    ],
+    "discovery_basis": "Audited EthLib transition proof modules (Chain, TargetUpgrades, TargetPending, FfgJustification, FfgStake, FfgVotes, EpochJustification, FfgSlackChain) at e01e59681bcd8bafc31f57d379922995829e2a2c and searched the artifacts of all 1,242 merged submissions and the 866 other open PRs on 2026-12-24."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ffg-justification-accountability.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-ffg-justification-accountability.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ec86ff8f90f8f4eaada553c4c8a5fc5189fcaf8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean 4.36.0 end-to-end proof authored and locally audited over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c."
+  },
+  "limitations": "Takes three preset parameter bounds (0 < SLOTS_PER_EPOCH, 2 * SLOTS_PER_EPOCH <= SLOTS_PER_HISTORICAL_ROOT, MIN_SEED_LOOKAHEAD + 2 < EPOCHS_PER_HISTORICAL_VECTOR), the standard 1.5 * EFFECTIVE_BALANCE_INCREMENT active-stake floor for justificationTest_iff_stake, and assumes each accepted block blockVotes is contained in the given vote set votes (or votes2). Layer C requires both runs to justify their current epoch with identical active validator sets and effective balances on that active set (no churn term). Does not reduce abstract votes to BLS/leanXMSS/STARK signature unforgeability."
+}
