@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "P256VERIFY validity is exactly the GenDSA game verification at the digest",
+  "claim": "Over pinned EthLib e01e5968, take five 32-byte fields h, r, s, qx, qy with the big-endian values of qx and qy below the P-256 field prime p. Then the EIP-7951 P256VERIFY validity check isValid on the concatenated 160-byte input h||r||s||qx||qy equals exactly: the point (qx, qy) is not (0, 0), and r and s are both below the curve order n, and the GenDSA game verification of the P-256 scheme ecdsaScheme id accepts, with the identity permutation, the key point (qx, qy) mapped to the curve group, the digest h itself as message, and the scalars r and s. Upstream SOUNDNESS.md states the precompile validity reduces to Secp256r1.verify and verify_eq_verify_ecdsaScheme relates that to the game, but no theorem composes the two; this is that composition, as an exact equality with no extra hypothesis on r, s or the curve equation.",
+  "novelty": "Upstream has the two halves apart: P256Verify.isValid parses the 160-byte input and calls Secp256r1.verify, and verify_eq_verify_ecdsaScheme rewrites Secp256r1.verify as r, s below n together with the GenDSA game verification of ecdsaScheme, for a message hashed by H. Neither states what the precompile check itself is in game terms, and SOUNDNESS.md flags the missing composition. The new step joins them at H = id, the digest-as-message case EIP-7951 actually runs: the precompile validity is exactly the nonzero-point check, the r, s range check, and the game verification that the P-256 forgery bound is about. This couples the EIP-7951 input parsing, P-256 ECDSA verification and the GenDSA security game in one exact equality, distinct from the run trichotomy (#4252, gas/size/isValid only) and from the bound theorem forgeAdvantage_ecdsaScheme_le, which never mentions the precompile.",
+  "prior_art": [
+    {
+      "reference": "EthLib Cryptography/Proofs/Secp256r1/Security.lean at e01e5968: verify_eq_verify_ecdsaScheme and ecdsaScheme",
+      "relationship": "Rewrites Secp256r1.verify as the r, s range check together with the GenDSA game verification, for a hashed message. It never mentions the EIP-7951 precompile or its input parsing."
+    },
+    {
+      "reference": "EthLib Execution/Evm/Precompiles/P256Verify.lean at e01e5968: isValid and p256Verify",
+      "relationship": "Defines the precompile validity check by parsing five 32-byte fields and calling Secp256r1.verify. No theorem there relates it to the security game."
+    },
+    {
+      "reference": "Closed PR #4252 in MuncleUscles/pq-evm-blueprints",
+      "relationship": "P256VERIFY run trichotomy: out-of-gas, empty, or VALID determined by gas, input size and isValid. It stops at isValid; the game verification does not appear."
+    }
+  ],
+  "research_direction": "EthLib EIP-7951 P256VERIFY: exact composition of precompile validity with the GenDSA game verification",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum contributors"
+        ],
+        "priority_evidence": "Policy v7 library pin EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c for pq-evm-blueprints; SOUNDNESS.md composition gap and both halves text-verified at the pin 2026-12-23.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Secp256r1/Security.lean",
+        "relationship": "Pinned upstream anchored interface; defines ecdsaScheme and verify_eq_verify_ecdsaScheme relating Secp256r1.verify to the GenDSA game.",
+        "title": "EthLib Cryptography/Proofs/Secp256r1/Security.lean at e01e5968"
+      },
+      {
+        "authors": [
+          "ethereum contributors"
+        ],
+        "priority_evidence": "Same pinned EthLib commit; isValid field parsing text-verified at the pin 2026-12-23.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Precompiles/P256Verify.lean",
+        "relationship": "Pinned upstream anchored interface; defines the EIP-7951 P256VERIFY validity check isValid over the five 32-byte fields.",
+        "title": "EthLib Execution/Evm/Precompiles/P256Verify.lean at e01e5968"
+      },
+      {
+        "authors": [
+          "Fersch",
+          "Kiltz",
+          "Poettering"
+        ],
+        "priority_evidence": "Cited in the pinned upstream Security module header as the GenDSA source, section 3.1 and 4.",
+        "reference": "https://doi.org/10.1145/2976749.2978413",
+        "relationship": "Normative GenDSA game whose verification the composition reaches, cited by the upstream module.",
+        "title": "On the Provable Security of ECDSA Signatures, CCS 2016"
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-23: research tree 2202 paths untruncated, submissions 1096, artifacts 1056; slug grep secp256r1 0, 7951 0, p256 only ethlib-p256-proof-frame-hasclaim and ethlib-p256-protocol-verifier (frame/protocol verifier, not the precompile-to-game composition); GitHub PR search in MuncleUscles/pq-evm-blueprints: verify_eq_verify_ecdsaScheme 0. Closest prior closed #4252 is the P256VERIFY run trichotomy determined by gas, input size and isValid; it stops at isValid and never reaches the GenDSA game verification. Pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c SOUNDNESS.md (P-256 section) states: the precompile validity reduces to Secp256r1.verify, verify_eq_verify_ecdsaScheme relates that to the game, and no theorem composes the two; text-verified at the pin. Prior blueprints hunt files for 2026-12-22/23 do not list this axis."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/p256verify-gendsa-game-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/p256verify-gendsa-game-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD56F4FF59aDc02f38B6C28fA769EDBbc23607D37",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the P256VERIFY-to-GenDSA composition after the three-gate check showed verify_eq_verify_ecdsaScheme unoccupied in open plus closed PRs and no secp256r1 or 7951 slug in merged research; formulated the exact Bool equality with zero self-defined types or wrappers in the root statement; proof extracts the five 32-byte fields from the concatenated input by take/drop slice lemmas, discharges the two field-prime guards, then rewrites Secp256r1.verify by verify_eq_verify_ecdsaScheme at H = id and reassociates the Bool conjunction; anchored compile exit 0 with axioms propext, Classical.choice, Quot.sound against the pinned EthLib worktree (Secp256r1.Security oleans built this round), source grep private/splitter/match_ clean, no unfold of upstream match definitions. AI assistance used for search and drafting; machine-checked by the hosted verifier."
+  },
+  "limitations": "The equality is stated for the five-field concatenated input with qx, qy below p, which is exactly the input shape the precompile parses; inputs of other lengths and the gas gate are the run trichotomy of closed #4252, not restated here. The game verification is with the identity permutation and the digest as message, matching EIP-7951 taking a digest; no forgery bound is transferred, since upstream notes the bound reaches the identity only under a bijective-random-oracle heuristic. Points off the curve are included: both sides reject them through the same verification."
+}
