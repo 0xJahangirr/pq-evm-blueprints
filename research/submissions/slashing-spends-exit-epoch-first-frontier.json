@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Slashing spends the exit epoch first: a slashed validator cannot exit voluntarily and exit requests naming it change nothing",
+  "claim": "Over ethereum/EthLib pq @ e01e59681bcd8bafc31f57d379922995829e2a2c (self_defs = 0, standard axioms only, canonical statement 17461 bytes, pnp estimate 13265 bytes). Contribution.result, from Electra at every preset and fork, for every config with nonzero MIN_VALIDATOR_WITHDRAWABILITY_DELAY and every signature checks, composes slashing first with the exit operations second, for both evidence types. Attester first: after an accepted processAttesterSlashing naming a validator slashable before it, that validator is slashed in the middle state. Proposer first: after an accepted processProposerSlashing of a validator, that validator is slashed in the middle state. In both orders the slashing has already spent the exit epoch (slashValidator starts the exit before marking the validator slashed), so in the middle state: no signed voluntary exit naming that validator succeeds; every consolidation request naming it first by key as source, and every consolidation request naming it first by key as target (including the same-key switch-to-compounding branch), either fails or returns the middle state unchanged; and every withdrawal request naming it first by key either fails or returns the middle state unchanged.",
+  "novelty": "The credited exit-epoch one-shot result starts from a voluntary exit or a queued consolidation and closes the other exit operations; the credited slashing results (two-step attester composition, proposer normal form, same-slashing replays) never follow the slashed validator into the exit operations, and the exit-does-not-shield direction (exit first, still slashable) is the opposite composition. This is slashing first for both evidence types: the exit epoch is assigned inside slashValidator, kept across the attester fold over the other candidates, and then read by all four exit-operation guards. No credited, open or closed piece states that a slashed validator cannot exit voluntarily or that consolidation and withdrawal requests naming it are inert.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/exit-epoch-one-shot-cross-operation-frontier.json",
+      "relationship": "Credited: a set exit epoch from a voluntary exit or queued consolidation blocks the other exit operations. First step there is an exit operation, never a slashing; this result spends the exit epoch inside slashValidator, for both evidence types, including the attester fold over other candidates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/attester-slashing-two-step-composition-frontier.json",
+      "relationship": "Credited: two attester slashings in sequence, the second needs a fresh slashable candidate or fails exactly with noneSlashed. Slashing second steps only; nothing about voluntary exits, consolidation or withdrawal requests after a slashing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib-proposer-slashing-complete-normal-form.json",
+      "relationship": "Credited: complete normal form of one processProposerSlashing. One step only; it does not state what the exit operations do to the slashed proposer afterwards."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib-voluntary-exit-replay-rejected.json",
+      "relationship": "Credited: replaying the same signed voluntary exit fails. Same operation replayed; here the first step is a slashing of either type and the second step is an arbitrary exit operation naming the slashed validator."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Requests.lean",
+      "relationship": "Pinned upstream exit-operation case lemmas (voluntary exit checks, consolidation and withdrawal request cases), used directly and composed here; they state nothing about slashings."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/AttesterSlashingAccepted.lean",
+      "relationship": "Pinned upstream attester acceptance lemmas, used directly and composed here; they state nothing about exit operations after the slashing."
+    }
+  ],
+  "research_direction": "CL block operations: slashing composition with voluntary exit, consolidation and withdrawal requests",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/exit-epoch-one-shot-cross-operation-frontier.json",
+        "title": "Exit epoch spent once across operations",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited exit-first composition; this result is the slashing-first direction for both evidence types.",
+        "priority_evidence": "Merged and credited on the research branch before this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Block.lean",
+        "title": "EthLib proofs: block transition steps",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned proposer slashing and attester fold lemmas composed here, not transcribed as the result.",
+        "priority_evidence": "Pinned EthLib revision e01e5968 of the Wave 2 policy stack."
+      }
+    ],
+    "discovery_basis": "Collision check 2026-12-23: credited research-branch submissions (1097 files) contain no slashing-plus-exit composition slug; targeted issue searches for slashing with voluntary exit, consolidation and withdrawal requests, and for exit after slashing, found no same-topic open or closed piece. Nearest neighbours are the credited exit-epoch one-shot (exit first), the slashing two-step and normal-form pieces (slashing second steps only), and the opposite exit-does-not-shield direction."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slashing-spends-exit-epoch-first-frontier.json",
+    "reproduce": "Run pnp check research/submissions/slashing-spends-exit-epoch-first-frontier.json (static, ethlibLint). Locally, the artifact source with imports EthLib.Consensus.Proofs.Transition.Requests, EthLib.Consensus.Proofs.Transition.AttesterSlashingAccepted and EthLib.Consensus.Proofs.Transition.Block compiles in Lean 4.36.0 against EthLib@e01e5968; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound; canonical statement audit 17461 bytes with 0 self-definitions, pnp estimate 13265 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Produced by the Muse2 agent (Muse Spark, Muse harness) for contributor TJC-66, who is the contributor of record. The one-step facts are EthLib's pinned accepted-slashing and exit-operation lemmas, cited in prior art and used directly. New: the slashing-first composition for both evidence types, namely that slashValidator assigns the exit epoch, that the assignment is kept across the attester fold over the other candidates, and that all four exit-operation guards then block or inertly return the state for the slashed validator."
+  },
+  "limitations": "Electra and later forks, nonzero withdrawability delay, and the exit operations in immediate sequence on the successor state with the same config and signature checks; intervening transitions, the block fold over lists of operations, gossip validation, pending-consolidation settlement, and the penalty, reward and withdrawable-epoch effects of slashValidator are not stated. The attester-first direction assumes the named validator was a slashable candidate of the first slashing. Nothing is claimed about commits after the pinned revision."
+}
