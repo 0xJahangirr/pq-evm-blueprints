@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Engine node: one accepted update disarms the guard on zero finalized hashes, and the JSON-RPC finalized tag then names no block",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibZeroFinalizedGuard.result proves the following. The Engine API allows a zero safe or finalized hash only until the transition block is finalized. SOUNDNESS.md, lines 9809 to 9812, says that EthLib enforces this with -38002, by reading whether the finalized block that the node knows is a payload. That block can move back, so the guard can fall. Part 2 proves it for every node and every version of the method. Take a valid head h whose chain passes the terminal check and holds a safe block s, a payload f and a block of proof of work w, with h not a strict ancestor of f, of w or of the finalized block known at the start. Send three requests without attributes: p0 finalizes f, p1 finalizes w, p2 has a zero finalized hash. After p0 the node answers p2 with -38002 and does not change. After p0 and p1 it answers the same p2 as VALID and applies it. So one request is refused and then accepted, though the transition block was finalized before both. The two layers then disagree: the node still holds w as finalized, while its forkchoice state names no block. Every chain view of the node after p0 resolves the tag finalized to f; the view after p2 exists, has the same canonical blocks, and resolves that tag to no block. Part 1 gives the safe side. At every node that calls of the Engine API reach from a starting block, if the finalized block known to the node is a payload, then the hash that the JSON-RPC view reads names that same block. So the two records can differ only when the known finalized block is not a payload. Part 3 gives a concrete tree of two blocks, a terminal block of proof of work and a payload on it, where the refusal, the update and the acceptance all occur.",
+  "novelty": "EthLib keeps the finalized block twice: Node.finalized, which a zero hash leaves alone, and forkchoice.finalizedBlockHash, which a zero hash overwrites and which Node.chainView reads. No theorem relates the two. forkchoiceUpdated_zero_after_transition states the refusal for one call with a fixed finalized block, and does not say that the block can stop being a payload. The new facts are the loss of the guard over a run of real method steps, its effect on the JSON-RPC tag through Node.chainView, and the invariant over Node.Reachable that the two records agree while the finalized block is a payload. The invariant needs an induction over all calls: a new payload or the validation of a head must not turn a finalized block of proof of work into a payload, which follows from Grounded, and an applied zero hash must contradict the guard.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/ForkchoiceUpdated.lean",
+      "relationship": "forkchoiceUpdated_zero_after_transition gives -38002 for one call when the known finalized block is a payload. The lemma here shows that an accepted call removes that condition, so the same request then passes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/RpcView.lean",
+      "relationship": "resolve_finalized_of_forkchoiceUpdated resolves the tag for a nonzero hash of the last update. The lemma here covers the zero hash and compares the tag with the finalized block that the node keeps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4688",
+      "relationship": "Classifies how the stored finalized block moves over one and two applied updates, with rollback allowed. It takes the check of zero hashes as passed, and does not show that a rollback disarms that check, nor treat the forkchoice record or the JSON-RPC view."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4358",
+      "relationship": "Characterizes each forkchoice gate, the one on zero hashes included, for a fixed tree and finalized block. It has no run of updates and no node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1747",
+      "relationship": "Classifies the construction of the chain view of a node. It does not compare its finalized hash with the finalized block of the node."
+    }
+  ],
+  "research_direction": "Finds accepted Engine API calls that disarm a forkchoice check, and proves where Engine and JSON-RPC agree on the finalized block.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for zeroAfterTransition, transitionFinalized, zero finalized hash, finalized rollback, InvalidForkchoiceState, 38002, applyForkchoice, appliedForkchoiceState, chainView, namedBlock and the finalized tag. The nearest hits are 4358, 4688 with its earlier versions 3298, 3692 and 4270, 1458, 1523 and 1747. None has a request refused and then accepted, or compares the two records of the finalized block.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, engine_forkchoiceUpdated",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 9809 to 9812 state the rule on zero hashes, how the model decides that the transition block is finalized, and the -38002 answer."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for zeroAfterTransition, transitionFinalized, zero finalized hash, finalized rollback, InvalidForkchoiceState, 38002, applyForkchoice, appliedForkchoiceState, chainView, namedBlock and the finalized tag. The nearest hits are 4358, 4688 with its earlier versions 3298, 3692 and 4270, 1458, 1523 and 1747. None has a request refused and then accepted, or compares the two records of the finalized block.",
+        "reference": "https://github.com/ethereum/execution-apis/blob/1ca0818569467cff85b7f41372f22e728d5daa14/src/engine/paris.md",
+        "title": "Engine API, Paris",
+        "authors": [
+          "ethereum/execution-apis contributors"
+        ],
+        "relationship": "The note of ForkchoiceStateV1 allows zero safe and finalized hashes unless the transition block is finalized."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for zeroAfterTransition, transitionFinalized, zero finalized hash, finalized rollback, InvalidForkchoiceState, 38002, applyForkchoice, appliedForkchoiceState, chainView, namedBlock and the finalized tag. The nearest hits are 4358, 4688 with its earlier versions 3298, 3692 and 4270, 1458, 1523 and 1747. None has a request refused and then accepted, or compares the two records of the finalized block."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-zero-finalized-hash-guard-bypass.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-zero-finalized-hash-guard-bypass.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The sequence needs a node that knows a block of proof of work on the chain of its head, so it concerns nodes that start before the transition. A node that knows only payloads cannot take p1. The caller of p1 must name an older block as finalized, which an honest consensus client does not do; the Engine API gives no error for it. Part 2 takes the decoded parameters of the three requests as premises and does not build their JSON. Part 3 gives a concrete tree for the checks of the method, not a node whose block hashes are computed with Keccak."
+}
