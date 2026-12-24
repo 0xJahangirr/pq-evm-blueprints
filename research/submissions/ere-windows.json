@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Which overlapping reads suffice to check an entire execution ere block chain?",
+  "claim": "For n ere block records with starting number s, choose any list of (offset p, width k) windows. Require each adjacent pair to occur together in a window and a lone record to be covered. Let each worker run readEreBlocks at s+p with local index zero and no predecessor, then checkMerge from false, on the clipped slice. All workers succeed iff the whole read and Merge check succeed with a list whose every slice is exactly the unique successful output of reading that slice independently. This includes unrequested, empty and overshooting slices. No global output or agreement witness is assumed. A cover with at most J windows of width at most W exists exactly when n=0 or J,W are positive and n−1 ≤ J·(W−1). Finally every file accepted by decodeEre has a record witness with this slice law and exactly its decoded blocks.",
+  "novelty": "Changing a diagnostic index preserves successful decoding at the same absolute number, including the special proof record for block zero. I use that fact to restart after dropping a prefix, then restrict the independent scans to pairs. A pair and the remaining suffix read their shared block deterministically. Its equality lets the first scan supply the parent and cumulative difficulty checks while the suffix supplies the rest. The Merge flag after the shared block also agrees because the pair already passed its transition. Iterating this join yields one successful reader from local successes alone. Counting covered edges gives the lower bound and an explicit one-block overlap construction attains it. The size criterion is exact for the cover rule, with no minimality claim for the checks on a particular input.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/History/Ere.lean#L278-L375",
+      "relationship": "These are the executable record, parent, difficulty and Merge checks. I restart them at an arbitrary absolute block number with an empty predecessor."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/History/Ere.lean#L265-L322",
+      "relationship": "The existing link and length lemmas describe one successful scan. I also prove how to build a successful scan from independent scans of overlapping records."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/History/Ere.lean#L1201-L1214",
+      "relationship": "I apply decodeEre_readBlocks and decodeEre_checkMerge to obtain a witness with exact projections for every accepted file."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5527-L5562",
+      "relationship": "The documented checks are for a whole file. This criterion isolates exactly the block reading and Merge stages after assembling the records."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4451",
+      "relationship": "The archive rewrite theorem follows a decode through a second write. Here independent readers can start anywhere in the same list of component records."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5488",
+      "relationship": "That migration copies selected records from a successful pre-Paris Era1 read to a new ere file. My input is a single list in ere format, even across the Merge. No original successful read is needed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5069",
+      "relationship": "My earlier result partitions a consensus Era byte stream at group boundaries. The execution ere reader has predecessor state, so I instead cover neighboring blocks with overlapping reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5464",
+      "relationship": "This open proposal characterizes the first checkMerge error on decoded blocks. I prove independent success and recombination of the record reader and the Merge check, without assuming decoded blocks."
+    }
+  ],
+  "research_direction": "IV-H. Prove an executable decomposition law for EthLib execution history and the Merge rules in SOUNDNESS.md.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/History/Ere.lean#L278-L375",
+        "title": "The execution history ere block reader",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "These are the executable record, parent, difficulty and Merge checks. I restart them at an arbitrary absolute block number with an empty predecessor.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/History/Ere.lean#L265-L322",
+        "title": "Block links in successful reads",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The existing link and length lemmas describe one successful scan. I also prove how to build a successful scan from independent scans of overlapping records.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/History/Ere.lean#L1201-L1214",
+        "title": "Block records and Merge checks of an accepted ere archive",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I apply decodeEre_readBlocks and decodeEre_checkMerge to obtain a witness with exact projections for every accepted file.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5527-L5562",
+        "title": "Soundness of ere history decoding",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The documented checks are for a whole file. This criterion isolates exactly the block reading and Merge stages after assembling the records.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I searched the pinned implementation and proofs, SOUNDNESS.md, open EthLib work, the Blueprints research queue and indexed bricks. I found reader consequences, layout and writer theorems in these sources. I did not find independent reconstruction of both executable checks from overlapping ere block windows or a sharp width bound for this rule."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ere-windows.json",
+    "reproduce": "Run pnp check research/submissions/ere-windows.json --lean. Inspect EreWindows.result and its one_at, suffix_one, join, recover and capacity lemmas."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I designed the window criterion, proved the reader equivalence and capacity theorem, connected them to the pinned decoder and checked concrete schedules."
+  },
+  "limitations": "Windows are over an already assembled list of BlockRecords. The equivalence concerns successful output of readEreBlocks and checkMerge. Error reporting can change. File layout, component counts, byte offsets, archive-wide total-difficulty presence and accumulator checks remain separate. The archive corollary gives existence of a suitable record list. It does not certify arbitrary byte slicing, header proofs, execution validity, concurrent code, speedup or an optimal schedule under other rules."
+}
