@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib EIP-3076 slashing-protection coverage for toMinimal starts, mid-run imports, and random-oracle composition (SOUNDNESS.md L7663-7682)",
+  "claim": "Over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (0 self-definitions in statement, standard axioms propext/Classical.choice/Quot.sound), SlashingProtectionRom.result closes all three gaps documented in SOUNDNESS.md:7663-7682 for EIP-3076 slashing protection. (1) Extended MaySign slashable clause: for any successful importAndSignAttestations run signing data, if every vote of validator in view is covered by AttestationSignerCovers, or by a toMinimal starting file (where max source and max target may come from two different votes of the original interchange), or by a file imported mid-run before signing data (List.Sublist [.importFile file, .signAttestation data] steps), then either data is non-slashable with every vote of validator in view or findMessageCollision returns a SHA-256 MessageCollision on their signing messages. (2) Extended block-signer coverage: for any successful importAndSignBlocks run signing header at the same slot as old, covering signed steps, start records (rooted, rootless, or strictly older), toMinimal starting files, and mid-run imported files before signing header, either old = header or findMessageCollision returns a SHA-256 MessageCollision. (3) Exact attestation signing-shape hash bound and random-oracle composition: (signingShape (SszType.desc AttestationData)).hashBound = some 10, and for any adversary making at most q right-oracle queries, the probability under HashOracle.romImpl that the experiment outputs signing values and matching oracle roots for a slashable pair under the extended attestation coverage is at most (q + 40)^2 / 2^256. (4) Exact block-header signing-shape hash bound and random-oracle composition: (signingShape (SszType.desc BeaconBlockHeader)).hashBound = some 8, and for any q-query adversary, the probability under HashOracle.romImpl of a same-slot distinct-header pair with matching oracle roots under the extended block coverage is at most (q + 32)^2 / 2^256.",
+  "novelty": "Checked EthLib@e01e5968 SOUNDNESS.md:7663-7682, upstream EthLib proofs, and open/merged pq-evm-blueprints PRs on 2026-12-22. Upstream maySign_notSlashable_or_collision_of_importAndSignAttestations (Consensus/Proofs/ForkChoice/HonestSigner.lean) requires AttestationSignerCovers, which SOUNDNESS.md:7666-7669 explicitly notes fails for toMinimal starting files (when max source and max target come from two different votes) and for votes recorded only in a file imported partway through the run. Upstream prEvent_signingRoot_le_two_pow (Consensus/Proofs/SigningRandomOracle.lean) bounds generic signing-value collisions in the total experiment query count Q (including extraction hashes) and is not composed with importAndSignAttestations or importAndSignBlocks (SOUNDNESS.md:7671-7682). Merged ethlib-slashing-protection-import-canonical proves algebraic convergence/canonicity of importFile/toMinimal without MaySign or ROM composition; merged xmss-duty-all-kinds-import-one-leaf-pq proves one-leaf uniqueness across XmssDuty kinds without toMinimal/mid-run MaySign coverage or ROM bounds. Here all three gaps are closed in one theorem with explicit adversary-only query budgets (q + 40 for AttestationData, q + 32 for BeaconBlockHeader).",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Consensus/Proofs/ForkChoice/HonestSigner.lean (maySign_notSlashable_or_collision_of_importAndSignAttestations) and Consensus/Proofs/SlashingProtectionCollision.lean",
+      "relationship": "Baseline SHA-256 collision theorems restricted to AttestationSignerCovers and start-file block records. Extended here to toMinimal starting files, mid-run imported files, and direct ROM composition."
+    },
+    {
+      "reference": "EthLib@e01e5968 Consensus/Proofs/SigningRandomOracle.lean (prEvent_signingRoot_le_two_pow) and Serialization/Proofs/Ssz/RandomOracle.lean (prEvent_wins_le_of_adversary)",
+      "relationship": "Generic SSZ/signing-root random-oracle birthday bounds. Composed directly here with importAndSignAttestations and importAndSignBlocks using exact hashBounds (10 and 8) to yield adversary-only budgets q + 40 and q + 32."
+    },
+    {
+      "reference": "EthLib@e01e5968 SOUNDNESS.md:7663-7682",
+      "relationship": "Documents the exact three gaps closed by this theorem: toMinimal starting-file coverage, mid-run imported-file coverage, and composing the EIP-3076 signer theorems with the random-oracle bound."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints merged research/submissions/ethlib-slashing-protection-import-canonical.json and xmss-duty-all-kinds-import-one-leaf-pq.json",
+      "relationship": "Prior EIP-3076 slashing-protection results covering importFile algebra and XMSS leaf uniqueness; neither addresses SOUNDNESS.md:7663-7682 MaySign coverage for toMinimal/mid-run imports or ROM composition."
+    }
+  ],
+  "research_direction": "IV-I EthLib SOUNDNESS.md closure: EIP-3076 slashing-protection coverage (toMinimal starts, mid-run imports) and random-oracle composition",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Direct audit of EthLib@e01e5968 SOUNDNESS.md:7663-7682 against Consensus/Proofs/ForkChoice/HonestSigner.lean, Consensus/Proofs/SlashingProtection.lean, Consensus/Proofs/SlashingProtectionCollision.lean, and Consensus/Proofs/SigningRandomOracle.lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slashing-protection-minimal-import-rom.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7, ethlibLint: true, 6 independent kernels: leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron). Theorem SlashingProtectionRom.result over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c; formal_statement 19,607 B; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted formalization, proof, 6-kernel verification, and duplicate/upstream audit."
+  },
+  "limitations": "Parts (1) and (2) still assume that every vote in the node's view (or prior block header) is accounted for by one of the covered signer states (start records, signed steps, toMinimal starting file, or mid-run imported file); no theorem proves that a live client's network view only contains recorded votes or discharges the non-slashing clauses of MaySign. Parts (3) and (4) model the SSZ node hash as an ideal random oracle via HashOracle.romImpl; replacing SHA-256 with the random oracle remains the standard ROM idealization."
+}
