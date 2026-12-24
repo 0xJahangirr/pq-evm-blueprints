@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib inactivity leak joined to included-vote justification, finalization, and leak exit (SOUNDNESS.md L5941)",
+  "claim": "Over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (0 self-definitions in statement, standard axioms propext/Classical.choice/Quot.sound), InactivityLeakFinality.result closes the composition gap documented in SOUNDNESS.md:5941 and the leak-termination converse noted in Consensus/Proofs/Transition/InactivityLeakEpoch.lean:24-26. (1) Fresh finalization ends the inactivity leak: at every fork and preset, whenever state.finalizedCheckpoint.epoch <= getPreviousEpoch state and getPreviousEpoch state <= state.finalizedCheckpoint.epoch + preset.MIN_EPOCHS_TO_INACTIVITY_PENALTY, isInInactivityLeak state = .ok false. (2) One-epoch included-vote justification after a leak run: from Altair, for any AbsentLeakRun of length epochs whose final state has each active validator covered by voters or absents with 2 * absents.length * threshold <= voter stake, and any single-epoch Run ending at states epochs whose blocks include target votes of unslashed voters for root, either some t < epochs already exited the leak or raised finalizedCheckpoint.epoch, or advanceSlotAcross (which may cross a fork upgrade) justifies { epoch := getCurrentEpoch (states epochs), root }. (3) Two-epoch included-vote finalization, strict finality advancement, and leak exit from either final-epoch stakes or starting stakes only: from Altair with 1 < MIN_EPOCHS_TO_INACTIVITY_PENALTY, for any AbsentLeakRun over epochs + 1 epochs with leakEpochs(...) <= epochs, no upgrade due at slotted epochs, and two consecutive single-epoch Runs (run ending at states epochs and nextRun from slotted epochs to states (epochs + 1)) whose blocks include target votes of voters and nextVoters covering active validators at both boundaries, under either (a) final-epoch stake bounds and unslashedness at states epochs and states (epochs + 1) (allowing distinct voter sets across the two epochs) or (b) starting-stake-only hypotheses at states 0 (VoterStep steadiness, timely source/target participation, unslashedness, no voter-sourced pending consolidations, and 2 * absents.length * threshold <= sum of starting voter stakes, eliminating both end-stake hypotheses and separate Finset unslashed checks), either some t < epochs + 1 already exited the leak or raised finalizedCheckpoint.epoch, or all four hold: slotted epochs justifies epoch e at root, after (which may cross a fork upgrade) finalizes epoch e at root, (states epochs).finalizedCheckpoint.epoch < after.state.finalizedCheckpoint.epoch, and isInInactivityLeak after.state = .ok false.",
+  "novelty": "Checked EthLib@e01e5968 SOUNDNESS.md:5941, Consensus/Proofs/Transition/InactivityLeakEpoch.lean:24-26, upstream EthLib PRs, and open/merged pq-evm-blueprints PRs on 2026-12-22. Upstream twoThirds_of_leakRun and twoThirds_of_leakRun_start (InactivityLeakRun.lean, InactivityLeakVoterRun.lean) stop at the 2/3 stake inequality, while PlausibleLivenessLeak.lean only constructs an existential honest continuation without using Run.finalized_of_included (IncludedJustification.lean) or proving leak exit. SOUNDNESS.md:5941 explicitly notes that no theorem yet joins Run.finalized_of_included to the inactivity leak, and InactivityLeakEpoch.lean:24-26 explicitly leaves the leak-termination direction on finalization unproved. Prior merged pq-evm-blueprints PR #3489 analyzed single-validator hysteresis/ejection arithmetic without AbsentLeakRun, Run.finalized_of_included, or isInInactivityLeak = .ok false. Here we close both gaps in one theorem across all forks from Altair, deriving the two-epoch quorum and unslashed premises at both epochs and epochs + 1 from starting stakes alone, discharging the GENESIS_EPOCH + 1 < epoch premise directly from the leak condition, proving strict finality advancement, and proving isInInactivityLeak after.state = .ok false.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Consensus/Proofs/Transition/InactivityLeakRun.lean and InactivityLeakVoterRun.lean",
+      "relationship": "Baseline leak-run theorems (AbsentLeakRun, absents_effectiveBalance_le_of_leakRun, effectiveBalance_ge_of_voterRun) establishing 2/3 voter stake at the end of a leak without connecting to Run.currentJustified_of_included, Run.finalized_of_included, or leak termination."
+    },
+    {
+      "reference": "EthLib@e01e5968 Consensus/Proofs/Transition/IncludedJustification.lean (Run.currentJustified_of_included, Run.finalized_of_included)",
+      "relationship": "Baseline Altair-onward included-vote justification and two-epoch finalization theorems taking 2/3 effective-balance quorums at both epoch ends as hypotheses; joined here to AbsentLeakRun and InactivityLeakVoterRun."
+    },
+    {
+      "reference": "EthLib@e01e5968 SOUNDNESS.md:5941 and Consensus/Proofs/Transition/InactivityLeakEpoch.lean:24-26",
+      "relationship": "Explicitly document both gaps closed here: joining Run.finalized_of_included to the inactivity leak and proving the converse direction that fresh finalization terminates the inactivity leak."
+    },
+    {
+      "reference": "EthLib@e01e5968 Consensus/Proofs/PlausibleLivenessLeak.lean (finality_after_leakRun)",
+      "relationship": "Prior existential plausible-liveness result after a leak; distinct from deterministic included-vote finalization over actual Runs and does not establish isInInactivityLeak = .ok false."
+    }
+  ],
+  "research_direction": "IV-I EthLib SOUNDNESS.md closure: joining inactivity-leak stake bounds to included-vote justification, finalization, and leak termination",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Direct audit of EthLib@e01e5968 SOUNDNESS.md:5941 and Consensus/Proofs/Transition/InactivityLeakEpoch.lean:24-26 against InactivityLeakRun.lean, InactivityLeakVoterRun.lean, and IncludedJustification.lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/inactivity-leak-included-finality-exit.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7, ethlibLint: true, 6 independent kernels: leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron). Theorem InactivityLeakFinality.result over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c; bundle 25,768 B; formal_statement 19,390 B; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted formalization, proof, 6-kernel verification, and duplicate/upstream audit."
+  },
+  "limitations": "Parts (2) and (3) remain single-fork through states (epochs + 1) (while allowing the final advanceSlotAcross into after to cross a fork upgrade) and take the QuietStep, VoterStep, and block-inclusion premises of the leak run and post-leak epochs as hypotheses; deriving block inclusion of honest votes from the network model remains separate (SOUNDNESS.md:5992)."
+}
