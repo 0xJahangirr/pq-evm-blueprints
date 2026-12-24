@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The deployed 908 byte leanXMSS verifier returns exactly EthLib's verify on every canonical call, with at most 80,000 gas",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibLeanXmssVerifierDigest.result proves the following. Take any fork from Shapella on, any key of 40 bytes, any message of 40 bytes and any signature of 2,264 bytes. Call the code of the leanXMSS verifier with no value, at least 80,000 gas and the canonical ABI encoding of verify(bytes,bytes,bytes), 2,596 bytes. Then the run from byte 0 stops with no error and returns the 32 byte word 1 if Xmss.verify accepts the signature, and the word 0 if it does not. The state and the substate are unchanged, and at most 80,000 gas is used. The same holds under the state gas meter of EIP-8037, for each frame that covers such a frame.",
+  "novelty": "No assumption is made on the signature, the key, the message or the hash. The proof runs the fast path of the code: the digest of 124 bytes, the sum of the 80 digits by masks and one multiplication, the loop of 20 rounds with four chains each, the hash of the 80 ends, the loop over the 32 levels of the tree, and the comparison with the root. Each hash input that the code builds in memory is shown to be the input that the specification hashes. Earlier results on this code cover only calls that it refuses before it reads the signature.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5474",
+      "relationship": "Open: the slow path, for calls whose layout is not canonical, with both of its exits. It leaves the fast path, the digest, the digit sum, the chains and the tree out of scope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5480",
+      "relationship": "Open: the entry gate refuses each call that fails it. It does not reach the signature check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4929",
+      "relationship": "Merged: the registration contracts that call this verifier. It assumes that the verifier answers 1 exactly when the signature verifies, and it does not run the verifier. The byte check that carries a specification to the state gas meter is adapted from it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/433",
+      "relationship": "Merged: the same kind of result for the bytecode of the leanSPHINCS verifier, which is another program with another signature scheme."
+    }
+  ],
+  "research_direction": "Proves the deployed leanXMSS verifier bytecode correct against the leanXMSS specification that EthLib uses.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5525, for leanXMSS, LEANXMSS_VERIFIER_CODE and verifier bytecode. The nearest hits are 5474, 5480, 4929 and 433. None runs the fast path of this code or relates its answer to verify.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/PqRegistrationPredeploys.lean#L82-L118",
+        "title": "EthLib, the runtime code of the leanXMSS verifier",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the 908 bytes that the proof runs."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5525, for leanXMSS, LEANXMSS_VERIFIER_CODE and verifier bytecode. The nearest hits are 5474, 5480, 4929 and 433. None runs the fast path of this code or relates its answer to verify.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Xmss/Verify.lean",
+        "title": "EthLib, leanXMSS signature verification",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines verify, the answer that the code is proved to return."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5525, for leanXMSS, LEANXMSS_VERIFIER_CODE and verifier bytecode. The nearest hits are 5474, 5480, 4929 and 433. None runs the fast path of this code or relates its answer to verify.",
+        "reference": "https://github.com/ethereum/sys-asm/blob/38c6ece09e771256d8b7d6bef545c100f5d2a792/bytecode/lean-xmss/leanxmss.hex",
+        "title": "sys-asm, the bytecode of the leanXMSS verifier",
+        "authors": [
+          "ethereum/sys-asm contributors"
+        ],
+        "relationship": "The origin of the bytes, as EthLib cites it."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5525, for leanXMSS, LEANXMSS_VERIFIER_CODE and verifier bytecode. The nearest hits are 5474, 5480, 4929 and 433. None runs the fast path of this code or relates its answer to verify."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-leanxmss-verifier-bytecode-is-verify.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-leanxmss-verifier-bytecode-is-verify.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem is about canonical calls with no value. It does not treat other encodings of the same arguments, nor calls with less than 80,000 gas. The bound on gas is not the least one. It says that the code agrees with verify, not that the leanXMSS scheme is secure. It treats the frame that runs the code, not the CALL that starts it nor the deployment at the address."
+}
