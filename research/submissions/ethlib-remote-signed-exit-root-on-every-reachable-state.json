@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib remote signing: the exit root signed is the root checked, on every state a run from genesis reaches (SOUNDNESS L13668-13670)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibExitForkEpochRun.result proves the following. Take a config whose consensus forks start in order, where two forks may share an epoch. Take any state that slots and blocks reach from a genesis built from deposits, after the upgrades due at genesis. Then four facts hold. First, the fork epoch in the state is at least DENEB_FORK_EPOCH exactly when the state is from Deneb on. Second, if the state is a Capella state, Capella starts strictly before Deneb. Third, for the fork info of the state and any exit epoch, the version that exitForkVersion picks is the Capella version from Deneb on, and before Deneb the version that the state gives at that epoch. Fourth, each root that requestSigningRoot gives for a voluntary exit under that fork info is the signing root of the exit under the domain that voluntaryExitDomain gives for the state.",
+  "novelty": "SOUNDNESS.md at the pinned commit says at lines 13668 to 13670 that the root of an exit request holds under one hypothesis, the premise of exitForkVersion_ofState on the fork epoch, and that EthLib does not prove that every state the transition reaches meets it. It names a possible failure: a Capella state of a schedule that starts Capella and Deneb at the same epoch. This lemma proves the premise for every state that a run from genesis reaches and removes it from the theorem on the exit root. It also shows that the named failure is never reached: when the two forks start together, the upgrades at that slot pass through Capella and end at Deneb or later, so no state of the run is a Capella state. The new step is an invariant of a run, that the fork epoch of a state is the first epoch of its own fork, joined with the fact that a run stays on the fork schedule.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4531",
+      "relationship": "Merged: exits signed by the Keymanager API keep their key and domain in later states of a run. It uses the domain of the state, not the fork info of a remote signing request, and does not discharge the premise on the fork epoch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4657",
+      "relationship": "Closed: exitForkVersion on a fork info from before Capella and an exit epoch after Deneb. It treats the fork info as free. This lemma is on the fork info of a reachable state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2439",
+      "relationship": "Closed: computes the domains and the exit version of a request by cases on the fork info. It has no statement on states of a run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5414",
+      "relationship": "Open: the fork answer of the Beacon API in a store equals the active entry of the fork schedule. It proves the same invariant on the fork epoch along a chain, and applies it to the API answer, not to the roots of remote signing."
+    }
+  ],
+  "research_direction": "Discharges the premise on the fork epoch in the soundness of remote signing for voluntary exits.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for exitForkVersion, voluntaryExitDomain, forkInfoDomain, RequestSigningRoot, remote signer, and fork info together with state, reach or chain. The hits on the exit version are 4657, 4531, 2439 and 4221. None of them states the fork epoch of a reachable state. One open pull request, 5414, proves that epoch along a chain for the Beacon API and says nothing on signing. The same gap is still listed in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13668-L13670",
+        "title": "EthLib, soundness notes on the roots of remote signing",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the hypothesis, that it is not proved for the states the transition reaches, and the schedule where it could fail."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for exitForkVersion, voluntaryExitDomain, forkInfoDomain, RequestSigningRoot, remote signer, and fork info together with state, reach or chain. The hits on the exit version are 4657, 4531, 2439 and 4221. None of them states the fork epoch of a reachable state. One open pull request, 5414, proves that epoch along a chain for the Beacon API and says nothing on signing. The same gap is still listed in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/RemoteSigningApi/SigningRoot.lean",
+        "title": "EthLib, signing roots of the remote signing API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines exitForkVersion, ForkInfo.ofState and requestSigningRoot, on which the lemma is stated."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for exitForkVersion, voluntaryExitDomain, forkInfoDomain, RequestSigningRoot, remote signer, and fork info together with state, reach or chain. The hits on the exit version are 4657, 4531, 2439 and 4221. None of them states the fork epoch of a reachable state. One open pull request, 5414, proves that epoch along a chain for the Beacon API and says nothing on signing. The same gap is still listed in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/RemoteSigningApi/SigningRoot.lean",
+        "title": "EthLib, proofs on the signing roots of the remote signing API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Proves exitForkVersion_ofState and voluntaryExitDomain_of_requestSigningRoot under the premise that this lemma removes."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for exitForkVersion, voluntaryExitDomain, forkInfoDomain, RequestSigningRoot, remote signer, and fork info together with state, reach or chain. The hits on the exit version are 4657, 4531, 2439 and 4221. None of them states the fork epoch of a reachable state. One open pull request, 5414, proves that epoch along a chain for the Beacon API and says nothing on signing. The same gap is still listed in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/OnForkSchedule.lean",
+        "title": "EthLib, proofs that a run stays on the fork schedule",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives Run.onForkSchedule_of_genesis, which the proof uses."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for exitForkVersion, voluntaryExitDomain, forkInfoDomain, RequestSigningRoot, remote signer, and fork info together with state, reach or chain. The hits on the exit version are 4657, 4531, 2439 and 4221. None of them states the fork epoch of a reachable state. One open pull request, 5414, proves that epoch along a chain for the Beacon API and says nothing on signing. The same gap is still listed in SOUNDNESS.md on the current pq branch of the library."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-remote-signed-exit-root-on-every-reachable-state.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-remote-signed-exit-root-on-every-reachable-state.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The run starts from a genesis built from deposits, after the upgrades due at genesis. A state taken from elsewhere, such as a checkpoint that is not on such a run, is not covered. The forks of the config must start in order. The request must carry the fork info of the same state that checks the exit, so the lemma does not cover an exit signed under one state and checked at a later one. It is on the signing root, not on the signature or on the other checks of an exit."
+}
