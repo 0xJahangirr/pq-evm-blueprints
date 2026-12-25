@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Decide eth request traces by prefix counts and recover the full pending queue in batch order",
+  "claim": "For every successful run, at every prefix and for each pair of reply code and request ID, replies received are at most the matching initial requests plus matching sends. The final queue filtered to that class is precisely the matching list with this many elements dropped. The entire queue, with order between classes intact, is also obtained by appending all sent requests to the initial list first and then erasing the oldest match for each incoming message in order. Conversely, once both Status messages have passed, the prefix inequalities alone decide success for every interleaving of sent requests and received responses. No uniqueness or empty-queue hypothesis is needed.",
+  "novelty": "A last count misses an early unsolicited reply, and total counts conflate different codes using the same ID. I prove that two responses agree on any request answered by one exactly when their codes and IDs coincide. This turns the oldest-match decomposition into a drop in one ordered list and leaves every other list unchanged. The drop lies wholly before future sends, which transports every remaining prefix inequality to the next state. Induction then constructs a run from the counts. A separate exchange argument moves all later sends ahead of each deletion without changing its target, preserving order even between different classes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L3793-L3851",
+      "relationship": "The rule at line 3848 permits repeated request IDs and consumes the oldest match. I solve for the whole queue and prove exactly when a trace of requests and responses succeeds."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Network/Message.lean#L112-L129",
+      "relationship": "I use id and responseId? to group replies. The proof checks the grouping against all six pairs in Message.answers at lines 220-229."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/Session.lean#L78-L115",
+      "relationship": "I reuse receiveEth_response to obtain the decomposition around one erased item. It implies both that later sends cannot change this choice and that exactly one class loses its first item."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/Session.lean#L181-L192",
+      "relationship": "I reuse sendEth_pendingRequests to put each outgoing request after the full earlier queue. I then transfer the outstanding counts and the ordered lists through the rest of a run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4624",
+      "relationship": "The credited EthSessionFrontier.result characterizes one send or receive. The new trace criterion contains no intermediate states. It proves sufficiency as well as necessity and gives a batch computation for the exact remaining list."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5354",
+      "relationship": "This open submission and its earlier version #5020 give pending membership, a total length upper bound and a local witness in successful runs. Those properties leave multiplicities and order open. My converse constructs a run from independent prefix inequalities, without assuming any step succeeds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4408",
+      "relationship": "The transaction hash history and resend conditions concern a different part of the session. Here the resource consumed is one pending request of the matching type and ID."
+    }
+  ],
+  "research_direction": "IV-H. Characterize the repeated request ID rule in EthLib SOUNDNESS.md for arbitrary devp2p eth sessions, using the actual EthSession.run entry point.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L3793-L3851",
+        "title": "The eth session",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The rule at line 3848 permits repeated request IDs and consumes the oldest match. I solve for the whole queue and prove exactly when a trace of requests and responses succeeds.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Network/Message.lean#L112-L129",
+        "title": "Message codes and response classes",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I use id and responseId? to group replies. The proof checks the grouping against all six pairs in Message.answers at lines 220-229.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/Session.lean#L78-L115",
+        "title": "The oldest matching request",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I reuse receiveEth_response to obtain the decomposition around one erased item. It implies both that later sends cannot change this choice and that exactly one class loses its first item.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/Session.lean#L181-L192",
+        "title": "One outgoing request",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I reuse sendEth_pendingRequests to put each outgoing request after the full earlier queue. I then transfer the outstanding counts and the ordered lists through the rest of a run.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I inspected the pinned SOUNDNESS.md and session proof and implementation modules, searched upstream EthLib PRs and issues, read the credited #4624 and open #5354 Lean statements, and searched the Blueprints evidence index, research artifacts, open PRs and bricks for EthSession.run, receiveEth and pendingRequests. I found no prior prefix sufficiency proof or full batch queue equation there."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eth-request-fifo.json",
+    "reproduce": "Run pnp check research/submissions/eth-request-fifo.json --lean. In EthRequestFifo inspect classOf, filteredRemoval, advance, sufficient and removeBeforeAppend, then the bundled result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, I designed the prefix test, proved the response-class, queue and batch invariants and the constructive converse, and prepared the Lean export and executable comparisons."
+  },
+  "limitations": "This is a theorem about the pinned EthLib session on decoded messages. The converse assumes both Status flags and restricts traffic to requests sent here and replies received here. Additional events such as an outgoing Transactions message have separate admission rules. The queue equations and prefix necessity apply to all successful runs. Reordering computes only the final pending list. It makes no assertion about verdicts or the validity of a reordered protocol trace. Payload checks, wire decoding, timeouts, liveness and client scheduling are outside the claim."
+}
