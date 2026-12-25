@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib gossipsub: in any router run, a stretch with no heartbeat gives each peer at most the caps of IWANTs, asked IDs and per-ID answers (SOUNDNESS L4352)",
+  "claim": "GossipHeartbeatCaps.result, over ethereum/EthLib at e01e5968, with no dependency and no definition of its own in the statement. Fix client choices c and a message ID function msgId. Take any run pre ++ win of the gossipsub router from the default RouterState. Each step is a receiveRpc with limits c and ID msgId (any parameters, backoffs, standing, validation, time, sender and RPC), a join, a leave, a publish with msgId, a disconnect or a heartbeat (any arguments). The stretch win holds no heartbeat. Let s be the state after pre and outs the outputs of win. Then for every peer q and message ID id:\n- countOf s.counts.ihaves q + the IWANTs sent to q in outs <= c.maxIHaveMessages;\n- countOf s.counts.requested q + the IDs those IWANTs ask q for <= c.maxIHaveLength;\n- countOf s.counts.answered (q, id) + the answers to q whose message has msgId = id <= c.gossipRetransmission.\nRight after a heartbeat the first two counts are zero (heartbeat_counts), so between two heartbeats a peer gets at most the caps themselves. The argument has three parts. (1) A run invariant from the default router, heartbeats included: every count is within its cap and the message cache is keyed, i.e. each message it holds sits under its own msgId. Keyedness is new: put, shift and every step are checked, and receiveRpc through each of its folds. (2) Steps preserve the invariant, and the counts grow by at least what each output sends to each peer; RPCs from other senders add nothing for q (receiveRpc_counts_other and receiveRpc_ihave), and join, leave, publish and disconnect send no IWANT and no answer. (3) The per-ID answer counts of receiveRpc_answered become counts per message on the wire only through keyedness. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "The new argument is a run invariant, not a single-RPC fact. Its new part is that the router's message cache stays keyed by the message ID along every step from the default state. receiveRpc_answered counts answers under the ID of the IWANT and says the cache holds the message under that ID; nothing upstream ties that ID to msgId of the message sent. Without that tie, per-ID counts do not bound how often a message goes to a peer. The record proves keyedness for put and shift, through the message, GRAFT, PRUNE and IDONTWANT folds of receiveRpc, and for publish and heartbeat. It then accounts outputs per peer along a run and shows that every state a run reaches is within the caps, so the start condition of the gap holds on every real run. This closes SOUNDNESS.md at e01e5968 L4352-4355: \"Take the RPCs between two heartbeats, with one choice of limits, from counts within the caps ... no single theorem states it for a run.\" Steps.lean has run results for meshes, explicit peers, extensions and IDONTWANT, none for the spam caps. Duplicates checked 2026-12-23: PR searches for gossipRetransmission, IWANT, IHAVE, heartbeat, maxIHaveMessages, receiveRpc_answered, RouterStep, L4352, 4352 and 4355, and our runs. The nearest are single-RPC results: #4076 (merged, ordered IWANT replies of one RPC), #2661 (open), #3139 and #3193 (closed), and #3303 (closed, caps unread outside RPCs). None states a run law. #4594 (merged, duplicate suppression along runs with disconnects and heartbeats) and #5405 (open, a window invariant of the message cache) are invariants of other properties; neither ties the cache to msgId or bounds the caps.",
+  "limitations": "Only the plain router of Networking/Gossip/Router.lean is covered. The scored router (Scoring.lean:275) calls the same receiveRpc with the standing it computes; that link is not stated here. All RPC steps share one ClientChoices c, and all RPCs and publishes share one msgId. Joins, leaves, publishes and heartbeats take any choices and no lawful selection. Runs start from the default RouterState, so no run has explicit or outbound peers (no step adds one), although the invariant proof does not use that; publishPartial is not among the steps. The bounds cover a stretch without heartbeats. Answer counts survive a heartbeat while the cache keeps the ID, so a bound across heartbeats for an ID that stays cached would also hold, but it is not stated. The start counts are those of the state after pre; the statement does not repeat that a heartbeat zeroes the first two (Heartbeat.heartbeat_counts). Upstream theorems used: receiveRpc_ihave_count, receiveRpc_requested, receiveRpc_answered, receiveRpc_counts_other, receiveRpc_ihave, receiveRpc_graylist, foldl_inv and heartbeat_counts.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4352",
+      "relationship": "The gap closed (L4352-4355): \"Take the RPCs between two heartbeats ... no single theorem states it for a run.\""
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Router.lean#L2768",
+      "relationship": "receiveRpc_counts_other, receiveRpc_ihave_count, receiveRpc_requested and receiveRpc_answered (L2768-2856): the per-RPC count facts used in each step."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Router.lean#L2412",
+      "relationship": "receiveRpc_ihave: every IWANT of an RPC goes to its sender, used to show other senders send q no IWANT."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Heartbeat.lean#L526",
+      "relationship": "heartbeat_counts: a heartbeat empties two counts and drops answer counts of uncached IDs, used to keep the caps across heartbeats."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Steps.lean#L33",
+      "relationship": "Upstream run framework (RouterStep, foldl runs) with run results for meshes, explicit peers, extensions and IDONTWANT; none for the spam caps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4076",
+      "relationship": "Merged, kimpers: ordered IWANT replies and answer counts of one RPC. A single-RPC result; this record is a run law. Not used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: run invariants of the gossipsub router over whole runs from the default state",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the router, proves the per-RPC count lemmas used here, and names the run statement as missing in SOUNDNESS.md.",
+        "priority_evidence": "The run statement is described in upstream prose, which says no theorem states it; only its formal statement and proof are claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md L4352-4355 says no single theorem states the caps for a run, and a search of Steps.lean and the Proofs tree finds none."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gossipsub-heartbeat-caps.json",
+    "reproduce": "Run pnp check research/submissions/gossipsub-heartbeat-caps.json --lean (Policy v7, EthLib@e01e5968). The axioms of GossipHeartbeatCaps.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the keyed-cache and run invariants, their proofs and the submission, written with Claude (Anthropic). The router, the per-RPC lemmas and the prose statement are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
