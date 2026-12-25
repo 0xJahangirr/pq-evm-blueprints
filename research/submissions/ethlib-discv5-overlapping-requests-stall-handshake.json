@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib discv5: two requests to a new peer before its WHOAREYOU returns stall the handshake, since the peer mirrors the first and the sender kept only the second",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibDiscv5OverlapStall.result proves the following. SOUNDNESS.md, line 3977, says that a discv5 node keeps one pending request per endpoint, the most recent, and that a WHOAREYOU then refers to that one. For two overlapping requests to a peer without a session, it refers to the first one instead, and the handshake stalls. Let node A send requests p1 and p2 to node B, as packets b1 and b2, with no session on either side, no challenge of B pending for A, and different random nonce parts. B answers b1 with one WHOAREYOU w. Part 1: at every time before the timeout of 1000 ms has passed since b1 arrived, B answers b2 with the same w and keeps its state. A drops w at any time, any number of times: its state does not change and it sends nothing. After these steps neither node has a session with the other. Part 2: if the same w reaches A before A sends p2, then A sends one handshake packet and stores a session, whenever A knows the key of B and that packet can be sealed. So the overlap alone causes the loss. Part 3: if b2 reaches B once the timeout has passed, B answers with a new WHOAREYOU, which A answers with a handshake packet that carries p2 and with a session, under the same two conditions. Both nodes run the steps receivePacket and sendRequest of the library, on arbitrary states, records, keys and plaintexts.",
+  "novelty": "The two sides follow rules that EthLib proves apart: B resends a pending challenge byte for byte (receivePacket_resend), and A ignores a WHOAREYOU with another nonce than that of its pending request (receiveWhoareyou_other_nonce). No theorem runs them together, and the note in SOUNDNESS.md states the opposite of what they give. The lemma composes sending, decoding, challenging and matching over two nodes, and shows that the composition loses both requests. It also removes a premise that the library lemmas carry: making a WHOAREYOU never fails (make_ok), so B always answers b1. Parts 2 and 3 show that the order and the clock decide the outcome, with the same packets otherwise.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Discv5/Node.lean",
+      "relationship": "receivePacket_resend, receivePacket_endpoint and receiveWhoareyou_other_nonce each treat one step of one node, and are used here. handshake_agree assumes that the WHOAREYOU mirrors the pending request. The lemma here shows a normal run where it does not."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4142",
+      "relationship": "Classifies single steps of one node, among them the resend and the silent drop on a nonce mismatch. It has no run of two nodes and does not show that the two rules together stall a handshake."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4790",
+      "relationship": "Shows that a flood of unknown peers evicts a live challenge from a full store. Here no third peer and no full store is needed, and the challenge stays live."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4789",
+      "relationship": "Shows that the request store has no bound over distinct endpoints. The lemma here is about two requests to one endpoint, where the second replaces the first."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1815",
+      "relationship": "Classifies the stores and single steps of a discv5 node. It does not compose the steps of two nodes."
+    }
+  ],
+  "research_direction": "Composes the steps of two discv5 nodes and finds an ordinary order of packets in which their separately proved rules prevent a handshake.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for discv5 WHOAREYOU, discv5 node, receiveWhoareyou, sendRequest, receivePacket_resend, pending challenge, pending request, overlapping requests, discv5 session and discv5 stall. The nearest hits are 4142, 4789, 4790, 1815, 3387 and 3743. None runs two requests against one challenge.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, The session states of a discv5 node",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Line 3977 states the simplification to one pending request and what a WHOAREYOU then refers to; lines 3947 and 3948 state the resend."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for discv5 WHOAREYOU, discv5 node, receiveWhoareyou, sendRequest, receivePacket_resend, pending challenge, pending request, overlapping requests, discv5 session and discv5 stall. The nearest hits are 4142, 4789, 4790, 1815, 3387 and 3743. None runs two requests against one challenge.",
+        "reference": "https://github.com/ethereum/devp2p/blob/9a2eb4d5b9f652063eb28e55753fb877a311e07d/discovery/discv5/discv5-theory.md",
+        "title": "Node Discovery Protocol v5, Theory",
+        "authors": [
+          "ethereum/devp2p contributors"
+        ],
+        "relationship": "The section Handshake Implementation Considerations asks a node to resend the challenge in progress, which references the earlier packet, and to keep a reference to all sent requests. EthLib follows the first rule and not the second."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for discv5 WHOAREYOU, discv5 node, receiveWhoareyou, sendRequest, receivePacket_resend, pending challenge, pending request, overlapping requests, discv5 session and discv5 stall. The nearest hits are 4142, 4789, 4790, 1815, 3387 and 3743. None runs two requests against one challenge."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-discv5-overlapping-requests-stall-handshake.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-discv5-overlapping-requests-stall-handshake.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "EthLib documents the single pending request as a simplification; the lemma shows its cost and corrects the sentence on which request a WHOAREYOU names. The stall is not permanent: part 3 shows that a packet that arrives after the timeout gets a new challenge. The premise that the two random nonce parts differ is needed, and holds except with probability 2^-64 for uniform values. Parts 2 and 3 assume that A knows the key of B and that the handshake packet can be sealed, and they end at the step of A, not at the answer of B. Lost packets are not modelled."
+}
