@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib eth_estimateGas before Glamsterdam: completing gas limits form an interval for calls to empty accounts and precompiles; the estimate is their least",
+  "claim": "EstimateGasInterval.result, over ethereum/EthLib at the pinned commit e01e5968, with no dependency and no definition of its own in the statement. Take a chain view v, a request tx, a block parameter p and node choices c, where p resolves to a block r whose fork is before Glamsterdam. The request names no fee, has no authorization list, and has a recipient t whose account after r has the empty code hash. (a) If t is no precompile at that fork, the gas limits with which the call completes (ChainView.Completes) form an interval: for all a <= b <= d, completion at a and at d gives completion at b. That is the hypothesis hconv of estimateGas_least. Every estimate e = estimateGas v tx p c is the least such limit: the call completes at g exactly when e <= g < 2^256, and e is the minimum gas (minimumGas: the intrinsic gas, from Prague the larger of it and the floor of EIP-7623) of the call that prepareCall builds at e. (b) If t is a precompile and its price on the input is q, the limits that complete form an interval too. The call completes at g exactly when e <= g < 2^256, and e = max(minimumGas, intrinsicGas + q) of the call prepared at e. When the value cannot move, or the precompile fails at every gas, no limit completes and no estimate exists, so each part holds for every such request. The proof runs the real pipeline: prepareCallIn, the conversion toTransaction at each gas limit, prepareFirstFrame, processMessageWith under the BLOCKHASH guard hashGuard, runFrameWith on the empty code, and runPrecompile. It shows that a call that completes at g has a threshold tau(g) <= g, and that every limit from tau(g) up to 2^256 prepares and completes with the same threshold. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "This record derives the interval hypothesis of estimateGas_least for two classes of calls; no theorem at e01e5968 derives it for any call. The argument separates the gas limit from everything else. First, a call prepared at one limit prepares at any limit from its minimum gas up to 2^256, with the same fork, sender, state, value and data, and the same minimum and intrinsic gas: the conversion toTransaction is followed bind by bind, and only its gas word changes. Second, before Glamsterdam, the run of a message to an account of no code ends with no error exactly when its value moves, and the run of a message to a precompile exactly when its value moves and the precompile gives an output at gas g minus the intrinsic gas. Upstream run_of_price_le makes that output the same for all gas at least its price, and run_ok_price bounds the gas from below. Then the limits that complete are exactly an interval from a threshold, and estimateGas_least gives the least element. SOUNDNESS.md L10454-10455 states estimateGas_least only under that hypothesis and notes that it can fail, and no theorem at the pin derives it for any call (estimateGas_pred_not_completes gives only that one gas less fails): \"It is the least positive limit that completes when the limits that complete form an interval (estimateGas_least). Code that reads the gas left can break that hypothesis\". Duplicates checked 2026-12-23: #4734 (closed, assumes monotonicity), #1919 and #2719 (classifications), #4847 (cap frontier), #5470 (state overrides); searches for estimateGas, L10454, least limit, searchGas, interval; EthLib origin/pq after the pin (head 374b0d4a6b) has no such theorem.",
+  "limitations": "Before Glamsterdam only: from Glamsterdam the state gas meter of EIP-8037 and the call costs of EIP-2780 change the run, and they are not covered. The request names no fee: a request that names one pays its gas limit times its price, so its balance bounds the limits from above; that case is not covered. No authorization list, a set recipient (no creation), and a recipient with no code, so no delegation. Code that runs, including code that reads GAS, is not covered; SOUNDNESS notes that it can break the hypothesis. Precompiles are covered through their price; Hegota's ECRECOVER signer check is past the fork bound. No secp256k1 law is used. The theorem reports no defect: it confirms the binary search returns the least limit for these classes. Upstream changes after the pin (rejecting a sender nonce of 2^64-1 in eth_call) do not apply at e01e5968. Upstream theorems used: estimateGas_least, estimateGas_completes, runCall_eq_ok, the field lemmas *_of_toTransaction_eq_ok, run_of_price_le, run_ok_price, run_isSome_iff, price_isSome_iff, step_of_size_le, getAccount_incrementNonce.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L10454",
+      "relationship": "States estimateGas_least under the interval hypothesis (L10454-10455), with no derivation of it: the estimate is the least limit when the completing limits form an interval, which code reading the gas left can break. This record derives it for two classes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Estimate.lean#L193",
+      "relationship": "estimateGas_least, whose hypothesis hconv this record discharges; estimateGas_completes (L146) is also used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Precompiles/Table.lean#L93",
+      "relationship": "run_of_price_le and run_ok_price (L118): a precompile gives the same result at all gas from its price, which makes part (b) gas independent above the threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4734",
+      "relationship": "Closed: least completing gas under an assumed monotonicity. This record proves that hypothesis for its classes. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4847",
+      "relationship": "Merged, zhaoyun114: the 2^24 cap frontier of eth_estimateGas. A different fact about the same method. Not used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: discharging hypotheses of EthLib's own RPC theorems on classes of real calls",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines eth_estimateGas, its binary search and the call pipeline, proves estimateGas_least under the interval hypothesis, and states that hypothesis in SOUNDNESS.md with no derivation of it.",
+        "priority_evidence": "Upstream states the hypothesis and proves the theorem that needs it; only the derivation of the hypothesis for these classes is claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md L10454-10455 names the interval hypothesis of estimateGas_least, and a search of the Proofs tree and of upstream after the pin finds no theorem that derives it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/estimate-gas-interval-simple-calls.json",
+    "reproduce": "Run pnp check research/submissions/estimate-gas-interval-simple-calls.json --lean (Policy v7, EthLib@e01e5968). The axioms of EstimateGasInterval.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, its proofs and the submission, written with Claude (Anthropic). The RPC methods, the call pipeline, estimateGas_least and the lemmas used are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
