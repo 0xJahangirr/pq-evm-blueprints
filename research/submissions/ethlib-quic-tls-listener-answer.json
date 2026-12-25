@@ -1,0 +1,86 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "What a libp2p QUIC TLS listener answers to any honest ClientHello: a refusal, one HelloRetryRequest, or its whole flight",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibTlsListenerAnswer.result proves the following. Take any two valid configurations of EthLib's TLS 1.3 handshake for libp2p QUIC. The dialer's ClientHello reaches the listener unchanged. The two configurations then decide the answer. The listener takes its first cipher suite and its first group that the dialer supports too. If there is no such suite or no such group, it refuses with handshake_failure. If the dialer sent no key share for that group, the answer is one HelloRetryRequest for it. If the dialer sent one, the answer is the whole flight of six messages, each within 65,536 bytes, with that suite and that group. The one other outcome is then that the listener's signature finds no usable nonce.",
+  "novelty": "EthLib proves properties of a listener that has answered, but no theorem shows that a listener ever answers, or when. This theorem decides it for every pair of configurations. It shows that no check of the listener refuses an honest ClientHello, that every message it builds has an encoding that the buffer holds, and that ECDHE never fails between two public shares. The last part needs that X25519 of a public key is never all zero, which follows from the prime order of the base point.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4913",
+      "relationship": "Open, stopped by the proof check without credit: agreement of two ends when every step succeeds, the listener's answer included. This result decides when that answer is given and what it is."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4715",
+      "relationship": "Merged: the dialer's handling of a HelloRetryRequest. This result is about the listener, and says when it sends one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5509",
+      "relationship": "Open: the second ClientHello after a retry passes the listener's comparison with the first. It does not run the listener's step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4304",
+      "relationship": "Merged: X25519 gives zeros exactly on the inputs of small order. This proof only needs that a public key is not one of them, and derives that from EthLib's own lemmas."
+    },
+    {
+      "reference": "ethlib-quic-tls-handshake-completes, by the same author",
+      "relationship": "Assumes that the listener answers with its flight and follows the handshake to its end. This result decides when it answers so. Some lemmas on the messages are common to both."
+    }
+  ],
+  "research_direction": "Decides, from two configurations, how the first round trip of a QUIC handshake in EthLib ends.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for QUIC TLS handshake, HelloRetryRequest, ClientHello, serverStep and serverFlight. The nearest hits are 4913, which assumes that the listener answers, and 4715 and 5509, both on the dialer after a retry. None decides the answer to a first ClientHello.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Quic/Tls/Handshake.lean",
+        "title": "EthLib, the TLS 1.3 handshake of libp2p QUIC",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines clientStart, serverStart and serverStep, which the theorem runs."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for QUIC TLS handshake, HelloRetryRequest, ClientHello, serverStep and serverFlight. The nearest hits are 4913, which assumes that the listener answers, and 4715 and 5509, both on the dialer after a retry. None decides the answer to a first ClientHello.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/X25519/Agreement.lean",
+        "title": "EthLib, X25519 key agreement",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Proves the prime order of the base point and the form of the shared secret, from which the proof gets that the secret is not zero."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for QUIC TLS handshake, HelloRetryRequest, ClientHello, serverStep and serverFlight. The nearest hits are 4913, which assumes that the listener answers, and 4715 and 5509, both on the dialer after a retry. None decides the answer to a first ClientHello.",
+        "reference": "https://www.rfc-editor.org/rfc/rfc9846",
+        "title": "RFC 9846, The Transport Layer Security (TLS) Protocol Version 1.3",
+        "authors": [
+          "E. Rescorla"
+        ],
+        "relationship": "Specifies the negotiation, HelloRetryRequest and the messages of the server's flight."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for QUIC TLS handshake, HelloRetryRequest, ClientHello, serverStep and serverFlight. The nearest hits are 4913, which assumes that the listener answers, and 4715 and 5509, both on the dialer after a retry. None decides the answer to a first ClientHello.",
+        "reference": "https://www.rfc-editor.org/rfc/rfc9001",
+        "title": "RFC 9001, Using TLS to Secure QUIC",
+        "authors": [
+          "M. Thomson",
+          "S. Turner"
+        ],
+        "relationship": "Specifies the transport parameters extension and the use of TLS in QUIC."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for QUIC TLS handshake, HelloRetryRequest, ClientHello, serverStep and serverFlight. The nearest hits are 4913, which assumes that the listener answers, and 4715 and 5509, both on the dialer after a retry. None decides the answer to a first ClientHello."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-quic-tls-listener-answer.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-quic-tls-listener-answer.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The ClientHello comes from EthLib's own dialer and arrives unchanged. The second ClientHello after a retry is not covered. The theorem assumes that each ephemeral key of the listener has a public share, which its configuration check does not test, and that certificates, transport parameters and signature schemes keep to the stated sizes. It is not a security proof."
+}
