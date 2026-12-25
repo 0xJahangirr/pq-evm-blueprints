@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib QUIC TLS retry continuity from clientRetry to checkSecondHello",
+  "claim": "For one HelloRetryRequest round in EthLib, suppose pskIdentities reads the first ClientHello successfully, including the case of an absent PSK offer. If clientRetry succeeds and its resulting state stores a second ClientHello and a Retry, then checkSecondHello returns .ok () on that first ClientHello and the two stored values. The statement covers retries with and without a selected group. It does not assume that the server has already accepted the second ClientHello.",
+  "novelty": "The pinned clientRetry_completion lemma establishes phase preservation and absence of completion. PR #4715 characterizes failures and the saved retry, early-data removal and cookie on success. Its limitations say it \"does not reprove the server-side second-hello check\" and describes the extension list \"not by full list equality\". Those saved-state and cookie facts are prior work. The existential list in that result does not specify the other extensions needed for stableHello. The private clientRetry_shape lemma here derives the exact map, filter and append transformation. It preserves the stable list in order and the first PSK extension returned by lookup, so pskIdentities reads the same list. With no selected group, the first key-share extension is unchanged. With a selected group, decodePayload_encodePayload recovers a single share for that group. These facts establish checkSecondHello on the saved values without assuming a successful server step. No prior submission is imported.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4715",
+      "relationship": "Credited characterization of clientRetry. Its success clause describes the retry, early-data removal, cookie and other state properties. This proof independently derives the list transformation and discharges the server-side continuity check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1520",
+      "relationship": "Earlier proposal on the order of server-side validation checks for arbitrary inputs. It does not establish that a successful clientRetry supplies acceptable inputs. The submitted revision failed hosted verification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4913",
+      "relationship": "The private clientRetry_spec in revision b33081f37524 also analyzes key-share replacement. Its retry agreement argument assumes a successful second server step. Here we establish the continuity check from the client result and the readable first PSK offer. The cited revision failed hosted verification."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Quic/Tls/Handshake.lean#L636-L667",
+      "relationship": "Defines stableHello and the retry-continuity check applied to the first and second ClientHello and the saved retry."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Quic/Tls/Handshake.lean#L955-L990",
+      "relationship": "clientRetry, the client's answer to a HelloRetryRequest that this theorem analyses."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Quic/Tls/Handshake.lean#L384-L406",
+      "relationship": "The private clientRetry_completion theorem establishes that a successful retry produces no completion and keeps the phase. It does not evaluate checkSecondHello."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Quic/Tls/Extensions.lean#L111-L119",
+      "relationship": "decodePayload_encodePayload, reused to decode the replacement key share."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc9846#section-4.2.2",
+      "relationship": "Specifies permitted changes to the second ClientHello. The claim here is about the implemented continuity check only."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md, libp2p QUIC TLS handshake. Prove that the client retry transformation preserves the conditions checked for retry continuity.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Quic/Tls/Handshake.lean",
+        "title": "The certificate handshake of libp2p QUIC",
+        "relationship": "Defines clientRetry, checkSecondHello, stableHello, pskIdentities and the helpers the proof unfolds.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned by the track policy at EthLib e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L1427-L1440",
+        "title": "libp2p QUIC TLS handshake",
+        "relationship": "Describes retry continuity as a check performed by the handshake steps. This theorem isolates the compatibility of two functions used in those steps.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned by the track policy at EthLib e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "The proof author reported searching the pinned proof files, SOUNDNESS.md and the latest 200 PR titles. A follow-up review on 2026-12-23 compared the pinned handshake definitions and proofs, searched GitHub PRs using clientRetry, checkSecondHello, HelloRetryRequest, ClientHello and QUIC retry, and searched the public ETHPQ bricks index. The reviewed results included #4715, #1520 and #4913. No identical implication was found in this search. The search did not cover every historical artifact or pending submission."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/quic-retry-second-hello.json",
+    "reproduce": "Run pnp check research/submissions/quic-retry-second-hello.json --lean with the pinned Blueprints verifier image. Locally: compile the assembled Candidate.lean with lake env lean --trust=0 -DmaxHeartbeats=2000000 in an EthLib e01e5968 workspace, export with leanexport, then run the six checkers on the export."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code",
+      "workflow": "Duet proof. Codex reviewed prior work and revised the submission text."
+    },
+    "contributions": "The Duet session wrote the Lean proof and ran local checks. Codex reviewed prior work, revised the submission text and independently repeated compilation, six local kernel checks, the semantic audit and the automation probe on the same artifact."
+  },
+  "limitations": "The conclusion concerns the two values stored by the client. It does not prove that an independently running server has the same Retry, that the wire message decodes to those values, or that clientRetry accepts every request. The theorem does not cover serverClientHello as a whole, including ALPN, checkClientHello and the final suite and group agreement. It establishes neither handshake completion nor full RFC conformance. PSK readability covers framing and binder count. It does not stand for all offer checks. The local Lean 4.36.0 build and six local checker runs used the pinned EthLib modules outside the official Docker image. Hosted verification remains authoritative."
+}
