@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Every block header fits the Portal history file with room to spare: its RLP is at most 1068 bytes against a 2048-byte cap, so e2hs never refuses one",
+  "claim": "Over pinned EthLib@e01e5968, HeaderFitsHistoryFile.result. The Portal history network's block-header record, which EthLib writes as e2hs, carries a header's RLP in an SSZ list bounded by MAX_HEADER_LENGTH = 2048, and e2hsBlockRecords refuses a block whose header passes that bound with overLimit. Nothing in the pinned tree bounds the size of an encoded header, so nothing says the writer can always write a canonical block. This law closes it: for every fork and every header whose extra data is within MAX_EXTRA_DATA_BYTES and whose four unbounded scalar fields (difficulty, number, gas limit, gas used) and London base fee are in the Yellow Paper's scalar range below 2^256, the RLP of that header is at most 1068 bytes and so strictly under MAX_HEADER_LENGTH. The bound holds at every fork at once, with no case analysis on which optional fields the header carries, because each field a fork adds contributes either nothing or at most its own type's encoding: a 32-byte hash 41 bytes, a scalar 33, the 256-byte bloom 265, the 20-byte coinbase 29, the 8-byte nonce 17. The cap is therefore never the binding constraint for a header the protocol admits: it binds only on a header that leaves the scalar range or the extra-data rule, which no valid block does.",
+  "novelty": "Searched 2026-12-23 over the pull requests of MuncleUscles/pq-evm-blueprints through the GitHub search API for e2hs, MAX_HEADER_LENGTH, header RLP size, header 2048 and portal header proof, and over the pinned Proofs tree for any size theorem about a header. MAX_HEADER_LENGTH appears in no pull request and nowhere in the pinned proof tree; the tree's header theorems are about its fields, its hash and its round trip, and its only size theorems about RLP are the generic ones in Serialization/Proofs/Rlp/Bound.lean. The e2hs filings 2211, 2561, 1636 and 4232 are about decode error precedence, the export entries and the maximal prefix of block triples; none bounds a record's size. Submission 5124, on receipts of valid blocks fitting EIP-7975's checks, is the same shape for a different subject and is cited as the closest neighbour.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 EthLib/Execution/History/E2hs.lean: MAX_HEADER_LENGTH, HeaderWithProof, e2hsBlockRecords",
+      "relationship": "The cap, the SSZ list that carries the header, and the writer that refuses a header over the cap; the consumer this law is for."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Execution/Blocks/Header.lean: Header.toItem, Header.fieldCount",
+      "relationship": "The encoder the law is about: the fifteen fields of L_H and the fields each fork appends."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Serialization/Proofs/Rlp/Bound.lean: encode_bytes_size_le, encode_list_size_le, joinEncodings_cons_ok, encode_list_ok",
+      "relationship": "The generic RLP size lemmas the field-by-field sum is built from; they bound items and lists and say nothing about a header."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Serialization/Proofs/Rlp/Scalar.lean: encode_scalar_size_le",
+      "relationship": "The 33-byte bound for a scalar below 2^256, used for every scalar field."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Execution/Blocks/Validity.lean: MAX_EXTRA_DATA_BYTES",
+      "relationship": "The 32-byte extra-data rule that block validity enforces, which is the law hypothesis that makes the bound hold."
+    },
+    {
+      "reference": "https://github.com/ethereum/portal-network-specs/blob/650b65f5893930bbf4b0f08edd53fae19f0938ba/history/history-network.md",
+      "relationship": "The history network block-header type, whose 2048-byte list is the cap this law is measured against."
+    }
+  ],
+  "research_direction": "EthLib history formats: whether the caps of a file format ever bind for a valid chain",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The screen for caps the proof tree never mentions. MAX_HEADER_LENGTH is one: a format cap with a writer that refuses on it and no theorem anywhere bounding what it caps. The question a cap like that raises is whether it can bind, and here the answer needed a field-by-field sum over the header encoder, which the pinned RLP size lemmas support but nobody had carried out."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-header-fits-history-file.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem HeaderFitsHistoryFile.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "The five scalar hypotheses are the Yellow Paper's scalar range, not consequences of this law: the Lean types of difficulty, number, gas limit, gas used and the base fee are unbounded naturals, so a header outside that range is representable in EthLib and its RLP has no bound at all. Deriving the hypotheses from the pinned block-validity rules is left open, and is the obvious next step. The bound 1068 is an upper bound, not the exact size: it takes each byte string's length prefix at the generic nine-byte bound rather than the one byte it actually takes under 56, so the true maximum is near 900. The law covers the header record only; the body and receipts records of an e2hs block have no cap of this kind, and the 1024-byte cap on the header proof beside it is untouched."
+}
