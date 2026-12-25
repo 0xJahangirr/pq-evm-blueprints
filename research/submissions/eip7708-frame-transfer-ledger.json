@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7708 transfer logs in EthLib are an exact per-account ether ledger of each EIP-8141 frame transaction, escrow and batch rollback included",
+  "claim": "FrameXfer.result, over ethereum/EthLib at the pinned commit e01e5968, with no dependency and no definition of its own in the statement. Take any fork (checkFrameInclusion gives Hegota <= fork), a block environment env, the gas used so far, a block state and a frame transaction tx that passes checkFrameInclusion env.chainId env used (TransactionState.ofBlock block) tx = .ok included, as applyFrameTransaction calls it. Let processFrameTransaction fork env included.validation (included.env tx) included.fees (baseFeeOf env) (blobGasPriceOf env) included.state precompiles = .ok out, for any precompiles. Assume the system address has no code in the block state, tx.sender is not the system address, and the system address is not in out.state.createdAccounts. Then for every address x: the balance of x in out.state, plus the amounts of the transfer logs of out.logs (address SYSTEM_ADDRESS, three topics, topic 0 the Transfer hash) whose sender topic is x, plus included.fees.maxCost if x = out.payer, equals the balance of x in the block state, plus the amounts of those logs whose recipient topic is x, plus the payerRefund of frameDisbursement tx included.fees.maxCost out.settlement.gasUsed (baseFeeOf env) (blobGasPriceOf env) if x = out.payer, plus its priorityFee if x = env.coinbase. All in wei, as natural numbers; a payer that is the coinbase gets both terms. So the logs of a frame transaction account for every ether move of every account. The only moves without a log are the APPROVE escrow, which leaves the payer with no log, and the settlement. The proof covers every branch of executeFrame: proof frames, the default code of VERIFY frames, value checks, failed preparations, calls of frames, the write of the pending code hashes and the set-delegate operation. It also covers runFrames with skipped frames and the rollback of failed atomic batches. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "New argument: a per-account ledger relation that carries the APPROVE escrow of the approval context and survives the rollback of atomic batches. It closes the case that credited #4428 (pyggie) leaves open: \"Only transactions that processTransaction runs, from Glamsterdam: frame transactions (EIP-8141), withdrawals, system calls and the rest of the block are not covered.\" #4428 cannot be a dependency: its message invariant assumes txEnv.frame = none, which rules out APPROVE, and its root theorem is about processTransaction. Its message-level lemmas are re-proved here for the escrow relation (adapted under its licence), with three new parts. (1) Escrow. APPROVE (attemptApproval) moves env.maxCost out of the target's balance into that escrow with no log, and a child keeps its caller's approval context unless it succeeds. (2) Indicators. The pending code hash at the system address is tracked through SETSELFDELEGATE, deposits of indicators, restores and writePendingCode. So no frame end and no set-delegate operation can put code at the emitter of the logs. tx.sender != SYSTEM_ADDRESS is the frame analogue of #4428's noAuthority hypothesis. (3) Frames and loop. executeFrame_ledger covers each branch of executeFrame. A set-delegate frame keeps the approval context of its call but drops its logs, so the relation also shows that a call of no code from its own target logs nothing. runFrames_ledger keeps the ledger of the receipts over the loop and over the point of an open batch. A rollback restores the state, the approval context and the logs of the point, since unrolled receipts have no logs. The settlement uses upstream processFrameTransaction_eq_ok and FramePaid.balance, with the escrow bound from the inclusion checks. Upstream FrameSupply proves only the supply version (no logs); #1185 (open) treats one APPROVE step. Duplicates checked 2026-12-23; #541 (merged) settles frame balances without logs.",
+  "limitations": "Only frame transactions that pass checkFrameInclusion and that processFrameTransaction runs, from Glamsterdam (frame transactions start at Hegota). Legacy transactions are #4428's. Withdrawals, system calls and the block as a whole are not covered. The three hypotheses on SYSTEM_ADDRESS play the roles of #4428's. The creation one is stated on the result, because a CREATE2 to that address cannot be ruled out without an assumption on Keccak-256. Sender != SYSTEM_ADDRESS stops a SENDER frame from writing an EIP-7851 indicator at the emitter. Logs from SYSTEM_ADDRESS of the counted shape are read as transfers. Nothing is said about frame transactions that the checks or the frames reject. Balances are compared as natural numbers. The message-level part (log sums, step dispatch, SELFDESTRUCT, entries, creations, deposits and the induction over messages, about 1,300 of the 2,085 lines, re-proved for the escrow relation) is adapted from #4428. The escrow, pending-code, frame and loop parts are new. The bundle is above 32,768 bytes, so its source is not shown to the jury.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4428",
+      "relationship": "Credited (pyggie): the same ledger for transactions that processTransaction runs. Its limitations name frame transactions as uncovered, and that is the case closed here. Its message-level machinery is adapted here under its licence (CC0-1.0 OR MIT OR Apache-2.0) and extended with the escrow, pending code hashes and frame views. It is not cited as a dependency, because its relation assumes no frame view."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FrameSupply.lean#L55",
+      "relationship": "executeFrame_escrow and runFrames_escrow (L251): the supply-plus-escrow version over all accounts, without logs. Its branch structure of executeFrame and of the loop is the template for the per-account ledger here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FramePaid.lean#L98",
+      "relationship": "processFrameTransaction_eq_ok and FramePaid.balance (L68), used for the settlement credits of the payer and the coinbase."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/Escrow.lean#L307",
+      "relationship": "processMessage_escrow: the message-level escrow of the supply. Its frame_entered and frame_incorporateChild lemmas are used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/541",
+      "relationship": "Merged: settles the balances of frame accounts without logs. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1185",
+      "relationship": "Open (Lord-Bogdanoff): per-address APPROVE debits and settlement credits at one step, without logs or the frame loop. Not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/f1ade090fd315895461fc3e249cb1a675aeb55a9/EIPS/eip-7708.md",
+      "relationship": "EIP-7708: the transfer logs whose sums the theorem counts."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/4ac9c0fd0002975c199cfdecc49f9c025d036bd6/EIPS/eip-8141.md#behavior",
+      "relationship": "EIP-8141: frame transactions, APPROVE escrow, atomic batches and settlement, as EthLib implements them."
+    }
+  ],
+  "research_direction": "EL accounting laws in EthLib: per-account ledgers from receipts across message recursion and settlement, toward block level with withdrawals",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4428",
+        "title": "EthLib EIP-7708 transfer logs are an exact per-account ether ledger",
+        "authors": [
+          "pyggie"
+        ],
+        "relationship": "The ledger statement for processTransaction and the message-level proof, adapted here to frame views with escrow.",
+        "priority_evidence": "Credited record; its limitations name frame transactions as not covered."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines frame transactions, the transfer logs and the settlement, and proves the lemmas used here.",
+        "priority_evidence": "Upstream proves the supply version of the escrow (FrameSupply.lean), not a per-account ledger of the logs."
+      }
+    ],
+    "discovery_basis": "#4428's limitations name frame transactions as uncovered; its message invariant assumes no frame view, and upstream's frame proofs give only the supply."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7708-frame-transfer-ledger.json",
+    "reproduce": "Run pnp check research/submissions/eip7708-frame-transfer-ledger.json --lean (Policy v7, EthLib@e01e5968). The axioms of FrameXfer.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The frame statement and its hypotheses, the escrow and pending-code extension of the ledger relation, the frame, loop and settlement proofs, and the submission, written with Claude (Anthropic). The message-level machinery is adapted from #4428 (pyggie); frame transactions, the logs, the settlement and the lemmas used are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
