@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Beacon API block rewards never fail on mainnet: for every accepted block, at every fork, the four reward parts and their sum fit in 64 bits",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibBlockRewardsTotal.result proves the following. SOUNDNESS.md says, at lines 11684 to 11687, that for a block that applies only an overflow can make the block rewards fail when the proposer has a balance, and that this case stays without a theorem because no theorem bounds the balances of the states a store holds. This theorem closes the case for the mainnet preset, at every fork from Phase 0 to PQ, for every configuration, signature check and execution engine. If a state has one balance per validator and effective balances within their caps, and a block applies to it, then blockRewards returns a value, and so does consensusBlockValue, the value that block production reports to the validator client. For a store that the handlers build from an anchor whose state keeps the invariant and those caps, every held block other than the anchor has computed rewards on the state of its parent advanced to its slot, and the API answer is their JSON. No bound on the balances is assumed.",
+  "novelty": "The gap looked as if it needed a bound on balances, which needs limits on deposits, on the length of the chain and on the draws. It does not. Each attestation pays a 64-bit sum divided by 448, and a block holds at most 128 of them, so that part stays below a third of 2^64 however large the balances are. Each slashing pays an effective balance over a quotient of at least 512, and the types bound the validators named. The sync part is a share of a reward that the library bounds by 2^58 for the whole committee. The library proves which errors can occur, but no pinned theorem says that the rewards exist. The proof runs the reward folds beside the state folds with one invariant, the effective balance cap, which an attester slashing keeps.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Rewards.lean",
+      "relationship": "blockRewards_error_of_processBlock and its store forms leave an overflow and a missing proposer balance as the possible errors. Both are excluded here on mainnet."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/BlockRewards.lean",
+      "relationship": "syncParticipantReward_mul_lt bounds the sync rewards of one block and is used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ValidatorCaps.lean",
+      "relationship": "Shows that slots and blocks keep effective balances within their caps. Used here to carry the caps to every held state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4516",
+      "relationship": "Merged record that excludes the missing proposer balance on stores and leaves the overflow open. The overflow is the part closed here, and the proof does not use that record."
+    }
+  ],
+  "research_direction": "Closing stated proof gaps on EthLib's Beacon API rewards and block production value.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, block rewards",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the overflow case that has no theorem.",
+        "priority_evidence": "Pinned EthLib revision of the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Rewards.lean",
+        "title": "EthLib Consensus.BeaconApi.Rewards",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines blockRewards and its response, the subject of the theorem.",
+        "priority_evidence": "Pinned EthLib revision of the track policy."
+      },
+      {
+        "reference": "https://ethereum.github.io/beacon-APIs/#/Rewards/getBlockRewards",
+        "title": "Beacon API: getBlockRewards",
+        "authors": [
+          "ethereum/beacon-APIs contributors"
+        ],
+        "relationship": "The endpoint whose answer the theorem shows to exist.",
+        "priority_evidence": "The interface that the pinned answer implements."
+      }
+    ],
+    "discovery_basis": "Searched the bodies of all open and merged track pull requests on 2026-12-22 for blockRewards, block rewards, consensusBlockValue and the SOUNDNESS lines 11670 to 11699. The matches are 4516, cited above, 3514, which concerns the amount reported for a proposer that slashes itself, and 2776, which classifies an export entry. None shows that the rewards exist. Searched the pinned library for a success theorem of blockRewards and found none."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-block-rewards-never-fail-on-mainnet.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-block-rewards-never-fail-on-mainnet.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The preset is mainnet; other presets need their own count of operations. The result is about existence: it does not state the amounts, which other theorems of the library give, and it does not change how rewards are attributed. The block must apply to the state, so the export that checks no signature is covered only for blocks that apply under its settings. For stores, the anchor state must keep the invariant and the effective balance caps, and the anchor block itself is excluded, since the store did not run it."
+}
