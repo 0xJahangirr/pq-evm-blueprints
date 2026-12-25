@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Which by-root page sizes can replay a sparse PeerDAS range reply in order?",
+  "claim": "Take any sublist of a valid data-column range reply in EthLib. Suppose equal block roots in the sublist have equal slots. Prescribe the number of identifiers on each by-root page. A plan exists exactly when every size fits MAX_REQUEST_BLOCKS_DENEB and their sum lies between the number of distinct retained roots and the number of retained sidecars, inclusive. Each identifier must name a column and each valid page must receive exactly its column count. The criterion is identical for replies up to permutation and for exact replay in order with the requested (root, index) sequence on every page equal to its reply keys. Zero sizes give empty pages.",
+  "novelty": "The lower bounds use only the relaxed plan. Every retained root needs an identifier and every nonempty identifier consumes a reply position. In the converse, range order and the slot hypothesis make occurrences of a root contiguous even after arbitrary deletions. I construct every intermediate number of pieces by cutting before the first selected item or adjoining it to the next piece. Strict increase within a root and containment in the source request give the inner SSZ bound without a numerical preset assumption. I split the identifiers at each prescribed size, split the reply by the number of columns in that prefix, and prove both halves still agree key for key. This constructs the strict plan with the same page sizes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ReqResp/Validity.lean#L436-L466",
+      "relationship": "I relate the two executable response checks. Range validation supplies an ordered input. Each constructed retry page passes the by-root check."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ReqResp/Messages.lean#L355-L370",
+      "relationship": "The preset bounds the source column list and the configuration bounds the number of identifiers on each by-root page."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/DataAvailability/Column.lean#L121-L131",
+      "relationship": "I construct actual identifiers. Each carries one block root and a bounded column list."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ReqResp/Validity.lean#L447-L565",
+      "relationship": "I reuse the range characterization, pairwise ordering, column count formula and by-root characterization to prove a converse construction across the two interfaces."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1765",
+      "relationship": "Counts complete slot groups of a valid range response. A retry may drop any columns, including different columns at each slot. I characterize all attainable page sizes after these deletions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4741",
+      "relationship": "My earlier result joins overlapping by-range subrequests covering the same blocks. Here the destination is a sequence of by-root requests and the selected columns can vary from block to block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4177",
+      "relationship": "Characterizes the maximal groups by slot. I split root runs at arbitrary additional cuts, then partition identifiers and their replies together."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2501",
+      "relationship": "This open proposal classifies export dispatch and decoding. My theorem is about existence of typed schedules, using both range and root validation."
+    }
+  ],
+  "research_direction": "IV-H. Characterize retries across the EthLib EIP-7594 by-range and by-root checks in the consensus request and response API.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ReqResp/Validity.lean#L436-L466",
+        "title": "EIP-7594 sidecar validity in EthLib",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I relate the two executable response checks. Range validation supplies an ordered input. Each constructed retry page passes the by-root check.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ReqResp/Messages.lean#L355-L370",
+        "title": "The SSZ types of both requests",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The preset bounds the source column list and the configuration bounds the number of identifiers on each by-root page.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/DataAvailability/Column.lean#L121-L131",
+        "title": "DataColumnsByRootIdentifier",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I construct actual identifiers. Each carries one block root and a bounded column list.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ReqResp/Validity.lean#L447-L565",
+        "title": "Range ordering, column count and by-root membership",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I reuse the range characterization, pairwise ordering, column count formula and by-root characterization to prove a converse construction across the two interfaces.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I checked the pinned request types, both validators, their proofs, SOUNDNESS.md, the latest EthLib pq tree and open upstream work. I compared the Blueprints research branch, indexed proofs and open proposals, particularly #1765, #4177, #4741 and #2501. I found no prior by-root page construction for a sparse by-range sublist in those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/column-retry.json",
+    "reproduce": "Run pnp check research/submissions/column-retry.json --lean. In ColumnRetry inspect nextRoot, segment, encode, checked, paginate, lower, upper and result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I designed the two replay conditions, proved the sharp identifier bounds, constructed ordered by-root retry pages and wrote executable checks."
+  },
+  "limitations": "This concerns typed request and response metadata at the pinned revision. A page size counts identifiers, not bytes. The theorem assumes one slot per retained block root. Nonempty identifiers and full use of the requested column count are explicit planning requirements. It allows multiple identifiers for the same root and pages of size zero. It describes a possible exact retry sequence and does not establish that a peer has those columns, sends a complete reply, or verifies any cell proof."
+}
