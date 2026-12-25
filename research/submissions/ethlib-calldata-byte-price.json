@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Call data is priced by the gas limit at every fork: 4 gas a byte, 10 from Pectra, 64 from Glamsterdam, so a valid transaction carries under 256 KiB",
+  "claim": "Over pinned EthLib@e01e5968, CalldataBytePrice.result. EthLib bounds a transaction's base cost from below (TX_BASE_COST_le_intrinsicGas) and relates call data to its tokens, but no theorem priced a byte of call data in gas, and SOUNDNESS.md records that before Fusaka nothing bounds the length of the RLP form of a block, so that form stays a hypothesis of the RPC block writer. This law gives the transaction half of that bound, and it is uniform in the fork: for every fork, sender and transaction that passes validateTransaction, the gas limit covers 4 gas for each byte of call data, 10 for each byte from Pectra, and 64 for each byte from Glamsterdam. Three mechanisms carry the three eras: before Pectra the intrinsic gas alone, where a zero byte costs 4 and a nonzero byte 68, then 16 from Istanbul; from Pectra the EIP-7623 floor of 10 gas a token over at least one token a byte; from Glamsterdam the EIP-7976 count of 4 floor tokens a byte at the raised floor price of 16. The consequence needs no hypothesis at all: from Fusaka the gas limit of a transaction is capped, at 2^24 to BPO5 and its least gas limit at 2^24 from Glamsterdam, so a transaction that passes validation carries at most 1,677,721 bytes of call data before Glamsterdam and at most 262,144 from Glamsterdam, a hard cap on the size of anything the consensus encoding of a transaction can hold.",
+  "novelty": "Searched 2026-12-23 over the pull requests of MuncleUscles/pq-evm-blueprints through the GitHub search API, by identifier and in plain words: calldata floor per byte, transaction data size gas limit, EIP-7623 floor size, intrinsic gas calldata bound, 4 gas per byte. The nearest neighbour is closed 2363, the triple-cap frontier of EIP-7825, EIP-7934 and EIP-7623, which is about how the three block capacity caps interact and counts transactions in a block; it prices no byte and bounds no transaction's call data. Closed 3443 and 4584 count PQ transactions and bound receipt sizes per block. Over the pinned Proofs tree, Execution/Proofs/Transactions/Validity.lean has zeroBytes_le_size, size_le_calldataTokens, calldataTokens_le_four_mul_size and TX_BASE_COST_le_intrinsicGas, and no lower bound of dataCost, intrinsicGas, calldataFloor or minimumGas in terms of the size of the call data; no theorem anywhere bounds tx.data.size.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 EthLib/Execution/Proofs/Transactions/Validity.lean: validateTransaction_ok, intrinsicGas_eq, intrinsicGas_le_minimumGas, calldataFloor_le_minimumGas, zeroBytes_le_size, size_le_calldataTokens",
+      "relationship": "The rules of the gas limit and the shape of the intrinsic gas and the floor; this development supplies the per-byte lower bound they lack."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Execution/Transactions/Validity.lean: dataCharges, calldataFloor, floorTokens, minimumGas",
+      "relationship": "The priced quantities: 4 gas a zero byte, the fork price of a nonzero byte, and the floor of EIP-7623 and EIP-7976."
+    },
+    {
+      "reference": "EthLib@e01e5968 SOUNDNESS.md: the RPC block writer before Fusaka",
+      "relationship": "States that no check bounds the length of the RLP form of a block before Fusaka, so that form stays a hypothesis; this is the transaction half of such a bound."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+      "relationship": "The floor price of call data, 10 gas a token, which EIP-7976 recounts as 4 tokens a byte at 16 gas a token from Glamsterdam."
+    }
+  ],
+  "research_direction": "EthLib execution layer: what the gas limit of a transaction says about how many bytes it can carry",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The SOUNDNESS note that nothing bounds the RLP form of a block before Fusaka, read together with the screen for quantities the proof tree never bounds. The library bounds the base cost of a transaction from below and never the call data, although every byte of it is priced; pricing the byte turns a gas cap into a size cap."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-calldata-byte-price.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (6-checker Lean 4.36.0, Policy v7, ethlibLint). Theorem CalldataBytePrice.result over pinned EthLib@e01e5968; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "The law prices call data only. It says nothing about the other fields a transaction carries, so it is not yet a bound on the size of a transaction's consensus encoding, let alone on a block's: the access list, the authorization list and the blob hashes are priced too and bounding them the same way is the next piece. Before Fusaka no gas cap exists, so the size cap starts at Fusaka; before it the law still prices each byte, but only against a gas limit that nothing bounds. The constants are lower bounds on the price, not the exact price of a given transaction, and no witness here shows a transaction attaining 4, 10 or 64 gas a byte. Frame transactions of EIP-8141 are outside validateTransaction, which refuses them, so they are outside the law."
+}
