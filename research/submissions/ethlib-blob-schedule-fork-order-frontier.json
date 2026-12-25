@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib blob schedule fork-order frontier: Ordered and aligned, earlier fork still governs (formal)",
+  "claim": "Exact generalized mismatch at the pinned EthLib chain-configuration entry points (EthLib@e01e5968, EthLib.Base.ChainConfig.activeFork and ChainConfig.blobScheduleAt): for every two forks f < g, every activation a reached at block n and time ts, and every two distinct blob schedules s and t, the configuration with activations [(f,a),(g,a)] and blob schedule entries [g-entry with t, f-entry with s] at the same activation a is ChainConfig.Ordered, its activeFork is some g, and its blobScheduleAt is some s. Both entries are aligned with their fork activation, yet the earlier fork's schedule governs after the later fork activates, because Ordered orders entries only by activation and blobScheduleAt selects by list order, ignoring the fork key that EIP-7840 uses to keep forks at one time apart. Zero custom definitions in the root statement.",
+  "novelty": "Open #5351 proves an aligned entry never governs before its fork and that Ordered alone is insufficient when an entry activates before its fork; here every entry is aligned with its fork activation and Ordered holds, yet governance still goes to the earlier fork at a shared activation. Merged #3720 is the unordered configOfJson defect (not Ordered, entries at different times); this frontier is the equal-activation fork-order gap inside Ordered itself, composed with activeFork at the same block.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#5351",
+      "relationship": "Aligned-entry coherence and Ordered-insufficient counterexample with a misaligned entry; it does not cover aligned entries at one shared activation listed in descending fork order."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#3720",
+      "relationship": "Merged unordered-config defect through configOfJson at different activation times; the present configuration is Ordered and aligned, so the defect survives both stated preconditions."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7840#specification",
+      "relationship": "Normative chain configuration: blobSchedule is keyed by fork name, so at a shared activation the later fork's entry is the schedule of the active fork."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7892#blob-schedule-configuration",
+      "relationship": "Blob schedule configuration changes take effect at their fork activation; the later fork g is active here, so its entry t should govern, not the earlier fork's s."
+    }
+  ],
+  "research_direction": "EthLib chain configuration blob schedule selection at shared fork activations, exact frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Base/ChainConfig/Basic.lean",
+        "title": "Pinned EthLib source",
+        "relationship": "Pinned declarations anchored in the root statement; statement and proof formalized here.",
+        "priority_evidence": "Track spotlight 2026-12-17 EthLib bug-hunt generalized mismatch, fork boundary.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Reserve pre-dig 2026-12-24: blob schedule surfaces otherwise saturated; equal-activation descending fork order survives Ordered plus alignment, see RESERVE.md for fresh dedup and reachability caveat."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-blob-schedule-fork-order-frontier.json",
+    "reproduce": "pnp check research/submissions/ethlib-blob-schedule-fork-order-frontier.json --lean; locally assembled lean --trust=0 exits 0 against EthLib@e01e5968 oleans, axioms [propext]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xEa638907C9eC408546aE074B2E933b08268D7f27",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact boundary statement and proof in core Lean over the pinned EthLib declarations."
+  },
+  "limitations": "The configuration is built directly as a ChainConfig value; the configuration-file reader builds entries in timeline fork order, so this descending list is not produced by that reader. The result shows Ordered plus alignment do not by themselves guarantee latest-fork governance for direct consumers of activeFork/blobScheduleAt. No fee computation is proved."
+}
