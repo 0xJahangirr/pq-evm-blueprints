@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7732 head totality: a reachable Gloas store registers every active equivocator, so getHead and the fork choice answer exist, or finality conflicts",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibEquivocatorsRegistered.result proves the following. SOUNDNESS.md lists, at lines 11242 to 11244 and again at 12224, a hypothesis that head totality needs from Gloas: every equivocator that is active in a held state has a place in the registry of the justified state. It says that no theorem shows it on a reachable store. This theorem shows it for any single store that the handlers build from an epoch-boundary anchor with one setting of the signature checks, given the stake floors of accountable safety and the state of the justified checkpoint. It then removes the hypothesis from both users: under the library's numeric bounds, getHead succeeds whenever the viable nodes are computed, and the Beacon API fork choice answer never fails with code 500. The only alternatives are explicit. Either two held states of the store give runs from the anchor where one finalizes a checkpoint, at or before the justified epoch, that the justified root does not read, together with the library's bound on accountable stake or a hash collision, or two keys derive one legacy key at the upgrade to PQ.",
+  "novelty": "The library proves the registration only inside its network model, for honest nodes, in a private step of honestHeadsExist_or_evidence_of_gloas, and its two single-store consumers, getHead_exists_of_gloas and forkChoiceResponse_exists_ok_of_gloas, take it as a hypothesis. Here there is no network, no honest set, no synchrony and no bound over a family of stores. The new step is an induction over the handlers: each held block reads, on its own chain, a finalized checkpoint of the store that first held it, and that store is part of the history of the final one. So one store supplies its own earlier finality.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HeadTotality.lean",
+      "relationship": "Defines ActiveEquivocatorsRegistered and proves getHead_exists_of_gloas with it as a hypothesis."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/DebugReachable.lean",
+      "relationship": "Proves that the fork choice answer exists from Gloas with the same hypothesis."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/HonestHeads.lean",
+      "relationship": "Shows the registration for honest nodes of the network model. The block step of the induction here follows its argument."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/HistoricalTransport.lean",
+      "relationship": "Its theorem registered_of_shared_checkpoint moves an active index between two chains that read one checkpoint. It is the last step here."
+    }
+  ],
+  "research_direction": "Closing stated proof gaps on EthLib's Gloas fork choice under EIP-7732.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, Beacon API cases of code 500 and the fork choice answer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the missing registration as an open case of the head and of the fork choice answer.",
+        "priority_evidence": "Pinned EthLib revision of the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/CheckpointAncestry.lean",
+        "title": "EthLib Consensus.Proofs.ForkChoice.CheckpointAncestry",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies finalized_prefix_or_accountable, which gives the evidence alternative.",
+        "priority_evidence": "Pinned EthLib revision of the track policy."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732: Enshrined Proposer-Builder Separation",
+        "authors": [
+          "EIP-7732 authors"
+        ],
+        "relationship": "Introduces the fork whose weak-head test reads the balances of equivocators.",
+        "priority_evidence": "The proposal that the pinned revision implements."
+      }
+    ],
+    "discovery_basis": "Searched the bodies of all open and merged track pull requests on 2026-12-22 for ActiveEquivocatorsRegistered, getHead_exists_of_gloas, forkChoiceResponse_exists_ok, registered_of_shared_checkpoint and the SOUNDNESS line numbers 11242 to 11246 and 12224, with no match, and searched the pinned library for every use of the predicate."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-active-equivocators-registered-on-reachable-stores.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-active-equivocators-registered-on-reachable-stores.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The stake floors, the genesis run to the anchor, the absence of the anchor's parent and the absence of an upgrade at the held slots are hypotheses, as in the library's accountable safety. The state of the justified checkpoint must be held, and the committee windows, scores, registries and weights must fit their bounds. The result covers stores of one fork whose anchor starts an epoch. The evidence alternative uses the library's drift term, which loosens as the justified epoch moves away from the anchor. The computation of the viable nodes stays a hypothesis for getHead."
+}
