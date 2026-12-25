@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Shared-zero-subtree SSZ random-oracle collision bound scaling with value size for EthLib",
+  "research_direction": "SSZ whole-value binding in the random oracle model and mainnet BeaconState before Gloas",
+  "claim": "There is one shared extractor for all SSZ descriptors and value pairs. On every full answer table it returns the same Outcome as extract, including errors. Each successful partial replay caches every message of each successful valueTree under any agreeing table. A replay satisfying Wins implies Collision in that cache.\n\nCount a leaf as the empty set and a fork as the union of both child sets with the fork itself inserted. A failed valueTree has empty demand. Extraction costs at most the cardinality of the union for the pair. For a bounded tree on xs at capacity c, the cardinality is at most the sum for its children plus min(boundedCalls c, xs.length + 2 depthFor(c)). If every supported adversary output has union cardinality at most B and the adversary has hash budget q, the shared experiment has budget q + B. From an empty cache its Wins probability is at most D(q + B), where D(t) = t(t / 2^256).\n\nFor a List of capacity 2^k and composite element with hashBound some n, m supplied elements cost at most m(n + 1) + 2k + 1 per trace. For each mainnet BeaconState descriptor before Gloas, suppose both values of each supported pair are sequences whose field at index 11 is a sequence of length at most m, with m at most 2^40. Then the experiment has budget Q = q + 2(620673724628 + 9m) and Wins probability at most D(Q), strictly improving the bound since D(Q) < D(q + 4 times 10516278374531).\n\nFor k = i + 4, singletons containing byte 0 and byte 1 of type ByteVector[1] each cost at most 2k + 2, at least 2^(i + 2) below the list hashBound of 2^k. The pair costs at most 4k + 4. The SHA-256 table yields both specification roots and the constant zero table admits a winning replay. Two mainnet Phase0 states with different genesis times witness singleton output support for an adversary with budget 2. Both registries are empty and the theorem gives the experiment budget and probability bound at q = 2 and m = 0.",
+  "novelty": "The pinned extractor computes the two roots and rehashes two expanded trees. The new extractor instead computes both roots in one postorder traversal of the pair with a dictionary keyed by structural subtrees. It shares identical subtrees even across the two values. A cache invariant certifies all inputs below every stored key, including those skipped on a repeat. A separate induction identifies mapped expansions with the full root computation through nested layouts, progressive trees and errors. The query proof charges increments of the key set. Removing the zero chain leaves only one partially occupied half per level. A field traversal then replaces the padded validator charge of 9 times 2^40 with 9m + 81 without reducing the other field allowances. This addresses the shared rehash question in SOUNDNESS.md lines 249 to 250.",
+  "limitations": "This is a classical random-oracle bound for the shared experiment. Equality on full answer tables does not assert equality of final caches, query counts or outcome distributions with the original experiment. It does not prove SHA-256 security. The bound counts hash queries, not the time or memory to expand valueTree, compare trees or construct finite sets. The generic budget is required on support, not just on wins. The explicit linear list estimate needs nonbasic elements of bounded hash count. The mainnet estimate retains the padded counts for other fields and assumes the registry layout on support. It does not require state reachability. The constant table witnesses non-vacuity, not a SHA-256 collision.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L215-L251",
+      "relationship": "Describes the whole-value experiment and leaves a shared-zero rehash with value-dependent query bounds open."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/Ssz/RandomOracle.lean",
+      "relationship": "Defines Wins, extract, oracle replay and the q + 4 times hashBound estimate. The proof reuses the table semantics and query lemmas but changes the extraction."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/Ssz/Codec/Binding.lean",
+      "relationship": "The proof uses hashTreeRootM_binding to locate the two inputs in the expanded message lists. The shared replay invariant covers both lists."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/Ssz/HashBound.lean",
+      "relationship": "Provides Desc.hashBound, layout accounting and the message length bound used for the children of counted types. The new estimate charges shared padding by depth."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/StateRandomOracle.lean",
+      "relationship": "Gives the pre-Gloas mainnet comparison bound with count 10516278374531. The new proof checks the registry position, element cost and state allowance on the pinned descriptors."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Merkle/RandomOracle/Collision.lean",
+      "relationship": "Supplies prEvent_experimentWith_le and card_bytes32. The new proof provides the replay reduction and support-sensitive budget for the shared extractor."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Genesis.lean",
+      "relationship": "Provides emptyGenesisState for the two typed mainnet Phase0 witnesses."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Original proof of the SSZ shared rehash item in the pinned SOUNDNESS.md. Checked the research submissions and open track and upstream titles for overlapping work. No external formalization was ported."
+  },
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-ssz-shared-zero-rehash-value-size-ro-bound.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/ethlib-ssz-shared-zero-rehash-value-size-ro-bound.json --lean with the pinned Policy v7 image. Inspect Contribution.result and the six checker reports."
+  },
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the shared extractor, proved replay, cost and probability bounds, and prepared the witnesses and verification record with AI assistance."
+  }
+}
