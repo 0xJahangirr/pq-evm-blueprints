@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The EIP-8483 registration contracts queue a key exactly when Xmss.verify accepts it, run through the deployed verifier",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibRegistrationNeedsSignature.result proves the following. Take any fork from Shapella on and a user call to the validator or builder PQ registration contract. The call data has the full length and holds a key and a signature. The message is the domain separated Keccak digest that the contract signs over, with 8 zero bytes. The leanXMSS verifier is installed at its address, the queue is live, the frame is not static, the call depth has room, and the gas is at least 10,000,000. Then EthLib's own interpreter, which also runs the STATICCALL to the verifier with processRunner, ends the frame. If the value pays 500,000 gwei, the key word of a validator is not zero, and Xmss.verify accepts the signature, then the frame has no error, the queue holds the exact new record, its tail grows by one, and one log is added. In every other case the frame reverts with no output and no new log, and its state reads as at the start: the same storage, accounts and codes. Both parts hold under the counter meter and under the state gas meter of EIP-8037.",
+  "novelty": "No assumption is made on what the verifier answers, nor on what a runner of messages does. The theorem runs both programs, 570 or 504 bytes and then 908 bytes, and relates the queue to Xmss.verify itself. It also excludes that the interpreter fails on the call to the verifier, under both meters. For the state gas meter this needs a new transfer rule, which carries the set of messages on which a run may fail; the library rule forgets that set.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5584",
+      "relationship": "Open, by the same author: the deployed verifier bytecode returns exactly Xmss.verify on every canonical call. It covers the verifier alone and does not run the registration contracts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4929",
+      "relationship": "Merged: the same contracts, for any callee that answers 1 exactly when a Boolean named verified is true. It is conditional on that callee and leaves the runtime of the verifier out of scope. The runs of the contract code before and after the call are adapted from it. This result removes the assumption and states the outcome with Xmss.verify."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/339",
+      "relationship": "Merged: soundness of the registrations in the beacon chain, after the request has left the contract. It does not run contract code."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5474",
+      "relationship": "Open: the slow path of the verifier, which these contracts never take."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5480",
+      "relationship": "Open: the entry gate of the verifier. It does not reach the signature check."
+    }
+  ],
+  "research_direction": "Proves on deployed bytecode that a post-quantum key enters the EIP-8483 queues only with a valid leanXMSS signature.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23 for EIP-8483, registration, predeploy and verifier. The nearest hits are 4929, 339, 5474 and 5480. None proves that the contracts record a key exactly when Xmss.verify accepts.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/PqRegistrationPredeploys.lean",
+        "title": "EthLib, the EIP-8483 registration contracts and the leanXMSS verifier",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the three programs that the proof runs, and their addresses."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23 for EIP-8483, registration, predeploy and verifier. The nearest hits are 4929, 339, 5474 and 5480. None proves that the contracts record a key exactly when Xmss.verify accepts.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Xmss/Verify.lean",
+        "title": "EthLib, leanXMSS signature verification",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines verify, which decides the outcome in the theorem."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23 for EIP-8483, registration, predeploy and verifier. The nearest hits are 4929, 339, 5474 and 5480. None proves that the contracts record a key exactly when Xmss.verify accepts.",
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4929",
+        "title": "EIP-8483 PQ registration predeploys: user fee, consolidation, and verifier-gated registration",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "The proofs about the code of the two contracts around the call are adapted from this merged work, under its license."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23 for EIP-8483, registration, predeploy and verifier. The nearest hits are 4929, 339, 5474 and 5480. None proves that the contracts record a key exactly when Xmss.verify accepts.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Call/MessageCall.lean",
+        "title": "EthLib, message calls",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines processMessage, which runs the call to the verifier."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23 for EIP-8483, registration, predeploy and verifier. The nearest hits are 4929, 339, 5474 and 5480. None proves that the contracts record a key exactly when Xmss.verify accepts."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-registration-iff-xmss-verify.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-pq-registration-iff-xmss-verify.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked. The runs of the contract code around the verifier call are adapted from the merged pull request 4929 by playfaculty."
+  },
+  "limitations": "The caller is not the system address, and the call data has exactly the length of a registration. Calls with less than 10,000,000 gas are not treated. The theorem assumes that the verifier's code is installed at its address, that the transaction does not move precompiles, and that the queue is not inhibited. It starts at the frame of the registration contract, not at the transaction, and it does not claim that the leanXMSS scheme is secure."
+}
