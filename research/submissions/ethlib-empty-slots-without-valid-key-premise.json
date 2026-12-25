@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib: on a chain from a genesis of deposits, empty slots succeed up to the first PQ slot with no premise that registry keys are valid (SOUNDNESS L13330)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibGenesisKeysRun.result proves the following. Take a Phase 0 genesis that EthLib builds from a list of deposits, and any run of slots and signed blocks from it to a state x before PQ, with the BLS checks. Let x keep the facts of a bounded run, and take a later slot within the horizon, at most the first slot of PQ. Suppose each random draw on the way ends, where the draw may take the keys that it reads as valid, and suppose the other premises of processSlotsAcross_exists_ok_of_run: early signers, builder payments, consolidation backlog, state sizes and the epoch limit before Altair. Then processSlotsAcross succeeds from x to that slot, across every upgrade on the way, and the state after it keeps the facts of the run. If that state is before PQ, all its keys pass validation. The lemma also gives DrawsEnd in full, so the premise on keys inside it holds at every state that the draws read.",
+  "novelty": "SOUNDNESS.md at the pinned commit says at line 13330 that the run theorems still take the validity of the keys as a hypothesis, and that a caller can discharge it for a run from such a genesis. No theorem of the library does so. The library proves the validity at one given state of a run, in Run.keysValid_of_readyStages and Run.keysValid_of_advanceSlot. The premise DrawsEnd asks it at every state that a sequence of empty slots reaches, after the stages of each epoch transition, and at each upgrade that a slot passes. This lemma makes the join. The new steps are that empty slots across forks extend the run from genesis, that they stay before PQ up to the PQ fork epoch for any fork schedule, and that an upgrade out of Phase 0 is always the first one of its slot, so its keys are those of the state that the slot reached.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2418",
+      "relationship": "Open: characterizes the BLS key validation function on bytes. It says nothing on the keys of a registry or on slots."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/773",
+      "relationship": "Merged: says when the upgrade to PQ succeeds. This lemma ends at the first slot of PQ and keeps the premises of that upgrade."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/602",
+      "relationship": "Closed: one epoch keeps the numeric bounds of a run at PQ. No statement on keys or on draws."
+    }
+  ],
+  "research_direction": "Removes the valid key premise from the success of empty slots, up to the first slot of PQ.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for KeysValid, keyValidatePoint, DrawsEnd, EpochDraws, RunHolds, DrawsAtCap, processSlotsAcross_exists_ok, and registry keys together with valid. The hits on keys, 2418, 3567 and 5067, are about functions on bytes. None is about the keys that the draws of a run read. The line of SOUNDNESS.md is unchanged on the current pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13316-L13330",
+        "title": "EthLib, soundness notes on the keys of the registry",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States that the run theorems keep the premise on keys and that a caller can discharge it."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for KeysValid, keyValidatePoint, DrawsEnd, EpochDraws, RunHolds, DrawsAtCap, processSlotsAcross_exists_ok, and registry keys together with valid. The hits on keys, 2418, 3567 and 5067, are about functions on bytes. None is about the keys that the draws of a run read. The line of SOUNDNESS.md is unchanged on the current pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/Run.lean",
+        "title": "EthLib, proofs that a run of empty slots succeeds",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Proves the success of the slots under DrawsEnd. The lemma applies it."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for KeysValid, keyValidatePoint, DrawsEnd, EpochDraws, RunHolds, DrawsAtCap, processSlotsAcross_exists_ok, and registry keys together with valid. The hits on keys, 2418, 3567 and 5067, are about functions on bytes. None is about the keys that the draws of a run read. The line of SOUNDNESS.md is unchanged on the current pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/RunHypotheses.lean",
+        "title": "EthLib, premises on the draws of a run",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines DrawsEnd, EpochDrawsEnd and UpgradeDrawsEnd, whose parts on keys are discharged here."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for KeysValid, keyValidatePoint, DrawsEnd, EpochDraws, RunHolds, DrawsAtCap, processSlotsAcross_exists_ok, and registry keys together with valid. The hits on keys, 2418, 3567 and 5067, are about functions on bytes. None is about the keys that the draws of a run read. The line of SOUNDNESS.md is unchanged on the current pq branch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/RegisteredDeposits.lean",
+        "title": "EthLib, proofs that registry keys come from accepted deposits",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Proves that each key of a state of a run from genesis passes validation."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5476, for KeysValid, keyValidatePoint, DrawsEnd, EpochDraws, RunHolds, DrawsAtCap, processSlotsAcross_exists_ok, and registry keys together with valid. The hits on keys, 2418, 3567 and 5067, are about functions on bytes. None is about the keys that the draws of a run read. The line of SOUNDNESS.md is unchanged on the current pq branch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-empty-slots-without-valid-key-premise.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-empty-slots-without-valid-key-premise.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The result is for the BLS checks and for a chain from a Phase 0 genesis of deposits. A chain that starts from a later state, or a run with a check that accepts all signatures, keeps the premise. The states before the last slot must be before PQ, since the library proves valid keys only there. The lemma still assumes that the draws end, that the start keeps the facts of a bounded run, and the premises on signers, payments, backlog, sizes and the epoch limit before Altair. It covers empty slots after the run, not new blocks."
+}
