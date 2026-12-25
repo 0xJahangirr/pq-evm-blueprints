@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib consensus derives mainnet anchor registry room from successful genesis through epoch 2074273977",
+  "claim": "Every EthLib Genesis on the mainnet preset has at most DEPOSIT_CONTRACT_LIMIT (2^32) validators. For every Consensus.Run from that genesis to any anchor, AnchorRegistryRoom holds at every horizon from the anchor epoch through floor((2^40 - 2^32 - 512) / 528) = 2074273977. The theorem requires no external population bound, deposit count, distinctness of deposit keys or launch validity assumption.",
+  "novelty": "The existing numerical estimate assumes a genesis population of at most 2^20. The bound on a successful depositRootOf alone is insufficient because Array.extract truncates. The proof carries the unprocessed length and zipIdx offset through the successful fold. At every step the requested prefix is in range, and at termination the checked length equals the whole array size, including the empty case by the initial zero bound. Each deposit adds at most one validator and the activation fold preserves length. This gives a uniform genesis bound from which the existing growth estimate yields room at the anchor, even after the registry loses its type-level bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Genesis.lean#L172-L248",
+      "relationship": "The successful root check bounds an extracted prefix. I use the last indexed iteration to bound the whole input, including repeated keys."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockRuns.lean#L392-L470",
+      "relationship": "Uses the exact mainnet arithmetic and transport along Run. The numerical corollary there assumes at most 2^20 initial validators. This proof derives a uniform bound from initialization."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Genesis.lean",
+      "relationship": "Uses the decomposition into deposit and activation folds to prove two cardinality invariants."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Operations.lean",
+      "relationship": "Reuses the successful deposit decomposition and the bound of one new validator per application."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L6959-L6966",
+      "relationship": "Identifies the population premise in the mainnet horizon estimate. This result retains the horizon restriction with a slightly shorter uniform range."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/6192",
+      "relationship": "Moves the anchor assumption to the initial state. The new step here discharges that initial condition for every successful mainnet Genesis in the stated range."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1969",
+      "relationship": "Uses anchor registry room for PQ quorum drift. The second projection supplies that premise for runs from genesis within the budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/389",
+      "relationship": "Also takes room at the anchor as a hypothesis. The new theorem derives it without any quorum or weight assumptions."
+    }
+  ],
+  "research_direction": "IV-H, EthLib consensus soundness and fork choice through PQ, anchor registry capacity",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Genesis.lean#L172-L248",
+        "title": "Initialization and deposit prefix roots",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "The successful root check bounds an extracted prefix. I use the last indexed iteration to bound the whole input, including repeated keys.",
+        "priority_evidence": "EthLib e01e5968, Initialization and deposit prefix roots."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockRuns.lean#L392-L470",
+        "title": "Registry growth through the anchor",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Uses the exact mainnet arithmetic and transport along Run. The numerical corollary there assumes at most 2^20 initial validators. This proof derives a uniform bound from initialization.",
+        "priority_evidence": "EthLib e01e5968, Registry growth through the anchor."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Genesis.lean",
+        "title": "Genesis decomposition",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Uses the decomposition into deposit and activation folds to prove two cardinality invariants.",
+        "priority_evidence": "EthLib e01e5968, Genesis decomposition."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Operations.lean",
+        "title": "Deposit processing",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Reuses the successful deposit decomposition and the bound of one new validator per application.",
+        "priority_evidence": "EthLib e01e5968, Deposit processing."
+      }
+    ],
+    "discovery_basis": "Checked the EthLib soundness inventory, the pinned genesis, transition and fork choice modules, upstream PRs, Blueprints research artifacts, public PRs and the verified proof index for the deposit limit, genesis registry room and anchor room. I found transport results and consumers of the premise but no derivation of a uniform bound from successful initialization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mainnet-anchor-room-from-genesis.json",
+    "reproduce": "Run pnp check research/submissions/mainnet-anchor-room-from-genesis.json --lean with the pinned Blueprints v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6104e7Dd06E06D8405a2a14F907983154d0B7D80",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex proved the indexed prefix and registry growth invariants, activation length preservation and the uniform mainnet bound. The final step applies the cited EthLib run transport theorem."
+  },
+  "limitations": "This is a sufficient horizon for runs from a successful mainnet Genesis. The theorem makes no claim of failure beyond it, no claim that the deposit capacity is attainable and no claim of full fork choice safety. Consumers requiring room one epoch beyond their own horizon must reserve that epoch."
+}
