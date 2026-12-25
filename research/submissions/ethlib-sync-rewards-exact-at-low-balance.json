@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Beacon API sync committee rewards against the real balance: exact at every balance, and wrong for a member with no balance (SOUNDNESS L11614-11616)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibSyncRewardsAtLowBalance.result proves the following. From Altair to Heze, take a sync aggregate step that succeeds, the answer of the Beacon API for its sync committee rewards, and any member in that answer. Let the expected balance be the balance before the step, plus the reward in the answer, plus the shares that the member earns as the proposer of the slot. No bound on the balance is assumed. The balance after the step is never below the expected balance. It is equal to it exactly when the balance plus the rewards and shares of the first k seats, in committee order, is never negative for any k up to the size of the committee. In general the balance after the step exceeds the expected balance by the largest shortfall of that sum over the first seats, or by zero when there is none. In particular, a member with no balance that signed no seat and is not the proposer still has no balance after the step, while the answer gives it minus one participant reward for each of its seats.",
+  "novelty": "The library proves that the answer equals the change of the balance only when the balance covers the participant reward once per seat of the member. SOUNDNESS.md states that assumption at the pinned commit at line 11616, and gives the reason that a balance stops at zero. It says nothing of a member below that bound. This lemma removes the assumption. It gives the exact condition for equality, which is weaker than the bound of the library: a member that signs its seats before the ones that it misses can be equal with a smaller balance. It gives the exact size of the difference when equality fails, and its direction: the answer can overstate a loss but never a gain. One statement covers the member that is the proposer and the member that is not, where the library has two theorems.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4950",
+      "relationship": "Open: the total of the rewards over the whole answer, from the number of signed seats. It does not compare the answer with the balances of the state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3553",
+      "relationship": "Merged: the net reward of one validator is zero exactly when its signed and unsigned seats are equal in number. It is about the reward in the answer, not about the balance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/731",
+      "relationship": "Merged: applying a successful sync aggregate again pays the rewards again. It does not use the rewards of the Beacon API or a balance that stops at zero."
+    }
+  ],
+  "research_direction": "Removes the balance premise of the theorems on sync committee rewards, and gives the exact difference where the premise fails.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for syncCommitteeRewards, syncRewardSeats, seatsReward, processSyncAggregate, sync committee penalties, balances that stop at zero and lines 11610 to 11619 of the notes. The nearest hits are 4950, 3553 and 731. None compares the answer with a balance that does not cover the seats. The assumption is still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11614-L11616",
+        "title": "EthLib, soundness notes on the sync committee rewards",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the two theorems on the balance and the assumption that this lemma removes."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for syncCommitteeRewards, syncRewardSeats, seatsReward, processSyncAggregate, sync committee penalties, balances that stop at zero and lines 11610 to 11619 of the notes. The nearest hits are 4950, 3553 and 731. None compares the answer with a balance that does not cover the seats. The assumption is still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Rewards.lean",
+        "title": "EthLib, proofs on the rewards of the Beacon API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Proves the equality under the assumption on the balance."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for syncCommitteeRewards, syncRewardSeats, seatsReward, processSyncAggregate, sync committee penalties, balances that stop at zero and lines 11610 to 11619 of the notes. The nearest hits are 4950, 3553 and 731. None compares the answer with a balance that does not cover the seats. The assumption is still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Rewards.lean",
+        "title": "EthLib, the rewards of the Beacon API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines syncCommitteeRewards and seatsReward, on which the lemma is stated."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for syncCommitteeRewards, syncRewardSeats, seatsReward, processSyncAggregate, sync committee penalties, balances that stop at zero and lines 11610 to 11619 of the notes. The nearest hits are 4950, 3553 and 731. None compares the answer with a balance that does not cover the seats. The assumption is still in SOUNDNESS.md on the current pq branch of the library.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/BlockRewards.lean",
+        "title": "EthLib, proofs on the rewards of a block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives processSyncAggregate_balance, the run over the seats that the proof reads."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-23, up to number 5503, for syncCommitteeRewards, syncRewardSeats, seatsReward, processSyncAggregate, sync committee penalties, balances that stop at zero and lines 11610 to 11619 of the notes. The nearest hits are 4950, 3553 and 731. None compares the answer with a balance that does not cover the seats. The assumption is still in SOUNDNESS.md on the current pq branch of the library."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-sync-rewards-exact-at-low-balance.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-sync-rewards-exact-at-low-balance.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The lemma is about one sync aggregate step and the state that this step reads, not about the other operations of the block. It covers the forks from Altair to Heze, where the answer exists. It takes the index of the proposer to be readable in that state. It does not claim that the answer of the API is wrong by its own definition, since the source defines the reward and does not say what a client reports when a balance stops at zero. It does not state how often a member has no balance."
+}
