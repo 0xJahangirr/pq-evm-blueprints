@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib active-set change, guarded departure budget, and weak-subjectivity period accountable safety across Gloas, Heze, and PQ (SOUNDNESS.md L5808-5860)",
+  "claim": "Over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (0 self-definitions in statement, standard axioms propext/Classical.choice/Quot.sound), ActiveSetChangeAllForks.result lifts the pre-Gloas weak-subjectivity and active-set accountable-safety theorems in Consensus/Proofs/DirectSafety/ActiveSetChange.lean and Consensus/Proofs/DirectSafety/ActiveSetPeriod.lean (SOUNDNESS.md:L5808-5860) across Gloas, Heze, and PQ under the sharp PqUncrossed fork boundary. (1) All-fork active-set change (generalizing Run.activeSetChange_le): for any run tail from x to y satisfying PqUncrossed x.fork y.fork with 64-bit indexable registries at x and y and any epoch e in [getCurrentEpoch x.state, FAR_FUTURE_EPOCH), the joins plus twice the leaves weighed at x are at most Apriori.preActiveStake x + 2 * (Apriori.scheduledExitStake x (e - epoch x - 1) + departureCharges(<= e) + tail.departureDrop (<= e)), proved via Run.departure_baseline for existing validators of x (removing both the pre-Gloas registry-limit assumption and the pre-PQ exit_inherited_or_charged assumption). (2) Guarded a priori departure budget across Electra, Fulu, Gloas, Heze, and PQ (generalizing departureCharges_le_departureBudgetAt_of_guard): for any shared run from deposited genesis to x (from Electra on) and any run tail from x to y of arbitrary length not crossing into PQ under aprioriGuardAtWith config gloas x high (with the Gloas/Heze/PQ 2^40 registry bound and PQ legacy-key/delay/backlog guards), the departure charges with exit epoch <= high sum to at most Apriori.departureBudgetAtWith gloas x high. (3) Weak-subjectivity period accountable safety across Electra, Fulu, Electra/Fulu->Gloas/Heze, Gloas, Heze, and PQ (generalizing accountable_safety_of_activeSetRuns_of_period): for two conflicting finalized checkpoints under weights at x within driftHorizon x high <= period - MIN_VALIDATOR_WITHDRAWABILITY_DELAY, using getBalanceChurnLimit before Gloas and EIP-8061 gloasWeightedChurn from Gloas/Heze/PQ, there exist justified checkpoints l, r between them satisfying 100 * U <= 300 * s + 2 * SAFETY_DECAY * total + 200 * (preActiveStake x + 2 * (drop + (scheduledExitStake x (high - epoch x - 1) + departureBudgetAtWith gloas x high - driftHorizon x high * churn))).",
+  "novelty": "Checked EthLib@e01e5968 SOUNDNESS.md:L5808-5860, DirectSafety/ActiveSetChange.lean, DirectSafety/ActiveSetPeriod.lean, upstream EthLib PRs, and open/merged pq-evm-blueprints PRs on 2026-12-24. Existing EthLib theorems Run.activeSetChange_le, accountable_safety_of_activeSetRuns, departureCharges_le_departureBudgetAt_of_guard, and accountable_safety_of_activeSetRuns_of_period all stop before Gloas (y.fork < .glamsterdam), using pre-Gloas registry limits, window_cut, aprioriGuardAt (gloas = false), departureBudgetAt (gloas = false), and getBalanceChurnLimit alone. Moreover, Run.chargedExitStake_le in DepartureQueue/Window.lean stops before PQ (y.fork < .pq). Here we prove chargedExitStake_le for existing validators of x under PqUncrossed via Run.departure_baseline, lift active-set change across all forks including Gloas, Heze, and PQ via mem_getActiveValidatorIndices_of_indexable, generalize window_cut and departures_le_budget to arbitrary-length runs under aprioriGuardAtWith / departureBudgetAtWith via stepTotal_le_ceilingOn, floor_all_runs_electraWith, otherCredit_le_allowanceWith_electra, and departure_charges_le_window_from_cap, and unify weak-subjectivity period accountable safety across Electra, Fulu, cross-upgrade Electra/Fulu->Gloas/Heze, Gloas, Heze, and PQ (covering both EIP-7251 balance churn and EIP-8061 weighted churn).",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Consensus/Proofs/DirectSafety/ActiveSetChange.lean, Consensus/Proofs/DirectSafety/ActiveSetPeriod.lean, and SOUNDNESS.md:L5808-5860",
+      "relationship": "Baseline pre-Gloas active-set change, guarded departure budget, and weak-subjectivity period accountable-safety theorems (restricted to y.fork < .glamsterdam and gloas = false); this submission lifts the entire chain across Gloas, Heze, and PQ."
+    },
+    {
+      "reference": "EthLib@e01e5968 Consensus/Proofs/WeakSubjectivity.lean and Consensus/Proofs/DirectSafety/Apriori/{Penalties,Contracts/Ledger,Whistleblower}.lean",
+      "relationship": "Supplies the EIP-8061 gloasWeightedChurn period inequality (churn_le_of_computeWeakSubjectivityPeriod_eq_ok) and the flagged a priori ceiling/floor/allowance machinery (stepTotal_le_ceilingOn, floor_all_runs_electraWith, otherCredit_le_allowanceWith_electra) composed here into all-fork departure-budget and period accountable-safety theorems."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #5122 (merged)",
+      "relationship": "Bounds Run.departureDrop for waiting keys (SOUNDNESS.md:L5829); complementary to lifting active-set change, departureBudgetAtWith, and weak-subjectivity period accountable safety across Gloas, Heze, and PQ."
+    }
+  ],
+  "research_direction": "IV-I EthLib SOUNDNESS.md:L5808-5860 closure: active-set change, departure budgets, and weak-subjectivity safety across Gloas, Heze, and PQ",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Direct audit of EthLib@e01e5968 SOUNDNESS.md:L5808-5860, DirectSafety/ActiveSetChange.lean, DirectSafety/ActiveSetPeriod.lean, DirectSafety/Apriori/Branch.lean, and Transition/DepartureQueue/Charges.lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/active-set-period-all-forks.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7, ethlibLint: true, 6 independent kernels: leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron). Theorem ActiveSetChangeAllForks.result over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c; bundle 37,896 B; formal_statement 19,331 B; statement_hash 6eed7d510730da055c4e51702f2877c0ffc34f0e774971efb7869877c05ffc7b; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted formalization, proof, 6-kernel verification, and duplicate/upstream audit."
+  },
+  "limitations": "Requires PqUncrossed x.fork y.fork (runs ending before PQ, including Phase0 through Heze, or starting at PQ), which is sharp because upgradeToPq lowers exit epochs of unregistered validators without creating departure charges. As in EthLib's pre-Gloas ActiveSetPeriod.lean, preActiveStake, departureDrop, and any excess of scheduled exits plus departureBudgetAtWith over driftHorizon * churn remain in the excess term, and the per-checkpoint run existence and registry 2^40 bound from Gloas remain caller premises."
+}
