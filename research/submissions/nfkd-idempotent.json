@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib NFKD for every input: idempotent, fully decomposed, canonically ordered; pre-normalizing never changes a BIP-39 seed or ERC-2335 password",
+  "claim": "NfkdIdempotent.result, over ethereum/EthLib at the pinned commit e01e5968, with no dependency and no definition of its own in the statement. For every string s, the pinned Unicode.nfkd (Unicode 16.0.0 NFKD, with the generated decomposition and combining-class tables) satisfies:\n(1) nfkd (nfkd s) = nfkd s: normalization is idempotent.\n(2) Every character c of nfkd s has decompose c = [c]: the output is fully decomposed, including the algorithmic Hangul branch.\n(3) For every split (nfkd s).toList = pre ++ a :: b :: post, combiningClass b = 0 or combiningClass a <= combiningClass b: no reorderable pair is left (Unicode 16.0.0 D108/D109, canonical ordering).\n(4) For all mnemonic and passphrase strings, Bip39.seed (nfkd mnemonic) (nfkd passphrase) = Bip39.seed mnemonic passphrase.\n(5) For every password, Keystore.passwordBytes (nfkd password) = Keystore.passwordBytes password.\nSo a wallet or client that normalizes a mnemonic, passphrase or keystore password before handing it to EthLib gets the same seed and the same prepared password bytes as one that does not. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "SOUNDNESS.md at e01e5968, L1726 (ERC-2335 keystores section): \"The proofs do not prove Unicode normalization correct for every input\". This record closes that gap in part. Upstream Proofs/Unicode.lean has only the permutation, sortedness and stability of the run sort, canonicalOrder on starters, and nfkd on text below U+00A0; nothing about nfkd on arbitrary text. This record proves, for every input, the two defining properties of a normalized form (full decomposition and canonical order) and idempotence, and passes idempotence to the BIP-39 seed and ERC-2335 password entry points. The new argument has two parts. Table closure: every output of the 5,913-entry decomposition table and every Hangul jamo is neither a key nor a Hangul syllable; the kernel checks this once with a bit mask of the keys (GMP Nat or/shift/testBit), never evaluating the binary search. Ordering: a run-by-run description of the canonicalOrder fold (a run before a starter is sorted, the rest ordered alone), from which idempotence and the adjacent-pair condition follow by structural induction. Prior art: #2470 (closed, 0: ordering laws of canonicalOrder alone, judged helper-only) and #2522 (closed, never judged: canonicalOrder idempotence); neither covers decomposition or nfkd, and this record uses neither. #4988 (closed, 0) and #1852 (closed, no verdict) restate the Hangul branch of decompose; #4988 was zeroed with no downstream NFKD consumer, while here the Hangul branch is one case of conjunct (2). #5304 (open) characterizes the ERC-2335 password fiber by the filtered NFKD list; it does not prove idempotence and is not used. Duplicates checked 2026-12-23: PR searches for L1726, 1726, nfkd, NFKD, Unicode, normalization, idempotent, passwordBytes, bip39 seed.",
+  "limitations": "The record proves properties of EthLib's own NFKD, not agreement with the Unicode standard: the tables are taken as generated, and whether they match UnicodeData.txt is not checked (the Python suite does that against NormalizationTest.txt). Idempotence, full decomposition and canonical order together are what NFKD output must satisfy, but they do not show that nfkd s is the NFKD form of s as Unicode defines it. Invalid code points in the table would map to U+0000; the proof handles that case but the table has none. Only the password-preparation step of the keystore is covered (passwordBytes); decrypt and encrypt consume it but are not restated here. Nothing about the cryptographic security of BIP-39 or the keystore is claimed. Upstream theorems used: exists_mem_of_lookup_eq_some, decompose_of_lt, sortMarks_perm, sortMarks_sorted, canonicalOrder_perm, Bip39.seed_eq_of_nfkd_eq. Two fold lemmas of Proofs/Unicode.lean are private upstream and are restated in a form that tracks runs of non-starters.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L1726",
+      "relationship": "The gap closed in part: \"The proofs do not prove Unicode normalization correct for every input\"."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Unicode.lean#L69",
+      "relationship": "nfkd, decompose (L32) and canonicalOrder (L55): the pinned definitions every conjunct is about."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Unicode.lean#L144",
+      "relationship": "canonicalOrder_perm, sortMarks_sorted (L87), decompose_of_lt (L69) and exists_mem_of_lookup_eq_some (L21), used in the proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Bip39.lean#L519",
+      "relationship": "seed_eq_of_nfkd_eq, which turns idempotence into conjunct (4)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Keystore.lean#L167",
+      "relationship": "passwordBytes, the ERC-2335 password preparation of conjunct (5)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2470",
+      "relationship": "Closed, 0 points: ordering laws of canonicalOrder alone. Not used; this record goes through decomposition to nfkd and its consumers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2522",
+      "relationship": "Closed without a verdict: canonicalOrder idempotence and fixed points. Not used; proved here independently as one step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5304",
+      "relationship": "Open: the ERC-2335 password fiber (NFKD minus controls decides). Disjoint: it does not prove idempotence or anything about nfkd itself. Not used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: Unicode NFKD correctness properties for every input, with BIP-39 and ERC-2335 consumers",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines NFKD, its tables, BIP-39 seeds and keystore password preparation, states the gap in SOUNDNESS.md and proves the lemmas used here.",
+        "priority_evidence": "Upstream proves only permutation, sortedness and the below-U+00A0 case; idempotence, full decomposition and canonical order for every input are new here."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md L1726 says that normalization is not proved correct for every input, and Proofs/Unicode.lean has no theorem on nfkd beyond text below U+00A0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/nfkd-idempotent.json",
+    "reproduce": "Run pnp check research/submissions/nfkd-idempotent.json --lean (Policy v7, EthLib@e01e5968). The axioms of NfkdIdempotent.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the table-closure check, the run-by-run ordering argument, the proofs and the submission, written with Claude (Anthropic). NFKD, its tables, the consumers and the lemmas used are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
