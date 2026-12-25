@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Four pool answers that cannot fail, with no side condition, and the version only one of them carries",
+  "research_direction": "Priority 1, upstream-ready CL: unconditional totality of four exported Beacon API answers, with the version asymmetry between them.",
+  "claim": "Over pinned EthLib@e01e5968 (pq branch), pool_answers_total has eight parts. The first proves the pool encoder total: for every type with the library's SSZ laws, `items.mapM apiJsonOr500` returns a value and `poolJson items = .ok (.arr values)`, which is the hypothesis the library's own `poolJson_eq_ok` (Proofs/BeaconApi/Pool.lean:153) assumes and never discharges. The next four spend it: `poolAttesterSlashingsResponse`, `poolProposerSlashingsResponse`, `poolVoluntaryExitsResponse` and `poolBlsToExecutionChangesResponse` each answer every pool they are given, at every preset and at every fork -- none of the four can return a 500. **These four need no side condition whatever**: the four laws they spend are unconditional instances (AttesterSlashing at Proofs/Containers/Attestation.lean:135, ProposerSlashing at Misc.lean:143, SignedVoluntaryExit at :150, SignedBLSToExecutionChange at :159), with no NeZero and no fork hypothesis, unlike every other answer of this family whose totality has to defend one. The last three parts characterize the version field, which the four do not share: the attester-slashings answer writes its fork's consensus version -- Electra at Pectra, and nothing at Hegota and at PQ, where the schema names none -- while the other three carry no version field at any fork. The beacon-APIs schema treats the four endpoints alike, so at Hegota and PQ all four serve the same shape and below it only one does. All four are the endpoint handlers a node serves, not helpers: each is exported through `toResult` at Consensus/Exports/BeaconApiPool.lean:58, 61, 64 and 67, which is the top level of the beacon API in this library, so the totality proved here is the totality of the answer the node serves.",
+  "novelty": "Screened on 2026-12-24 at the pin by declaration grep. `grep -rn <builder> EthLib/Consensus/Proofs/` returns **zero** occurrences for each of the four builders, so no theorem in the library's proofs tree mentions any of them; `poolJson` has 9 occurrences, every one either a shape lemma that assumes the encoder succeeded (`poolJson_eq_ok`, and the `*_eq` lemmas for the attestations and payload-attestations answers) or a `cases poolJson ... <;> rfl` step, and none a totality law. `bricks --query poolAttesterSlashingsResponse --track all` returns 0 matches on every Lean track. This record is the discharge those lemmas are missing, taken to the endpoints that consume it.",
+  "prior_art": [
+    {
+      "reference": "EthLib Consensus/Proofs/BeaconApi/Pool.lean:153 (pinned library)",
+      "relationship": "`poolJson_eq_ok` takes `items.mapM apiJsonOr500 = .ok values` as a hypothesis; part one of this record proves that hypothesis, and the record then uses the library's lemma rather than restating it."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#4606 and #5000",
+      "relationship": "Same genre for other Beacon API answers, disjoint subject: the registry answers and the builders answer. Neither is a pool answer and neither is unconditional."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Enumerated all 42 answer builders under Consensus/BeaconApi and counted, for each, the occurrences of its name in the whole Consensus/Proofs tree. Fifteen have none, and all fifteen are called from outside the API layer. These four were the subset whose element laws are unconditional, which is why they are the ones proved here."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pool-answers-total.json",
+    "reproduce": "pnp check research/submissions/pool-answers-total.json --lean on the pinned Policy v7 verifier. Two imports; axioms [propext, Classical.choice, Quot.sound]; 2.3 s wall and 4.6 GB peak locally, the memory going to the proofs trees rather than to this proof. Eight stock tactics -- grind, simp, decide, simp_all, trivial, rfl, omega, exact? -- each fail on the statement in a file of their own."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found the four unconditional answers by surveying every builder against the proofs tree, proved the pool encoder total by induction, spent it on all four endpoints, and characterized the version field each one serves."
+  },
+  "limitations": "The four answers are the endpoints' own builders, which take the pool as an argument; the record says nothing about how a node fills that pool, nor about the HTTP layer above `toResult`. The two store flags that the exported wrappers pass as `none` are the caller's. The missing version at Hegota and PQ, and its absence from three of the four answers, is stated as a property of the answers against the schema that requires it, not claimed as a defect of the specification. The attestations and payload-attestations answers in the same file are excluded deliberately: both can fail before their encoder is reached, and the library already carries shape lemmas for them."
+}
