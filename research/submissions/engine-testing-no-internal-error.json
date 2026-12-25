@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib testing_buildBlockV1/commitBlockV1 give no internal error on served views: the payload form exists iff the number fits 64 bits (Testing.lean:157)",
+  "claim": "TestingNoInternalError.result, over ethereum/EthLib at the pinned commit e01e5968, with no dependency and no definition of its own in the statement. Start from any view v0 with v0.Valid checkSeal, every canonical gas limit below 2^64, and a lowest block that gives the next block a base fee below 2^256 (expectedBaseFeeAcross, the premise of upstream ChainRun.baseFee_lt_two_pow_256). Let v be the view after any list of requests or batches served in order by Engine.serveTesting (reached : requests.foldl (fun w q => (serveTesting w q).2) v0 = v). Then:\n(1) Build. For all params p, fork and built with buildBlock v p = .ok <fork, built>: buildBlockResult <fork, built> is .ok exactly when built.block.header.number < 2^64. So the internal error \"the block has no payload form\" of Testing.lean:160-161 occurs exactly when the parent's number is at least 2^64 - 1. Since a commit does not read the payload form, testing_commitBlockV1 still commits on a head numbered 2^64 - 1 a block that testing_buildBlockV1 cannot return.\n(2) Commit. If v.head.block.header.number + 1 < 2^256, then for all p and e: commitBlock v p = .error e iff buildBlockAt v v.headIndex p = .error e. So neither internal error of commitBlock (\"no header hash\", \"the body of the block fails\", :193-197) occurs, and a commit succeeds exactly when the build on the head does.\n(3) Invariant. v is valid, every canonical gas limit of v is below 2^64, and every canonical block of v gives the next a base fee below 2^256.\nAxioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "New argument: the widths that ExecutionPayload.ofBlock checks are kept by the served views. Gas limits: a built block takes gasLimitToward of its parent's limit and a 64-bit target, which stays below max of the two, and its parent is from London (the Paris header check), so the London doubling never applies. Base fees: derived along the canonical chain from the lowest block by stateTransition_baseFee_eq and stateTransition_expectedBaseFee_lt_two_pow_256, and carried through each commit. The header check of the built block gives difficulty 0, gas used at most the gas limit and extra data of at most 32 bytes; the header hash then comes from Header.hash_exists_ok as an existential, and the body re-run of BlockRecord.ofRun from the run inside the transition. The gap is the comment at Engine/Testing.lean:157-159: \"the form should exist. No theorem shows it yet, so a missing form gives an internal error.\" Its reason (Dencun, extra data of 32 bytes) is not enough: the number, gas limit, base fee, header hash and transaction encodings must also fit, and the number really fails at 2^64. No upstream theorem gives payloadOfBlock = some for a built block (upstream only uses it as a hypothesis, and getPayload_eq_error_of_payloadOfBlock_eq_none covers the other case). Nearest PRs: our #4666 (closed) classifies only the parameter intake; #5286 (open) takes commitBlock as given; #5128 (ours) is about base fees near 2^256 after a chosen parent. None proves these results.",
+  "limitations": "The start view is an input: its canonical gas limits below 2^64 and its lowest block's base fee below 2^256 are premises. The first cannot be derived, since a header check lets a limit grow by about a 1024th per block before Paris. The second is a genesis choice, as upstream ChainRun.baseFee_lt_two_pow_256 says. Part (2) needs the new block number below 2^256, the bound of Header.hash_exists_ok; it is a sufficient bound, since the RLP encoding of the number fails only far above it. The boundary in (1) is abstract: no concrete view at number 2^64 - 1 is built, since that needs a real header hash and a run of a body. Only buildBlockResult and commitBlock are covered, not the reading of the JSON parameters (our #4666) or the content of the result JSON. The empty blobs bundle is EthLib's documented choice. Upstream theorems used: buildBlockAt_eq_ok, buildPayload_of_buildPayloadOnChain, buildPayload_fields, encode_of_decodeTransactions, commitBlock_eq_ok, valid_commitBlock, dispatchTesting_view, ChainView.serveWith_preserves, chainAt_getLast, head_eq_getElem, stateTransition_steps, checkBlock_checkHeaderWithoutSeal, checkHeaderWithoutSeal_eq_ok_iff, stateTransition_baseFee_eq, stateTransition_expectedBaseFee_lt_two_pow_256, Header.hash_exists_ok. No Keccak, RLP or transaction encoding is evaluated.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Testing.lean#L157",
+      "relationship": "The gap closed here, in buildBlockResult: \"the form should exist. No theorem shows it yet, so a missing form gives an internal error.\" Part (1) shows when the form exists, on every served view."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Testing.lean#L185",
+      "relationship": "commitBlock and its two internal errors (no header hash, the body of the block fails). Part (2) shows that neither occurs and that the commit fails exactly as the build on the head."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Testing.lean#L378",
+      "relationship": "valid_serveTesting, commitBlock_eq_ok and buildBlockAt_eq_ok: upstream validity and the shape of a build, used here. They say nothing about payload widths, hashes or internal errors."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/BaseFeeChain.lean#L54",
+      "relationship": "ChainRun.baseFee_lt_two_pow_256: its first-block premise is the base-fee premise here. Here the bound is carried along the canonical chain of a view and through commits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4666",
+      "relationship": "Ours, closed: the parameter intake of the two testing methods. It explicitly leaves the build and the commit out."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5286",
+      "relationship": "Open, zvuhonftuz: the state frontier of answerTesting and serveTesting, which takes commitBlock as given. It is the dispatch layer and does not cover the internal errors."
+    }
+  ],
+  "research_direction": "EthLib Engine testing methods: no internal error on any view the testing methods reach, from invariants of the served views",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the testing methods, the chain view, the payload form and the state transition, and proves the lemmas used here.",
+        "priority_evidence": "The gap is stated in the source comment at Engine/Testing.lean:157-159; only the formal statement and its proof are claimed."
+      }
+    ],
+    "discovery_basis": "The comment in buildBlockResult says no theorem shows the payload form exists; a search of the Engine proofs finds none."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/engine-testing-no-internal-error.json",
+    "reproduce": "Run pnp check research/submissions/engine-testing-no-internal-error.json --lean (Policy v7, EthLib@e01e5968). The axioms of TestingNoInternalError.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the invariant, the proofs and the submission, written with Claude (Anthropic). The testing methods, the chain view, the payload form and the lemmas used are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
