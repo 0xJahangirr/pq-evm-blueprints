@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Unconditional light-client finality random-oracle binding without nonzero-root hypotheses in EthLib",
+  "claim": "Contribution.result proves four parts of one finality binding reduction. A zero event means that the extraction reports climbs and at least one side with its empty flag false starts at ZERO_HASH. For two updates of one preset and fork that pass validateFinality under one configuration, both marked as finality updates with the same attested state root and slot, the finalized-root index at that slot exists. Either the finalized beacon headers agree, the SHA-256 extraction satisfies FinalityWins, or the zero event holds with exactly one empty header and the other beacon header hashing to ZERO_HASH under SszType.hashTreeRoot. For any index, replay from a partial cache ending in FinalityWins or the zero event implies a cache collision or a cached 64-byte input answered by ZERO_HASH. For every fixed index g and classical strategy making at most q hash queries, with private uniform sampling uncounted, the probability of this union of outcome events from an empty random-oracle cache is at most Q^2 / 2^256 + (q + 14) / 2^256, where Q = q + 14 + 2 * Nat.log2 g. Finally, an Altair update under the mainnet preset and configuration passes validateFinality with an empty finalized header and a nonzero branch. There is a second beacon header at slot 1 and a strategy bounded by two queries but not one. From an empty cache the strategy has positive probability of a collision-free replay with the empty beacon header flagged empty, the slot-one header flagged nonempty and the same branch on both sides. At the Altair index both normalized climbs start at ZERO_HASH and reach the claimed ZERO_HASH in the oracle model.",
+  "novelty": "The pinned finality game excludes equal leaves when one header is empty. The validation reduction identifies that case using the actual SSZ emptiness tests. A separate replay argument traces the zero leaf to the last header query before either climb. Running the pinned extraction at index zero preserves both header reads but skips the climbs. Comparing the two distributions after the same strategy and reads lets the linear bound omit all branch queries. A four-entry partial table and a support proof for lazy sampling show why a collision alone does not account for the mixed case.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L425-L444",
+      "relationship": "Identifies the missing probability bound for a nonempty finalized header sharing the empty header leaf. It also gives the seven hashes per header and the fork-dependent depths."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/FinalityRandomOracle.lean",
+      "relationship": "Supplies extractFinality, the seven-query expansion, the SHA-256 win criterion, collision extraction and the birthday bound. Its validation theorem assumes two nonzero roots. The new event and prefix argument cover the missing case."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Authenticate.lean",
+      "relationship": "The proof uses validateFinality_proves to recover each accepted leaf and branch and finalizedRootGindexAtSlot_named to justify reading the subtree index."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Merkle/RandomOracle/Collision.lean",
+      "relationship": "Defines the cache collision predicate and applies the fresh-answer method to collisions. Here the first cached zero instead costs one possible digest per fresh query in the shorter prefix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/052433f06274a09c2fb263952d9355cf1c306423/research/submissions/cl-validate-finality-branch-frontier-exact.json",
+      "relationship": "This merged result classifies acceptance and errors for one update. It does not bound the joint event for two finalized headers or consider the oracle cache after the leaf reads."
+    }
+  ],
+  "research_direction": "Consensus light-client finality binding with an empty-header sentinel in the classical random-oracle model",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The gap is stated at https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L439-L444. I derived the two-stage cache argument and the mixed replay directly from the pinned finality extraction and validation rules."
+  },
+  "limitations": "The deterministic implication concerns validateFinality, not a complete sync or consensus decision. The probability statement idealizes the hash with an independent uniform 32-byte answer per fresh input. It counts flagged nonempty leaves even without successful branches. An unnamed index with no climbs cannot meet the zero event. The SHA-256 witness uses a computed state root for the empty header. Only the oracle example gives both headers one common root. It shows that collision-only extraction misses a possible event, not that the numerical upper bound is optimal or that SHA-256 has a known zero preimage.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-lc-finality-unconditional-ro-binding.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-lc-finality-unconditional-ro-binding.json --lean under the pinned Policy v7 image and inspect Contribution.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the validation reduction, two-stage random-oracle proof, finite table and reachability witnesses with AI assistance. The imported EthLib and VCVio results remain the work of their contributors."
+  }
+}
