@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The honest header proof of every beacon block from the Merge on passes the execution climb of verifyBeaconProof, Bellatrix and Gloas included",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibHonestHeaderProof.result proves the following. SOUNDNESS.md says at line 5599 that the binding theorems of the history header proofs show that two passing proofs agree, but not that the honest proof of a canonical block passes, and that the node of the block hash in a body is known to hold the payload hash only from Capella, with nothing for Bellatrix. This lemma closes that gap for the execution climb at every fork from the Merge on, and at every preset. Until Gloas, for any beacon block, the block has a hash tree root and buildProof at node 3228 (6444 from Deneb), the generalized index that verifyBeaconProof is given for proof types 1 to 3, returns a branch; for every branch of the beacon root, slot, depth and trusted root, verifyBeaconProof with that node, the block hash of the payload, the built branch and the block root returns ok exactly when the block root climbs to the trusted root at its slot. From Gloas the same holds at node 25384 with the parent block hash of the bid, for every block whose body is sized. So the honest execution branch is never the reason a header proof of a real block fails, and the only remaining condition is the climb above the beacon block.",
+  "novelty": "The library has the binding direction of these proofs (verifyBeaconProof_binding and its corollaries) and the numbers of the nodes as paths (executionProofGindex_eq and the two theorems after it), but no completeness statement, and BeaconBlockBody.nodeRoot_executionBlockHash needs Capella and stops at the body. The proof here reads the payload at field 9 of the body and the block hash at field 12 of the payload for every fork from the Merge, Bellatrix included, lifts the selection, and the Gloas selection of the bid, through field 4 of the beacon block, joins each to the node numbers of HeaderProofGindex.lean, and then applies buildProof_isValidMerkleBranch to the whole block, which gives the honest branch and its validity at once.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/History/HeaderProof.lean",
+      "relationship": "verifyBeaconProof_binding shows that two passing climbs open one block hash. The lemma here is the other direction: the honest climb passes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Execution.lean",
+      "relationship": "BeaconBlockBody.nodeRoot_executionBlockHash gives the node of the block hash in a body from Capella, and nodeRoot_parentBlockHash the node of the bid from Gloas. The lemma here covers Bellatrix too and works on the whole beacon block."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/HeaderProofGindex.lean",
+      "relationship": "executionProofGindex_eq and executionProofGindexDeneb_eq tie the numbers 3228 and 6444 to the path of the block hash. They are used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4519",
+      "relationship": "Closed record that characterizes the results and first errors of the eleven verification functions of HeaderProof.lean. It does not state that the branch built from a real block passes."
+    }
+  ],
+  "research_direction": "Completeness of the history header proofs of EthLib: the honest proof of a real block passes.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, the header proofs of history files",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the missing completeness and the missing Bellatrix node.",
+        "priority_evidence": "Pinned EthLib revision of the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/History/HeaderProof.lean",
+        "title": "EthLib HeaderProof",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines verifyBeaconProof and the node numbers.",
+        "priority_evidence": "Pinned EthLib revision of the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/Ssz/Typed/Gindex.lean",
+        "title": "EthLib typed SSZ branches",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "buildProof_isValidMerkleBranch, applied here to the beacon block.",
+        "priority_evidence": "Pinned EthLib revision of the track policy."
+      }
+    ],
+    "discovery_basis": "Searched the bodies of all open and merged track pull requests on 2026-12-22 for verifyBeaconProof, verifyHeaderProof, verifyProofObject, EXECUTION_PROOF_GINDEX, nodeRoot_executionBlockHash, header proof and Bellatrix with block hash. No pull request states completeness of the header proofs or the Bellatrix node. A second search on 2026-12-22 covered the titles and bodies of all 4981 open, merged and closed pull requests for verifyBeaconProof, HeaderProof, header proof and the SOUNDNESS line 5599. The nearest closed records are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-honest-header-proof-passes.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-honest-header-proof-passes.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The climb from the beacon block root to the historical root or block summary root is left as the condition of the equivalence, not proved for canonical blocks; that needs the historical batch and the block roots of the state. From Gloas the body must be sized, which the library proves for bodies before Gloas but takes as a premise after. The lemma is about verifyBeaconProof, not about the decoding of the proof object in verifyProofObject."
+}
