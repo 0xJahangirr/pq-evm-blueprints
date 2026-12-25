@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Fast confirmation keeps its promise: when the two-thirds test accepts the current target, honest stores two epochs later have justified it or a later epoch",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibCurrentTargetJustified.result proves the following. This is the relation that SOUNDNESS.md, line 6292, says is missing, from an accepted willCurrentTargetBeJustified test to a later state. For every preset, every fork before PQ and BLS checks: when an honest validator runs the rule at the start of a slot and the test accepts the target of its head, every up-to-date honest store with a head at least two epochs later has its justified checkpoint at the target epoch or past it, unless two honest stores hold different blocks under one root. If it is at the target epoch and the pin and stake floor conditions of the library hold, it is the target itself, or two honest stores hold different justified checkpoints of one epoch. The other premises are those of the network model: synchrony, honest duties, the honest share behind the test, inclusion of the votes of a quorum, no slashed honest validator, and honest heads above a block of the target epoch.",
+  "novelty": "TargetVotes.lean turns an accepted test into a set of honest voters and says that it does not show justification. The proof follows those voters: they sign the target, a block includes their votes, the balances of the epoch step drift from those of the test by at most the reserve, which is derived from a run from genesis, and the step justifies the epoch. The library has a similar argument inside a private lemma on the viability of a confirmed root, under the premises of a whole confirmation walk. Here the test alone is the premise and the justified checkpoint of the store is the conclusion, for stores that can follow other heads than the caller.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/TargetVotes.lean",
+      "relationship": "quorum_of_current_target gives the honest voters of an accepted test. Used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/RootViability.lean",
+      "relationship": "Its private lemma late_current_receiver_source composes the same steps for the viability of a confirmed root. The argument is adapted from it, and one private lemma on activity is proved again."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2989",
+      "relationship": "Closed, like 1996: the branches and the arithmetic of the test, not what it implies later."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5194",
+      "relationship": "Merged: joins the test to one epoch step of a run through the head state of the call. Its conclusion is on that beacon state, not on the later honest stores."
+    }
+  ],
+  "research_direction": "Fast confirmation safety of EthLib in the network model: what the checkpoint tests of the rule promise.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Pinned EthLib revision of the track policy.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, FFG tests of fast confirmation",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the missing relation. It says that no theorem shows that an accepted target becomes justified."
+      },
+      {
+        "priority_evidence": "Version 4 is the version that the library cites.",
+        "reference": "https://arxiv.org/abs/2405.00549v4",
+        "title": "A Fast Confirmation Rule for the Ethereum Consensus Protocol",
+        "authors": [
+          "Roberto Saltini",
+          "Mikhail Kalinin",
+          "Luca Zanolini",
+          "Francesco D'Amato",
+          "Aditya Asgaonkar",
+          "Chenyi Zhang"
+        ],
+        "relationship": "The rule whose assumptions on honest stake and inclusion the library adapts."
+      }
+    ],
+    "discovery_basis": "Searched the titles and bodies of all 4981 open, merged and closed track pull requests on 2026-12-22 for willCurrentTargetBeJustified and the SOUNDNESS lines 6290 to 6294. None relates the test to justification in a later store. The nearest records are in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-fast-confirmation-target-becomes-justified.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-fast-confirmation-target-becomes-justified.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Conditional on the network model: the honest share behind the test, the inclusion of a quorum's votes and the coverage of honest heads are premises, as in the paper and in the library, and it is not shown that mainnet meets them. Forks from PQ are excluded, since the drift bound of the library stops there, and the run stays before the next fork. The caller must have a head at the start of the next epoch."
+}
