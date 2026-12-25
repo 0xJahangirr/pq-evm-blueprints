@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Migrate accepted Era1 archives to readable ERE without recompressing retained columns",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, Era1ToEreMigration.result proves the following. Every nonempty accepted Era1 archive with its start aligned to 8192 and nonzero header difficulty in every row has a readable ERE repack. The new archive preserves the starting number, the ordered header and body bytes, every total difficulty and the accumulator root. The header, body and total-difficulty E2store records are copied unchanged and in order.",
+  "novelty": "The result takes bytes accepted by the Era1 reader and constructs bytes accepted by the ERE reader. It transfers the chain checks between the two formats and constructs a fresh dynamic index from copied records. The original record frames are reused, so no recompression-size premise is needed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/2459",
+      "relationship": "Proves chain facts for a successful Era1 read. The migration transfers those checks to an ERE read."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/6980",
+      "relationship": "Proves round-trip rewriting for accepted ERE bytes. The migration theorem starts with Era1 bytes and builds the ERE layout from their records."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4451",
+      "relationship": "Proves readout and filename preservation after rewriting an existing ERE archive. The migration theorem crosses formats and retains compressed records."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4566",
+      "relationship": "Proves byte uniqueness of an accepted dynamic index. The migration computes new offsets from the repacked records and proves reader acceptance."
+    }
+  ],
+  "research_direction": "Ethereum history archive migration and interoperability",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Uses pinned Era1, ERE and E2store readers and writers. The source-record inversion proof adapts decodeEra1_facts from EthLib Execution/Proofs/History/Era1.lean.",
+        "priority_evidence": "Compared EthLib #2459 and #6980 and track #1745, #4451 and #4566 with the pinned Era1 and ERE readers."
+      }
+    ],
+    "discovery_basis": "Compared EthLib #2459 and #6980 and track #1745, #4451 and #4566 with the pinned Era1 and ERE readers."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/era1-to-ere-lossless-archive-columns.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/era1-to-ere-lossless-archive-columns.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The ERE output holds headers, bodies and total difficulty, with an accumulator. Receipts, proofs and opaque extra records are outside the migration profile. The theorem assumes a nonempty aligned source archive and nonzero header difficulty on every row."
+}
