@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Recover fork-choice ancestors from Beacon slot queries and read the exact trailing gap from syncing JSON",
+  "claim": "On a forward-reachable store with positive slot duration and anchor block no later than its state, state and block slot lookups agree after projecting the block root. A failed head gives the no-head error and no slot hits. Otherwise the JSON head slot parses as both IDs, selects the default headers slot and retrieves the head root. Adding the decoded distance recovers the clock in natural numbers. A suffix of length k ending at that clock has no hits iff k is at most the distance. At every cutoff, fork choice returns a given ancestor root iff that root is the last successful exact-slot lookup at or below the cutoff.",
+  "novelty": "A single missed query cannot distinguish a skipped slot from lag. The new inverse uses a successful lower lookup to prove that the walk with any higher cutoff succeeds by induction over its stopping and parent steps. Walking back from the higher result forces its own slot to hit and every intervening slot to miss. Uniqueness of the last hit then identifies the root, even when the API starts at pending and the actual head has another payload status. Reachability rules out missing post-states and a head ahead of the clock. The head hit certifies that every longer suffix fails the all-misses test.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L10873-L10882",
+      "relationship": "resolveBlockId_slot extracts one successful walk. I prove the converse from the last successful public query, at every cutoff, and prove equality of the two lookup domains."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11949-L11958",
+      "relationship": "The pinned rules describe the conditional response and saturating subtraction. I recover the clock and characterize the decoded distance as a maximum over public slot queries."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Store.lean#L331-L368",
+      "relationship": "I induct over successful steps to raise a cutoff, then use getAncestor_trans in the other direction to force all intermediate queries to miss."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockStates.lean#L326-L350",
+      "relationship": "slots_le_current supplies the clock bound. ReachableAt.blockStatesFromParents gives a stored state at every returned block root."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1623",
+      "relationship": "This open proof treats the syncing response and config fields. I derive the exact interval of misses and the reconstruction rule for queries at arbitrary slots."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2005",
+      "relationship": "The open identifier classification describes one lookup. I relate different cutoffs and prove that a successful block lookup suffices for a state lookup from reachability."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2651",
+      "relationship": "The export classification treats the entry point and its store builder. The new statement relates the resulting reads of one store to the ancestor walk itself."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4115",
+      "relationship": "The credited result establishes chain availability for by-range block service. Here a successful lower read supplies a higher walk even without a global assumption about orphans."
+    }
+  ],
+  "research_direction": "IV-H. Extend the EthLib SOUNDNESS.md rules for slot identifiers and syncing by characterizing what a client can reconstruct across the two APIs.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L10873-L10882",
+        "title": "Beacon identifier soundness",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "resolveBlockId_slot extracts one successful walk. I prove the converse from the last successful public query, at every cutoff, and prove equality of the two lookup domains.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11949-L11958",
+        "title": "Syncing data and clock",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The pinned rules describe the conditional response and saturating subtraction. I recover the clock and characterize the decoded distance as a maximum over public slot queries.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Store.lean#L331-L368",
+        "title": "Successful ancestor walks",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I induct over successful steps to raise a cutoff, then use getAncestor_trans in the other direction to force all intermediate queries to miss.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockStates.lean#L326-L350",
+        "title": "Forward stores bound held slots",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "slots_le_current supplies the clock bound. ReachableAt.blockStatesFromParents gives a stored state at every returned block root.",
+        "priority_evidence": "EthLib pinned at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I read the pinned proof modules, SOUNDNESS.md and API implementations, checked upstream EthLib pull requests and issues, searched the Blueprints evidence index, bricks and research branch, and compared the open syncing and identifier artifacts. I found no matching cross-cutoff reconstruction theorem in those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sync-slots.json",
+    "reproduce": "Run pnp check research/submissions/sync-slots.json --lean. Inspect SyncSlots.raiseCutoff, interval, latest, stateProjection, suffix and fields, then the combined result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, designed and proved the successful-walk cutoff argument, the reverse lookup theorem, the state projection law and the sharp suffix bound from decoded JSON. I assembled the Lean export and the executable checks."
+  },
+  "limitations": "This is a functional result about one EthLib snapshot at the pinned revision. ForwardReachable, positive slot duration and the anchor slot inequality are hypotheses. Head success is a case of the theorem. The result recovers roots, without recovering a payload status or a particular ancestor error. Slot state queries project to the owning block root. They need not yield a state whose own slot equals the query. The theorem concerns API identifiers and response data, without transport, concurrent snapshots or an efficient search algorithm."
+}
