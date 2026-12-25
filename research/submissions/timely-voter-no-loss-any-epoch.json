@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib from Altair: a timely unslashed voter loses no balance in any epoch transition, leak or not, including the epoch where finality resumes",
+  "claim": "TimelyVoterNoLoss.result, over ethereum/EthLib at the pinned commit e01e5968, with no dependency and no definition of its own in the statement. Upstream voterEpoch_processEpoch (InactivityLeakVoter.lean:302) shows that one epoch transition lowers no balance of an unslashed validator with timely source and target flags, but only under two premises: leak (isInInactivityLeak state = .ok true) and stalled (the finalized epoch does not rise), with the comment at L310: \"The epoch transition does not raise the finalized epoch: one that does is not covered.\" This record drops both premises. For every preset, every fork from Altair, every config and signature-check mode:\n(1) If processEpoch takes state to after, the registry is within its limit and has one balance per validator (BalancesMatch), and the validator at index is unslashed, has the timely source and target flags of the previous epoch when it is eligible, and is the source of no pending consolidation, then its balance does not fall, and its new effective balance is the update from the settled balance, with key and withdrawal credentials kept: the same conclusion as voterEpoch_processEpoch. This covers every epoch: the genesis epoch, epochs in a leak, epochs outside one, and the epoch in which finality resumes and the leak ends.\n(2) For any state reached by a Run from a Genesis state, the slot that ends an epoch (advanceSlot with (slot + 1) % SLOTS_PER_EPOCH = 0) lowers no balance of such a voter; BalancesMatch is discharged by reachable_balancesMatch.\nThe new step is the rewards pass outside a leak: from processRewardsAndPenalties_balance_unpaid_of_altair, every flag delta (getFlagIndexDeltas_getD, with the head flag free and source and target set) and the inactivity delta (getInactivityPenaltyDeltas_getD_of_altair) charge the voter 0, so no penalty goes unpaid (unpaidPenalty_eq_zero_of_sum_le) and the balance can only rise; in the first epoch the pass is the identity (processRewardsAndPenalties_genesis). Registry updates, slashings, the eth1 reset, pending deposits, consolidations and builder payments are carried as upstream does. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "The premises leak and stalled of voterEpoch_processEpoch (and of voterEpoch_advanceSlot) are named as not covered at InactivityLeakVoter.lean:310. They also enter the run form (SOUNDNESS.md L5975, effectiveBalance_ge_of_voterRun: \"It assumes that every epoch of the run leaks, that the finalized epoch does not rise\"). The header of InactivityLeakEpoch.lean (L24-26) and SOUNDNESS.md L5941 leave open the end of the leak at finalization; open PR #5234 (luclu) treats that exit and finality from included votes, with no statement on balances. This record supplies the voter side of that step: the epoch in which finality resumes is covered, and so is every other one. A search of the Proofs tree by conclusion found no balance lower bound for voters outside a leak: EpochReads.lean gives a two-sided envelope with a penalty term, EffectiveFall.lean starts after the rewards pass, and the leak lemmas processRewardsAndPenalties_of_leak(_voter) need a leak. PRs searched 2026-12-23 by conclusion and name (voterEpoch, BalanceNotLowered, timely source target balance, inactivity leak voter, finality resumes): none states this. #1049 (closed) and #1535 (open) classify per-validator deltas; #3489 (merged) traces an absent validator in a leak; #4931 (closed) replays scores; none applies the deltas to a voter's balance across a full epoch transition outside a leak.",
+  "limitations": "One epoch transition and the slot that ends an epoch; the run form over many epochs is not stated, because the timely-vote premise is read at each epoch. The premises of voterEpoch_processEpoch are kept: the validator is unslashed, votes timely source and target when eligible, is the source of no pending consolidation, and the registry is within its limit. Conjunct (1) adds BalancesMatch, which upstream derived from the leak (balances_present_of_altair needs a non-genesis epoch); conjunct (2) discharges it on reachable states. Conjunct (2) states the balance part only, to keep the statement small; conjunct (1) has the full conclusion. The proof follows voterEpoch_processEpoch for the stages after the rewards; only the rewards step and the genesis split are new. Forks before Altair are not covered. Conjunct (2) is advanceSlot alone: the fork upgrades that advanceSlotAcross, the slot step of a Run, applies after it are not covered.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/InactivityLeakVoter.lean#L302",
+      "relationship": "voterEpoch_processEpoch, the leak-only theorem whose premises leak and stalled are dropped here; L310 names the uncovered case. Its stages after the rewards are followed."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/InactivityLeakEpoch.lean#L24",
+      "relationship": "Header: the end of the leak at the next finalization is not proved there; this record covers the voter balance in that epoch."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5941",
+      "relationship": "Names the missing join of finality and the leak; L5975 records the leak and no-finality premises of the voter run."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/EpochRewards.lean#L1218",
+      "relationship": "processRewardsAndPenalties_balance_unpaid_of_altair and unpaidPenalty_eq_zero_of_sum_le (L1136), used for the rewards step."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/RewardDeltas.lean#L249",
+      "relationship": "getFlagIndexDeltas_getD and getInactivityPenaltyDeltas_getD_of_altair (L483), used to show each penalty of the voter is 0."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5234",
+      "relationship": "Open, luclu: leak exit and finality from included votes (L5941); no balance statement. Disjoint and not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3489",
+      "relationship": "Merged: ejection trajectory of an absent validator in a sustained leak. Different validator class; not used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: lifting the leak-only premises of the inactivity-leak voter theorems to every epoch transition from Altair",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the epoch transition, proves voterEpoch_processEpoch in a stalled leak and the lemmas used here.",
+        "priority_evidence": "Upstream marks the epoch that raises the finalized epoch as not covered (InactivityLeakVoter.lean:310); only the lifted statement and its proof are claimed."
+      }
+    ],
+    "discovery_basis": "The comment at InactivityLeakVoter.lean:310 and SOUNDNESS.md L5941/L5975, and a search of the Proofs tree by conclusion that finds no voter bound outside a leak."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/timely-voter-no-loss-any-epoch.json",
+    "reproduce": "Run pnp check research/submissions/timely-voter-no-loss-any-epoch.json --lean (Policy v7, EthLib@e01e5968). The axioms of TimelyVoterNoLoss.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the rewards step outside a leak, the genesis split, the proofs and the submission, written with Claude (Anthropic). The transition, voterEpoch_processEpoch and the lemmas used are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
