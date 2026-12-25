@@ -1,0 +1,103 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib EVM runtime that returns the exact 512-bit product of two calldata words (mul512, 84 gas)",
+  "claim": "At pinned EthLib e01e5968, for every fork from Shapella on, a literal 29-byte runtime (PUSH1 0x20 CALLDATALOAD PUSH0 CALLDATALOAD PUSH0 NOT DUP3 DUP3 MULMOD SWAP2 SWAP1 MUL DUP1 DUP3 LT DUP2 DUP4 SUB SUB PUSH0 MSTORE PUSH1 0x20 MSTORE PUSH1 0x40 PUSH0 RETURN) run by runFrame from a fresh frame on calldata words a (offset 0) and b (offset 32) ends without error if and only if the frame's execution gas m.gas is at least 84 (intrinsic and deployment gas are excluded). Every successful run halts normally and returns exactly 64 bytes, the big-endian words floor(a*b / 2^256) and (a*b) mod 2^256, so the 64 returned bytes are the big-endian 512-bit product a*b, high word first; the run uses exactly 84 gas and leaves the transaction state and substate unchanged. Apart from the code, a fork from Shapella on and the runner bound m.gas <= bound, there are no hypotheses; missing calldata bytes are zero-padded by loadWord.",
+  "novelty": "This submission formalizes an existing multiplication technique over EthLib and proves its behavior through runFrame for one concrete 29-byte program. Bloemen, the EIP-5000 rationale and OpenZeppelin Math.mul512 give the high-word construction. For all 256-bit inputs, the high_word lemma bounds the high word by 2^256 - 2 and shows why the residue comparison supplies the borrow for both wrap cases. The opcode proof composes this identity with calldata reads, two memory expansions and RETURN. It establishes the exact 64-byte result and an 84-gas threshold. PR #2557 item (4) and PR #937 characterize when a wrapped product gives the same residue. PRs #1461, #1481, #734 and #5092 address opcode or local arithmetic facts. PRs #809 and #795 use the same execution-proof approach for modular programs. The shared memory lemma and gas-proof pattern are credited to the prior work. The contribution claimed here is the exact double-width product and its execution proof for this runtime.",
+  "prior_art": [
+    {
+      "reference": "Remco Bloemen, Mathemagic: full multiply (2018), as used in Uniswap v3 FullMath.mulDiv and OpenZeppelin Math.mulDiv",
+      "relationship": "the known algorithm; this submission formalizes its first step against EthLib's EVM word semantics"
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2557 ethlib-addmod-mulmod-wrap-frontier",
+      "relationship": "MULMOD residue laws and the MUL-then-MOD equality criterion; no high-word recovery"
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1461 addmod-mulmod-exact-classification",
+      "relationship": "MULMOD dispatch, gas and full-precision result as one opcode"
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #937 evm-addmod-mulmod-wrap-exactness",
+      "relationship": "wrap defect for odd moduli; different question"
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1481 and PR #734 (arithmetic opcode classifications)",
+      "relationship": "single-opcode normal forms"
+    },
+    {
+      "reference": "EIP-5000, rationale, function hob",
+      "relationship": "The same high-word expression appears in the rationale. This submission gives a Lean proof for EthLib."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #5092",
+      "relationship": "Local word identities including bounds and commutativity. This proof reconstructs the otherwise discarded high word."
+    },
+    {
+      "reference": "Lord-Bogdanoff, https://github.com/MuncleUscles/pq-evm-blueprints/pull/809 and https://github.com/MuncleUscles/pq-evm-blueprints/pull/795",
+      "relationship": "The complete storeSecond helper also appears verbatim in #809. The final runFrame and gas arguments share a proof pattern with #809 and #795. The multiplication identity, instruction trace and gas threshold here concern a different program."
+    }
+  ],
+  "research_direction": "EthLib EVM bytecode refinement: verified double-width multiplication (the first step of mulDiv)",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Instructions/Arithmetic.lean",
+        "title": "EVM arithmetic instructions",
+        "relationship": "Defines mul, sub and mulmod, which the theorem unfolds.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned by the track policy at EthLib e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Stack.lean",
+        "title": "EthLib stack-opcode rules",
+        "relationship": "Per-opcode Hoare rules for MUL, MULMOD, SUB, LT, NOT, SWAP and PUSH0 that the proof chains.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned by the track policy at EthLib e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-5000#rationale",
+        "title": "EIP-5000, MULDIV instruction",
+        "authors": [
+          "Harikrishnan Mulackal",
+          "Alex Beregszaszi",
+          "Paweł Bylica"
+        ],
+        "relationship": "The rationale gives the same high-word construction as an alternative. It is a stagnant proposal.",
+        "priority_evidence": "Published example in the rationale of EIP-5000."
+      },
+      {
+        "reference": "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.4.0/contracts/utils/math/Math.sol",
+        "title": "OpenZeppelin Contracts, Math.mul512",
+        "authors": [
+          "OpenZeppelin contributors"
+        ],
+        "relationship": "The high-word calculation is used by mul512, which feeds mulDiv.",
+        "priority_evidence": "Published OpenZeppelin Contracts v5.4.0 release."
+      }
+    ],
+    "discovery_basis": "A keyword search on 2026-12-24 of the submission and artifact JSON of pq-evm-blueprints PR heads collected on 2026-12-23, for mul512, full multiplication, the high word, MULMOD by 2^256 - 1 and mulDiv; the closest entries are cited. This was a keyword search, not an exhaustive reading of every proof. A follow-up review compared PRs #2557, #937 and #5092 with the EIP-5000 rationale and the OpenZeppelin implementation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/evm-mul512-runtime-exact-product.json",
+    "reproduce": "Run pnp check research/submissions/evm-mul512-runtime-exact-product.json --lean with the image pinned by the track. To reproduce the compiler step separately, assemble Candidate.lean with full_lean.bundle.assemble using Policy v7, then run Lean 4.36.0 with --trust=0 -DmaxHeartbeats=2000000 in the pinned EthLib and Mathlib environment."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code",
+      "workflow": "Duet proof with local six-checker run and intake probe"
+    },
+    "contributions": "Duet prepared the runtime proof and the high_word lemma and ran local checks. The storeSecond helper matches Lord-Bogdanoff’s #809 verbatim. The execution argument follows the approach of #809 and #795. Codex reviewed the word-level and runtime versions, identified EIP-5000 and OpenZeppelin references, and clarified the attribution."
+  },
+  "limitations": "The theorem covers one fixed 29-byte runtime from a fresh frame, at forks from Shapella on (PUSH0), with operands read from calldata offsets 0 and 32. It does not cover the division by a denominator, the remainder step or the modular inverse of mulDiv, other stack layouts, or code embedded in a larger contract. The gas figure is for this program; no claim is made that 84 gas is optimal. EIP-5000 is a stagnant proposal cited only for its example."
+}
