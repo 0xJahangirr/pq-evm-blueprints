@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "PeerDAS sampling, EthLib nodes on one random oracle: disjoint ID windows give exactly the product law, 2^-(k m) on mainnet; overlap breaks it",
+  "claim": "Theorem CustodyJoint.result over EthLib@e01e5968 (no own definition in the statement). Setting: EthLib's own random-oracle model of the custody search, Consensus/Proofs/DataAvailability/SamplingRandomOracle.lean: queryCustodyGroups config id count fuel hashes the IDs id, id + 1, ..., id + fuel - 1 through one oracle ByteArray ->o Bytes32 until it holds count distinct groups; a node accepts when every returned group is served (groupServed). Several nodes share ONE oracle: the joint run is ids.mapM (queryCustodyGroups config . count fuel) under randomOracle from the empty cache. (1) Exact product law: for every config, preset, served pattern, count, fuel and list of node IDs whose search windows {id + j | j < fuel} are pairwise disjoint (as 256-bit words), the chance that all nodes accept equals the product over the nodes of each node's own chance (each run alone from the empty cache). (2) Mainnet: if at most 63 of the 128 columns are served (too few to rebuild the data), m such nodes that each ask for k >= 1 groups all accept with chance at most 2^-(k m) (e.g. 16 nodes of 8 groups: 2^-128). (3) The window hypothesis is needed: for every ID, two nodes with that ID (fuel 1, one group, only column 0 served) accept together with a chance different from the product of their chances (it equals the chance p of one node, 0 < p < 1). Proof: a search writes the cache only inside its window (run_frame), and two caches that agree on a window give the search literally the same run (run'_agree, induction on fuel through the fresh/cached oracle step); so after earlier nodes the cache is still empty on later windows, and a support-restricted bind-and-multiply step gives the product by induction on the list. (2) multiplies EthLib's per-node bound prEvent_queryCustodyGroups_served_le_mainnet with choose_sixtyThree_div_lt. (3) computes both runs: the second node hits the cached answer of the first.",
+  "novelty": "EthLib bounds ONE node (prEvent_queryCustodyGroups_served_le, <= C(a,k)/C(G,k)) and states the gap in SOUNDNESS.md (PeerDAS section): 'Nodes with overlapping ranges of IDs share oracle answers, so no theorem says that their acceptances are independent.' This record closes that gap both ways: exact independence (a product law, not a bound) when the ID windows are disjoint, and a kernel-checked failure of the product law when they overlap. The credited records on DAS sampling (peerdas-sampling-ethlib-sampler: one node's bound on EthLib's sampler; das-sampling-frontier and DAS.ReedSolomonSamplingSound #64: populations of independent samplers in an idealised model) either stop at one node or assume the independence; none proves it in Lean over EthLib's sampler (#153 derives the shared-stream law on paper in an ideal label model; credited note #33 bounds overlapping samples on paper). #3132 (closed) is an idealised Mathlib-only two-withholding count. Consequence: the 2^-128 population bound of the idealised records now holds for EthLib's sampler itself whenever the nodes' ID windows are fuel-length apart, and provably not in general.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DataAvailability/SamplingRandomOracle.lean",
+      "relationship": "Upstream single-node bound prEvent_queryCustodyGroups_served_le and its mainnet form; used as the per-node factor in part (2). SOUNDNESS.md of the same commit records the multi-node independence gap closed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/153",
+      "relationship": "Credited note: shared-stream joint miss law with per-gap factors and sharp spacings, ideal label model, on paper. Here: kernel-checked on EthLib's sampler; disjoint windows are coarser than #153's spacing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/64",
+      "relationship": "DAS.ReedSolomonSamplingSound with exact sampler populations: idealised independent samplers; this record proves independence for EthLib's shared-oracle sampler under disjoint windows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/170",
+      "relationship": "Credited single-node bound on EthLib's Fulu sampler (SHA-256 as random oracle); several nodes are not bounded jointly."
+    },
+    {
+      "reference": "research/submissions/das-sampling-frontier.json",
+      "relationship": "Exact hypergeometric single-sampler frontier and the need for an independent-sampler population; assumes independence, which part (1) supplies for EthLib under disjoint windows and part (3) shows can fail."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3132",
+      "relationship": "Closed: idealised joint law of two withholdings, Mathlib-only; not EthLib's sampler and not shared-oracle independence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2572",
+      "relationship": "Adaptive serving (served set chosen after the tape); orthogonal: here the served set is fixed before the oracle answers, as in EthLib's bound."
+    }
+  ],
+  "research_direction": "PeerDAS data-availability sampling over EthLib: joint soundness of many sampling nodes sharing one hash oracle",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read SOUNDNESS.md of the pinned EthLib@e01e5968 (PeerDAS sampling paragraph: 'no theorem says that their acceptances are independent') and Consensus/Proofs/DataAvailability/SamplingRandomOracle.lean; checked BP PR titles (3,670) for duplicates. Rechecked 2026-12-23 at EthLib@e01e5968 (pnp.fun@da044c0f) against BP PRs to #5300 and the credited evidence index."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peerdas-custody-nodes-independent-sampling.json",
+    "reproduce": "pnp check research/submissions/peerdas-custody-nodes-independent-sampling.json --lean. Locally: verify_open (pnp.fun da044c0f, policy 6504cc88, image 25ea569a, EthLib@e01e5968) pass, production_verified, statement_hash 1c65d082512fb9970471bc6cff80a2084ee747a31e1a364ff8434324b9c1f4fc, bundle 93b4bb5f3adef7fa11150d514e2d03fa1b649a46e0cc9ba8f0cdde6be7cb6a36; theorem CustodyJoint.result; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found the SOUNDNESS.md gap, stated and proved the product law, the mainnet joint bound and the overlap counterexample."
+  },
+  "limitations": "(1) Random oracle model only, as EthLib's own bound: SHA-256 is replaced by a lazily sampled oracle, and the served columns are fixed before it answers (no adaptive server; SHA-256 is public, so a server that knows the node IDs is not covered). (2) Windows are the fuel-length ID ranges; IDs drawn at random are apart with overwhelming chance, but that probability is not stated. (3) Part (3) exhibits one overlapping configuration (equal IDs, fuel 1, one group); it does not give the joint law for every overlap. (4) The general per-node factor C(a,k)/C(G,k) needs G | 2^64; part (2) states mainnet only. (5) Disjoint windows are sufficient, not sharp: #153 shows on paper that much smaller spacing suffices. Part (3) covers only the equal-ID case."
+}
