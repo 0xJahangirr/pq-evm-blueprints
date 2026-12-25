@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib RFC 6979 nonces are bound to the key and the digest mod q, or two named HMAC calls of the two signings give a pinned SHA-256 collision (SOUNDNESS L1454)",
+  "claim": "Rfc6979NonceBinding.result, over ethereum/EthLib at the pinned commit e01e5968, with no dependency and no definition of its own in the statement. Write F for fun s => nonceReject (nonceNext s).2. The i-th candidate nonce from a state st is (nonceNext (Nat.repeat F i st)).1. Ecdsa.Curve.signWith tries the candidates in this order: step h.2 gives one candidate, and each rejection applies step h.3 before the next. For every q, keys x1 x2, 32-byte hashes h1 h2 and indices i j: if candidate i from nonceSeed q x1 h1 equals candidate j from nonceSeed q x2 h2, then either\n(a) i = j, x1 % 2^256 = x2 % 2^256 and ofBE h1 % q = ofBE h2 % q; or\n(b) there are two different HMAC-SHA-256 calls (ka, ma) != (kb, mb), one from each signing, with one tag, and SHA-256 collides at their inner inputs xorPad(blockKey ka, IPAD) ++ ma vs the same for kb, mb, or at their outer inputs (OPAD block ++ inner hash). Each call is named against its own loop. It is either the candidate call (key, value) of a state Nat.repeat F a seed with a <= i, or the rejection-key call (key, HMAC(key, value) ++ 0x00) of such a state with a < i, or the step-f call of the seed (K, V || 0x01 || int2octets x || int2octets (h mod q)), with K and V written out from steps b to e. So the statement names the two colliding SHA-256 inputs. They are fixed by the two signings, so pigeonhole does not prove (b). Both signers use this seed with q = n: Secp256k1.Ecdsa.sign through Secp256k1.Ecdsa.nonceSeed (defined as nonceSeed Fn.modulus sk.val), and Secp256r1.Ecdsa.sign, which signs QUIC TLS CertificateVerify. Their keys lie below 2^256, so for them (a) amounts to the same key (this step is not part of the statement). This proves the last clause of SOUNDNESS.md L1454. SHA-256 is never evaluated. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "SOUNDNESS.md at e01e5968, L1454 (libp2p QUIC TLS): \"two contents whose hashes differ mod n share a nonce only through an HMAC-SHA-256 collision, which no theorem rules out\". Upstream states this only in prose. No Proofs file covers Rfc6979.lean, and no theorem reduces an HMAC tag equality to a hash collision. The new steps: (a) two different HMAC-SHA-256 calls with one tag, under keys of one size of at most one block, collide SHA-256 at the named inner or outer inputs of RFC 2104. The proof inverts the XOR pads and uses zero-padded key blocks. (b) A backward walk over the two candidate loops that keeps each call it compares. A candidate equality gives equal keys, or a collision of the two candidate calls. A rejection key is HMAC_K(V || 0x00), a 33-byte message; the seed key is HMAC_K(V || 0x01 || material), 97 bytes. Two rejection keys step down to the previous candidates. A rejection key against a seed key forces a collision of those two calls (case i != j). Two seed keys give one 64-byte material. (c) The material yields the key mod 2^256, and the hash mod q exactly, because it is below 2^256. Closed #1757, #1761 and #4755 only treat the forward direction: equal inputs give equal nonces.",
+  "limitations": "This is binding, not secrecy. Nothing is assumed of SHA-256; neither collision resistance nor pseudorandomness of the nonces is proved. SOUNDNESS L1455 and L956/L1070 leave pseudorandomness open, and so does this record. The statement is about the candidate sequence, which Ecdsa.Curve.signWith walks by its definition (Curve.lean L102). It does not link the nonce to the signature output: sign returns (r, s) without k, and relating k to the point R needs the curve-order theorems, whose kernel export is too large (#413). In (a) keys agree only mod 2^256, because int2octets writes 32 bytes. Keys of both curves lie in [1, n-1], below 2^256, so for them this is equality. The digest is bound only mod q, as RFC 6979 bits2octets prescribes. Two hashes that differ by a multiple of q give one nonce with no collision, and the statement says exactly that. The calls listed are the ones the walk compares; the V updates of the loop are not listed. The secp256k1 and P-256 instances are not separate conjuncts, since their seeds are this one by definition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L1454",
+      "relationship": "States the gap closed here: two contents whose hashes differ mod n share a nonce only through an HMAC-SHA-256 collision, which no theorem rules out (L1453-1455, libp2p QUIC TLS CertificateVerify)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Rfc6979.lean#L41",
+      "relationship": "nonceSeed, nonceNext (L65) and nonceReject (L72): the definitions whose iterates the statement quantifies over."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Ecdsa/Curve.lean#L102",
+      "relationship": "Ecdsa.Curve.signWith, the loop that tries the candidates in the order the statement indexes them; with q = n the seed of the statement is that of Secp256k1.Ecdsa.sign and Secp256r1.Ecdsa.sign."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Hash/Hmac.lean#L39",
+      "relationship": "blockKey_of_le, blockKey_size, xorPad_size and hmacSha256Bytes_size, the upstream HMAC lemmas used in the HMAC binding step."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Noise.lean#L551",
+      "relationship": "eq_or_collision_of_hash_mixHash_eq, the upstream pattern of a binding up to a collision between named SHA-256 inputs. This record follows it for HMAC and the RFC 6979 loop. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1761",
+      "relationship": "Closed (and #1757, #4755): RFC 6979 seed frontiers, int2octets fibres and nonce state sizes, forward direction only. #5041 (closed): the signWith cap threshold. #341/#342 (open): the verifier accepts RFC 6979 signatures. None states a binding. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4366",
+      "relationship": "Open, Renktkt: HMAC key fibres (which keys give one key block, xorPad injective). It does not reduce an equality of tags to a hash collision and treats no nonce. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5175",
+      "relationship": "Open, PowerVANO: the Noise handshake hash binds the transcript up to a named SHA-256 collision. Another primitive (mixHash, no HMAC, no nonce). Not used."
+    }
+  ],
+  "research_direction": "EthLib SOUNDNESS.md gaps: binding of hash-derived values up to explicit SHA-256 collisions, for the RFC 6979 nonces of ECDSA signing",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines RFC 6979 nonces, HMAC, SHA-256, IsCollision and both signers, states the gap in SOUNDNESS.md L1454, and proves the HMAC and byte-order lemmas used here.",
+        "priority_evidence": "The reduction is stated in upstream prose only; the formal statement and the proofs are claimed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md L1454 states the collision reduction in prose; no Proofs file covers Rfc6979.lean and no PR states the reduction."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rfc6979-nonce-binding.json",
+    "reproduce": "Run pnp check research/submissions/rfc6979-nonce-binding.json --lean (Policy v7, EthLib@e01e5968). The axioms of Rfc6979NonceBinding.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the HMAC collision lemma, the backward walk over the candidate loop, their proofs and the submission, written with Claude (Anthropic). The definitions, the gap sentence and the lemmas used are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
