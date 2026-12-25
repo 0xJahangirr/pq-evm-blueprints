@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib discv4 defect: EIP-8 additional elements inside nested endpoint/node lists are rejected, exact wrongFieldCount frontier (formal)",
+  "claim": "Contribution.result, anchored on EthLib.Networking.Discv4.Packet at EthLib@e01e5968 (Endpoint.ofItem, Node.ofItem, Packet.ofItems), proves as 9 quantified conjuncts the exact nested-list defect frontier: an endpoint item list of any length other than 3 is refused with exactly wrongFieldCount 3 length, and a successful endpoint read has exactly 3 items; a Neighbors node item list of any length other than 4 is refused with exactly wrongFieldCount 4 length, and a successful node read has exactly 4 items; consequently a Ping whose sender endpoint carries any nonempty additional elements after [ip, udp-port, tcp-port] (whatever their contents, whatever recipient, expiration and top-level rest follow) is refused with exactly rlp (wrongFieldCount 3 (3 + extra.length)), a Pong whose recipient endpoint carries such elements is refused the same way, and a Neighbors packet whose node carries additional elements after [ip, udp-port, tcp-port, node-id] is refused with exactly rlp (wrongFieldCount 4 (4 + extra.length)); by contrast additional elements at the top packet-data level are ignored, witnessed by ENRRequest accepting any rest after its expiration. EIP-8 asks discovery implementations to ignore any additional list elements in any packet; EthLib's own comment at Endpoint.ofItem records that this may cover the nested endpoint list while EthLib refuses a fourth item. The exact fix boundary is reading the first 3 (resp. 4) fields and ignoring the rest, as the top level already does. Reusable as the precise interoperability defect: a future discv4 extension that appends a field inside an endpoint or node list is rejected by this reader today, with the error shape and propagation through Ping, Pong and Neighbors pinned exactly.",
+  "novelty": "Collision scout re-run 2026-12-24 (posting day): gh search prs on MuncleUscles/pq-evm-blueprints for plain phrases 'discv4 nested', 'endpoint additional', 'EIP-8 nested', 'neighbors additional' and 'wrongFieldCount discv4' returns no PR; Endpoint.ofItem / Node.ofItem / 'discv4 defect' return only open #5316 (endpoint IP addresses of any length accepted, the opposite accept-side defect, which does not state nested additional-element rejection) and closed #3344 (non-curve node IDs accepted). Credited #5022 is the top-level Ping case: an additional list element after expiration is read as the EIP-868 enr-seq and rejected; this contribution is the distinct nested locus (inside the endpoint/node sublists, where no enr-seq reading is involved), quantified over arbitrary extra contents and propagated through Ping, Pong and Neighbors, with the top-level ignore behaviour as contrast. Rejected #4479 was the same top-level Ping/Pong enr-seq core as #5022. Open #1714/#1650/#2153 classify discv4 packet/exchange behaviour and round trips but do not claim the nested EIP-8 rejection frontier. Upstream Proofs/Discv4/Packet proves round trips and the top-level ofItems_eq_ok_iff, not this nested refusal. The slug is absent from the research tip (checked 2026-12-24).",
+  "prior_art": [
+    {
+      "reference": "Pinned EthLib@e01e5968 EthLib/Networking/Discv4/Packet.lean: Endpoint.ofItem (comment: EIP-8 ignores additional list elements in any packet, which may cover this nested list; EthLib refuses a fourth item), Node.ofItem, Packet.ofItems; EthLib/Serialization/Rlp/Codec.lean: Item.fields",
+      "relationship": "The pinned readers and the documented deviation are upstream; the exact quantified wrongFieldCount frontier, the ok-implies-exact-length classification, and the Ping/Pong/Neighbors propagation with top-level contrast proved here are new."
+    },
+    {
+      "reference": "EIP-8 (devp2p discovery): implementations should ignore the ping version number and any additional list elements in any packet",
+      "relationship": "Normative source of the defect: additional elements are to be ignored, not refused, including in the nested endpoint/node lists of a packet."
+    }
+  ],
+  "research_direction": "Soundness/defect frontier of the EthLib discv4 packet reader against EIP-8 additional-element leniency",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Extension: the pinned discv4 readers are upstream; the new step is the quantified nested-list defect classification with packet-level propagation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-discv4-nested-eip8-extra-element-rejected.json",
+    "reproduce": "pnp format + pnp check research/submissions/ethlib-discv4-nested-eip8-extra-element-rejected.json at the current protocol pin, then hosted preflight / hosted Lean in the Policy v7 verifier. Locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against a hard stub of the pinned declarations copied verbatim where unfolded (Item/RlpError/Codec/Endpoint/Node/Packet.ofItems), axioms [propext, Classical.choice, Quot.sound], triviality 0 by fixed-tactic self-test (simp/decide/omega/rfl all fail at the root), pp.all non-whitespace about 8.9KB."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: defect hunt against EIP-8, exact frontier formalization, packet propagation proofs, and duplicate check."
+  },
+  "limitations": "Item-level reader result at Packet.ofItems/Endpoint.ofItem/Node.ofItem; full decode additionally checks packet size, hash and signature. EIP-8 leniency is a 'should' and EthLib documents the deviation in a comment, so significance is interoperability, not safety. The nested reading of 'any additional list elements in any packet' is the interpretation EthLib's own comment flags as possible."
+}
