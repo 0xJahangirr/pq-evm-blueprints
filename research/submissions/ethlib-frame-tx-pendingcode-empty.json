@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Hegota frame tx pending-code leak freedom: inclusion then process leaves pendingCode empty (EthLib@e01e5968)",
+  "claim": "Top-level Hegota EIP-8141/EIP-7851 invariant derived from block entry, no hand-composed state: for any chainId, block environment, used gas, block state and frame transaction, if checkFrameInclusion from the block state succeeds and processFrameTransaction with the included validation, environment, fees and state succeeds (any base/blob fees, any precompile override), then the output state pendingCode is empty. SETSELFDELEGATE records pending indicators during a frame; success writes them via writePendingCode, failure rolls back to the pre-call snapshot, skipped frames and atomic-batch rollback return to a checkpoint that was already empty, proof/verify/set-delegate paths preserve emptiness, and settlement credits preserve it. Inclusion starts from .ofBlock, whose pendingCode is empty, and included.since gives Hegota. No pending set-delegate indicator leaks past transaction end into a later frame or transaction.",
+  "novelty": "Collision-checked 2026-12-24 against 850 open and 1000 merged pq-evm-blueprints PR titles: zero pendingCode titles; SETSELFDELEGATE only merged #3752 write-gas exact. Upstream proves pendingCodesValid, not end-of-transaction emptiness. The success/failure asymmetry (writePendingCode on success vs rollbackOnError snapshot on failure) cannot be expressed by upstream FrameSteps.call, which requires the property on every ended call state unconditionally, so this is not a FrameSteps instantiation or branch unfolding.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Execution/Transactions/FrameInclusion.lean checkFrameInclusion",
+      "relationship": "Top-level inclusion entry; included validation/env/fees/state and Hegota since."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Execution/Transactions/FrameProcess.lean processFrameTransaction/runFrames",
+      "relationship": "Top-level frame processing entry and loop whose checkpoints are tracked."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints merged #3752",
+      "relationship": "SETSELFDELEGATE write-gas neighbour; does not state pendingCode emptiness at tx end."
+    }
+  ],
+  "research_direction": "Hegota EIP-8141 frame transaction invariant in EthLib, upstream-ready for Execution proofs.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "EthLib frame processing at pinned revision",
+        "relationship": "processFrameTransaction and runFrames definitions.",
+        "priority_evidence": "EthLib definitions predate this work and are credited in prior_art; only the end-of-transaction emptiness consequence is claimed as new.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/FrameInclusion.lean",
+        "title": "EthLib frame inclusion at pinned revision",
+        "relationship": "checkFrameInclusion entry and included state.",
+        "priority_evidence": "EthLib definitions predate this work and are credited in prior_art; only the emptiness consequence is claimed as new.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Scouted Hegota and PeerDAS 2026-12-24 after #4834 table, #4993 unfolding and #5332 hand-composed rejections; pendingCode leak-freedom is quantified over inclusion and process entry inputs with reachable block state. Proof compiled locally Lean 4.36 against EthLib@e01e5968 before submit, axioms only propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-frame-tx-pendingcode-empty.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-frame-tx-pendingcode-empty.json, then pnp preflight on the PR. Locally compiled Lean 4.36 against EthLib@e01e5968 with listed imports before submit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA6C5D6c7bB6FA440f3BCad77d5dD967f4290BFd8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original lemma selection, Lean proof, and submission text by the contributor's AI agent (Muse) under the contributor's direction and approval; built only on pinned EthLib definitions and upstream proof lemmas.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Statement is exactly the successful inclusion-to-process path: checkFrameInclusion from .ofBlock block state, then processFrameTransaction with included validation/env/fees/state, arbitrary fees and precompile override. It does not claim anything about a transaction that fails inclusion or processing, and pending indicators may exist transiently inside a running frame; emptiness is at transaction output."
+}
