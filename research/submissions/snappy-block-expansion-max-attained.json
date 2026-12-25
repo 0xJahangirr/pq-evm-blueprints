@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Largest output of an EthLib Snappy block of each length is 1 + 64q + c (c = 0, 1, 11), attained; gossip data within the cap expands to 260,979,457 bytes",
+  "claim": "Theorem SnappyBomb.snappy_block_expansion_max over EthLib@e01e5968 (no own definition in the statement). Object: EthLib.Networking.Snappy.decompress (Networking/Snappy/Block.lean), the Snappy block decoder that the gossip decoder Gossip.decodePayload and the req/resp and era readers call. Write n for the length of a block bs and D for the length of the bytes it decompresses to. For B >= 2 element bytes write B - 2 = 3q + r (0 <= r < 3) and E(B) = 1 + 64q + c_r with c_0 = 0, c_1 = 1, c_2 = 11; E(B) = 0 for B < 2. (1) Upper bound: for every bs with decompress bs = ok out and every j with 2^(7j) <= D, D <= E(n - (j+1)). The preamble takes at least j+1 bytes, and B element bytes carry at most E(B) output bytes (about 64/3 per byte). (2) Exact: for every B >= 2 with E(B) <= 2^32 - 1 and the j with 2^(7j) <= E(B) < 2^(7(j+1)), some block of exactly B + j + 1 bytes decompresses to exactly E(B) bytes. Witness: the minimal varint of E(B) (j+1 bytes); a literal of 1 byte (r = 0, 2) or 2 bytes (r = 1); q copies [0xFE, 0x01, 0x00] (tag type 2, length 64, offset 1); for r = 2 a final copy [0x1D, 0x01] (tag type 1, length 11, offset 1). (3) Mainnet gossip: every bs with n <= 32 + N + N/6 = 12,233,418, the compressed bound of the payload cap N = Config.mainnet.MAX_PAYLOAD_SIZE = 10,485,760, decompresses to at most 260,979,457 bytes = E(12,233,414). (4) That value is attained: some bs of exactly 12,233,418 bytes decompresses to exactly 260,979,457 bytes (about 248.9 MiB, 24.9 times the cap), and for every type bound Gossip.decodePayload N typeBound bs = error (payloadTooLong 260979457 (min typeBound N)): it passes the compressed-length check and EthLib refuses it by its declared length, before any decompression. Proof: a potential argument over decompressElements: if the output before an element is at most E(t) for the t bytes read so far, it stays at most E(t') after it. Per element: a literal of L bytes costs >= L+1 and E(t + k) >= E(t) + k; copy-1 (2 bytes) writes <= 11 and E(t+2) >= E(t) + 11; copy-2 (3 bytes) writes <= 64 and E(t+3) = E(t) + 64; copy-4 (5 bytes) writes <= 64; a copy into an empty output fails, and E(t) = 0 below 2 bytes forces the first element to be a literal. Preamble: a varint of p bytes has value < 128^p. The witnesses run by induction on q (copyBytes from a constant array at offset 1 keeps it constant).",
+  "novelty": "SOUNDNESS.md at the pin, section 'The message ID of oversized data', argues in prose only: 'A 3-byte copy writes 64 bytes, so a message of at most max_compressed_len(MAX_PAYLOAD_SIZE) bytes, about 11.7 MiB, can expand to about 250 MiB.' This is the reason EthLib's messageId and decodePayload read the declared length before decompressing. No theorem at the pin bounds the output of a block by its input: Networking/Proofs/Snappy/Block.lean proves only out = declared (decompress_size_eq_declared), out <= declared at every step (decompressElements_size_le) and out <= 2^32 - 1. New here: the exact largest output of the decoder for every count of element bytes, E(B) = 1 + 64q + (0, 1, 11) for B - 2 = 3q + r, an upper bound for every valid block with a matching block for every B, and its mainnet value: the largest output of data that passes the compressed-length check is exactly 260,979,457 bytes, the prose 'about 250 MiB' made exact and attained. None of the closed Snappy records on this track (#1814, #2626, #2609, #2647, #1826, #1719, #2674) or the size records (#1635 maxMessageSize) states an output-versus-input bound; they classify elements, preambles, errors and encoder output. The credited encoder-side size records (#4917 compressed size at most n + n/65 + 7, #4362 framed overhead, #4508 copy emission) bound what the compressor writes; this record bounds what the decoder can produce from a block, the direction the message-ID argument needs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Snappy/Block.lean",
+      "relationship": "Upstream copyBytes_size, decompressElements_size_le, decompress_size_eq_declared, readPreamble_encode, decompressElements_literal_append, declaredLength_of_decompress; used here. None relates the output length to the input length."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Payload.lean",
+      "relationship": "Upstream decodePayload_declared_too_long (rejection by declared length, used for part 4) and maxCompressedLen_maxPayloadSize (the bound 32 + n + n/6)."
+    },
+    {
+      "reference": "https://github.com/google/snappy/blob/946606459314e55d029c85f9a8c46f8809467f0f/format_description.txt",
+      "relationship": "Source format: varint preamble, literals, copies with 1-, 2- and 4-byte offsets (lengths up to 11, 64, 64)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1814",
+      "relationship": "Closed classification of EthLib Snappy block decompression (element laws); no expansion bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1635",
+      "relationship": "EthLib req/resp maxMessageSize (compressed bound and floor); bounds compressed sizes, not decompressed output."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4917",
+      "relationship": "Credited: compressor output at most n + n/65 + 7 (n + 2 up to 60 bytes). Encoder side; this record is the decoder-side maximum, attained."
+    }
+  ],
+  "research_direction": "EthLib networking: resource bounds of the Snappy decoder that gossip and req/resp run on peer data",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "An earlier run of the agent proved a linear bound; a later run rebuilt it and proved the exact maximum. Read SOUNDNESS.md of the pinned EthLib@e01e5968 (message ID of oversized data: Snappy expansion argued in prose) and Networking/Snappy/Block.lean; checked 3,684 BP PR titles for duplicates. Rechecked 2026-12-23 at EthLib@e01e5968 (pnp.fun@da044c0f) against BP PRs to #5300 and the credited evidence index."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/snappy-block-expansion-max-attained.json",
+    "reproduce": "pnp check research/submissions/snappy-block-expansion-max-attained.json --lean. Locally: verify_open (pnp.fun da044c0f, policy 6504cc88, image 25ea569a, EthLib@e01e5968) pass, production_verified, checker_set 6/6, statement_hash 5e25c20d04745b7f888b19c9782668d15a27b0317f99a13b6c5cf21ec54e8e6c, bundle 2cd8b36f0f7d35af078f265df3ed827ece2b55894c3d3be07dc97fdb41940fd8; theorem SnappyBomb.snappy_block_expansion_max; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. An earlier run of the agent found the SOUNDNESS.md prose bound without a theorem and proved a linear expansion bound; a later run rebuilt it, proved the exact largest output for every length with matching witnesses, and the mainnet value with its gossip rejection."
+  },
+  "limitations": "(1) The bound is on EthLib's decoder; it equals the Snappy format's own bound since EthLib follows format_description.txt (no theorem relates it to google/snappy's C++). (2) Part 1 is stated per preamble width j: the largest output of a block of exactly n bytes is E(n - (j+1)) for the j that fits that value; near a power of 128 the widths of neighbouring lengths differ, and the theorem does not tabulate that choice. (3) Part 4 shows that EthLib refuses the maximal block unread; the source's message ID, which decompresses before validation, is not modelled, so 'the source would allocate 260,979,457 bytes' is the reading of the theorem, not a theorem about the source. (4) Framed Snappy (req/resp chunks) is not covered."
+}
