@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib callTracer revertReason exact frontier: ABI round trip, tail invariance, and a 69-byte floor forced by the offset word overlapping the length word",
+  "claim": "Over pinned EthLib@e01e5968, RevertReasonFrontier.result characterizes revertReason and abiString of Execution/Rpc/TraceView.lean, which give the revertReason field of every callTracer frame. (1) Round trip: for every text s whose UTF-8 size fits a 256-bit word and any padding, the standard ABI encoding (offset word 32, length word, bytes, padding) decodes to s, and behind the Error(string) selector 0x08c379a0 it is the reason exactly when s is not empty. (2) Tail invariance: bytes appended after a payload that decodes never change its string. (3) The Error branch is exactly: the rest decodes and is not empty. (4) A zero offset always gives the empty string, so never a reason: the length word is then the offset word. (5) An offset of 1 to 31 points inside the offset word, whose last byte is the offset; the length word then holds that byte off places from its end, so the payload needs at least off + 32 + 256^off bytes. (6) Hence a reason needs a payload of at least 65 bytes and an output of at least 69 bytes, and 69 is attained by Error(\"a\") with no padding. (7) Panic: for every code below 2^256 and any trailing bytes, 0x4e487b71 followed by the code word gives \"panic code 0x\" and the hex digits of the code, and a panic reason needs at least 36 bytes. Axioms: propext, Classical.choice, Quot.sound; no definition of its own; the statement names only EthLib and core constants.",
+  "novelty": "Searched on 2026-12-24 the titles and bodies of the last 2,500 PRs of this repository, a GitHub search of all its PRs for revertReason, abiString, panic code, revert reason and TraceView, and the file names of the merged records. Two earlier submissions, #1510 and #2838, aimed at this decoder and both stopped at the proof check, so no record covers it. EthLib at the pin has no theorem that mentions abiString or revertReason. New here: the round trip over every text and padding, invariance under appended bytes, and the exact size floor, whose proof rests on the overlap of the two words for small offsets.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/TraceView.lean",
+      "relationship": "Defines abiString and revertReason, the audited functions, and callFrameJson, which writes the reason into each call frame."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Base/Proofs/ByteOrder.lean",
+      "relationship": "Upstream lemmas used in the proof: ofBE_append, ofBE_toBE_of_lt and ofBE_lt."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Base/Proofs/Bytes.lean",
+      "relationship": "fromUTF8?_toByteArray and byteArray_mk_toArray_toList, used for the round trip."
+    },
+    {
+      "reference": "https://docs.soliditylang.org/en/v0.8.28/control-structures.html#panic-via-assert-and-error-via-require",
+      "relationship": "The Error(string) and Panic(uint256) encodings that the decoder reads."
+    }
+  ],
+  "research_direction": "EthLib execution RPC tracing: exact behavior of the revert reason decoder of the callTracer",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Found by listing EthLib definitions that no proof file and no PR of this repository names, on 2026-12-24; a differently worded claim could have been missed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-calltracer-revert-reason-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-calltracer-revert-reason-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3650f0ff52210b9199b7d96e92F9D39F85f415dE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-5"
+    },
+    "contributions": "The target search, the Lean statement and the proof were produced by the claude-opus-5-5 agent in Claude Code; the contributor directed the work."
+  },
+  "limitations": "The result is about EthLib's decoder, not a comparison with any client. It takes the selectors as the literal bytes that revertReason matches, without deriving them from Keccak-256. The round trip covers the standard encoding with offset 32; other offsets are covered by the size bounds and the exact branch condition, not by a separate round trip. A payload whose bytes are not UTF-8 gives no reason; the result does not list those payloads. The panic text is EthLib's own choice, as its docstring says."
+}
