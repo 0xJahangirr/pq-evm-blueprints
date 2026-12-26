@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Which EthLib block gas totals can reproduce an ordered list of payer settlements?",
+  "claim": "For any pinned fork from Glamsterdam, take ordered rows of sender, ordinary transaction, payer gas bill b and signed state delta. Assume each calldata floor F fits its transaction gas limit G. Set S to the nonnegative part of the state delta and U to min(G, b + floor(b/4)). A row is feasible exactly when F ≤ b ≤ G and S ≤ U. Sum the row execution endpoints max(F, b − S) and max(F, U − S) separately, with saturating subtraction. Raise each sum to at least the total S. If all rows are feasible, the possible header gas totals are every integer between those two endpoints, inclusive. Otherwise there is no solution. The witnesses keep row order and reproduce the entire native settlement at every base fee, relative to spending b with zero refund. This comparison pair defines a payer settlement only. It need not cover S itself when S exceeds b. They realize the requested header figure through transactionBlockGas, BlockGas.sum and BlockGas.gasUsed.",
+  "novelty": "The ordinary transaction path computes a payer bill and separate block counters. Matching the bills leaves a reconstruction problem for a block auditor. Inverting the one-fifth cap gives an exact upper spend. For each requested execution count in the interval, a clipped spend and a matching counter realize it while respecting the floor and state charge. An induction splits a requested aggregate into attainable row counts. The final max with state gas can hide part or all of that interval. This proves simultaneous attainability rather than independent bounds on the outputs of a fixed run.",
+  "research_direction": "Inverse accounting across EIP-3529, EIP-7623, EIP-7778 and EIP-8037",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/728",
+      "relationship": "Forward execution/state accounting and aggregation for given block counts. The inverse image at fixed payer bills needs new existence witnesses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4820",
+      "relationship": "Compares block and payer gas for a single specified spend and refund. Here both are unknown and the target is an aggregate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3764",
+      "relationship": "Realized refund and escrow split for admitted transactions. Our accounting witnesses do not assert admission."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4680",
+      "relationship": "Cap, headroom and floor for a fixed pre-refund use. This work varies that use and reconstructs a whole ordered list."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4415",
+      "relationship": "Effect of reclassifying state gas in frame transactions. Here state deltas are specified and the ordinary transaction counters vary."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/Settlement.lean",
+        "title": "Payer and block accounting",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines all four functions at the boundary of the theorem.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Settlement.lean",
+        "title": "Existing refund identities and block bounds",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The min formula for a refund and forward bounds are already known.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/Process.lean",
+        "title": "Ordinary transaction processing",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The caller passes gas left, refund and signed state gas into transactionBlockGas.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "Ordinary receipts and the header gas check",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The receipt accumulates the payer figure. The header check uses the block counters.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation and public research related to Inverse accounting across EIP-3529, EIP-7623, EIP-7778 and EIP-8037. No priority is claimed for the underlying mathematical tools. The prior-art search is limited by public indexing and terminology."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/block-gas-reconciliation.json",
+    "reproduce": "Run pnp check research/submissions/block-gas-reconciliation.json --lean with the pinned policy. Select GasReconciliation.totals."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6"
+    },
+    "contributions": "AI-assisted research with OpenAI Codex. Codex drafted the theorem and proof. Separate Codex sessions performed technical reproduction and a prior-art assessment."
+  },
+  "limitations": "An inverse theorem at the post-execution accounting interface. Each gas-left value is at most G and the nonnegative state charge is at most the pre-refund spend. Counters and gas-left arguments may be chosen independently per row subject to the stated constraints. This need not model a mixed block. No claim that an EVM execution, transaction admission, opcode schedule, block gas limit, blob limit or full block transition realizes each accounting witness. The scope is the ordinary settlement path, not frame settlement. It does not infer the signed state deltas from receipts."
+}
