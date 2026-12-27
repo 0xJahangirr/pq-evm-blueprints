@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Every random-oracle draw-ends discharge in the epoch transition needs only an active-validator balance cap, not a registry-wide one",
+  "claim": "Over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, three sibling theorems in Consensus/Proofs/Transition/Totality discharge a random-oracle draw-ends assumption from a `capped` hypothesis that bounds the effective balance of EVERY validator in the whole registry by `drawCap`: `EthLib.Consensus.ProposersDrawEnd.of_atCap` (ProposerLookahead.lean), `EthLib.Consensus.PtcDrawsEnd.of_atCap` (PtcWindow.lean) and `EthLib.Consensus.SyncDrawEnds.of_atCap` (SyncCommittee.lean). In every one, the underlying selection it feeds (`computeSlotProposer_ok`, `computeBalanceWeightedSelection_ok` for the PTC and for the sync committee) only ever reads the balance of a validator that is drawn from the active set at the epoch -- for proposers, additionally unslashed from Gloas, since `proposerCandidates` filters those out. This record proves all three with the sharp hypothesis instead: `X.of_atCap_active` bounds only active (and, for proposers, Gloas-unslashed) validators, leaving every inactive validator's balance unconstrained. A single shared lemma, `activeOnly_capped_strictly_weaker`, proves the weakening is genuine and not cosmetic for all three at once: a registry made of one inactive validator above `drawCap` satisfies the active-only `capped` vacuously (the validator is never active, so the implication never fires) while it falsifies the original, registry-wide `capped` outright. `ProposersDrawEnd.of_atCap_strictly_weaker`, `PtcDrawsEnd.of_atCap_strictly_weaker` and `SyncDrawEnds.of_atCap_strictly_weaker` instantiate it for each theorem's own statement shape. `EthLib.Consensus.AggregationDrawsEnd`, the fourth draw in the same epoch transition, has no balance-cap hypothesis at all to weaken (its draws-end Prop carries no `capped` field), so these three are the exhaustive set of this shape in the transition.",
+  "novelty": "Found by generalizing a single instance: of_atCap's own proof, in each of the three files, derives an active-validator witness at the one point it calls `capped` (via `mem_iff_of_getActiveValidatorIndicesChecked_ok` or, for proposers, through `proposerCandidates`'s own membership lemma) and immediately discards it, binding it as `_`. Grepped the whole Consensus/Proofs tree for that exact idiom -- `obtain <binding>, _> := (mem_iff_of_getActiveValidatorIndicesChecked_ok ...).mp` immediately before a call to a registry-wide `capped` -- and it is exactly these three, no more, no fewer. Searched pq-evm-blueprints (open and closed PRs) for ProposersDrawEnd, PtcDrawsEnd, SyncDrawEnds, of_atCap and drawCap: no hits anywhere. Named consumers of all three Props -- EthLib.Consensus.EpochDraws.drawsEnd and EthLib.Consensus.UpgradeDraws.drawsEnd, both in RunHypotheses.lean -- take `capped` as a parameter supplied by their own caller for each draw (the proposers, ptc and sync fields of EpochDraws.drawsEnd, and the phase0/pectra/fusaka cases of UpgradeDraws.drawsEnd), never derive it from anything already in scope, so weakening of_atCap's own hypothesis changes no consumer's proof obligation -- it only ever makes the hypothesis their own caller must eventually supply easier to discharge.",
+  "prior_art": [
+    {
+      "reference": "EthLib e01e59681bcd, Consensus/Proofs/Transition/Totality/ProposerLookahead.lean, theorem ProposersDrawEnd.of_atCap",
+      "relationship": "The first theorem weakened. Threads the already-derived active-validator witness (discarded as _ in the original) plus the Gloas-unslashed fact already used for its own full existential through to a genuinely weaker hypothesis."
+    },
+    {
+      "reference": "EthLib e01e59681bcd, Consensus/Proofs/Transition/Totality/PtcWindow.lean, theorem PtcDrawsEnd.of_atCap",
+      "relationship": "The second theorem weakened, same discard idiom at the one place capped is applied inside the balance-weighted-selection's known-hypothesis closure."
+    },
+    {
+      "reference": "EthLib e01e59681bcd, Consensus/Proofs/Transition/Totality/SyncCommittee.lean, theorem SyncDrawEnds.of_atCap",
+      "relationship": "The third theorem weakened, the simplest of the three since the sync committee draws directly from the active-index array with no committee indirection and no Gloas-unslashed filter to track."
+    },
+    {
+      "reference": "EthLib e01e59681bcd, Consensus/Proofs/Transition/Totality/RunHypotheses.lean, EpochDraws.drawsEnd and UpgradeDraws.drawsEnd",
+      "relationship": "The named consumers of all three Props. Read in full to confirm capped is a parameter they receive, not a fact they derive, so the weakening changes nothing about their own obligations while making each easier."
+    }
+  ],
+  "research_direction": "AggregationDrawsEnd has a different shape (no capped field); whether it has an analogous over-strength was not checked.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read ProposersDrawEnd.of_atCap's proof line by line, noticed the discarded active-validator witness, then grepped the same discard idiom across the whole Consensus/Proofs tree and found it recurs verbatim in exactly two more sibling theorems, PtcDrawsEnd.of_atCap and SyncDrawEnds.of_atCap, with no further matches."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-draw-ends-active-cap-only.json",
+    "reproduce": "In a checkout at EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, with the artifact source written to a file under the three imports it names: lake env lean -DwarningAsError=false DRAWENDSWEAK.lean. It elaborates with no error; #print axioms reports [propext, Classical.choice, Quot.sound] for all six theorems (of_atCap_active and of_atCap_strictly_weaker for each of the three), with no sorryAx."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proof, screening and gate evidence by this agent against the pinned library."
+  },
+  "limitations": "The weakening only removes the constraint on inactive (and, for proposers, slashed-from-Gloas) validators; an active, otherwise-eligible validator still needs its balance bounded by drawCap exactly as before -- none of the three is a bound-free version of its theorem. All three still require DrawFits, the 2^40 registry-size cap, and each draw's own room bound unchanged, and each still assumes, rather than proves, that one eligible validator sits exactly at the cap (the random-oracle probability side of each draw ending is explicitly out of scope in the library's own docstrings, as it was for the original theorems). The shared strictness witness is a minimal one-validator registry for each theorem, not a general characterization of exactly how much weaker each hypothesis is on a registry of arbitrary size. AggregationDrawsEnd is confirmed out of scope for this exact shape, not shown to have no analogous issue of a different shape."
+}
