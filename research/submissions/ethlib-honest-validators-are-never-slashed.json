@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A validator that follows the protocol is never slashed: no honest node accepts a block with a slashing of it, and no vote-counting state marks it",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibNeverSlashed.result proves the following. In EthLib's network model, honest validators run the fork choice while everyone else may send anything the model allows. Take any execution where slots last a positive time, honest nodes start from one anchor, and no honest validator is slashed in the anchor state. Assume the proposal rule of one block per slot, and that no one forges a block signature: when a new block accepted by an honest node carries a proposer slashing, a header there that verifies under an honest validator's key is the header of a block which that validator sent. Then three things hold at every moment and every fork. No new block that an honest node accepts carries a slashing of an honest validator, whether for votes or for proposals. EthLib's premise HonestCountedStatesUnslashed holds up to every time bound: no honest validator is slashed in a state that an honest node holds, or gets from it through empty slots toward a held child. And no honest validator is slashed in a checkpoint state that an honest node reads, such as its justified state. The adversary may hold any share of the stake, delay messages without bound, and put any slashing into its blocks.",
+  "novelty": "SOUNDNESS.md names this as an open condition. L6750 says that a run alone could slash honest validators and that HonestCountedStatesUnslashed gives the condition; L6196, L6631 and L6846 take it as a premise of the fast confirmation theorems. No theorem at the pin concludes it. EthLib has two separate halves. Execution.isSlashableAttestationData_honest is about messages: two sent votes of an honest validator never conflict. slashedFlagAt_processBlock is about the chain: a block sets a slashed flag only through a slashing that it carries. This result joins them through the block handler and the state transition of each accepted block, by induction over the events of the execution, across tick, block, vote, slashing and payload events. The model covers votes only, since the signature of a block is no statement there. So the proposer half is new: the one-block-per-slot rule and the header check of the transition show that two conflicting headers of an honest validator cannot both verify.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/537",
+      "relationship": "Merged: every slashed validator of a run traces back to a slashing in a block, also across the upgrade to PQ. It says where a slashing comes from, not that an honest validator never has one, and it has no network or honest behavior."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4031",
+      "relationship": "Merged: slashing evidence is spent once a block includes it. It is about replaying evidence against a validator already slashed, on a chain without honest validators."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4608",
+      "relationship": "Merged: premises of the honest vote check hold on reachable stores, so an honest vote passes the check before signing. It is about votes and never reads a slashed flag of a state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4971",
+      "relationship": "Open: an honest validator is not slashable in the abstract Casper FFG model. It covers votes of that model, not blocks, proposer slashings or the slashed flag of a beacon state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4947",
+      "relationship": "Open: finality from the network model, where the voters of both epochs are assumed unslashed. The unslashed part is what is proved here for honest validators."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestEquivocators.lean",
+      "relationship": "isSlashableAttestationData_honest and equivocatingIndices_honest treat sent votes and the equivocator list of a store. Neither reaches the slashed flag of a state or a proposer slashing."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/SlashedFlagsBlock.lean",
+      "relationship": "slashedFlagAt_processBlock traces a flag set by one block to a slashing that the block carries. It is used here for each accepted block."
+    }
+  ],
+  "research_direction": "Proves the premise HonestCountedStatesUnslashed of SOUNDNESS.md L6750 from the network model, for votes and for proposals.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "SOUNDNESS.md and the proofs at the pin were searched for HonestCountedStatesUnslashed: it appears only as a premise. Pull requests, open and closed, were searched for that name, for never slashed, honest validator slashed, slashed_evidence, slashing protection and unslashed premise.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/HistoricalStatements.lean",
+        "title": "EthLib, premises of the fast confirmation theorems",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines CountedState and HonestCountedStatesUnslashed, the premise that is proved here."
+      },
+      {
+        "priority_evidence": "SOUNDNESS.md and the proofs at the pin were searched for HonestCountedStatesUnslashed: it appears only as a premise. Pull requests, open and closed, were searched for that name, for never slashed, honest validator slashed, slashed_evidence, slashing protection and unslashed premise.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestDuties.lean",
+        "title": "EthLib, the duties of honest validators in the network model",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the statements of messages and honestForkChoice, the protocol of the execution."
+      },
+      {
+        "priority_evidence": "SOUNDNESS.md and the proofs at the pin were searched for HonestCountedStatesUnslashed: it appears only as a premise. Pull requests, open and closed, were searched for that name, for never slashed, honest validator slashed, slashed_evidence, slashing protection and unslashed premise.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestProposal.lean",
+        "title": "EthLib, honest proposals in the network model",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Its Proposes contains the rule of at most one block per slot that is taken here."
+      },
+      {
+        "priority_evidence": "SOUNDNESS.md and the proofs at the pin were searched for HonestCountedStatesUnslashed: it appears only as a premise. Pull requests, open and closed, were searched for that name, for never slashed, honest validator slashed, slashed_evidence, slashing protection and unslashed premise.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the condition as an assumption at L6196, L6631, L6750 and L6846."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md and the proofs at the pin were searched for HonestCountedStatesUnslashed: it appears only as a premise. Pull requests, open and closed, were searched for that name, for never slashed, honest validator slashed, slashed_evidence, slashing protection and unslashed premise."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-honest-validators-are-never-slashed.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-honest-validators-are-never-slashed.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The block signature part is an assumption, as EthLib does with UnforgedProposals: the model has no statement for block signatures, so unforgeability is stated for headers that pass checkHeaderSignature inside an accepted new block. Vote unforgeability is the rule of EthLib's own network model. The rule of one block per slot is the second clause of Proposes; the rest of Proposes is not needed. An honest validator is one whose every run of its keys follows the model, so a key used on two machines without shared protection is outside. The execution stays at the fork of its message type, and the anchor state must hold no slashed honest validator. The result is about slashing only: an honest validator can still lose balance to inactivity penalties."
+}
