@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "What a phone wallet shows as final is final at a full node too: a light client ends on a block of the node's finalized chain, with the same account state root",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, LightClientMeetsNode.result proves the following. Take a full node of EthLib, a fork choice store that handlers reach from an anchor, at a fork from Capella to Fulu, and a light client that starts at any store and processes any number of updates. Suppose that the sync committee signed each update for a block on the chain of the node's head, and that this chain has finalized a block since the anchor. Then the finalized header that the light client shows at the end is the one it started with, or it is the header of a block that the full node holds: the checkpoint block of some epoch on the chain of the node's head, of an epoch that the node has finalized, and the node's own finalized block is built on it. The slot and the state root are those of the block, and the execution header that the client shows, with the state root of all accounts, the block hash and the number, is the header of the payload in that block. In every other case the theorem names two different values with one hash: messages of 64 bytes from a search over two Merkle branches, two beacon headers, or two payload headers.",
+  "novelty": "EthLib proves what one accepted update shows about the state behind it, and on its own what fork choice finalizes. No theorem of it has both a light client store and a fork choice store. The pull requests found stay on one side: the roots that a chain records, the committees that a client follows, or the fields of a header. New here is the join: the finalized checkpoint that an update proves is the checkpoint block of the node's head and lies under the node's finalized block, for a whole run of updates and not for one; the finalized epoch of the client is never past the one of the node; and the beacon header and the execution header of the client are those of the block that the node stores.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6095",
+      "relationship": "Merged, by the same author: one accepted update for a block of a chain proves a root that this chain recorded. It has one update, no light client store after it, no full node with fork choice and no execution header. Here a run of updates is compared with the head and the finalized block of a node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6066",
+      "relationship": "By another author: a client can process one update in each of many periods, and its committees match those of the chain. It is about the committees inside the client and one chain; it does not compare the finalized header with the fork choice of a full node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6369",
+      "relationship": "Open, by the same author: two chains share one finalized state, or a third of the stake is accountable. Both sides are full chains; a light client, its updates and its execution header are not part of it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6294",
+      "relationship": "Open, by another author: applying an update can move the finalized header over several periods without a change of the committees. It is about the committees that stay; here the header itself is shown to be right whenever the update is for the chain of the node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5949",
+      "relationship": "Merged, by the same author: with a valid header, an account proof from any server gives the true account. It starts from the header; this theorem says that the header of the client is the one of the block that a full node has finalized."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1469",
+      "relationship": "Closed, by another author: two updates that move the finalized header share a third of the committee. It counts signers and says nothing on the block that the header names or on a full node."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Authenticate.lean",
+      "relationship": "EthLib: the root that an accepted update proves is the one in the finalized checkpoint of the attested state, or a search returns a collision. Used here for one step of the run; it has no fork choice store."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Execution.lean",
+      "relationship": "EthLib: the execution root of a valid header is the root of the payload in the body with its body root, or a search returns a collision. Used here for the block that the full node holds; EthLib does not say that the node holds it."
+    }
+  ],
+  "research_direction": "Joins the light client protocol to the fork choice of a full node, so that a light wallet can rely on what it shows as final.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for light client with full node, fork choice, finalized checkpoint, finalizedHeader, processLightClientUpdate, force update, execution header and state root, and the theorems of EthLib under LightClient and ForkChoice. No hit relates a light client store to a fork choice store.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, light client",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The section on the light client, from line 8064, lists what an accepted update proves about a state whose root is the attested one. It does not say that a full node holds, finalized or follows the block behind it."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for light client with full node, fork choice, finalized checkpoint, finalizedHeader, processLightClientUpdate, force update, execution header and state root, and the theorems of EthLib under LightClient and ForkChoice. No hit relates a light client store to a fork choice store.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/LightClient/Sync.lean",
+        "title": "EthLib, the light client sync protocol",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the light client store and processLightClientUpdate, which the theorem runs any number of times."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for light client with full node, fork choice, finalized checkpoint, finalizedHeader, processLightClientUpdate, force update, execution header and state root, and the theorems of EthLib under LightClient and ForkChoice. No hit relates a light client store to a fork choice store.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/CheckpointBlocks.lean",
+        "title": "EthLib, checkpoint blocks in fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Shows that the checkpoints of a held state name ancestors of its block, which places the finalized root of the attested state on the chain of the head."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for light client with full node, fork choice, finalized checkpoint, finalizedHeader, processLightClientUpdate, force update, execution header and state root, and the theorems of EthLib under LightClient and ForkChoice. No hit relates a light client store to a fork choice store."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-light-client-and-full-node-agree-on-what-is-final.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-light-client-and-full-node-agree-on-what-is-final.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "That the committee signed each update for a block on the chain of the node's head is a premise; an honest majority of the committee is what gives it in practice, and the theorem does not derive it from signatures. The header of an update is tied to that block by its slot and its state root. The full node is compared at one moment, with the head that it has then. The chain must have finalized an epoch after the anchor of the node in each attested state. The forks are Capella to Fulu, and the client and the node are at the same fork; from Gloas a header carries only a block hash. The runs are those of processLightClientUpdate; the forced update after a timeout, which can take a header that is not final, is not covered. If no update moves the finalized header, the client shows the header that it started with, on which nothing is said. That some branch of the store is viable is a premise, as fork choice otherwise returns the justified block. The forks of the config start in order, each held block is at a slot of its fork, the buffer of block roots covers two epochs and the state root of the anchor block is not zero, as on mainnet."
+}
