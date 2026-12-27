@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Post-quantum block processing and external-builder solvency with leanXMSS-signed external execution payload bids",
+  "claim": "Over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (0 self-definitions in statement, standard axioms propext/Classical.choice/Quot.sound, formal_statement 19,885 B), PqExternalBidHonestBlock.result closes the open gap noted in EthLib SOUNDNESS.md (L8747-L8754) by joining processExecutionPayloadBid_exists_ok_of_xmssSign (Consensus/Proofs/HonestBlockInput.lean) into full post-quantum block processing (stateBeforeOperations, processBlock, and applySignedBlock). For any fork >= .pq (with gloas : .glamsterdam <= fork and capella : .shapella <= fork), any passing parent execution payload (processParentExecutionPayload, carrying arbitrary deposit, withdrawal, consolidation, builder-deposit, builder-exit, and voluntary-exit requests provided no builder exit targets the bidder's registry key builderExitRegistryKey fork req.pubkey) and passing block withdrawals (processWithdrawals), an active external builder (bIdx != BUILDER_INDEX_SELF_BUILD) whose initial balance covers MIN_DEPOSIT_AMOUNT + pendingBuilderTotal + lateBidValue + bid.value and who signs a valid bid via getExecutionPayloadBidXmssSignature survives both parent execution requests and block withdrawals as an active, solvent payload builder. Consequently, stateBeforeOperations succeeds to a pre-operations state input preserving getBeaconProposerIndex, AttestationReadsKept config parented input, MixesKeptBut epoch parented input, input.latestExecutionPayloadBid gloas = bid, and weight-0 payment recording paymentAt input gloas bidPos = bidPayment bid proposerIdx when 0 < bid.value. Moreover, for any passing post-quantum processOperations run yielding a Sized state attested, processBlock and leanXMSS-signed applySignedBlock succeed to attested, attested.latestExecutionPayloadBid gloas = bid persists, paymentAt attested gloas bidPos either equals paymentAt input gloas bidPos or is emptied (if a slashing in the block slashes the proposer), and BuilderDebtCovered attested gloas is preserved.",
+  "novelty": "Audited EthLib@e01e5968 SOUNDNESS.md (L8747-L8754), HonestBlockInput.lean, HonestBlock.lean, Transition/BuilderDebtBlock.lean, Transition/BuilderDebtWithdrawals.lean, Transition/BuilderDebtOperations.lean, Transition/BuilderRequests.lean, Transition/ParentRequests.lean, and all merged/open pq-evm-blueprints PRs on 2026-12-27. In EthLib@e01e5968, processExecutionPayloadBid_exists_ok_of_xmssSign proves only the isolated execution-payload-bid step on a pre-bid state and SOUNDNESS.md L8754 explicitly notes that joining an external builder's leanXMSS-signed bid into block processing is left open. Doing so is non-trivial because processParentExecutionPayload and processWithdrawals mutate the builder registry, builder balances, pending payments, and pending withdrawals before processExecutionPayloadBid runs: we prove (1) active-builder identity survival and non-decreasing balance across settleParentPayment, validator requests, processBuilderDepositRequest (non-reusability of active builders with withdrawableEpoch = FAR_FUTURE_EPOCH under 2 <= SLOTS_PER_EPOCH), processBuilderExitRequest (matching builderExitRegistryKey fork req.pubkey), and parent voluntary exits, with pendingBuilderTotal growing by at most lateBidValue; (2) active-builder non-sweeping and exact balance-vs-pending-withdrawal conservation across processWithdrawals under BuilderDebtCovered, preserving canBuilderCoverBid; (3) BLS-free PQ stateBeforeOperations assembly yielding AttestationReadsKept and weight-0 bidPayment recording; and (4) post-block persistence of latestExecutionPayloadBid, bid payment (or proposer-slashing cancellation), and BuilderDebtCovered across arbitrary passing PQ processOperations.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 EthLib/Consensus/Proofs/HonestBlockInput.lean and SOUNDNESS.md:L8747-L8754",
+      "relationship": "Proves processExecutionPayloadBid_exists_ok_of_xmssSign only as an isolated bid step and explicitly leaves joining external builder bids into block processing open (L8754); this theorem joins it end-to-end into stateBeforeOperations, processBlock, and applySignedBlock."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Consensus/Proofs/Transition/BuilderDebtBlock.lean, BuilderDebtWithdrawals.lean, and BuilderDebtOperations.lean",
+      "relationship": "Supplies BuilderDebtCovered, BuilderDebtCovered.processBlock, processWithdrawals_builders/queue invariants, and processOperations_of_steps used to track external builder solvency across withdrawals and prove post-operations bid/payment/debt persistence."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Consensus/Proofs/Transition/BuilderRequests.lean and ParentRequests.lean",
+      "relationship": "Supplies processBuilderDepositRequest_spec, processBuilderExitRequest_builders, and parent execution request decomposition used to establish active-builder survival, non-reusability, and pendingBuilderTotal bounds across processParentExecutionPayload."
+    }
+  ],
+  "research_direction": "IV-I EthLib SOUNDNESS.md:L8747-L8754 closure: leanXMSS external builder bids in PQ block processing and builder-debt conservation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Direct audit of EthLib@e01e5968 SOUNDNESS.md:L8747-L8754, Consensus/Proofs/HonestBlockInput.lean, HonestBlock.lean, Transition/BuilderRequests.lean, Transition/BuilderDebtWithdrawals.lean, Transition/BuilderDebtOperations.lean, and Transition/BuilderDebtBlock.lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-external-bid-honest-block.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7, ethlibLint: true, 6 independent kernels: leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron). Theorem PqExternalBidHonestBlock.result over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c; bundle 94,962 B (source 93,268 B); candidate.ndjson 123.1 MB (2,452,226 lines); formal_statement 19,885 B (0 self-defs); IntakeProbe 0/1 automation-closed (EthLib 137, Init 33); statement_hash d2afdcd7ea47f28a88edd762dc1793d02ef233dafa6e61b0e62f41b85065c812; bundle_hash 3815fbb261d522d9f35de5514ac345c1127cafe6e737599bec48d7e22700ae0b; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted formalization, external-builder survival/solvency proofs across parent execution requests and withdrawals, BLS-free PQ block assembly and post-operations persistence, Policy v7 audit, 6-kernel verification, and duplicate/upstream audit."
+  },
+  "limitations": "As in EthLib's processExecutionPayloadBid_exists_ok_of_xmssSign (SOUNDNESS.md L8748-L8752) and processBlock_honestBlock_of_pq_le, leanXMSS signature verification for the chosen proposer and external-builder key pairs/leaves is assumed, processParentExecutionPayload and processWithdrawals are assumed to pass, and the block operations step is quantified over any passing processOperations run on the resulting pre-operations state (keeping the statement modular and composable with both honest-attestation and general PQ operation blocks)."
+}
