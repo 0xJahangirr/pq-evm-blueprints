@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "After one quiet network delay all honest Ethereum nodes name the same finalized block and the same justified block, or there is evidence of a broken rule",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, SameFinal.result proves the following. Take any execution of the honest fork choice in EthLib's network model, at any fork, partially synchronous with delay D after a stabilisation time. Two honest nodes start from the store of one anchor. Each reads its store at least D after a common earlier event, is up to date with what it received, and has added no block since that event; both are in the same slot. Then their justified checkpoints are equal and their finalized checkpoints are equal, epoch and root. The only alternatives are named: two honest stores hold two different blocks at one root; two honest stores hold two different justified checkpoints of one epoch, or an honest finalized checkpoint is off an honest justified chain, each with the runs of the state transition and the stake bound that EthLib's direct safety theorem attaches to them. The order in which blocks and votes arrived, and side branches that only one node holds, make no difference.",
+  "novelty": "EthLib shows that two honest stores do not hold two different justified checkpoints of one epoch, or evidence holds. It does not show that they have reached the same epoch: one node could be an epoch behind the other. It bounds one justified epoch by another across nodes only for a synchronous network inside private lemmas and for an earlier epoch of the sender, and it has no such bound for finalized epochs. New here: a store has adopted the finalized checkpoint of the pull-up of each held block once the epoch of that block is over, through every handler, with the origin of the finalized checkpoint of each store. With the delivery of the block behind a checkpoint, this gives equal finalized epochs and equal justified epochs in both directions, under partial synchrony. The roots then agree as both finalized blocks lie on one justified chain.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6105",
+      "relationship": "Merged, by the same author: after the delay a second node holds the finalized chain of the first and answers ancestry alike. It takes the finalized checkpoint of one store as given and does not say that the two stores name the same one. The delivery of blocks is shared."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6369",
+      "relationship": "Open, by the same author: two chains pass through one state at the first slot of an epoch that one of them finalized. It compares two runs of the state transition; it has no network or store, and it allows one side to be behind. This theorem says that neither store is behind."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6002",
+      "relationship": "Merged, by another author: in one reachable store the realized finalized epoch is at most the unrealized one. It has one store and gives an upper bound; this theorem needs the converse kind of fact, that a store has adopted what its blocks finalize, and compares two stores."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6073",
+      "relationship": "Merged, by the same author: every honest node has a head and admits delayed blocks. It is about the existence of a head, not about the checkpoints of two nodes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/HistoricalReads.lean",
+      "relationship": "EthLib: selectedCheckpointsAgree_or_evidence and crossStoreFinality_or_evidence. The first compares checkpoints of one epoch, the second reads one finalized checkpoint in another store. Both are used here; neither says that the epochs of the two stores are equal."
+    }
+  ],
+  "research_direction": "Shows that finality, the fact that exchanges, bridges and wallets wait for, is one fact shared by all honest nodes and not a view of one node.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for same finalized checkpoint, finalized checkpoints agree, agree on finality, one finalized checkpoint, same justified checkpoint, unrealized finalized and pulled up finalized, and the theorems of EthLib on checkpoints of two stores. The hits treat one store, or two chains with no store.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, justified checkpoints across honest stores",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 6547 and 6548 state what EthLib derives on justified checkpoints of honest stores: agreement at one epoch, or evidence. The equality of the epochs, and of the finalized checkpoints, is what this theorem adds."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for same finalized checkpoint, finalized checkpoints agree, agree on finality, one finalized checkpoint, same justified checkpoint, unrealized finalized and pulled up finalized, and the theorems of EthLib on checkpoints of two stores. The hits treat one store, or two chains with no store.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Checkpoints.lean",
+        "title": "EthLib, the checkpoints of a reachable store",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Proves that a store adopts the pulled-up justified checkpoint of a held block after its epoch. The version for finalized checkpoints follows the same induction and is proved here."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for same finalized checkpoint, finalized checkpoints agree, agree on finality, one finalized checkpoint, same justified checkpoint, unrealized finalized and pulled up finalized, and the theorems of EthLib on checkpoints of two stores. The hits treat one store, or two chains with no store."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-honest-nodes-agree-on-what-is-justified-and-final.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-honest-nodes-agree-on-what-is-justified-and-final.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The two nodes must be in the same slot, up to date with their views, and must not have added a block since an event one delay earlier; the theorem does not bound disagreement while new blocks arrive. BlocksAdmitted, the premise of the network model that a delayed valid block is taken, is kept. All held states are at the fork of the anchor, before the next scheduled fork, and the anchor is at the start of an epoch and comes from a genesis by a valid run. The stake floors, the nonzero state roots, the absence of a block before the anchor and the absence of a collision of legacy keys are the premises of EthLib's direct safety theorem and are kept. The evidence in the alternatives is that of EthLib: its stake bound contains the drift of the validator set since the anchor, so with enough churn it can hold with no accountable validator. The epoch bound on honest stores is a premise and can be chosen as large as wanted, but the stake floors must hold up to it."
+}
