@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib FFG needs four weighing inputs to replay late successes and six to cover the full API",
+  "claim": "Four fixed balance triples replay the full returned state of every successful processJustificationAndFinalization after the first two epochs across all forks, presets and configs. Given a minimal Altair seed state and a Validator, even covering just the successful minimal Altair calls at slot 23 requires at least four triples. For the raw weighJustificationAndFinalization API, including errors, six triples suffice. One representative per balance input works simultaneously across all states. No state separates all six, but two minimal-preset states derived from a seed at any fork separate them jointly and force at least six representatives.",
+  "novelty": "A downstream proof about a successful later epoch transition can work with four literal weighing calls on that input state, without retaining the numeric totals or the vote aggregation path. The lower bound constructs four real calls to the process function. They share the same old justification bits, validator and final slot of epoch 2. Changing two participation flags changes the observable outcome in four distinct ways, while every fixed weighing input has the same projection across those states. For comparing full API responses across snapshots, two more inputs account for arithmetic errors separated by an intervening root lookup. That distinction can disappear on typical end-of-epoch states, so the API lower bound is separate.",
+  "research_direction": "Complete regression inputs for native epoch justification and finalization",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/812",
+      "relationship": "Classifies failure stages and finalization effects for one call. We quotient the full output function on all states and prove a tight representative count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1733",
+      "relationship": "Classifies justification operations and arithmetic order. No joint-state minimal test family is assumed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3480",
+      "relationship": "Covers epoch guards. Here every later success is replayed by one of four inputs and the minimum is witnessed via participation flags."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5476",
+      "relationship": "Examines bit ambiguity and consecutive-boundary finalization. Our separation is between full response functions, including arithmetic errors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5416",
+      "relationship": "Checkpoint preservation and justification-bit shift equality, rather than uniform representation of all triples."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5140",
+      "relationship": "Precedent for minimum test sets in Engine payload APIs. See also #5229 and #5768 on finite comparisons of schedules and stores. Here we count FFG inputs needed both for replaying actual successes and for the full weighing API."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2887",
+      "relationship": "PqFinalityCut and its precursor #789 analyze the PQ tally and finalization thresholds. The minimum in #2887 concerns additional target stake. We minimize the size of a shared list of replay inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2000",
+      "relationship": "Characterizes getUnslashedParticipatingIndices. Our lower bound runs those flag reads, balance aggregation and justification together."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/EpochJustification.lean",
+        "title": "Native FFG transition",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Checked multiplications and checkpoint reads interleave. The result includes a bridge from processJustificationAndFinalization.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Accessors.lean",
+        "title": "Historical root access",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The two test states use the native recent-slot root checks.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/EpochAccounting.lean",
+        "title": "Existing late-success bridge",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Already links process success to actual balances. The new conclusions give fixed representatives and a lower bound against arbitrary lists.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/Justification.lean",
+        "title": "End-of-epoch root availability",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Explains why the two raw overflow cases can coincide under normal root availability. Neither is needed to replay successes.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation and public research related to Complete regression inputs for native epoch justification and finalization. No priority is claimed for the underlying mathematical tools. The prior-art search is limited by public indexing and terminology."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ffg-six-observation-basis.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-ffg-six-observation-basis.json --lean with the pinned policy. Select WeighBasis.basis."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6"
+    },
+    "contributions": "AI-assisted research with OpenAI Codex. Codex drafted the theorem and proof. Separate Codex sessions performed technical reproduction and a prior-art assessment."
+  },
+  "limitations": "This counts representative triples passed to the existing weighing function, with the state held fixed for each replay. The top-level result is for successes after the epoch guard. It does not cover aggregation errors or early returns. Minimal-preset test fixtures are edits of a seed with a supplied validator and need not be reachable on chain. The six-input minimum also covers balances outside protocol-realizable ranges. Neither result gives a complete test for a different implementation or a minimum number of valid blocks."
+}
