@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A vote aggregate accepted at one node also passes the checks in a block of another node, even if the two nodes started from different checkpoints",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibStoreVoteStateAgreement.result proves the following. From Electra to Heze, one node accepts a signed aggregate by gossip on its own store. A second node has another store. Both stores are built by the fork choice handlers, each from its own anchor, whose state keeps the invariant of the state transition; the anchors, their blocks and the configuration of the first store may differ. On the second store the walks back from the voted block and from the parent of a new block meet at one block, and the new block runs from its parent state past any earlier attestations. Then one of two things holds. Either the first store gives the same state for the vote as the second, and the aggregate passes the committee check at the state of the new block and has an indexed form that passes the indexed check there, with the signature checks that gossip used, whatever they are. Or the two stores hold two blocks, or two states, under the voted root, and findMessageCollision, run on the two SSZ root computations, returns two different 64-byte messages with one SHA-256 digest. The remaining premises are the seed lookahead and the mix ring, as in the upstream theorem onChainAggregate_checks_of_gossip_of_ancestor.",
+  "novelty": "SOUNDNESS.md:7428 says of that upstream theorem: gossip reads each aggregate at its own store, which the theorem does not assume built by the handlers, and no theorem shows that two stores give the same state for one vote. Upstream therefore assumes that the gossip store gives the state of the including store. This bundle proves that step and carries it to the inclusion checks. It is not a plain hash argument. The SSZ value of a BeaconState is only a projection, because each registry layout omits fields of a validator and of a builder, so two different states can have one root with no collision at all. The proof closes this with the invariant: along the handlers every held state keeps KeysOfFork and BuilderKeysOfFork, which fix the omitted fields, so the state reads back from its SSZ value. Then equal roots give equal blocks, equal state roots in them give equal states, and the read of a vote at any epoch agrees, errors included. The upstream agreement of block states, Execution.blockStates_eq, covers holders of one network execution that start from one shared anchor store and assumes that their blocks agree. Here the anchors are arbitrary, no execution is given, and block agreement is proved or a collision is named. The signature checks are arbitrary, where upstream fixes BLS.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4220",
+      "relationship": "Merged: from PQ, gossip-accepted aggregates join and the merged block proof covers them. It keeps the premise that every gossip store gives one common vote state, and does not relate stores. This bundle is before PQ, treats one aggregate and proves that premise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4682",
+      "relationship": "Closed: the exact cases of the state that gossip reads for a vote, on one store. It does not compare two stores."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3105",
+      "relationship": "Closed: the exact cases of blockStateAtEpoch on one store. It does not compare two stores."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4608",
+      "relationship": "Merged: an assumption on the head source of the honest vote check holds on reachable stores. It concerns one store and slashing safety, not aggregates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5716",
+      "relationship": "Merged: closes the same line of SOUNDNESS.md for honest stores of one network execution that share one anchor, and shows that they read one vote state and one target. Here the two stores need no network model and may start from different anchors, as after a checkpoint sync, and the result goes on to both checks inside the block, where the alternative is a pair of messages that a search returns."
+    }
+  ],
+  "research_direction": "Relates the fork choice stores of separate nodes through SSZ roots, and joins gossip on them with the inclusion checks of a block.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for blockStateAtEpoch on two stores, SOUNDNESS 7428, onChainAggregate, OnChainAggregateStore and store agreement by hash tree root. The nearest hits are 4220, 4682, 3105 and 4608. None relates the vote states of two stores with separate anchors or proves the premise. The pq branch has changed neither the aggregate file nor the block agreement file since the pin.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7428",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the gap: no theorem shows that two stores give the same state for one vote, and the gossip stores are not assumed built by the handlers."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for blockStateAtEpoch on two stores, SOUNDNESS 7428, onChainAggregate, OnChainAggregateStore and store agreement by hash tree root. The nearest hits are 4220, 4682, 3105 and 4608. None relates the vote states of two stores with separate anchors or proves the premise. The pq branch has changed neither the aggregate file nor the block agreement file since the pin.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/OnChainAggregateStore.lean",
+        "title": "EthLib, the common state of an on-chain aggregate from one store",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The theorem whose premise on the state of the gossip stores is proved here, for each aggregate, up to a collision."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for blockStateAtEpoch on two stores, SOUNDNESS 7428, onChainAggregate, OnChainAggregateStore and store agreement by hash tree root. The nearest hits are 4220, 4682, 3105 and 4608. None relates the vote states of two stores with separate anchors or proves the premise. The pq branch has changed neither the aggregate file nor the block agreement file since the pin.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Containers/State.lean",
+        "title": "EthLib, SSZ laws of the beacon state",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The state is only a lawful projection, and ofValue_toValue_of_keys reads it back when the omitted keys fit the fork."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for blockStateAtEpoch on two stores, SOUNDNESS 7428, onChainAggregate, OnChainAggregateStore and store agreement by hash tree root. The nearest hits are 4220, 4682, 3105 and 4608. None relates the vote states of two stores with separate anchors or proves the premise. The pq branch has changed neither the aggregate file nor the block agreement file since the pin.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockAgreement.lean",
+        "title": "EthLib, agreement of block states in one execution",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The nearest upstream agreement result, for holders of one execution with one shared anchor store and agreeing blocks."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for blockStateAtEpoch on two stores, SOUNDNESS 7428, onChainAggregate, OnChainAggregateStore and store agreement by hash tree root. The nearest hits are 4220, 4682, 3105 and 4608. None relates the vote states of two stores with separate anchors or proves the premise. The pq branch has changed neither the aggregate file nor the block agreement file since the pin."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-aggregate-across-nodes-inclusion.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-aggregate-across-nodes-inclusion.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem covers forks from Electra to before PQ, as the upstream theorem does. Both stores and the new block are at one fork, because a store built by the handlers holds one fork. Each anchor state must keep the invariant, as a genesis state does; the bundle does not check this for a downloaded checkpoint. The second node must hold the voted block and give a state for the vote. The aggregate is one network aggregate, of one committee; the theorem does not join several into one on-chain aggregate, which upstream does under the premise shown here for each of them. The conclusion is the committee check and the indexed check, not the whole of processAttestation. The collision is found by a search on the two given root computations; the theorem does not bound how hard it is to find one."
+}
