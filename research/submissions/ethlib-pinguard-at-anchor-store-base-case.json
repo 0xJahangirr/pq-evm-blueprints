@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib SOUNDNESS.md:6940 base case: at a store freshly built from an anchor, PinGuarded collapses to the guard at the anchor itself",
+  "claim": "Over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, with no self-definitions in the selected statement and the standard axioms propext/Classical.choice/Quot.sound, PinGuardAnchorBase.result proves the base case of SOUNDNESS.md:6940 for EthLib.Consensus.Models.Network.PinGuarded (Consensus/Proofs/ForkChoice/FastConfirmation/PinJustified.lean:122). PinGuarded asks, of every honest validator at every event, for pinGuardAt at the finalized state the validator reads and at the epoch of its pulled-up head. At a store freshly built from an anchor by getForkchoiceStore, both states PinGuarded names are forced to be the anchor state: the store's blockStates map is a singleton at the anchor root, so every block state it reads back is the anchor (forked_eq_of_getForkchoiceStore, state_eq_of_lookup); and the store's time is the start of the anchor's slot, so getCurrentStoreEpoch returns the anchor's own epoch, the pull-up's slot-processing guard is false, and the pulled-up head state is the anchor too (storeEpoch_eq_anchor, pulled_eq_anchor). The demand therefore collapses to one condition on the anchor state alone, with no quantification over the run left in it -- the base case, in the shape of the library's own getForkchoiceStore_equivocatingIndices, which settles the no-equivocator condition at an anchor the same way. The conclusion is a single iff reached through this dependent chain of four lemmas, not a conjunction of independently proved facts.",
+  "novelty": "SOUNDNESS.md:6940 at EthLib@e01e5968 states: \"No theorem derives PinGuarded; it is an assumption on the run.\" This derives it at the one point where it is forced rather than assumed: a freshly built store. Screened 2026-12-27 against the pq-evm-blueprints research head: no record cites SOUNDNESS.md:6940 as closed. PinGuarded is cited by exactly one record, ethlib-fast-confirmation-ffg-justification-liveness-safety (wallet 0xd5994dab72861D3258B98449a9444f35D5aEFEbE), which retains it as a premise rather than discharging it, so the gap is open. No record names getForkchoiceStore_maps together with Store.getPulledUpHeadState or getCurrentStoreEpoch for this purpose.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Consensus/Proofs/ForkChoice/FastConfirmation/PinJustified.lean:122 (PinGuarded) and SOUNDNESS.md:6940",
+      "relationship": "Baseline. The library states PinGuarded as a standing assumption on the run and records at :6940 that no theorem derives it; this record derives it at the anchor."
+    },
+    {
+      "reference": "pq-evm-blueprints record ethlib-fast-confirmation-ffg-justification-liveness-safety (wallet 0xd5994dab72861D3258B98449a9444f35D5aEFEbE)",
+      "relationship": "Nearest neighbour and the only record citing PinGuarded. It takes PinGuarded as a hypothesis rather than discharging any part of it, so it certifies the gap stays open. Disjoint: that record reasons from the guard; this one proves the guard at the one state where the store forces it."
+    },
+    {
+      "reference": "EthLib@e01e5968 getForkchoiceStore_equivocatingIndices",
+      "relationship": "The shape this record follows: that theorem settles the no-equivocator condition at a freshly built store's anchor the same way this settles PinGuarded's condition there."
+    }
+  ],
+  "research_direction": "IV-I EthLib SOUNDNESS.md:6940 closure: PinGuarded at the anchor, the base case of a run induction",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the admitted-premise sentences of EthLib@e01e5968 SOUNDNESS.md in the fast-confirmation region, found :6940 names PinGuarded as an unverified standing assumption, then read PinJustified.lean and the store-construction lemmas to show both states PinGuarded names collapse to the anchor at a freshly built store."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pinguard-at-anchor-store-base-case.json",
+    "reproduce": "Rebuild from the artifact's own bytes: write its imports as import lines, then its source, into a file compiled with LEAN_PATH from `lake env printenv LEAN_PATH` in a checkout of EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c, then `#print axioms PinGuardAnchorBase.result`. It exits 0 and reports [propext, Classical.choice, Quot.sound], no sorryAx. Rehearsed inside the grader's generated bundle namespace on three distinct bundle hashes as well: each wrap exits 0 with the leak probe reporting no declaration outside that namespace. The two private lemmas exceptBind_ok and exceptBind_error are rfl restatements of the Except bind equations, used in place of simping with bind/Except.bind directly, which otherwise reduces through Store.getCurrentStoreEpoch's `return f (<- x)` into Except.map and leaks that match's auxiliaries into the root namespace."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted formalization against pinned EthLib@e01e5968."
+  },
+  "limitations": "This is the base case only: it derives PinGuarded at a store freshly built from an anchor, not for a store reached after processing blocks and attestations over a run, which is the general case SOUNDNESS.md:6940 ultimately asks about. The result depends on four lemmas in a chain (forked_eq_of_getForkchoiceStore, state_eq_of_lookup, storeEpoch_eq_anchor, pulled_eq_anchor) rather than holding as a direct consequence of PinGuarded's own definition. finHigh and finLow in the statement of result are themselves hypotheses about where the finalized checkpoint's block state is found, supplied by the caller rather than derived here; they hold trivially when the anchor is its own finalized checkpoint and are otherwise a standard store-lookup fact this record does not separately prove."
+}
