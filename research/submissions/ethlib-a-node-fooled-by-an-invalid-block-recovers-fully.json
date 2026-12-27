@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An Ethereum node that was fooled by an invalid block recovers: it ends with the same final block, chain head and vote as a node that never took the block",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, NodeRecovers.result proves the following. Take two fork choice stores of EthLib at one fork before Gloas, reached by the handlers from one anchor. The first node also imported blocks that its execution layer had not judged, as optimistic sync allows, and these blocks could change its votes, its justified and finalized checkpoints and its head. Then the execution layer calls payloads invalid, any number of them, in any order and with any latest valid hash, and the node runs Store.onInvalidPayload for each. Suppose that it is left with the blocks, votes and boost of the second node, which never took those blocks, and that the states of the lost blocks justify and finalize no later epoch than the second node has. Then the two nodes name the same justified checkpoint, the same finalized checkpoint and the same head, and a validator that asks both for its vote at any slot gets the same attestation data to sign. The premises that are left are on finality: the second node has finalized a block since the anchor, its justified block is on its finalized chain and not before the finalized epoch, and the states name one checkpoint per epoch.",
+  "novelty": "EthLib and the pull requests found treat the removal of an invalid block inside one node: which blocks stay, that the fork choice store and the optimistic store agree, how scores change. None says that the node is back where an honest node is. This is not clear from the code, as the removal does not touch the justified and finalized checkpoints: a node that raised them while it was fooled keeps them. The theorem shows that they are nevertheless the ones of the other node. New here: a relation between a store and what any run of verdicts leaves of it, with the records of each block that stays; a store after removals, which no handler run reaches, has the voting source of each block that a clean store has; the checkpoints of a store with more blocks equal those of a store with fewer when the extra states name nothing newer; and the head walk and the answer of the Beacon API then agree.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4397",
+      "relationship": "Merged, by another author: any run of invalid payloads keeps the optimistic store and the fork choice store of a node in agreement, and the order does not change the blocks that stay. It covers blocks, not votes, checkpoints or the head, and does not compare with a node that never took the blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5918",
+      "relationship": "Merged, by the same author: the action for an answer of the execution layer agrees with the handlers and keeps the two stores of one node in step. It says nothing on the head or the checkpoints after the removal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1349",
+      "relationship": "Merged, by another author: from Gloas on, how one removal changes the children, scores and head in one store. It is about the later forks and one store; this theorem is on the forks before Gloas and compares two nodes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4080",
+      "relationship": "Merged, by another author: answers of the Beacon API by block root stay sound on stores with invalid payloads. It does not cover the head, the checkpoints or the data that a validator signs, and has no second node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6186",
+      "relationship": "Open, by the same author: every state that one store keeps ends a chain from its anchor, also after removals. It is about single states; it does not say which head or which checkpoints the node names."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6215",
+      "relationship": "Open, by the same author: the store of the fast confirmation rule keeps the root of a removed block and the rule then fails. That store is outside the fork choice store compared here; the two results together show which part recovers and which does not."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6157",
+      "relationship": "Open, by another author: when the attestation data endpoint of one node answers with code 503 or 400. It classifies the refusals of one store; it does not compare the data that two nodes give."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Optimistic.lean",
+      "relationship": "EthLib: what one removal keeps and drops in one store, and that the head after it is the one of the GHOST rule on that store. These facts are used here; EthLib does not relate the store after a removal to a store that never had the blocks."
+    }
+  ],
+  "research_direction": "Shows that optimistic sync, which every node uses while its execution layer catches up, leaves no lasting harm after an invalid block is found out.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for onInvalidPayload, invalid payload, optimistic sync, removeBlocks, removeDescendants, never imported, dropped votes, invalid block head, recovers and hasNoViableBranch, and the theorems of EthLib on optimistic sync. The hits treat the stores of one node or the scores in one store; none compares the node with one that refused the block.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, optimistic sync",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 7890 to 7980 list what EthLib proves on removals. They say that the relation between the two removals reads only the blocks and the optimistic roots and leaves out the votes that the removal drops; the head and the checkpoints after a removal are not compared with another node."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for onInvalidPayload, invalid payload, optimistic sync, removeBlocks, removeDescendants, never imported, dropped votes, invalid block head, recovers and hasNoViableBranch, and the theorems of EthLib on optimistic sync. The hits treat the stores of one node or the scores in one store; none compares the node with one that refused the block.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Optimistic.lean",
+        "title": "EthLib, the removal of blocks with an invalid payload",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines Store.onInvalidPayload, Store.removeDescendants and Store.removeBlocks, which the theorem runs. The removal leaves the checkpoints of the store as they are."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for onInvalidPayload, invalid payload, optimistic sync, removeBlocks, removeDescendants, never imported, dropped votes, invalid block head, recovers and hasNoViableBranch, and the theorems of EthLib on optimistic sync. The hits treat the stores of one node or the scores in one store; none compares the node with one that refused the block."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-a-node-fooled-by-an-invalid-block-recovers-fully.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-a-node-fooled-by-an-invalid-block-recovers-fully.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem compares two stores; it is not a statement on a network. That the first node is left with the blocks of the second is a premise, so it does not say that the execution layer names the right first invalid block. Equal votes are a premise as well: the removal drops the vote of a validator who voted for a lost block, and a node that never took the block may still hold an older vote of that validator, so the heads can differ until such validators vote again. The equal slot, boosted block and known equivocators are premises. That the states of the lost blocks name no later justified or finalized epoch is a premise; without it a node can keep a checkpoint that no block left supports. That the states name one checkpoint per epoch is the safety of Casper FFG and is assumed, as is that the justified block is on the finalized chain, not before the finalized epoch. The second node must have finalized a block after the anchor. The forks are those before Gloas; from Gloas a payload is a node of its own and the removal is another one. The removals are taken as successful, which EthLib proves for stores of handlers. The theorem compares heads that exist and answers of the Beacon API that are data, not errors."
+}
