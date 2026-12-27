@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Two honest Ethereum nodes choose the same head of the chain once the network has been quiet for one delay",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, SameHead.result proves the following. Take any execution of the honest fork choice in EthLib's network model, before Gloas, partially synchronous with delay D after a stabilisation time. Two honest nodes start from the store of one anchor. Each reads its store at least D after a common earlier event, has handled what it received, and has added no block since that event. Both are in the same slot, with the same justified checkpoint, the same finalized checkpoint, the same proposer boost and the same known equivocators, and the justified block is on the finalized chain. Each other validator either has one and the same old vote at both nodes, or fresh votes: each came in an attestation received by the earlier event which the other node still accepts. A faulty validator that is not a known equivocator does not sign two votes for one epoch. Then, if getHead gives a head at each node, the two heads are equal. The only alternative is that two honest stores hold two different blocks at one root, which findBlockCollision names. The two stores may differ in blocks off the finalized chain, in the order of arrival and in every other field.",
+  "novelty": "EthLib proves that honest nodes share blocks, and that a boosted timely proposal wins at each receiver, but no theorem compares the heads that two nodes compute from their own stores. Our earlier result on ancestry says in its limitations that it says nothing on the heads, and our result on the order of attestations works on one store and leaves open whether two nodes accept the same ones. This closes both: from delivery alone it derives that the two filtered block trees are equal node by node, that the viability test reads one voting source epoch at each block in both stores, that the latest votes and the tally are equal, and that each weight comparison of the walk has one answer. A new fact on reachable stores is used: the unrealized justification of a block is determined by its block state, but for the anchor, whose entry no handler replaces.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6105",
+      "relationship": "Merged, by the same author: after the delay two honest nodes hold the same finalized chain and answer ancestry alike. It states that it says nothing on the heads that the two stores choose. This theorem gives those heads; the delivery of blocks and three walk lemmas are shared."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6108",
+      "relationship": "Merged, by the same author: on one store, recording the same attestations in another order gives the same head. It does not show that two nodes accept the same attestations, and it does not compare two stores with different blocks. This theorem does both."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6073",
+      "relationship": "Merged, by the same author: every honest node has a head and admits delayed blocks. It gives the existence of a head at each node, which is a premise here; it does not say that two heads are equal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5716",
+      "relationship": "Merged, by another author: two honest stores read one vote state and one target for a gossiped vote. It is about the checks of an aggregate; it reaches neither the latest votes of a store nor its head."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1259",
+      "relationship": "Merged, by another author: when a batch of wire votes changes the next result of the fork choice of one store under EIP-7732. It has one store and no network, so it does not compare two nodes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestProposalHead.lean",
+      "relationship": "EthLib: a timely honest proposal with the boost is the head at a receiver, given bounds on the votes. That is about one block with a large boost; this theorem holds for any tree and any votes, with or without a boost."
+    }
+  ],
+  "research_direction": "Shows that the fork choice brings honest nodes to one chain when messages have arrived, which is what every user of the chain relies on.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for same head, one head, agree on the head, heads agree, same view, split view, converge, same weight, attestation score, latest vote and honest stores, and the head theorems of EthLib. The hits treat one store, ancestry between two stores, or vote checks; none shows that two nodes choose one head.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, fork choice and network sections",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States which facts on the heads of honest stores are proved. It notes at lines 6381 to 6396 that no theorem gives the head of every up-to-date honest store at a deadline."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for same head, one head, agree on the head, heads agree, same view, split view, converge, same weight, attestation score, latest vote and honest stores, and the head theorems of EthLib. The hits treat one store, ancestry between two stores, or vote checks; none shows that two nodes choose one head.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Head.lean",
+        "title": "EthLib, the head of the fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines getHead, the filtered block tree, the vote tally and the weights that the theorem compares between two stores."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for same head, one head, agree on the head, heads agree, same view, split view, converge, same weight, attestation score, latest vote and honest stores, and the head theorems of EthLib. The hits treat one store, ancestry between two stores, or vote checks; none shows that two nodes choose one head."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-two-honest-nodes-choose-the-same-head.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-two-honest-nodes-choose-the-same-head.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Before Gloas only: payload nodes are not covered. The equal slot, justified checkpoint, finalized checkpoint, boost and known equivocators are premises, not derived; so is that the justified block reads the finalized checkpoint and is not before the start of the finalized epoch, which fails only when no block lies between the two. BlocksAdmitted, the premise of the network model that a delayed valid block is taken, is kept. The premise on votes asks that a vote that differs between the nodes is still acceptable at the other one: a late vote that reached one node just before it expired is not covered, and could split the heads until that validator votes again. Neither node may hold a block at the parent root of the anchor. The theorem compares heads that exist; it does not bound how long nodes stay in agreement when new messages come. The preset needs a positive number of slots in an epoch and block roots for two epochs, as mainnet and minimal have."
+}
