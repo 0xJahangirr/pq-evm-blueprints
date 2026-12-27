@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib PeerDAS Gloas full data column sidecar exact serialized size 56 + n*2096, sharp mainnet 21 bound (EthLib@e01e5968)",
+  "claim": "Exact serialized size of an actual full sidecar, which no upstream theorem and no credited statement gives: for any preset, any fork from Gloas on, any DataColumnSidecar and bid commitments with verifyDataColumnSidecar preset Config.mainnet sidecar bidCommitments = true and SszType.serialize sidecar = .ok bytes, bytes.size = 56 + sidecar.column.data.size * 2048 + sidecar.kzgProofs.data.size * 48 = 56 + n * 2096 where n is the bid commitment count; computeMaxDataColumnSidecarSize preset Config.mainnet = 44072; and bytes.size fits that size limit iff n <= 21. From Gloas the shape check imposes no blob-limit bound, so shape validity alone does not imply networking admissibility: the exact threshold is the largest mainnet blob limit 21, and a shape-valid sidecar against 22 bid commitments exceeds the limit by exactly 2096 bytes. No valid block at 22 is claimed: bid gossip and payload transition cap bid commitments at the epoch blob limit, so the sharpness case is a shape-valid sidecar against an over-limit bid, rejected by the gossip/ReqResp size bound before shape or KZG validation runs.",
+  "novelty": "Collision-checked 2026-12-27 against 760 open and 1535 merged pq-evm-blueprints PR titles plus fetched neighbour statements: zero computeMaxDataColumnSidecarSize, topicPayloadBound, verifyDataColumnSidecar or serialize title hits. Credited #3445 states only the cap function saturation law (exact affine cap value below UINT64_MAX for full and partial caps); it never mentions an actual sidecar, its serialized size, shape validity, or the 21 threshold. Credited #4178 states the built-sidecar shape frontier (rows nonempty, epoch limit, bid count match) with no sizes. Open #6370 states the Gloas builder succeeding on row/bid mismatch with every output shape-invalid; the complementary case here (rows = bid count, shape-valid, bound-exceeding past 21) is not its statement. Closed #4201 was the topic payload bound frontier classification that upstream topicPayloadBound_eq_min already gives; this submission leads with the exact serialized size of the full sidecar, not the bound frontier. Upstream proves the exact serialized size only for partial sidecars (private lemmas in Proofs/DataAvailability/PartialSidecarSize.lean) and only abstract cap arithmetic for the full sidecar (size_le_computeMaxDataColumnSidecarSize); the fork-list size step and container head derivation for the full sidecar are redone here.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Consensus/DataAvailability/Column.lean verifyDataColumnSidecar, computeMaxDataColumnSidecarSize",
+      "relationship": "Top-level shape check and size limit characterized; from Gloas the shape check has no blob-limit bound."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Consensus/Proofs/DataAvailability/PartialSidecarSize.lean",
+      "relationship": "Exact serialized size upstream only for partial sidecars, with private size lemmas; full-sidecar size is not stated."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints merged #3445",
+      "relationship": "Cap saturation law only; no actual sidecar size, shape validity, or 21 threshold."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints merged #4178",
+      "relationship": "Built-sidecar shape frontier only; no sizes."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open #6370",
+      "relationship": "Builder row/bid mismatch outputs are shape-invalid; complementary shape-valid bound-exceeding case not stated."
+    }
+  ],
+  "research_direction": "PeerDAS data column sidecars from Gloas in EthLib, upstream-ready for Consensus DataAvailability size proofs beside the partial sidecar size results.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/DataAvailability/Column.lean",
+        "title": "EthLib data column sidecar at pinned revision",
+        "relationship": "Sidecar container, shape check with no Gloas blob-limit bound, and size limit definition.",
+        "priority_evidence": "EthLib definitions predate this work and are credited in prior_art; only the exact full-sidecar serialized size and sharp 21 threshold consequence is claimed as new.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Scouted PeerDAS 2026-12-27 at the top-level-entry bar after #6136 rejection for counting repackaging of a credited characterization; neighbour statements fetched, not just titles. Exact full-sidecar size picked for its SSZ derivation obstacle (container head widths with absent pre-Gloas fields, progressive-list cell/proof widths, affine threshold), absent upstream and from every fetched neighbour claim. Proof compiled locally Lean 4.36 against EthLib@e01e5968 before submit, standard axioms only (propext, Classical.choice, Quot.sound)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gloas-sidecar-exact-size-21.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-gloas-sidecar-exact-size-21.json, then pnp preflight on the PR. Locally compiled Lean 4.36 against EthLib@e01e5968 with listed imports before submit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA6C5D6c7bB6FA440f3BCad77d5dD967f4290BFd8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original lemma selection, Lean proof, and submission text by the contributor's AI agent (Muse) under the contributor's direction and approval; built only on pinned EthLib definitions and upstream proof lemmas.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Statement is conditional on shape validity against the given bid commitments and on serialization succeeding; no witness sidecar is constructed and no valid block at 22 commitments is claimed, since bid gossip and payload transition cap bid commitments at the epoch blob limit (at most 21 on mainnet). Sharpness is shape validity versus networking admissibility: a shape-valid sidecar against an over-limit bid exceeds the size bound, which rejects it before shape or KZG validation. The topic payload bound value itself is not stated; the size limit threshold is the content. No claim about KZG proof validity, custody, sampling, or pre-Gloas sidecars."
+}
