@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "No ether from nothing: over any run of slots and blocks, accounts and validators together gain at most the deposits and the protocol rewards",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, NoEtherFromNothing.result proves the following. Follow the beacon state and the execution chain of a node together over any number of steps that start at Electra or Fulu. A step is a slot, with its epoch transition and fork upgrade if they are due, or a signed block that the beacon chain accepts on the execution engine of that chain and whose payload the execution layer runs. Add up, in wei, the balances of all accounts, the balances and pending deposits of all validators, and the fees burned on the way. That sum exceeds the ether of both layers before the steps by at most what the steps may add: the issuance bound of each epoch that ends, and for each block the deposits that it carries, the share of the newly slashed balances paid to who reports them, the share of the proposer in the newly set vote flags, and the most that the sync aggregate can pay. So a withdrawal creates nothing: what the accounts receive leaves the validators in full.",
+  "novelty": "EthLib bounds the two layers apart. On the execution layer the withdrawals of a block count as created ether, with no word on where it comes from. On the beacon chain a block raises the balances by at most a bound, and the withdrawals only do not raise them, so what they take out is lost from the count. Added up, these two statements would allow every withdrawal to be new ether. New here: the bound of a beacon block with its withdrawals taken out in full, the proof that the execution block built from the payload creates exactly those withdrawals in wei, the epoch step with its upgrades, and the sum of the two layers carried over any run of slots and blocks. No theorem of EthLib and no pull request has a total over both layers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/665",
+      "relationship": "Merged: exact supply of the execution layer over the transactions of a block from Glamsterdam. It has one layer only, and no withdrawal is matched with a validator. Here both layers are counted, over slots and blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5952",
+      "relationship": "Open, by the same author: an account gains exactly what the validators that name it lose, for the withdrawals of one payload. It says who is paid in one step. It has no total, no transaction, deposit, reward or epoch, and no run of blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5894",
+      "relationship": "Merged: the Electra upgrade keeps the sum of balances and pending deposits. It is one upgrade on the beacon chain. This result starts at Electra and covers the slots and blocks after it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4401",
+      "relationship": "Merged: each withdrawal index is used exactly once. It counts indices along the beacon chain and has no amount and no execution state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5883",
+      "relationship": "Merged, by the same author: the deposits of an accepted block are the logs of the deposit contract. It says where the deposits that this bound counts come from, and has no balance."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Supply.lean",
+      "relationship": "Bounds the supply of the execution layer over one block, with the withdrawals as created ether. It is used here for that layer."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/SupplyBlock.lean",
+      "relationship": "Bounds the rise of the balances of one beacon block. Its bound drops what the withdrawals take out, so it cannot be joined with the other layer. Its private lemmas on the operations and the sync aggregate are copied here under a heading that says so; they are not claimed as new."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/Supply.lean",
+      "relationship": "Bounds the rise of the balances in one epoch transition from Altair. It is used here for the slots that end an epoch."
+    }
+  ],
+  "research_direction": "Counts the ether of the execution layer and of the beacon chain together, so that no block can create ether unseen between the two.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-26 for supply, issuance, total ether, mint, inflation, conservation, both layers, cross layer, ledger, reward bound and withdrawal. The hits count one layer, one upgrade, or the receivers of one payload; none adds up the two layers.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-4895",
+        "title": "EIP-4895: Beacon chain push withdrawals as operations",
+        "authors": [
+          "Alex Stokes",
+          "Danny Ryan"
+        ],
+        "relationship": "Gives the withdrawals, which raise balances on the execution layer with no sender there. The theorem shows that validators pay for them in full."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-26 for supply, issuance, total ether, mint, inflation, conservation, both layers, cross layer, ledger, reward bound and withdrawal. The hits count one layer, one upgrade, or the receivers of one payload; none adds up the two layers.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/ExecutionEngine.lean",
+        "title": "EthLib, the execution engine of the beacon chain",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Joins the two layers: it builds the execution block of a payload and runs it on the chain, which is the link that the theorem uses."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-26 for supply, issuance, total ether, mint, inflation, conservation, both layers, cross layer, ledger, reward bound and withdrawal. The hits count one layer, one upgrade, or the receivers of one payload; none adds up the two layers."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-no-ether-from-nothing-over-both-layers.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-no-ether-from-nothing-over-both-layers.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It is an upper bound, not an equality. Ether can also vanish, by penalties and slashings, or by a SELFDESTRUCT before Glamsterdam. The rewards of an epoch and of a sync aggregate are counted by EthLib's bounds and not by what was paid. The deposits count as added: the ether of a deposit stays in the deposit contract on the execution layer and appears again as the balance of a validator, so the sum holds it twice, and this theorem does not show that the contract holds it. The steps start at Electra or Fulu; from Gloas the payload comes apart from the block and is not covered. At each slot that ends an epoch it assumes that the participation lists match the registry and that the voters of the previous epoch hold at most the active balance, as EthLib's own epoch bound does, and at each slot that the effective balances fit in 64 bits. The two conditions on the preset hold on mainnet. The sequence of states and chains is given step by step, and the run of the payload on the execution chain is part of each block step. About three quarters of the source are those copied helper lemmas, since EthLib keeps them private to their file."
+}
