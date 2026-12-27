@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Staking issues at most 1.25 million ETH a year at 40 million ETH staked and 3% idle stake: a square root cap on Electra and Fulu runs, withdrawals counted",
+  "claim": "Over pinned EthLib@e01e5968, mainnet preset, any config and signature checks. IssuanceCap.result takes a run from a genesis state to a state b at Electra or later, and any run of slots and signed blocks from b to a state y before Glamsterdam. Premises, with numbers stake (Gwei) and share (percent, at least 100): at each state of the run from b to y, the total active balance is at most stake, and 100 times the sum of all effective balances in the registry is at most share times the total active balance. Let epochs be the epoch of y plus 1 minus the epoch of b; withdrawn the sum of the amounts of all withdrawals in the payloads of the blocks of the run; slashed the sum over the steps of the rise of the slashings total; and issued the balances plus pending deposits at y plus withdrawn, less the balances plus pending deposits at b, the Gwei of deposits and deposit requests of the blocks, and floor(slashed / 4096), with 0 for a negative difference. Then (1) 4,480,000 * issued <= epochs * (378 share^2 + 10,800 share + 160,000) * 64 (floor(sqrt(stake)) + 2). (2) If stake is at most 40,000,000 ETH, share is at most 103 and epochs is at most 82,200 (a year of 365.25 days has 82,181.25 epochs), then issued is at most 1,250,000 ETH.",
+  "novelty": "Nothing at the pin or in the credited records bounds what the beacon chain issues over a run with the withdrawals counted. Upstream has one epoch (processEpoch_supply_le) and one block (processBlock_supply_le), and both leave a gap: the epoch bound assumes that the voters of each flag weigh at most the active stake, which is not given in an epoch after voters leave, and the block bound counts balances only, so the withdrawals of the block, by which most rewards leave the beacon chain, are lost from it. The upstream supply bound over chains (RunStart, ChainHolds) is a room condition against overflow: at its budget of 2^57 Gwei it charges about 62 ETH an epoch and 19 million ETH once for departures, and drops withdrawals; formula (1) with share 100 gives about 27 ETH an epoch at that stake and no such term. The new obstacles: (a) the block bound is proved again operation by operation with the withdrawals on the left side, exactly, and one 4096th for what is slashed; (b) the rewards of an epoch are bounded for any set of voters, with no premise on who voted; (c) proposers are paid for each vote when it is first included, in either of two epochs, so a bound per block would count a full epoch of votes in each block: the weight of the recorded votes is carried along the run and is charged once per epoch; (d) one induction over slots, epochs, upgrades and signed blocks joins these with at most one block per slot. The open #6327 also counts withdrawals over runs. It leaves the consensus rewards as a sum of one term per block and epoch over the states of the run, and assumes that the signers are within the active stake; it gives no number per epoch or year. PR titles were searched on 2026-12-28 for issuance, supply, inflation, minted and withdrawals.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6327",
+      "relationship": "Open: no ether from nothing over both layers, with withdrawals counted. The rewards stay a sum over the steps of the run. See novelty for the differences. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6205",
+      "relationship": "Merged: at the PQ upgrade the active stake can drop, and one epoch of rewards can grow eightfold. It is one reason why the cap here stops before the later forks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5388",
+      "relationship": "Merged: the exact supply of the execution layer over one block. Nothing on consensus rewards."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5496",
+      "relationship": "Merged: the reward parts of one block fit in 64 bits. No bound of size, no run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4401",
+      "relationship": "Merged: along a chain, from Capella to Fulu, each block charges the withdrawals of its own payload, each index once. That is why the payload withdrawals are the right count here. It gives no amounts and no rewards. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4950",
+      "relationship": "Merged: exact total of one sync committee rewards answer. Here only an upper bound per block is needed."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/Supply.lean",
+      "relationship": "processEpoch_supply_le and the bound of the stages after the rewards. The stage lemmas are used; the epoch bound is not, because of its premise on the voters."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/SupplyBlock.lean",
+      "relationship": "processBlock_supply_le: one block without its withdrawals. Used from the file: the bound on the attestations of a block and the facts on the weight of the votes."
+    }
+  ],
+  "research_direction": "EthLib consensus: how much ether the beacon chain creates along chains",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the supply proofs of EthLib, its notes on supply bounds and the credited records on rewards on 2026-12-28: each bounds one step, or gives room against overflow, none the issuance."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-net-issuance-cap.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-net-issuance-cap.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3650f0ff52210b9199b7d96e92F9D39F85f415dE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-6"
+    },
+    "contributions": "The Lean statement and the proof were produced by the claude-opus-5-6 agent in Claude Code; the contributor directed the work."
+  },
+  "limitations": "It is an upper bound, not the exact issuance. It is about 12 percent above one full epoch of base rewards per epoch when share is 100, because the votes recorded for two epochs are both charged, and it grows with the square of share. The two premises on the stake are about the whole chain and are not derived; no run that meets them is constructed. The second one bounds validators that hold effective balance but are not active (waiting to activate, or exited and not yet withdrawn). The rewards for reporting slashings are not in issued: they appear as floor(slashed / 4096). The ether that the execution layer burns is not subtracted, and priority fees are not issuance. Runs before Electra and from Glamsterdam on are out of scope: from there builders hold balances of their own and payloads come apart from blocks. Penalties lower the left side only, so a chain with many missed votes issues less."
+}
