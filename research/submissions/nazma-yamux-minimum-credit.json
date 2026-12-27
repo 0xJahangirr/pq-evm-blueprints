@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Minimum additional flow-control credit for two ordered Yamux queues",
+  "claim": "For an established EthLib Yamux session and two finite FIFO lists of admissible flagless DATA and WINDOW_UPDATE frames, the minimum sum of added grant lengths is the total terminal shortfall plus the maximum cardinality of a disjoint pairing of conflicting directional credit levels. Valid grants before the original queues attain this budget. Every successful marked interleaving costs at least that much.",
+  "novelty": "The credited cut test decides when unchanged queues can finish. Successful marked repairs fund each cut and cover each paired credit level, even with grants interleaved among originals. A finite bipartite cover supplies a grant allocation and a replay at the same budget. The result applies classical bipartite covering to the actual EthLib transition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5865",
+      "relationship": "Credited fixed-queue cut test. Reused for replay feasibility after a grant prelude."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4375",
+      "relationship": "Checks two-sided transit on one stream with a given history."
+    },
+    {
+      "reference": "https://doi.org/10.1007/978-3-662-48971-0_32",
+      "relationship": "Prior asymmetric power-cover optimization on bipartite graphs."
+    }
+  ],
+  "research_direction": "IV-H EthLib Yamux window accounting and exact repair budgets for queued session traces.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Minimize added bytes over executable FIFO traces and characterize the shared cut costs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/nazma-yamux-minimum-credit.json",
+    "reproduce": "Run pnp check research/submissions/nazma-yamux-minimum-credit.json --lean with the pinned Policy v7 verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-5865-003b79ed4808-230ff77a204f",
+      "use": "QueueMerge.result turns the funded cuts after the grant prelude into an accepted merge.",
+      "importance": "Provides concrete EthLib replay existence for the matching upper bound."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x4031a9a45aB4759e6A4Ce80A754c77A658bDd532",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "Nazma Akter (GitHub nazma87786) approved the research scope. Codex developed and locally checked the proof."
+  },
+  "limitations": "A single endpoint and initially acknowledged open streams with valid flagless frames. Additional updates are counted in credited bytes. No bound on update count, memory, packet timing or a real peer's behavior. The Python session fixture can stage and replay both directions."
+}
