@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141: lift frame-local receipt laws through indexed refunds and atomic rollback to settlement",
+  "claim": "For any successful processFrameTransaction, its returned receipts satisfy List.Forall₂ P against the input frames in order. The local premises are that every successful executeFrame at the transaction gas price preserves its prior receipts and produces a P-related receipt, skippedReceipt satisfies P, and P survives FrameReceipt.unrolled and arbitrary truncated state-gas subtraction. No static validity, batch shape or successful frame status is assumed.",
+  "novelty": "The private Capped induction in FrameGasBound handles a specific cap depending on the input frame. Its exported sum and limit theorems cannot express a relation coupling state gas to realized execution gas, or logs to the charged execution gas and transfer source. This theorem transports an arbitrary binary relation, including those two different laws, through the actual checkpoint restoration, skipped suffix, mapIdx refills and final payer settlement. Private local replays of PRs 4724 and 5905 replace the duplicated receipt inductions without changing their root statements. No new quantitative bound or official downstream use is claimed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FrameGasBound.lean",
+      "relationship": "Adapted its checkpoint argument. The existing per-frame state bound cannot depend on the output receipt, and the exported sum forgets ordering."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4724",
+      "relationship": "Identified the Paid relation and Charged checkpoint proof as a use case. That theorem concludes a wire bound, not a lifting rule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5905",
+      "relationship": "Identified the realized two-gas relation as another use case. Its fixed bound is not a general rule for new receipt predicates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1176",
+      "relationship": "Earlier receipt limits and slack accounting, not general transport."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5178",
+      "relationship": "Recovers atomic rollback effects from settled observations. Here the direction is forward and no rollback diagnosis is assumed."
+    }
+  ],
+  "research_direction": "IV-H: EIP-8141 frame transaction execution and settlement correctness in EthLib",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FrameGasBound.lean",
+        "title": "FrameGasBound",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Adapted the CC0 checkpoint proof structure to arbitrary receipt laws, separating local execution, refund stability and rollback stability.",
+        "priority_evidence": "EthLib policy revision e01e59681bcd8bafc31f57d379922995829e2a2c"
+      }
+    ],
+    "discovery_basis": "Repeated private checkpoint inductions in the log-charge and realized gas proofs motivated factoring out their common execution semantics."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-settled-receipt-transport.json",
+    "reproduce": "Run pnp check research/submissions/eip8141-settled-receipt-transport.json --lean with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "helvb directed the research; Devin developed the transport rule and proofs and tested reuse against public results."
+  },
+  "limitations": "This is a conditional compositional theorem, not a new numerical gas limit. The client must prove the four local laws, including prefix preservation, for the supplied predicate. It does not cover index-dependent relations, rejected transactions, final world-state invariants or cross-receipt constraints not reducible to a per-frame relation."
+}
