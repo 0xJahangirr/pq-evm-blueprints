@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exactly when a union of EthLib RPC log selectors fits one filter",
+  "claim": "For every nonempty finite list of EthLib Filter values and any common FilterBlocks scope, their selector OR is expressible by one Filter exactly when accepted logs are closed under taking the address and first i topics of one and the topics after i of another, for all cuts through the first log. The witness also implements the OR scan at ChainView.getLogs for all views, including errors, prefiltering blocks and retaining the original LogInfo indices and order.",
+  "novelty": "A planner given many selectors might union the per-slot alternatives, introducing cross-combinations or losing shorter matches. A cut at zero resets all topics. Positive cuts cover dependencies between topic positions, even for unequal lengths and trailing wildcards. We project to inhabited heads and arbitrary tails, transfer the closure property to the shorter family, and reconstruct the selector by induction. This is a native finite-family application of rectangularity, distinct from asking if one supplied query covers another. A single failed splice can rule out every exact fused selector.",
+  "research_direction": "Execution RPC log query planning",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5755",
+      "relationship": "Refilters a successful reply under inclusion between two given selectors. Here the output selector is existential and the union may be unrepresentable."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1563",
+      "relationship": "Explains the predicate of one filter, including wildcard positions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2258",
+      "relationship": "Decoding and selection classification for an individual filter."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1921",
+      "relationship": "Classifies the response for one query."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5722",
+      "relationship": "Combines adjacent block ranges. The present theorem fixes the block scope and varies selectors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5926",
+      "relationship": "Prunes blocks for an existing query."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6078",
+      "relationship": "Maintains log results across chain changes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4990",
+      "relationship": "The existing receipt numbering is retained."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Filter.lean",
+        "title": "Execution log selectors and scan",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Filter.selects implements minimum arity, address and topic choices. ChainView.getLogs prefilters blocks before obtaining and filtering numbered receipts.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation and public research related to Execution RPC log query planning. No priority is claimed for the underlying mathematical tools. The prior-art search is limited by public indexing and terminology."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rpc-exact-selector-union.json",
+    "reproduce": "Run pnp check research/submissions/rpc-exact-selector-union.json --lean with the pinned policy. Select EventUnion.fuse."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6"
+    },
+    "contributions": "AI-assisted research with OpenAI Codex. Codex drafted the theorem and proof. Separate Codex sessions performed technical reproduction and a prior-art assessment."
+  },
+  "limitations": "The input scopes are discarded and one scope is supplied. Equality is to a single OR scan, with no duplication for multiple matching selectors. This does not merge separate responses or scopes. The statement is over typed logs and filters of arbitrary length, without a four-position JSON decoder restriction. It gives a semantic characterization, without a decision procedure or speed claim."
+}
