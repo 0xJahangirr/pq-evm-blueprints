@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A block that honest attesters agree on once is not reorged away while votes against it stay lighter: every later honest head and new block builds on it",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, HonestBlockStays.result proves the following. Take EthLib's network model of the honest fork choice at a fork before Gloas, with synchronous delivery and honest stores that start from one anchor. Suppose that at the attestation deadline of one slot every up-to-date honest head is a block B or descends from it. Then from the start of the next slot to the end of the period, every up-to-date honest store has a head, that head is B or descends from it, and every block that an honest validator proposes in that time builds on that chain. Two conditions are read in each store during the period: B is in the filtered tree, or the justified block is on it; and the votes against B plus the proposer boost weigh less than some set of honest validators that had a committee duty since that slot, in a slot that is over. The only alternatives are two honest stores that collide on a root, or two runs from the anchor that give direct-safety evidence.",
+  "novelty": "EthLib's Execution.isAncestor_getHead_of_duty_epoch keeps an honest head on a root only when it is told that every honest head was on that root at each moment of the past interval, that every honest head is already above the parent, and that a full epoch of honest duties outweighs half of all active stake plus the boost. SOUNDNESS.md (L6306) says that these ancestry and stake hypotheses are kept. EthLib has a name for this condition, HonestHeadsCover, and takes it as a premise in other theorems too (L6499). Here the first is replaced by one attestation deadline and the second is dropped: the agreement of the honest heads carries itself forward, by induction on time, since each later honest vote is cast from a head that is already on the block. The whole epoch is not needed either: the committee of one slot can be enough, because votes for the block are weighed against the votes that oppose it, not against all stake. That a store has a head, that delayed blocks are admitted, that the justified state and filtered tree are computed, and that earlier finalized checkpoints lie on the chain of the block are proved and not assumed. The support step is new too: EthLib has a boost against opposing votes, or a majority of all stake, but not counted votes against opposing votes and a boost on any block.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/DutySupport.lean",
+      "relationship": "EthLib: isAncestor_getHead_of_duty_epoch assumes that all honest heads were on the root during the interval and above its parent now, and a majority of all stake over a full epoch. Here one deadline is assumed, and the rest of the interval is proved."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/ProposerBoost.lean",
+      "relationship": "EthLib: ancestor_getHead_of_boost keeps the head on the boosted block in its own slot when opposing votes weigh less than the boost. The boost ends with the slot; this theorem starts there, with votes, and with the boost possibly on a rival."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6411",
+      "relationship": "Open, by the same author: at the attestation deadline of its slot the block of an honest proposer is the head of an honest attester. It stops at that deadline. The present theorem starts from that agreement and covers all later slots of the period."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6401",
+      "relationship": "Open, by the same author: every honest node holds the block of an honest proposer one delay later, and for good. It says that the block is held, not that it is in the head chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6073",
+      "relationship": "Merged, by the same author: honest nodes have heads and accept delayed blocks. It does not say which chain the head is on. Its argument is included in the proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5842",
+      "relationship": "Closed, by another author: results on the abstract block-tree model, with two given views and votes that are assumed to move only to descendants. Here the stores are those of EthLib's network execution, and that honest votes stay above the block is proved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6106",
+      "relationship": "Merged, by the same author: after a restart of fast confirmation, the saved root stays safe if it was safe. It is about the restart rule, and takes the safety of the root in the past as a premise; this theorem shows how that safety carries on."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6389",
+      "relationship": "Open, by the same author: two honest nodes choose one head after a quiet delay. It compares two nodes at one time with no new messages; here messages, votes and blocks of an adversary go on arriving."
+    }
+  ],
+  "research_direction": "Closes the step from one agreed attestation deadline to every later honest head, which EthLib had only by assuming the agreement at each moment.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for reorg, reorg resilience, isAncestor_getHead_of_duty_epoch, duty epoch, attestation deadline, stakeAgainst, canonical, safe prefix, never leaves, honest head, getProposerHead and SOUNDNESS.md L6294-6402, and the theorems of EthLib. Pull requests 5842, 6106 and 6411 come closest; none shows that an agreed block stays in every later honest head of the network execution.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, honest duty votes and the head",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L6294-6312 describe the two theorems on duty votes and the head, and L6306 says that they keep their duty, stake and ancestry hypotheses. L6499 says that HonestHeadsCover is assumed."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for reorg, reorg resilience, isAncestor_getHead_of_duty_epoch, duty epoch, attestation deadline, stakeAgainst, canonical, safe prefix, never leaves, honest head, getProposerHead and SOUNDNESS.md L6294-6402, and the theorems of EthLib. Pull requests 5842, 6106 and 6411 come closest; none shows that an agreed block stays in every later honest head of the network execution.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Head.lean",
+        "title": "EthLib, the head of fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines getHead and the filtered tree, which the theorem evaluates in every up-to-date honest store of the period."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for reorg, reorg resilience, isAncestor_getHead_of_duty_epoch, duty epoch, attestation deadline, stakeAgainst, canonical, safe prefix, never leaves, honest head, getProposerHead and SOUNDNESS.md L6294-6402, and the theorems of EthLib. Pull requests 5842, 6106 and 6411 come closest; none shows that an agreed block stays in every later honest head of the network execution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-an-honest-block-is-never-reorged-away.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-an-honest-block-is-never-reorged-away.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork is before Gloas, and delivery is synchronous from the start. The agreement at the first deadline is a premise; pull request 6411 gives it for the block of an honest proposer under its own conditions. Viability is a premise: in the period B is in the filtered tree of each up-to-date store, or the justified block is on it. The weight condition limits the adversary and is not derived; it is read in each up-to-date store of the period. ProposalAt builds on the head, so a proposer that uses the optional re-org rule getProposerHead is not covered. The other premises are those of pull request 6073: honest signers of later justified checkpoints, the committee check of honest votes, nonzero state roots, the absent parent of the anchor, stores up to date at slot starts, and floors and ceilings on stake. The alternatives with a collision or safety evidence are not excluded."
+}
