@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Glamsterdam the block access list is the least cover of the body: every storage key and account it names was read or written by a run",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibAccessListExact.stateTransition_accessList_least proves the following for every block that passes stateTransition at a fork from Glamsterdam on. The transition runs the body: the beacon roots call out, the history storage call out', the transactions from body to txOutput, the withdrawals (state paid, joined to give withdrawn) and the checked calls to the request contracts after withdrawn; the header commits to the hash of the list bal that the builder built after the body. Take any condition account on addresses and key on (address, storage key) pairs such that key a k implies account a. Then every account that bal names meets account and every storage key that bal names meets key if and only if EthLib's CoveredBy account key holds of the beacon roots call, of the history storage call, of the run of each transaction at its actual prefix (regular or frame, through RunCovered), of the withdrawals, and of each checked request call at its actual prefix. The forward half follows from the upstream completeness theorem stateTransition_accessList_covers. The backward half is new for storage keys: a storage key enters bal, as a storage change or as a storage read of its entry, only through a run that read or wrote that key. Instances: with account = fun _ => True and key = fun a k => not (a = x and k = s), bal leaves out the storage key s of x exactly when no run read or wrote it, so the key rows of the list are exactly the union of the keys that the runs read or wrote, including a write that ends with an unchanged value, which the builder keeps as a read. With account = (. != x) and key = fun a _ => a != x, bal leaves out the account x exactly when no run read it, read or wrote its storage, or wrote it (the account half was credited in PR 4523; here it is one instance of the same statement). The key half is proved through namesKey_recordCall (each step of recordCall, including the cancellation of an unchanged write by dropSlotChange) and namesKey_of_build (the rendering in toChanges filters emptied slot maps and maps keys by U256.fromBeBytes, which is injective). Both halves use a transfer lemma, Grows.applyBody: a builder property that recordCall brings only with a call meeting T, that beginning a position keeps and that a new builder lacks, holds after applyBody, at every fork, only if the beacon roots call, the history storage call, a transaction run at its prefix, the withdrawals or a request call at its prefix meets T.",
+  "novelty": "Upstream proves only completeness: stateTransition_accessList_covers (Execution/Proofs/Blocks/AccessListComplete.lean) shows that the list covers every run, accounts and storage keys. SOUNDNESS.md L3542 says that no theorem says that the list leaves anything out. PR 4523 (credited) closed that gap for accounts only: its result names an address iff a run touched it. No theorem at the pin or in a credited result says that the list leaves out a storage key that no run read or wrote. This result proves it, together with the account direction, as a single iff over any pair of conditions, so the list is the least list that covers the body. The key half needs a new argument at every step of recordCall: the storage-read fold inserts only keys that the call read, recordStorageWrite inserts the written key either as a change or, when the value is unchanged, drops the change at the current position and records a read, recordAccountWrite and setField touch only balance, nonce and code, and the rendering keeps a slot only when its change map is nonempty and turns keys into words injectively. The generic transfer lemma Grows.applyBody reaches applyBody from any such builder property at every fork, and the theorem is stated at stateTransition, the supported top-level entry point.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4523",
+      "relationship": "Credited: the list names an address iff a run of the body touched it, from Glamsterdam, with the empty-block beneficiary exclusion. It is about accounts only; this result adds the storage keys and states both halves as one least-cover iff at stateTransition. It is not used as a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5434",
+      "relationship": "Closed without a decision: preservation of the change maps and the raw storage-read union of a builder record for accounts that receive no write. It does not characterize the storage keys that the built list names for written accounts."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/AccessListComplete.lean",
+      "relationship": "stateTransition_accessList_covers and applyBody_covers prove that the list covers every run. They give the forward half of the iff; this result proves the converse."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/AccessListCoverage.lean",
+      "relationship": "Defines CoveredBy, NamesAccount, NamesKey and recordCall_covers, the completeness of one step, used here unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2360",
+      "relationship": "Rejected: a write-sequence classification of single builder steps; it did not reach the body or the transition."
+    }
+  ],
+  "research_direction": "Proves the EIP-7928 list exclusion that SOUNDNESS.md L3542 marks missing, for storage keys and accounts, at stateTransition.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "SOUNDNESS.md at the pin was read around L3520-L3543; the pinned proofs were searched for NamesKey, NamesAccount, Covers and recordCall; pull requests, open and closed, and evidence titles were searched for block access list, BAL, EIP-7928, storage key, storage read, leaves out, least and exact account support.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, Accounts in the block access list",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States that no theorem says that the list leaves an account out; this result proves the exclusion for accounts and storage keys."
+      },
+      {
+        "priority_evidence": "The EthLib builder cites this section at the pinned EIP commit edba685d; the search of SOUNDNESS.md, proofs, PRs and evidence is the one described for the first source.",
+        "reference": "https://github.com/ethereum/EIPs/blob/edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d/EIPS/eip-7928.md#scope-and-inclusion",
+        "title": "EIP-7928: Block-Level Access Lists, Scope and Inclusion",
+        "authors": [
+          "EIP-7928 authors"
+        ],
+        "relationship": "Normative source that EthLib's builder cites: the list holds the accounts and storage keys that the block accessed."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md L3542 names the missing exclusion; PR 4523 covers accounts; a search of PRs and evidence found no result for the storage keys that the built list names."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-block-access-list-least-cover.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-block-access-list-least-cover.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Work done by an AI coding agent (Claude Code) operated by the account holder. Lean proof checked locally with Lean 4.36.0 against EthLib e01e5968; axioms propext, Classical.choice and Quot.sound.",
+    "agent": {
+      "harness": "claude-code"
+    }
+  },
+  "limitations": "The transition theorem is stated from Glamsterdam, where the header commits to the list; the transfer lemma Grows.applyBody holds at every fork. Read or wrote means the records of EthLib's state tracker at the end of each run: accountReads, storageReads, accountWrites and storageWrites; the result does not relate these records to the opcodes that made them. The pair of conditions must satisfy key a k -> account a, because the builder makes an entry for an account whose storage a run wrote even when the tracker lists the account nowhere else. The result is about which accounts and keys the list names, not about the values, positions or order of the recorded changes. The runs are given at their actual prefixes; a run that is not part of the body is not covered."
+}
