@@ -1,0 +1,95 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "With EIP-8141 frame transactions, from Paris on, an account never pays more than it signed: at most maxFee and frame values per claimed frame transaction",
+  "claim": "From Paris on, at every fork of EthLib@e01e5968 and with EIP-8141 frame transactions, an account never loses more ether than it signed. Over any run of blocks, its loss is at most #5800's signed sum for its ordinary transactions plus, for each frame transaction that carries its secp256k1 claim, the transaction's maxFee and, when it is the sender, the values of the frames.\nTheorem SpendHq.result; its statement uses EthLib definitions only. Take blocks that ChainRunTo accepts one after another, each at a fork from Paris on, and an account A with a nonce of at least 1 and no code at the start. A is not the frame entry point ENTRY_POINT (Transactions/FrameProcess.lean L43). No transaction holds an EIP-7702 authorization that recovers to A. No SENDER frame aimed at A has data that starts with SET_DELEGATE_SELECTOR (FrameTransactions/Types.lean L61); the set-delegate operation (L237-282) would give A code. Let sent be the transactions whose signature recovers to A, and claimed the frame transactions with a frame environment of their signature hash in which provesWordClaim of SECP256K1_VERIFIER for A holds: the test of the default code (L89-104). Then A's balance before is at most its balance after, plus the sum over sent of gas times maxFeePerGas, plus blob gas times maxFeePerBlobGas, plus value, plus the sum over claimed of fees.maxFee plus, when A is the sender, the sum of the frame values.\nSo within a frame transaction the account pays at most the escrow that its default code approves (attemptApproval, Evm/FrameApproval.lean L49-81; at most maxFee) and the values that its SENDER frames send (frameOrigin, Transactions/FrameProcess.lean L107-108; executeFrame L285-380). The run covers APPROVE at other accounts (Evm/Instructions/FrameData.lean L123-153), atomic-batch rollbacks and skipped frames (runFrames L427-471, rollback L402-409), and the settlement refund (processFrameTransaction L521-544). No contract that the account calls can take more at any depth.",
+  "novelty": "#5800 says: \"Forks before Paris and from Hegota are not covered.\" New here:\n1. The bound from Hegota on, at chain level and with frame transactions. Before Hegota the theorem repeats #5800's bound, for any account other than the entry point.\n2. #5800's message lemma inside frame transactions. Its premise txEnv.frame = none is dropped. The proof now handles APPROVE at another account and the pending EIP-7851 code.\n3. The accounting of the frame loop: escrow, values from the sender, rollbacks, skipped frames, the set-delegate operation and the settlement refund. No credited record or upstream lemma bounds one account's loss over a frame transaction whose frames run.\nReused, by dependency: #5800's body_safe for blocks before Hegota and its Rich, Within, moved and Safe lemmas. #6162's frameTx covers frame transactions without the claim (A loses nothing). #4893's pending-code and approval lemmas are used through #6162. Copied and adapted: #5800's message, transaction, system-call and body proofs, now for Hegota. The loop follows upstream's runFrames_escrow (FrameSupply.lean).",
+  "limitations": "The bound is about ether, not tokens. The account must have a nonce of at least 1 and no code at the start. It must not be ENTRY_POINT. It must sign no EIP-7702 authorization, and no set-delegate frame may aim at it, since delegated code can spend for it. The claim test is syntactic: a frame transaction that carries the claim counts its whole maxFee and frame values, even if it takes less. Whether the owner really made the claim, and how hard a forgery is, are outside the theorem. The theorem is about EthLib's definitions, not a deployed client. The bundle is above 32,768 bytes, so the jury sees a summary, not the source.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5800",
+      "relationship": "Credited dependency: the same bound before Hegota, with no frame transactions. Its body proof is used by name for blocks before Hegota, and its message, transaction and body proofs are adapted to Hegota here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6162",
+      "relationship": "Credited dependency, over #4893: an EOA's ether moves only with its secp256k1 signature or claim, which gives no amount. Its frameTx gives the case of a frame transaction without the claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4893",
+      "relationship": "Credited, in #6162's closure: an account that signs nothing loses nothing along chains from Cancun. Its pending-code step rules and approval lemmas are used by name."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/599",
+      "relationship": "Credited: payer balances of one frame transaction, exact only when every execution frame fails or an ASSERT rolls back. Here the frames may succeed and the bound runs over chains."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FrameSupply.lean",
+      "relationship": "runFrames_escrow: the supply plus the escrow over the frame loop, for all accounts together. Its loop structure is followed here for one account."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "executeFrame, runFrames, processFrameTransaction, the default code and the set-delegate operation, all covered in every frame transaction of a block."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/4ac9c0fd0002975c199cfdecc49f9c025d036bd6/EIPS/eip-8141.md",
+      "relationship": "EIP-8141, frame transactions: the escrow, frame values, atomic batches and default code whose effect on one account is bounded."
+    }
+  ],
+  "research_direction": "Carries the signed-spending bound to Hegota and post-quantum blocks with EIP-8141 frame transactions, the account abstraction of the PQ migration.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27, up to number 6438, titles and bodies, for never pays, than it signed, signed limit, loses at most and payer pays at most, and the 1,581 credited records. The nearest hits are 5800, 4893, 6162 and 599. None bounds an account's loss with frame transactions or from Hegota.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "EthLib, frame transactions",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "executeFrame, runFrames and processFrameTransaction, through which the theorem runs every frame transaction."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27, up to number 6438, titles and bodies, for never pays, than it signed, signed limit, loses at most and payer pays at most, and the 1,581 credited records. The nearest hits are 5800, 4893, 6162 and 599. None bounds an account's loss with frame transactions or from Hegota.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/FrameApproval.lean",
+        "title": "EthLib, frame approvals",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "attemptApproval, whose escrow is the account's fee in a frame transaction."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27, up to number 6438, titles and bodies, for never pays, than it signed, signed limit, loses at most and payer pays at most, and the 1,581 credited records. The nearest hits are 5800, 4893, 6162 and 599. None bounds an account's loss with frame transactions or from Hegota.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the block transition",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "stateTransition and applyBody, through which the theorem runs every block."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27, up to number 6438, titles and bodies, for never pays, than it signed, signed limit, loses at most and payer pays at most, and the 1,581 credited records. The nearest hits are 5800, 4893, 6162 and 599. None bounds an account's loss with frame transactions or from Hegota."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/account-never-pays-more-than-it-signed-frame-transactions.json",
+    "reproduce": "Run pnp check research/submissions/account-never-pays-more-than-it-signed-frame-transactions.json --lean at the declared track pin. The dependencies pr-5800-2a65649f5023-d1594bcd0c52 and pr-6162-21b8156af26d-5c99433b7963 are identified by their bundle hashes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-5800-2a65649f5023-d1594bcd0c52",
+      "use": "EthLibSpendingStaysWithinTheSignedLimit.body_safe bounds each block before Hegota; Safe, Rich, Within, moved, stepRules_rich, rich_restore, rich_createEther, within_entered, account_authorizations, value_message, join_safe, Signed, total and SignedAlong are used by name.",
+      "importance": "It gives the bound before Hegota and the account invariant and helpers that the Hegota proofs extend; the theorem's sum over signed transactions is its own."
+    },
+    {
+      "id": "pr-6162-21b8156af26d-5c99433b7963",
+      "use": "EoaClaim.frameTx keeps the account through a frame transaction without its claim; #4893's EoaSafe.stepRules_nopend, approve_nopend, attemptApproval_payer, safe_writePendingCode and nopend_writePendingCode are used through it.",
+      "importance": "Frame transactions without the account's claim then add nothing to the bound, so only claimed ones are counted."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved in Lean 4 over EthLib@e01e5968; axioms checked."
+  }
+}
