@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Ether sent to a wallet that is not deployed yet is safe: it stays there, and nobody can block the address, until a creation there runs",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, AddressAhead.result proves the following. Take a CREATE2 address that a deployer, a salt and an init code give, and any run of blocks that EthLib's stateTransition accepts, from Dencun to before Hegota. Before the blocks the address has no code and nonce 0. Then after all the blocks it still has no code and nonce 0, so CREATE2 can still make the wallet there, and it holds at least the ether that it held at the start. Or there is a block before which all of this still holds, and in that block one of these events occurs: the address itself signs a transaction or an EIP-7702 authorization, or a creation at the address is run by a transaction or by a system call, where the block runs it. The step of that creation has the planned deployer and init code, or it has other inputs that give the very same address, which the theorem names.",
+  "novelty": "EthLib gives the address formula of CREATE2 and shows which accounts a message creates. It has no statement on an address before its contract exists. New here: a run that sends no creation to an address without code and with nonce 0 leaves it without code, at nonce 0, with no less ether and not marked for deletion. The proof follows the certificate of a run frame by frame, so the premise is only on frames that the run really reaches. It is carried through the first frame, the fees, the deletions, the system calls, the withdrawals and the chain. The event of the second case is tied to the first block where it occurs, and before that block the address is shown to be untouched. A collision is thus never assumed away: it is an event in a run, with its inputs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4893",
+      "relationship": "Merged: an account without code that has already sent a transaction loses ether only by its signature. A planned wallet address has nonce 0 and no key, which that result leaves out: a creation can take it over. Here that case is the subject, and the result also keeps the address free for its creation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6162",
+      "relationship": "Open: the same signature result for an externally owned account through Hegota. It does not treat an address where a contract is to be created."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3499",
+      "relationship": "Merged: the EIP-7997 factory returns its CREATE2 address, reverts empty or halts. It is about one call of one factory, not about the address while no contract is there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3624",
+      "relationship": "Merged: the form of the CREATE and CREATE2 preimages and when they are equal. It concerns the formula and has no state, no ether and no chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3237",
+      "relationship": "Closed: how many hashes give one address. It concerns the truncation of the hash and has no run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2625",
+      "relationship": "Closed: two creation addresses are equal only for the same inputs or a truncated Keccak collision. Here such a collision appears only as an event in a run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5181",
+      "relationship": "Merged: ether sent to a contract with no value opcodes stays there. That contract exists already; here there is no contract yet."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/Fresh.lean",
+      "relationship": "A message creates only accounts with nonce 0 and no code. It does not say that an address stays free or keeps its ether when no creation goes there."
+    }
+  ],
+  "research_direction": "Lets wallets and exchanges give out a smart account address before it is deployed and know what can happen to the ether sent there.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-26 for CREATE2, counterfactual, undeployed, smart wallet, account abstraction, deposit address, deployable, collision, initcode and 4337. The hits are on the address formula or on one factory; none follows an address before its contract exists.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-1014",
+        "title": "EIP-1014: Skinny CREATE2",
+        "authors": [
+          "Vitalik Buterin"
+        ],
+        "relationship": "Defines CREATE2, meant for interactions with addresses that do not exist yet on chain but can only hold code made from known init code."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-26 for CREATE2, counterfactual, undeployed, smart wallet, account abstraction, deposit address, deployable, collision, initcode and 4337. The hits are on the address formula or on one factory; none follows an address before its contract exists.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Call/Create.lean",
+        "title": "EthLib, the creation step",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the step of CREATE and CREATE2, its address and the check that the address is free."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-26 for CREATE2, counterfactual, undeployed, smart wallet, account abstraction, deposit address, deployable, collision, initcode and 4337. The hits are on the address formula or on one factory; none follows an address before its contract exists.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/BurnRun.lean",
+        "title": "EthLib, certified runs and reached frames",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives RunBurns and RunReaches, the certificate of a run and the frames that it reaches, on which the proof goes by induction."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-26 for CREATE2, counterfactual, undeployed, smart wallet, account abstraction, deposit address, deployable, collision, initcode and 4337. The hits are on the address formula or on one factory; none follows an address before its contract exists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ether-waits-at-a-planned-wallet-address.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-ether-waits-at-a-planned-wallet-address.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "From Dencun to before Hegota, so frame transactions are not covered. The theorem follows ether, code and nonce, not tokens held in other contracts. In the second case it names a creation step that runs; it does not say that the creation succeeds, what code it leaves or what happens to the ether afterwards, which depends on the init code. The planned case fixes the deployer and the init code. That other inputs or a signature for the address would need a Keccak-256 collision on 160 bits is not proved, since it is a statement on cost: the theorem names such an event instead of excluding it. A planned address stays free, but the theorem does not say that the deployer will run or has enough gas. System calls are kept in the list of events, as no premise is made on the codes of the system contracts."
+}
