@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The block of an honest proposer is never lost: one network delay later every up-to-date honest node holds it, and EthLib no longer has to assume so",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, ProposalNeverLost.result proves the following. Take EthLib's network model of the honest fork choice at a fork before Gloas, with synchronous delivery and honest stores that start from one anchor. An honest validator proposes a block at the start of its slot (ProposalAt). Take any honest node that is up to date at least one delay later, with the finalized checkpoint of the proposer or one on the chain that the block extends. Then that node holds the block, and holds it at each later time. The theorem has no premise that a block handler succeeds, that a node can compute its head, or that a node holds its finalized block. The only alternatives are a second block with the same root, two honest stores that collide on a root, or two runs from the anchor that give direct-safety evidence.",
+  "novelty": "SOUNDNESS.md (L6361-6362) says that ProposalAt.onBlock_ok_of_synchronous assumes the rest of the handler to succeed, and that the block needs its own admission assumption, since its proposer does not hold it yet. That theorem has three assumptions: admittedBlock for the block, BlocksAdmitted for delayed blocks, and a held finalized block. Here all three are proved. Pull request 6073 removed BlocksAdmitted only, and says that it does not cover a block that its proposer has not imported. The proposer's own import is not an event of the execution, so there is no later store of the proposer to compare with. The proof takes the run of the proposer's handler on its store and carries it to the receiver: one parent state, one state after the block, one justification step, and walks to the dependent slots that end in the receiver's store, which has other blocks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestProposalHead.lean",
+      "relationship": "EthLib: ProposalAt.onBlock_ok_of_synchronous and getHead_eq_of_synchronous_proposal take admittedBlock, BlocksAdmitted and finalizedKnown as assumptions. This theorem proves the three and concludes that the block is held."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6073",
+      "relationship": "Merged, by the same author: honest nodes have heads and accept delayed blocks that an honest node already holds. Its limits say that a block its proposer has not imported is not covered. That case is the subject here; the proof includes the argument of 6073."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4969",
+      "relationship": "By another author: finality across honest stores, and that a proposal passes validateOnBlock at an honest receiver. It stops at the checks. That the rest of the handler succeeds, so that the block enters the store, is not in it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6105",
+      "relationship": "Merged, by the same author: after the delay two honest nodes hold the same chain and answer ancestry alike. It is about blocks that a node already holds, with admission as in EthLib, not about a new proposal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4503",
+      "relationship": "Merged: from Gloas, a timely reveal of the payload leads to the payment and the vote of the next attester. It is about payloads from Gloas on; this theorem is about beacon blocks before Gloas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6111",
+      "relationship": "Merged, by the same author: the block a proposer builds on descends from the justified block. It is about the choice of the parent in one store, not about the delivery of the new block."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockAgreement.lean",
+      "relationship": "EthLib: Execution.blocks_of_partiallySynchronous delivers held blocks between honest stores, from BlocksAdmitted. It is used here for the parent of the proposal."
+    }
+  ],
+  "research_direction": "Proves that an honest block reaches and enters every honest store, in place of three assumptions of EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for ProposalAt, onBlock_ok_of_synchronous, admittedBlock, finalizedKnown, BlocksAdmitted, honest proposal, honest block accepted and SOUNDNESS.md L6353-6364, and the theorems of EthLib. Only 4969 and 6073 come close, and neither shows that a new proposal enters the store of another node.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, honest proposals",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L6353-6364 describe the theorems on honest proposals and state that the rest of the handler is assumed to succeed for the new block."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for ProposalAt, onBlock_ok_of_synchronous, admittedBlock, finalizedKnown, BlocksAdmitted, honest proposal, honest block accepted and SOUNDNESS.md L6353-6364, and the theorems of EthLib. Only 4969 and 6073 come close, and neither shows that a new proposal enters the store of another node.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, the handlers of fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines validateOnBlock, addBlock and onBlock, the steps that the receiver runs on the proposal."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for ProposalAt, onBlock_ok_of_synchronous, admittedBlock, finalizedKnown, BlocksAdmitted, honest proposal, honest block accepted and SOUNDNESS.md L6353-6364, and the theorems of EthLib. Only 4969 and 6073 come close, and neither shows that a new proposal enters the store of another node."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-the-block-of-an-honest-proposer-is-never-lost.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-the-block-of-an-honest-proposer-is-never-lost.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork is before Gloas, and delivery is synchronous from the start. The finalized checkpoint of the receiver is the proposer's, or lies on the chain that the block extends; a node that has finalized another chain rejects the block, as it should. The block is not the parent of the anchor block. The other premises are those of pull request 6073 and of EthLib's theorem on honest heads: honest signers of later justified checkpoints, the committee check of honest votes, nonzero state roots, the absent parent of the anchor, and floors and ceilings on stake. In the network model all nodes read one data source and one execution engine, so a node that cannot fetch blobs is not covered. The theorem says that the block is held, not that it is the head, which needs the proposer boost and light votes against it."
+}
