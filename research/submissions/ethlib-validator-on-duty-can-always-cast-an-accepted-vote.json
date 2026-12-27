@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A validator on duty can always vote: on a mainnet store its data, its signature and its vote exist, and its node accepts the vote",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, ValidatorCanVote.result proves the following. EthLib describes the duty of an attester in separate steps: the head of the store, the empty slots from the state of the head, the committee assignment, the attestation data, the signature, the vote built from it, and the handler that takes the vote. Each step can fail with an error of its own. SOUNDNESS.md says, at lines 11240 to 11247, that the success of the empty slots at the head stays a premise. For an honest attestation the library shows, as lines 8630 to 8635 say, that it is built and that a block accepts it, in the one state that builds it; the store of the fork choice reads another state. This theorem runs the whole duty on one mainnet store at Electra or Fulu. The store has a head, and the state of the head goes to the current slot. Take any validator that this state assigns to a committee of the current slot, with a key that signs. Then its attestation data exists, its single attestation and the vote built from it exist, and after any tick to a later slot of the epoch or of the next one, onAttestation accepts the vote with real signature checks. The premises are the numeric limits of the store, a committee that fits the bits of an attestation, and a key that signs; the success of the steps is proved.",
+  "novelty": "The result joins layers that were only treated apart: the totality of slots and of the head, the honest validator guide, and the fork choice handler. Three steps between them are new here. The state in which the validator reads its duty is the state of its head, and the handler reads the vote in the state of the target checkpoint: the proof shows that the target state exists, that it runs on to the state of the duty, and that the committees, their count and the keys agree, so the checks pass there. The target root that the data takes from the history of the state is shown to be the ancestor of the head, also when the head is still the anchor block, from the header that the anchor state records. The vote is then shown to pass each check of the handler in every later store that a tick gives, with a cached target state or without one. The success of the empty slots and the head comes from the argument of our merged result 6174. No theorem of the library or earlier contribution known to us goes from an assignment to an accepted vote.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6174",
+      "relationship": "Merged, by the same author: on such a store the empty slots succeed, a head exists and the attestation data answer never fails with code 500. It ends at the data. Its argument is reused here for the first step, and the signature, the vote and the handler are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3584",
+      "relationship": "Merged: a closed form of the committee assignment. It is about the assignment of a validator and reaches neither the vote nor the fork choice."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6184",
+      "relationship": "Merged: a duty fetched one epoch ahead stays the same across branches. It compares duties of two states and does not build or check a vote."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2999",
+      "relationship": "Classifies when the first check of the handler passes and its errors. It takes the attestation as given and does not show that an honest vote exists or passes the later checks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4608",
+      "relationship": "Merged: an honest vote is not slashable on reachable stores. It is about the source of the vote and not about whether the vote can be made or is accepted."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestAttestations.lean",
+      "relationship": "Shows that an honest attestation is built from a committee with a value, and that a block accepts it in the state that builds it. The head, the data and the state are inputs there, and the fork choice store does not appear."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/VoteDelivery.lean",
+      "relationship": "Delivers an honest vote that exists to other honest nodes, with the committee check at the target as a hypothesis. Here the vote is shown to exist and that check is proved."
+    }
+  ],
+  "research_direction": "The duty of an honest attester from its assignment to a vote that its own fork choice store accepts",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for constructSingleAttestation, getIndexedAttestation, onAttestation accept, cast a vote, validator can always vote, getCommitteeAssignment, honest attester vote exists, storeTargetCheckpointState and honest vote; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, limits of the validator data answers (L11240-11247) and the scope of honest attestations (L8630-8635)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L11240-11247 state that the success of the empty slots at the head stays a premise, and L8630-8635 describe that an honest attestation is built and accepted by a block in the state that builds it."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for constructSingleAttestation, getIndexedAttestation, onAttestation accept, cast a vote, validator can always vote, getCommitteeAssignment, honest attester vote exists, storeTargetCheckpointState and honest vote; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/HonestAggregation.lean",
+        "title": "EthLib, attestations and aggregates of an honest validator",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the single attestation and the vote built from it, the functions that the theorem runs."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for constructSingleAttestation, getIndexedAttestation, onAttestation accept, cast a vote, validator can always vote, getCommitteeAssignment, honest attester vote exists, storeTargetCheckpointState and honest vote; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, the handlers of the fork choice store",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines onTick and onAttestation, whose success on the vote is the conclusion."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for constructSingleAttestation, getIndexedAttestation, onAttestation accept, cast a vote, validator can always vote, getCommitteeAssignment, honest attester vote exists, storeTargetCheckpointState and honest vote; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-validator-on-duty-can-always-cast-an-accepted-vote.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-validator-on-duty-can-always-cast-an-accepted-vote.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork is Electra or Fulu on the mainnet preset and configuration, and no upgrade is crossed. The facts of the chain at the anchor state, the limits and the allowance of the blocks, the signers within the active balance, the end of the random draws, the held justified state and the horizon of 6500 epochs are hypotheses, as in the totality theorems. The anchor block starts an epoch, is at the slot of its state, and the state records its header. No held block has a zero state root. That the key signs the data, that its signature alone aggregates to a point that is not the point at infinity, and that it verifies under the key of the registry, is a hypothesis; the library proves the correctness of BLS apart, and it is left out to keep the proof small. The committee must fit the bits of an attestation. The vote is accepted by a store that follows by one tick from the store that made it: delivery to other nodes and inclusion in a block are not part of the statement. An equivocating validator, or one with a later vote already recorded, has its vote accepted without a change of its latest message."
+}
