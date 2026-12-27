@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Given only a transaction hash, two passing proofs pin its position and show its true receipt",
+  "claim": "Take a block in EthLib, at a fork from Byzantium to before Hegota, that runs under stateTransitionWith. A server sends a trie proof at one index i that verifyProof accepts against the transactions root in the header, showing bytes whose Keccak-256 hash is a given hash, and a trie proof at the same index that verifyProof accepts against the receipt root in the header. Then each proof shows nothing exactly when the block has no transaction at i, and the bytes shown are the encoding of the transaction at i, whose transactionHash is the given hash. The receipt bytes shown decode to the receipt the run gave that transaction: its status is true exactly when the transaction ended with no error, with the cumulative gas and the logs of the run and their Bloom filter. Otherwise a search over one of the two proofs and the honest proof of that list names two different inputs with one Keccak-256 hash.",
+  "novelty": "Credited receipt-proof work (#5950) proves that a passing receipt proof at a caller-supplied position gives the true receipt, and its limitations explicitly state that the position comes from the caller and the theorem does not tie a transaction hash to a position. A wallet or bridge is given a hash, never a position. This record closes that named gap: it joins a passing transactions-root proof whose shown bytes hash to the given hash with the receipt proof at the same index, identifying the shown bytes as the encoding of the transaction there, so its transactionHash is the given hash and the receipt shown is that transaction's run outcome, with exact absence on both sides or a named collision in either search. Closed Gloas light-client work (PR 5951, stopped at verification) joined the two proofs only from Gloas headers and for a transaction that is there; credited payment work (PR 5758) joins them only to show a payment stays. Neither takes a given transaction hash as the input, pins its position from Byzantium on, nor gives exact absence on both sides.",
+  "prior_art": [
+    {
+      "reference": "Credited pq-evm-blueprints light-client receipt proof from anyone (PR 5950)",
+      "relationship": "Receipt truth at a caller-supplied position against a valid light-client header; its limitations explicitly leave tying a transaction hash to a position uncovered. This submission proves that joint hash, position and receipt statement at the execution block."
+    },
+    {
+      "reference": "Credited pq-evm-blueprints eth/68 whole-list receipts binding (PR 5886)",
+      "relationship": "Whole-list receipts binding for the networking protocol; it does not pin a position from a transaction hash or join the two trie proofs at one index."
+    },
+    {
+      "reference": "Closed pq-evm-blueprints Gloas light-client transaction confirmation (PR 5951)",
+      "relationship": "Joined transaction and receipt proofs at one position only from Gloas light-client headers holding a block hash, for a transaction that is there, and stopped at verification; it does not take a given transaction hash as input, cover Byzantium-to-Fulu execution blocks, or prove exact absence on both sides, which this submission does."
+    },
+    {
+      "reference": "Credited pq-evm-blueprints payment proved by two proofs (PR 5758)",
+      "relationship": "Joins a transaction and receipt proof at one position to show a payment to a payee stays; it does not pin a position from a given transaction hash or state the hash-to-position-to-receipt binding with exact absence proved here."
+    },
+    {
+      "reference": "Pinned EthLib transactionsRoot and receiptsRoot binding theorems (Execution/Proofs/Blocks/Roots.lean)",
+      "relationship": "Upstream list-root binding and indexed-entry facts; the joint hash-to-position-to-receipt consequence for an untrusted server is proved here from them."
+    }
+  ],
+  "research_direction": "Transaction-hash to position and receipt joint binding from untrusted trie proofs against header roots",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Roots.lean",
+        "title": "Transactions and receipts root binding (transactionsRoot_binding, indexed entries)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream indexed-list root facts used to read both proofs at one index.",
+        "priority_evidence": "Finisher probe 2026-12-27: closest-5 full-text read (#5950 merged, #5886 merged, #3260 closed, #2448 open) and gh search for transaction hash position found no occupant of the hash-to-position joint statement; #5950 limitations explicitly name the gap."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/Envelope.lean",
+        "title": "transactionHash definition",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream identifying hash of a transaction, proved here to equal the given hash for the transaction at the pinned position.",
+        "priority_evidence": "Closest records above checked in full text; none states transactionHash of the transaction at a proof-pinned position jointly with its receipt."
+      }
+    ],
+    "discovery_basis": "Credited limitations mining: #5950 limitations state the position comes from the caller and the theorem does not tie a transaction hash to a position; closest-5 full-text and gh search found no joint hash-position-receipt record."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/tx-hash-position-receipt-binding.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/tx-hash-position-receipt-binding.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof joining a transactions-root proof whose shown bytes hash to a given hash with a receipt proof at the same index, pinning that index as a position of the transaction with that hash and showing its true status, gas, logs and Bloom filter, closing the hash-to-position gap stated in credited #5950 limitations."
+  },
+  "limitations": "Execution-block level: the block is taken to run under stateTransitionWith and both roots are those in its header; following the right chain and the light-client header chain of #5950 are not reproved. Forks from Byzantium to before Hegota; frame transactions are excluded by the run receipt shape. It pins a position of the given hash, not uniqueness of that hash in the block, and says nothing on whether a server answers."
+}
