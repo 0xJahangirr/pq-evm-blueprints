@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Replaying replicated storage writes gives exactly EthLib recordCall, with a sharp shard-order test",
+  "claim": "For any starting builder and TransactionState, split the call's storage map across arbitrary lists. Require exact support as address, key and value triples, allowing repeated delivery within and across shards. Run the actual recordCall with storageWrites cleared, then replay those lists in any shard order. This reproduces the entire original recordCall result including errors. More generally, even for arbitrary chronological traces, every shard order yields the same builder iff each pair agrees on the last value at every jointly written address and key.",
+  "novelty": "A collector can process account effects once and deliver storage-map entries in independent batches with retries. There is no global uniqueness or sorted-arrival obligation. The proof flattens the two nested native map folds, preserves access markers, handles empty inner maps after erasure and shows that the account stage, including its error path, survives clearing the storage map. For arbitrary histories a conflicting pair can be placed last to separate schedules. Equality at the full builder lets later recordCall and build steps use the result.",
+  "research_direction": "EIP-7928 order independence of the storage replay inside AccessListBuilder.recordCall",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2360",
+      "relationship": "Last-value and read law for a sequence on one selected coordinate. Here entire builder equality, arbitrary mixed traces and necessity for all shard schedules require additional map and scheduling arguments."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5434",
+      "relationship": "Tracks reads and exclusions across the start of a block. This result covers order changes of the storage write fold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1833",
+      "relationship": "Explains why the builder removes unchanged post-values. We use this case when comparing whole write histories."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4779",
+      "relationship": "Characterizes checkable block access lists, not the possible orders of worker traces."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4523",
+      "relationship": "Describes account support and row counts, without a criterion for full builder equality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1831",
+      "relationship": "Transaction-level read/write conflict serializability. The criterion here concerns the actual receipt of entries at a single access position."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/AccessListBuilder.lean",
+        "title": "Native EIP-7928 collector",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "recordCall ends with a fold of recordStorageWrite and build consumes the resulting accounts.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/AccessListBuilder.lean",
+        "title": "Slot and read facts in EthLib",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pointwise lemmas provide context. This proof reasons about exact optional maps, including empty inner maps.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/pull/7367",
+        "title": "Join transaction builders into one block access list",
+        "authors": [
+          "saeta-eth"
+        ],
+        "relationship": "Ordered combination across successive transactions. Here we replay arbitrary replicated entry orders within one fixed access position.",
+        "priority_evidence": "Public pull request opened 2026-12-26."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation and public research related to EIP-7928 order independence of the storage replay inside AccessListBuilder.recordCall. No priority is claimed for the underlying mathematical tools. The prior-art search is limited by public indexing and terminology."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/bal-shard-order-independence.json",
+    "reproduce": "Run pnp check research/submissions/bal-shard-order-independence.json --lean with the pinned policy. Select ShardMerge.replicated."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6"
+    },
+    "contributions": "AI-assisted research with OpenAI Codex. Codex drafted the theorem and proof. Separate Codex sessions performed technical reproduction and a prior-art assessment."
+  },
+  "limitations": "One position and one fixed start snapshot. The equivalence to recordCall requires exactly the storage-map triples with no missing or extra values. Agreement on last writes alone ensures order independence, not equivalence to that call. A transient restoration to the start value can add a persistent read marker. No reordering of transactions, account effects or execution is claimed. Sharding describes a possible implementation of the existing collector, with no throughput claim."
+}
