@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "When explicit gap blocks preserve the complete EthLib eth_simulateV1 reply",
+  "claim": "EthLib.Execution.Rpc.simulate_explicit_gaps_iff assumes the block parameter resolves to a base record and its number and timestamp have an active fork. For each original planned block b, insert min (k b) b.gap default BlockStateCall entries immediately before its request, for any function k. Replan with the same options. PlannedBlock.count and the complete expanded sequence of numbers and times agree, and checkOrder succeeds on one exactly when it succeeds on the other. Each of ChainView.simulateBlocks and ChainView.simulate gives equal results on both requests if and only if the count exceeds maxBlocks or checkOrder returns equal results. These comparisons include every simulated block, the complete JSON answer and the full RpcError on failure. No success of planning, execution or JSON writing is assumed.",
+  "novelty": "A client can compare sparse and explicit requests without running either simulation. Empty requests change which points the node checks before execution. For an in-order schedule, activeFork_mono gives a fork at each inserted point. I prove that the native step on a gap of length g + 1 factors through a default request followed by a gap of length g. A delayed start in runPlan preserves the precedence of later planning checks over an earlier execution failure. For an invalid schedule, the code alone can hide a different first failing timestamp. I prove exactly when the block limit or equality of order errors preserves the observable reply.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Simulate.lean#L246-L322",
+      "relationship": "Defines the gaps, defaults, expanded schedule, count and order checks. I replan the transformed request and compare schedules even on refused inputs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Simulate/Blocks.lean#L393-L528",
+      "relationship": "The native gap fold and simulation sequence. I compare their complete outcomes after moving a prefix of each implicit gap into the explicit request list."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/6496",
+      "relationship": "Tests a gap timestamp near the 64-bit limit. I compare two representations of every schedule and include all error detail and the masking effect of the cap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5376",
+      "relationship": "Classifies one plan's gate, including consecutive numbers and the first failing check. The new statement compares two different request lists and relates both to full execution and JSON."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3001",
+      "relationship": "Describes the sequencing fold for one simulation. The new proof factors an implicit step through an explicit empty block and proves the equivalence across every gap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3010",
+      "relationship": "Classifies the writer and response of a single request. My theorem gives a necessary and sufficient test for equality of the complete replies to two requests."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4911",
+      "relationship": "Compares tracing flags under a condition on the first block with calls. I keep the flags fixed and vary the request list, including cases that fail planning."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5902",
+      "relationship": "Relates log reports and error equality under the trace flag. I vary the explicit blocks with fixed flags and give an exact test for full response equality, including distinct order messages."
+    }
+  ],
+  "research_direction": "Conformance of sparse and explicit execution RPC simulation requests",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Simulate.lean#L246-L322",
+        "relationship": "Defines the gaps, defaults, expanded schedule, count and order checks. I replan the transformed request and compare schedules even on refused inputs.",
+        "title": "EthLib request planning for eth_simulateV1",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib source at e01e5968."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Simulate/Blocks.lean#L393-L528",
+        "relationship": "The native gap fold and simulation sequence. I compare their complete outcomes after moving a prefix of each implicit gap into the explicit request list.",
+        "title": "EthLib execution of simulated blocks and their gaps",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib source at e01e5968."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Simulate.lean#L314-L351",
+        "relationship": "I use checkOrder_planBlocks_iff to transport success across equal expanded schedules. Failure equality needs a separate argument.",
+        "title": "EthLib request order and expanded schedules",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib source at e01e5968."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Base/Proofs/ChainConfig/Basic.lean#L146-L153",
+        "relationship": "I apply activeFork_mono to obtain a fork for each newly explicit point of an accepted schedule.",
+        "title": "EthLib active forks at later numbers and times",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib source at e01e5968."
+      }
+    ],
+    "discovery_basis": "I read the pinned planner, execution loop, JSON writer and order proofs. I compared Blueprints index entries and GitHub pull request descriptions for eth_simulateV1, planning, gaps and step execution, including upstream EthLib tests. I found no statement comparing partial and full gap expansion through both complete endpoints in that search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-simulate-explicit-gaps.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-simulate-explicit-gaps.json --lean in the pinned environment. Inspect EthLib.Execution.Rpc.simulate_explicit_gaps_iff and the private proofs execute_peel, runPlan_cons, agree_insert, gate_iff and projected_iff."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8d594416821aca329a18C9C9a25f8B1DE6f3e297",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex prepared this contribution for evgk. Codex designed and checked the transformation, the delayed execution proof, the exact gate comparison and examples using the pinned EthLib endpoints."
+  },
+  "limitations": "This is an equivalence of typed EthLib calls at e01e5968. The transformation follows the original plan and inserts default requests at the start of gaps. The base, configuration, original requests, flags and client choices stay fixed. The selected counts are a function of the original planned blocks. The theorem does not classify parsing, transport, runtime, changes of base or arbitrary edits to empty blocks. Equality includes EthLib's chosen error messages. Other clients can choose different detail text. The proof treats simulateBlock as a black box and assumes no validity of the synthetic examples."
+}
