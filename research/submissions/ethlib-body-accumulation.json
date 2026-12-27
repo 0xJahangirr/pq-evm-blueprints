@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Collect EthLib block receipts, logs and results with two visits per entry",
+  "claim": "EthLib.Execution.Blocks.applyTransactionsWith_linear proves two equalities of computations. For any fork, observer, block environment, initial body, transaction list and overrides, applyTransactionsWith equals an executable replacement. The replacement runs the original indexed applyBodyTransactionWith step with only its three output lists cleared. It prepends the new receipts, logs and transaction results in reverse and restores their order once. The equality preserves the complete result, observer effects and errors. The second equality instruments the native and replacement folds. For n transactions yielding g logs, the old growing appends visit n * (n - 1) entries plus the sum of the log counts before each transaction. The replacement visits 4 * n + 2 * g entries across its three reverse accumulators and final reversals. Neither equality assumes success.",
+  "novelty": "EthLib #4513 attributed a growing share of block time to the three appends and deferred changing the lists because 30 proof files read the loop or its state. This result gives a replacement that reuses the existing step on both ordinary and frame transactions. It needs no change to BodyOutput or to the original loop theorems. The continuation argument passes the effects through unchanged and proves one new receipt, one new result and an arbitrary batch of logs. The same argument relates an instrumented execution of each loop, including the costs of logs at their actual positions. The file includes the runnable applyTransactionsLinearWith and its equality to the pinned function.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/issues/4513#issuecomment-7155147501",
+      "relationship": "The maintainers profiled the growing appends and deferred the change. They proposed reversing or replacing the lists. The proof here supplies an executable fold with a quantified equivalence while keeping the public state shape."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean#L149-L319",
+      "relationship": "The pinned BodyOutput and both transaction paths append to three lists. The new fold uses the same transaction entry point with the earlier lists held separately."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Unfold.lean#L170-L186",
+      "relationship": "This theorem expands the original unobserved function to the original fold. The replacement and the visit counts require a relation between two different folds."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Transition.lean#L727-L776",
+      "relationship": "These theorems count receipts and results in successful unobserved runs. The new proof uses the continuations of both transaction paths to transport effects and to count both loops."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2058",
+      "relationship": "Classifies the original body transition entry points and index order. It does not replace the three growing appends or compare observer effects under a new fold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4778",
+      "relationship": "Proves monotonicity of cumulative receipt gas on a successful run. This proof preserves the full monadic result and changes how the lists are built."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5851",
+      "relationship": "Concerns observer fields ignored by the later requests phase. Here the transaction loop runs the same hooks at the same positions while carrying different list state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4903",
+      "relationship": "Replays a simulated block and accounts for the gas budget. The new accounting is in list entries traversed during the transaction fold."
+    }
+  ],
+  "research_direction": "Execution layer block body equivalence and output list costs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/issues/4513#issuecomment-7155147501",
+        "relationship": "The maintainers profiled the growing appends and deferred the change. They proposed reversing or replacing the lists. The proof here supplies an executable fold with a quantified equivalence while keeping the public state shape.",
+        "title": "EthLib issue 4513 and the decision to defer the growing append change",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "The profile and deferral were published in the upstream issue on 25 November 2026."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean#L149-L319",
+        "relationship": "The pinned BodyOutput and both transaction paths append to three lists. The new fold uses the same transaction entry point with the earlier lists held separately.",
+        "title": "EthLib transaction execution in a block body",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib source at e01e5968."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/SystemCall/Observer.lean#L23-L44",
+        "relationship": "The observer interface specifies callbacks and how effects enter the body. The theorem quantifies over these observers without a success or callback-independence hypothesis.",
+        "title": "EthLib block body observer",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib source at e01e5968."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Unfold.lean#L170-L186",
+        "relationship": "This theorem expands the original unobserved function to the original fold. The replacement and the visit counts require a relation between two different folds.",
+        "title": "Unfolding the block transaction loop in EthLib",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib source at e01e5968."
+      }
+    ],
+    "discovery_basis": "I read the EthLib performance issue and compared the pinned body loop to the active pq branch. I checked the upstream block proof files, searched upstream and Blueprints pull requests and compared the local submission index and the project intake declaration list. I found earlier work on the original indexed fold, gas accounting and observer hooks. I found no matching equivalence to a reverse accumulator with costs on both executions in that search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-body-accumulation.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-body-accumulation.json --lean in the pinned environment. Inspect EthLib.Execution.Blocks.applyTransactionsWith_linear, applyTransactionsLinearWith, bind_delta, fold_outputs and fold_visits."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8d594416821aca329a18C9C9a25f8B1DE6f3e297",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex prepared this contribution for evgk. EthLib maintainers proposed reversing the lists in issue 4513. Codex designed the cleared-list step, proved the two effectful fold equalities, and prepared the runnable example and verification record."
+  },
+  "limitations": "The result is about the pinned Lean body loop at e01e5968. It requires LawfulMonad for the outer monad N in addition to the existing type classes. The transaction calls themselves, observers, indices and overrides are fixed across both runs. A visit is one element of the left operand of append or of the first input of reverseAux or reverse. The counts exclude instrumentation, transaction execution, building each new batch, zipIdx and all other lists. They describe the bookkeeping of completed outputs. Failure preserves the monadic result and yields no additional cost report. The result gives no measured speedup, allocation count or bound on whole-block runtime. It changes no upstream code."
+}
