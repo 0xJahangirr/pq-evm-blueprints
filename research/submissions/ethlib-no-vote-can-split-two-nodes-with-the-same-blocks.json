@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "No vote, however it is crafted, can split two Ethereum nodes that hold the same blocks: both count it or both refuse it, and they keep one head and one finality",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, NoVoteSplits.result proves the following. Take two fork choice stores of EthLib at one fork before Gloas, reached by the handlers from one anchor, that hold the same blocks and are alike in their votes, their boosted block and their known equivocators. Then both hear one list of votes, which anyone may have made: badly formed, with a wrong signature, for a wrong target, sent twice, or two votes of one validator. Each node runs Store.onAttestation with its own store and skips the votes that fail. After any such list the two nodes have the same latest vote of each validator that is not a known equivocator, the same justified checkpoint, the same finalized checkpoint and the same head, and a validator that asks both for its vote gets one and the same data to sign. Also, each further vote is taken by both nodes or by none. No premise is made on the votes or on the validators that signed them. The premises on finality are that the second node has finalized a block since the anchor, that its justified block is on its finalized chain and not before the finalized epoch, and that the states name one checkpoint per epoch.",
+  "novelty": "In EthLib and in the pull requests found, that two nodes count the same votes is a premise, or it is shown for the honest votes of a network model. This theorem shows it for every vote. The check of a vote is not a function of the vote: a node reads its clock, its blocks, and a target state that it computes at the first vote for a target and then keeps, so one node can read a kept state where the other computes one. New here: a vote that passes at one store passes at any store with the same blocks and slot, with the same attesters; stores that differ in the target states they keep still refuse the same votes; and this carries over any list of votes to the latest votes, the checkpoints, the head and the answer of the Beacon API.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6108",
+      "relationship": "Merged, by the same author: the order in which votes are recorded does not change the head, for validators that vote once per epoch. Its text says that it does not prove that the checks of onAttestation pass in both runs. This theorem proves that, for all votes, across two nodes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6389",
+      "relationship": "Open, by the same author: two honest nodes choose one head after a quiet delay. It takes as premises that the other node still accepts each fresh vote, and that a faulty validator does not vote twice in an epoch. Neither is a premise here, and the votes are handled, not compared."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6391",
+      "relationship": "Open, by the same author: honest nodes agree on what is justified and final. It is about the checkpoints and has no votes; here the checkpoints are carried through any list of votes, next to the latest votes and the head."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5716",
+      "relationship": "Merged, by the same author: honest stores read one vote state and one target, so an aggregate that gossip accepts has the same reads at an includer. It is about gossip and blocks; it does not cover the vote handler of fork choice or the votes that it records."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6356",
+      "relationship": "Open, by the same author: an aggregate accepted at one node passes the checks in a block of another node. It concerns the inclusion of a vote in a block, not whether fork choice counts it, and says nothing on the head."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4022",
+      "relationship": "Closed, by another author: what one or two calls of updateLatestMessages do to the latest votes in one store. It starts after the checks and has no second store."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1628",
+      "relationship": "Open, by another author: when validateOnAttestation accepts and which error comes first, for one store. It does not compare two stores and does not reach the target state, the signature or the head."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/VoteDelivery.lean",
+      "relationship": "EthLib: in the network model, a duty vote of an honest validator that is delivered in time is accepted and recorded at an honest receiver, or stores name a collision. It is about honest votes; votes of others are not covered."
+    }
+  ],
+  "research_direction": "Rules out that a crafted vote counts at one honest node and not at another, the first step of an attack that splits the network.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for onAttestation, validateOnAttestation, latestMessages, updateLatestMessages, arrival order of votes, split view, two nodes with one vote, hostile votes and VoteDelivery, and the theorems of EthLib on them. No hit shows that two stores accept the same votes when nothing is assumed on the votes.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The fork choice sections list what EthLib proves on votes: where each latest vote comes from, and that honest duty votes are recorded. They do not say that two stores accept the same votes when the votes are arbitrary."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for onAttestation, validateOnAttestation, latestMessages, updateLatestMessages, arrival order of votes, split view, two nodes with one vote, hostile votes and VoteDelivery, and the theorems of EthLib on them. No hit shows that two stores accept the same votes when nothing is assumed on the votes.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, the handlers of fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines Store.onAttestation, the checks before it, the target state that a store keeps, and recordVote, which the theorem runs at both nodes."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for onAttestation, validateOnAttestation, latestMessages, updateLatestMessages, arrival order of votes, split view, two nodes with one vote, hostile votes and VoteDelivery, and the theorems of EthLib on them. No hit shows that two stores accept the same votes when nothing is assumed on the votes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-no-vote-can-split-two-nodes-with-the-same-blocks.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-no-vote-can-split-two-nodes-with-the-same-blocks.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The two nodes hear the votes in the same order. A validator that votes twice in one epoch can leave different latest votes at nodes that hear its votes in different orders; for validators that vote once, pull request 6108 covers the order. The nodes hold the same blocks and stay in one slot while they hear the votes; ticks, new blocks and attester slashings in between are not part of the run. That the nodes are alike in votes, boosted block and known equivocators at the start is a premise, as with two nodes in sync. The vote of a known equivocator is not compared. The signature checks are the same at both nodes. The forks are those before Gloas, where a vote names no payload. That the states name one checkpoint per epoch is the safety of Casper FFG and is assumed, as is that the justified block is on the finalized chain, not before the finalized epoch, and that a block after the anchor is final. The heads are compared when both exist, and so are the answers of the Beacon API."
+}
