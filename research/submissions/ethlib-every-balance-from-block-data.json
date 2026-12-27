@@ -1,0 +1,99 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Glamsterdam, block data alone gives every balance: logs, fees and withdrawals account for each wei of every address over any run of blocks",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, BlockLedger.result proves the following. Take any number of blocks that stateTransition accepts one after another, from Glamsterdam to before Hegota. For each block there is one row per transaction, in order: the transaction, the sender that its signature gives, and the outcome, gas used and logs of its receipt. The receipts built from the rows have the receipts root of the header. Then for every address x, the balance after the last block, plus the wei that the EIP-7708 transfer logs move out of x and the gas and blob fees that x pays as a sender, equals the balance before the first block, plus the wei that the transfer logs move into x, the priority fees that x earns as fee recipient and the withdrawals to x. Nothing else in a block changes a balance; in particular the system calls at its start and its end change none.",
+  "novelty": "The ledger was known for one transaction. A block does more: it calls six system contracts, pays withdrawals and joins the writes of each step to the state. New here: a system call to a code with no call, creation or SELFDESTRUCT at an opcode position leaves every account as it was, so its logs, which no receipt holds, hide no move of ether. Transactions keep those codes in place and leave the system address without code, so the premises are needed only before the first block. The refund of the sender is folded into the gas used of its receipt, so each fee is read from the block. The rows are tied to the header by its receipts root. An induction then carries the equation over any run of blocks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4428",
+      "relationship": "Merged, and a dependency of this result: the same ledger for one transaction. Its limitations leave out withdrawals, system calls and the rest of the block. Those parts, the sum over the transactions, the tie to the header and the chain are proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5641",
+      "relationship": "Merged: a contract whose code has no SSTORE, DELEGATECALL or CALLCODE keeps its storage. Its section PcBoundary, which keeps the program counter at an opcode position and was first written for 1367, is copied into the source here with credit. It says nothing about balances."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5963",
+      "relationship": "Open: on an EthLib chain no ether leaves the six system contracts, and it reads their opcode positions. It bounds the balance of those six addresses. Here a system call leaves the balance of every address as it was, as one step of a ledger for all addresses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5181",
+      "relationship": "Merged: ether sent to a contract without value opcodes stays there on every chain. That is a one-sided bound for one kind of account. Here the balance of every account is an exact equation in block data."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4401",
+      "relationship": "Merged: each withdrawal index is charged once, on the consensus side. It does not follow an execution balance through transactions and system calls."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6015",
+      "relationship": "Open: compares simulated transfer logs with receipt logs. It treats which logs are written, not balances."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1913",
+      "relationship": "Closed: classifies when one transfer log is written and its form. It has no balance and no block."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Burn.lean",
+      "relationship": "The supply theorems of EthLib: the sum of all balances over a block. They give no equation for one account and do not read the logs."
+    }
+  ],
+  "research_direction": "Lets a wallet, exchange or indexer follow every balance from blocks and receipts, with no trace and no state query.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-26 for 7708, transfer log, ledger, every balance, indexer, reconstruct, withdrawal, system call and supply. The nearest hit is 4428, which stops at one transaction and names this extension as its direction.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7708",
+        "title": "EIP-7708: ETH transfers emit a log",
+        "authors": [
+          "Vitalik Buterin",
+          "Peter Davies",
+          "Etan Kissling",
+          "Gajinder Singh",
+          "Carson",
+          "Jared Wasinger"
+        ],
+        "relationship": "Defines the transfer log. Its aim is that ether moves can be followed from logs."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-26 for 7708, transfer log, ledger, every balance, indexer, reconstruct, withdrawal, system call and supply. The nearest hit is 4428, which stops at one transaction and names this extension as its direction.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the state transition of a block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines stateTransition, the body of a block and its receipts, over which the theorem is stated."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-26 for 7708, transfer log, ledger, every balance, indexer, reconstruct, withdrawal, system call and supply. The nearest hit is 4428, which stops at one transaction and names this extension as its direction.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/StorageInvariant.lean",
+        "title": "EthLib, code and storage kept through a block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives BlockApart and the lemmas that carry the code of a system contract through the transactions."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-26 for 7708, transfer log, ledger, every balance, indexer, reconstruct, withdrawal, system call and supply. The nearest hit is 4428, which stops at one transaction and names this extension as its direction."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-every-balance-from-block-data.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-every-balance-from-block-data.json --lean at the declared track pin."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4428-a90cd846fb85-3d005475e50e",
+      "use": "XferLedger.transfer_logs_ledger gives the balance equation of each transaction, and its message lemmas show that the system address stays without code.",
+      "importance": "It is the step for one transaction. Without it the recursion through every call and creation would have to be proved again."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked. The section PcBoundary of the source is taken from the credited work 5641 (first written for 1367), under its license; the rest is new."
+  },
+  "limitations": "From Glamsterdam to before Hegota, so frame transactions are not covered. Premises on the state before the first block: each of the six system contracts holds a code that names no delegate, does not hash to the empty code hash and has no CREATE, CALL, CALLCODE, DELEGATECALL, CREATE2, STATICCALL or SELFDESTRUCT at an opcode position, and the system address has no code. The six codes that EthLib lists were evaluated and meet the opcode condition; that check is not part of the theorem. Premises on the blocks: no block stores a code that collides with a system contract under Keccak-256 (EthLib's BlockApart), no authorization is signed by the system address, and no transaction creates a contract at that address. The theorem gives rows whose receipts have the root of the header; that no other receipts have this root is a separate fact, up to hash collisions. The first balance of an address must be known."
+}
