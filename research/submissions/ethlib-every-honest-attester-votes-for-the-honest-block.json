@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An honest proposer gets the honest votes of its slot: its on-time block is the head of each up-to-date honest attester at the deadline, and its vote names it",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, HonestVotesForBlock.result proves the following. Take EthLib's network model of the honest fork choice at a fork before Gloas, with synchronous delivery and honest stores that start from one anchor. An honest validator proposes a block at the start of its slot (ProposalAt). Take any honest attester of the slot that is up to date at some event after the delay and before the attestation deadline, and that sends its vote at the deadline (VoteAt). Suppose that it then holds no other block of the slot, that its head shared the dependent root of the parent while the block was missing, that at the deadline its justified and finalized checkpoints are those of the state of the block, and that the votes against the block weigh less than the proposer boost. Then at the deadline getHead returns the block, and the vote that the attester sends names the block. The only alternatives are a second block with the same root, two honest stores that collide on a root, or two runs from the anchor that give direct-safety evidence.",
+  "novelty": "SOUNDNESS.md (L6395) says that no theorem yet gives the head of every up-to-date honest store at the attestation deadline. This theorem gives it, for the slot of an honest proposer under the listed conditions, and goes one step further, to the vote that is sent. EthLib's getHead_eq_of_synchronous_proposal gives the head of a receiver from many premises on that receiver. Seven of them are proved here: that the handler accepts the block, that delayed blocks are admitted, that the finalized block is held, that the justified state can be read, that the filtered tree can be computed, that the block is in that tree, and that the boost score can be computed. That the block is viable is derived from the plain condition that the attester has justified and finalized what the state of the block says: both checkpoints are placed on the chain of the block from the roots in its state, the voting source is read, and the leaf above the block in the tree is shown to be the block. Pull request 6401 shows that the block is held, and says that being the head is not covered.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestProposalHead.lean",
+      "relationship": "EthLib: getHead_eq_of_synchronous_proposal gives the head of a receiver, with premises that the handler accepts the block, that the justified state, tree and score are computed and that the block is viable. These are proved here, and the vote is added."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6401",
+      "relationship": "Open, by the same author: one delay later every up-to-date honest node holds the block of an honest proposer. Its limits say that it does not make the block the head. This theorem starts there and reaches the head at the deadline and the vote; the proof includes the argument of 6401."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6073",
+      "relationship": "Merged, by the same author: honest nodes have heads and accept delayed blocks that an honest node holds. It does not say which block the head is. Its argument is included in the proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4969",
+      "relationship": "By another author: finality across honest stores, and that a proposal passes validateOnBlock at an honest receiver. It does not reach the head or the votes of the slot."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4503",
+      "relationship": "Merged, by another author: from Gloas, a timely reveal of the payload leads to the payment and to the next attester's vote for the full node. It is about payloads from Gloas on; this theorem is about the beacon block before Gloas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6389",
+      "relationship": "Open, by the same author: two honest nodes choose one head after a quiet delay. It compares two nodes and does not say which block is the head; it has no new proposal in it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6190",
+      "relationship": "By the same author: from Gloas, votes on the rival payload node of the parent do not move a boosted head. One store only, with the boost as a premise; here the boost and the tree are derived from the proposal."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/VoteDelivery.lean",
+      "relationship": "EthLib: VoteAt.data_head says that a duty vote names the head of its voter. It does not say what that head is; the theorem here gives it."
+    }
+  ],
+  "research_direction": "Closes the path from an honest proposal to the honest votes of its slot, which EthLib had only with assumptions on what each receiver can compute.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for getHead_eq_of_synchronous_proposal, getHead_eq_of_proposal, HonestProposalHead, attestation deadline, honest attesters of a slot, honest votes for a block, stakeAgainst, ProposalAt, proposer boost and SOUNDNESS.md L6340-6402, and the theorems of EthLib. Pull requests 6401, 4969 and 4503 come closest; none gives the head or the vote of an attester for a new proposal before Gloas.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, honest proposals",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L6345-6395 list the premises that the head theorems on honest proposals keep, and L6395 states that no theorem gives the head of every up-to-date honest store at the attestation deadline."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for getHead_eq_of_synchronous_proposal, getHead_eq_of_proposal, HonestProposalHead, attestation deadline, honest attesters of a slot, honest votes for a block, stakeAgainst, ProposalAt, proposer boost and SOUNDNESS.md L6340-6402, and the theorems of EthLib. Pull requests 6401, 4969 and 4503 come closest; none gives the head or the vote of an attester for a new proposal before Gloas.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Head.lean",
+        "title": "EthLib, the head of fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines getHead, the filtered tree, isViableLeaf and the voting source, which the theorem evaluates in the store of the attester."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for getHead_eq_of_synchronous_proposal, getHead_eq_of_proposal, HonestProposalHead, attestation deadline, honest attesters of a slot, honest votes for a block, stakeAgainst, ProposalAt, proposer boost and SOUNDNESS.md L6340-6402, and the theorems of EthLib. Pull requests 6401, 4969 and 4503 come closest; none gives the head or the vote of an attester for a new proposal before Gloas."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-every-honest-attester-votes-for-the-honest-block.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-every-honest-attester-votes-for-the-honest-block.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork is before Gloas, and delivery is synchronous from the start. The attester must be up to date once between the delay and the deadline. Three conditions limit the adversary: the attester holds no second block of the slot, its head before the block arrives has the dependent root of the parent (EthLib's condition for the boost), and the votes against the block weigh less than the boost. None is derived. The attester has finalized a checkpoint after the anchor; its two checkpoints at the deadline are those of the state of the block; at the earlier event its finalized checkpoint is on the chain of the parent. The root is not zero and not the parent of the anchor. The other premises are those of pull requests 6073 and 6401: honest signers of later justified checkpoints, the committee check of honest votes, nonzero state roots, the absent parent of the anchor, and floors and ceilings on stake. All nodes read one data source and one execution engine, so a node that cannot fetch blobs is not covered."
+}
