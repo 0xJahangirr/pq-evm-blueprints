@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A node record never takes more than 404 characters as text, and the limit is reached exactly by records of 300 bytes",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EnrTextBudget.result proves the following. For each text that EthLib reads as a node record of EIP-778, the record has an encoding, and the length of the text is 4 plus the unpadded Base64 length of that encoding. The text has at most 404 characters, and it has 404 exactly when the encoding has 300 bytes. A record with a text of 404 characters exists.",
+  "novelty": "The result transfers the binary cap through the actual accepted text path and supplies a checked record at the resulting boundary. The existing binary and text round trips do not state this tight transport budget.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1781",
+      "relationship": "Closed: the structural checks of a node record and its text format. It gives no length of an accepted text."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3719",
+      "relationship": "Closed: which error of the binary decoder comes first. It is on the binary form and on refused input."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6207",
+      "relationship": "Open: the sixteen standard entries take at most 288 of the 300 bytes. That is a bound on the binary content of a record with those entries. Here it is the text of any accepted record."
+    }
+  ],
+  "research_direction": "EthLib EIP-778 text transport",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for the EthLib names in the statement and the topic. The nearest ones are listed as prior art with the difference; none states this result.",
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "Pinned EthLib source and proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib ENR structural parser, RLP encoder and unpadded Base64 length proof."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for the EthLib names in the statement and the topic. The nearest ones are listed as prior art with the difference; none states this result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/enr-exact-text-budget.json",
+    "reproduce": "Run pnp check research/submissions/enr-exact-text-budget.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "This is the structural ENR parser. The witness is not a statement about acceptance by an ENR identity signature verifier."
+}
