@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An Ethereum node that starts from a recent finalized checkpoint ends with the same finalized block and the same chain head as a node that ran all along",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, NewNode.result proves the following. Take two fork choice stores of EthLib at one fork before Gloas, reached by the handlers from two different anchors. The old node starts at some anchor. The new node starts at a later block, the first block of its epoch, that the finalized chain of the old node goes through: this is checkpoint sync. Suppose the new node has fetched exactly the blocks of the old node on the chain of its start, and has each latest vote of the old node except votes for blocks off that chain. Both are in one slot, with the same boosted block and known equivocators, and both have a head. Then the new node names the same justified checkpoint, the same finalized checkpoint and the same head as the old node. A validator that asks both nodes for its vote, at any slot and committee, gets one and the same attestation data to sign whenever both answer. The rest is premises on the old node only: its justified block is on its finalized chain and not before the finalized epoch, and its states name one checkpoint per epoch after the new start. That the new node justifies and finalizes the same checkpoints is a conclusion, not a premise.",
+  "novelty": "EthLib and the pull requests found compare stores that start from one anchor, or treat the checks of a checkpoint before the start. None compares a store that starts from a checkpoint with one that starts earlier. The step is real, as the two stores differ inside: the new one has no older block, state or vote, its start entry holds its own checkpoint where the old node holds the pulled-up one, and it reaches its checkpoints by its own handler calls. New here: a store that starts at a held block computes the same state for each block, whatever the execution layer of each node answers; it adopts the same justified and finalized epochs; votes off its chain add no weight to any block that the head rule compares; the answer of the Beacon API that a validator signs is the same; and the head walk is equal although the two stores can disagree on whether the start itself is viable.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6186",
+      "relationship": "Open, by the same author: every state that one store keeps ends a chain from its own anchor, and when the answers on finality are right. It has one store and one anchor; it does not compare a store that starts from a checkpoint with one that starts earlier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6105",
+      "relationship": "Merged, by the same author: after the delay two honest nodes that start from one anchor hold the same finalized chain and answer ancestry alike. It has no second anchor and says nothing on heads or on which checkpoints are final."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6108",
+      "relationship": "Merged, by the same author: on one store, recording the same attestations in another order gives the same head. Here the two stores have different blocks, states, votes and anchors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6221",
+      "relationship": "Open: how long after the PQ fork a node must serve blocks from before it, although a node that starts from a PQ checkpoint does not have them. It is about serving old blocks on the network, not about the fork choice of the new node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5311",
+      "relationship": "Open, by another author: a bound on the slashable stake of two conflicting beacon runs, for the weak subjectivity period. It is about when an old checkpoint is still safe to trust; this theorem is about what the node computes after it starts from a correct one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6157",
+      "relationship": "Open, by another author: when the attestation data endpoint of one node answers with code 503 or 400. It classifies the refusals of one store; it does not compare the data that two nodes give to one validator."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/WeakSubjectivitySync.lean",
+      "relationship": "EthLib: the verdict of checkWeakSubjectivitySync, that the chain of a client has the checkpoint block at its epoch. It is one read in one store; it does not say that the client reaches the head and the checkpoints of another node."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockAgreement.lean",
+      "relationship": "EthLib: two stores that start from the store of one anchor in one execution hold the same block at a shared root, or a collision. Here the anchors differ, so the states behind shared blocks are compared through the state transition."
+    }
+  ],
+  "research_direction": "Shows that checkpoint sync, the way most Ethereum nodes start today, loses nothing: the new node follows the same chain as one that never stopped.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for checkpoint sync, checkpoint-synced, weak subjectivity, two anchors, different anchors, recent finalized checkpoint, late joiner, new node, trusted checkpoint, two beacon nodes, backup node, failover and same attestation data, and the theorems of EthLib on anchors and on two stores. The hits are on the weak subjectivity period, its error codes and the blocks that a node must serve; those on attestation data treat the answers of one node; none compares two stores with different anchors.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, weak subjectivity and checkpoint sync",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 5689 to 5740 describe the period and the check of a checkpoint. They cover whether a checkpoint may be trusted, and leave open what a node that starts from it computes; this theorem answers that for the fork choice."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for checkpoint sync, checkpoint-synced, weak subjectivity, two anchors, different anchors, recent finalized checkpoint, late joiner, new node, trusted checkpoint, two beacon nodes, backup node, failover and same attestation data, and the theorems of EthLib on anchors and on two stores. The hits are on the weak subjectivity period, its error codes and the blocks that a node must serve; those on attestation data treat the answers of one node; none compares two stores with different anchors.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Checkpoints.lean",
+        "title": "EthLib, the checkpoints of a reachable store",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Proves the origins of the justified checkpoint of one store and that a held block reads the checkpoints of its state. Both are applied to each store here; the version for the finalized checkpoint is proved in this package."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for checkpoint sync, checkpoint-synced, weak subjectivity, two anchors, different anchors, recent finalized checkpoint, late joiner, new node, trusted checkpoint, two beacon nodes, backup node, failover and same attestation data, and the theorems of EthLib on anchors and on two stores. The hits are on the weak subjectivity period, its error codes and the blocks that a node must serve; those on attestation data treat the answers of one node; none compares two stores with different anchors."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-checkpoint-sync-reaches-the-same-head-and-finality.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-checkpoint-sync-reaches-the-same-head-and-finality.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem is on the stores of two nodes, not on a network: that the new node has the blocks and votes since its start is a premise, and nothing says how long that takes. The equal slot, boosted block and known equivocators are premises too. The start must be a block at the first slot of its epoch; a checkpoint whose first slot is empty is not covered. The forks are those before Gloas, where a head has no payload status, and both anchors are at the same fork. That the states of the old node name one checkpoint per epoch after the start is assumed; it is the safety of Casper FFG, which can fail only with a third of the stake slashable. That the justified block is on the finalized chain and not before the finalized epoch is assumed as well. The checkpoint must be on the finalized chain of the old node: the theorem does not help a user who takes a false checkpoint, and says nothing on the weak subjectivity period. Both nodes use one setting of the signature checks. Neither store may hold a block at the parent root of its anchor, so blocks that a node fetches backwards for storage only are outside the store. The theorem compares heads that exist and answers of the Beacon API that are data, not errors: a node whose execution layer lags may refuse to answer. It covers one slot, so it says nothing on votes that a client takes from two nodes in different slots."
+}
