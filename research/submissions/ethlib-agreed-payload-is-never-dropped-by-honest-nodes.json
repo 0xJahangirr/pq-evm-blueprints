@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Once honest votes agree on a revealed payload, no honest node drops it while opposing votes stay lighter, and every honest block builds on it",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, PayloadStays.result proves the following. Take EthLib's network model of the honest fork choice at a fork from Gloas on, where a block and its payload arrive apart and a head is a block with the status of its payload. Delivery is synchronous, and the honest stores start from one anchor. Let B be a block, and take the attestation deadline of any slot after the slot of B. Suppose that at this one deadline every up-to-date honest head is on the payload of B: it is the full node of B or descends from it. Suppose also that, until a time F, each up-to-date honest store has its justified block on that payload, or holds the full node of B as viable with B not yet finalized, and that the votes against that node plus the proposer boost weigh less than some honest validators that already had a duty since the deadline. Then from the next slot to F every up-to-date honest head is on the payload of B. And every block that an honest validator proposes in that time builds on the payload of B, directly or through blocks above it. Slots may be skipped, and other proposers may be dishonest. The only alternatives are two honest stores that collide on a root, or two runs from the anchor that give direct-safety evidence.",
+  "novelty": "SOUNDNESS.md (L13475-13479) lists cases of builder reveal safety that no theorem states, among them a next proposer that is not honest or does not propose, skipped slots after the block, and the child staying in the chain at later slots; L13473 says that no theorem derives the assumption on the head from the network model. This theorem carries the payload through all of these for as long as its conditions hold, in every honest store at once, from the heads at one deadline. The step in time is new for payloads. An honest vote says by its index whether its head was on the full or on the empty node, and only a vote from a slot after its block says so. The proof shows that each later honest vote, read in any other honest store, counts for the full node of B: by its index when it names B, and by the parent bids when it names a later block. Those votes then beat the empty node and every other sibling on the path. The payload decision of the previous slot, where votes weigh nothing, is shown not to lie on that path. The case in which B is itself the justified block is covered as well, up to the finalization of B.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5500",
+      "relationship": "Merged, by the same author: in one store at one moment, the head goes through the payload exactly when the empty node does not weigh more. It assumes those weights and has no step in time. Here the weights come from honest votes, later and in all honest stores."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4503",
+      "relationship": "Merged, by another author: from a timely reveal to the honest proposal of the next slot, the payment of the parent, and the vote of the next attester. It stops at the next slot. Here the payload stays for any number of later slots, with dishonest or absent proposers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4882",
+      "relationship": "Merged, by another author: joins the honest proposal of the next slot to the release of the builder's payment. It says nothing about later slots or about the heads of other nodes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4530",
+      "relationship": "Merged, by another author: when a builder withholds its payload, bounds the payment weight of the slot from one recorded block root. It treats withheld payloads and payments, not whether a revealed payload stays on the honest chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6418",
+      "relationship": "Open, by the same author: an agreed block stays on the honest chain, before Gloas only, where a head has no payload status. It cannot tell a kept payload from a dropped one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6367",
+      "relationship": "Open, by the same author: from Gloas on honest stores have heads and accept delayed blocks. It says that a head exists, not on which payload it is. Its argument is included in the proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BuilderReveal.lean",
+      "relationship": "EthLib: extendsPayload_of_timely gives the honest proposal of the slot right after the block, in the proposer's own store, and assumes that its head goes through the block. Later slots and other stores are not covered there."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/PayloadGhost.lean",
+      "relationship": "EthLib: relates the walk of one store to LMD-GHOST over nodes with a payload status. Its sibling bound is applied here to the votes for a full node against the votes that oppose it."
+    }
+  ],
+  "research_direction": "Derives builder reveal safety over time and across honest nodes from the network model, for cases that EthLib lists as stated by no theorem.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for reveal safety, revealed payload, full node, payload reorg, payload never, every honest head, getSupportedNode, withheld payload, builder payment, honest builder and SOUNDNESS.md L13463, L13473, L13475, L13479 and L13488, and the theorems of EthLib. Pull requests 5500, 4503 and 4882 come closest; none states that the heads of all honest nodes stay on a payload over a period.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, builder reveal safety",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L13465-13479 describe the step of an honest proposer in builder reveal safety, the assumption on the head that no theorem derives from the network model, and the list of cases that no theorem states yet."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for reveal safety, revealed payload, full node, payload reorg, payload never, every honest head, getSupportedNode, withheld payload, builder payment, honest builder and SOUNDNESS.md L13463, L13473, L13475, L13479 and L13488, and the theorems of EthLib. Pull requests 5500, 4503 and 4882 come closest; none states that the heads of all honest nodes stay on a payload over a period."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-agreed-payload-is-never-dropped-by-honest-nodes.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-agreed-payload-is-never-dropped-by-honest-nodes.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Delivery is synchronous from the start. The agreement on the payload at one deadline is a premise: that a timely reveal leads to it is not proved here, and the deadline must be in a slot after the block. That the full node is viable, or the justified block is on it, and the weight condition on opposing votes are premises for each up-to-date store until the end of the period. When the justified block is not on the payload, the store must not have finalized the block yet. The theorem does not say that the builder is paid. One fork is scheduled from the anchor to the horizon, so an upgrade in between is not covered. That a justified checkpoint has an honest signer is a premise (JustifiedHonestlySigned). The other premises are those of pull request 6367: the committee check of honest votes, nonzero state roots, the absent parent of the anchor, stores up to date at slot starts, floors and ceilings on stake, room in the registry, and from PQ no collision among keys deposited before the anchor."
+}
