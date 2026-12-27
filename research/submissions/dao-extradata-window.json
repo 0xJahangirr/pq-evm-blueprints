@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "DAO extra-data window: exact failure condition and the time-activation escape",
+  "claim": "At EthLib@e01e5968, the DAO extra-data rule fails in exactly one situation. For every chain config, fork and header, daoExtraDataValid is false exactly when the fork is before Paris, the config has a first block-activated DAO entry, the header number lies in the ten blocks from that entry, and the extra data differs from DAO_EXTRA_DATA; it is true exactly when that situation does not hold. The fork block itself is characterized by a first-witness split of the activation list: daoForkBlock is some first exactly when the list splits as front ++ (daoFork, block first) :: back with no block-activated DAO entry in front, and it is none exactly when no entry activates the DAO fork by block. Appending further activations cannot move an established fork block, and prepending a time-activated DAO entry cannot create or move one, so a config whose DAO entries all activate by time never rejects a header under this rule at any fork: the time activation silently escapes the extra-data requirement. Hoodi and Sepolia have no DAO fork block and pass every header. On mainnet failure is exactly a pre-Paris header in the ten distinct blocks 1920000 to 1920009 with wrong extra data. From Paris on every header passes on every config, and a header before the window, at or after its end, or carrying the DAO extra data passes. Header validators and chain-config authors can therefore decide the rule from the first block-activated DAO entry alone, and can see that a time-activated DAO entry imposes no extra-data window at all.",
+  "novelty": "Duplicate scan completed 27/12/2026 (gh search issues, repo:MuncleUscles/pq-evm-blueprints): 'daoExtraDataValid', 'daoForkBlock', 'dao-extradata-window' and 'DAO extra data' all returned 0 issues/PRs. Upstream EthLib Execution/Proofs/Blocks/DaoFork.lean proves daoForkBlock_mainnet, daoExtraDataValid_mainnet (pre-Paris mainnet passing as an implication) and daoExtraDataValid_of_paris_le, plus applyDaoFork_spec for the ether move; none states the general exact failure condition for an arbitrary config, the first-witness split and absence characterizations of daoForkBlock, append and time-prepend invariance, the time-only escape, Hoodi/Sepolia passing at every fork, or the mainnet failure condition with the exact ten-block list. This submission proves those consequences from the pinned definitions, importing EthLib.Execution.Blocks.DaoFork and EthLib.Base.ChainConfig.Networks; the mainnet window and Paris cutoff overlap the upstream lemmas and are included as the concrete instances of the general characterization, not claimed as new on their own.",
+  "prior_art": [
+    {
+      "reference": "EthLib Execution/Blocks/DaoFork.lean daoForkBlock, daoExtraDataValid, DAO_EXTRA_DATA, DAO_EXTRA_DATA_BLOCKS; Base/ChainConfig/Networks.lean mainnet/hoodi/sepolia (pinned source)",
+      "relationship": "Pinned EthLib@e01e5968 source supplying the definitions and network configs characterized here. The definitions are prior work; the exact failure condition and its consequences are original to this submission."
+    },
+    {
+      "reference": "EthLib Execution/Proofs/Blocks/DaoFork.lean (upstream, in pin): daoForkBlock_mainnet, daoExtraDataValid_mainnet, daoExtraDataValid_of_paris_le, applyDaoFork_spec",
+      "relationship": "Prior work fixing the mainnet fork block, the pre-Paris mainnet passing implication, the Paris cutoff, and the ether-move specification. None states the arbitrary-config failure iff, the first-witness split or absence iff for daoForkBlock, append/time-prepend invariance, the time-only escape, or Hoodi/Sepolia passing at every fork; those are original here and proved from the definitions without importing the upstream Proofs module. The mainnet and Paris conjuncts restate the upstream facts as instances and are not claimed as novel alone."
+    }
+  ],
+  "research_direction": "DAO fork header rule: exact extra-data failure window, first block-activated entry characterization, time-activation escape, network instances",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib@e01e5968 Execution/Blocks/DaoFork.lean, Base/ChainConfig/Networks.lean and upstream Execution/Proofs/Blocks/DaoFork.lean. daoForkBlock searches the activation list for the first (daoFork, block n) entry, so a (daoFork, time t) entry is invisible to it; daoExtraDataValid rejects only pre-Paris, inside the ten blocks from that first entry, with extra data different from DAO_EXTRA_DATA. Hoodi and Sepolia list no DAO entry and mainnet lists (daoFork, block 1920000). Duplicate scan 27/12/2026 as listed in novelty (0 hits on all four queries)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/dao-extradata-window.json",
+    "reproduce": "Run pnp check research/submissions/dao-extradata-window.json --lean under the current Blueprints policy 6504cc88f7cc8deded79537d689cf04199d62fd8b2262e92f6ae7ae0ff33160c, Lean 4.36.0, EthLib@e01e5968. Select DaoExtraDataWindow.result. Artifact SHA-256 b2661807f397451cf6e6f2d29850d35e3863d669cac8c107d8dc65e7d9ce0b27."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original characterization and Lean proof by the contributor (AI-assisted, disclosed): six-conjunct theorem covering the exact false/true conditions for daoExtraDataValid on an arbitrary config, the first-witness split of daoForkBlock with append invariance, its absence characterization with time-prepend invariance and the time-only escape, Hoodi and Sepolia passing at every fork, the mainnet ten-block window 1920000-1920009, and the Paris cutoff with outside-window passing, proved from the pinned definitions. Compiled green at EthLib@e01e5968, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "limitations": "The characterization is of EthLib's rule as defined, including its choice to end the extra-data requirement at Paris, which EIP-779 does not itself state; no claim is made that other clients end the rule there. The time-activation escape is a property of this definition: daoForkBlock only recognizes block-activated DAO entries, so the theorem shows a time-activated DAO entry imposes no window in EthLib, without claiming such a config is valid or reachable on a real network. The mainnet window and Paris cutoff overlap upstream lemmas daoExtraDataValid_mainnet and daoExtraDataValid_of_paris_le and are included as instances of the general result. Nothing is claimed about the ether move itself, which upstream applyDaoFork_spec covers."
+}
