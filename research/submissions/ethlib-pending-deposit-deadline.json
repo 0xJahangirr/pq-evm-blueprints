@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Across the Gloas, Heze and PQ upgrades, a finalized pending deposit is reached in queue order by a deadline: on mainnet 1 epoch per 16 places plus 1 per 128 ETH",
+  "claim": "Over pinned EthLib@e01e5968. DepositDeadline.result follows one entry of the queue of pending deposits along a chain from genesis: any successful slots, signed blocks and fork upgrades. It starts from a state at Fulu or later, in epoch s, where the entry stands at position p, from 0, and A is the sum of the amounts at positions 0 to p. There, the entry and those before it have a slot at most the first slot of the finalized epoch. If the chain then crosses into Gloas, the entry has no builder credentials. (1) Let M = MAX_PENDING_DEPOSITS_PER_EPOCH be positive. Let C be positive, a multiple of the effective balance increment, at most the minimum churn, at most the activation and exit churn cap if the start is before Gloas, and at most the Gloas activation cap if the end is at Gloas or later. If the chain goes past epoch s + floor(p/M) + floor(A/C), then the epoch transition at the end of that epoch or of an earlier one since the start reads the entry. (2) On the mainnet preset and config the same holds with s + floor(p/16) + floor(A/128 ETH), with no premise on the active stake. In both, the entry read has the same amount, credentials, signature and slot, and the same key unless the chain has crossed into PQ. The entries still ahead of it were ahead at the start, in the same order (up to keys). The deposit step of that transition reads a front part of the queue that holds the entry. What it reads is applied, or postponed to the end; the registry and balances after the step are those after the applied deposits. The entry is applied, or it is postponed; before PQ it is postponed only if its validator exits and is not yet withdrawable.",
+  "novelty": "Closest merged: #3406 gives a sharp total of eligible whole-unit top-ups that a sequence of PQ deposit steps clears, linked only by queue and carry, with the supply of each step as a premise. It leaves reachability out and names a deadline proof as future work. This is a deadline for one entry of any kind on chains from genesis, where blocks add entries and upgrades rewrite the queue. New here: (a) every block operation from Electra to PQ only appends to the queue; (b) the bound survives each upgrade, though Gloas takes builder deposits out and PQ rewrites keys; (c) a pass takes no more churn than the amounts it reads, also from PQ, where the upstream field used stops; (d) a potential over epochs: those that stop at the count limit are charged to the places passed, those that stop at the churn to the amounts passed plus the carry; (e) a floor of the deposit churn before and after Gloas, whatever the active stake. SOUNDNESS.md says from when a deposit can enter the registry, not by when. A search of PR titles and texts on 2026-12-27 found no such deadline.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3406",
+      "relationship": "Sharp clearance total of whole-unit top-ups over repeated PQ deposit steps. It also bounds the churn lost at count stops. Chains, blocks, upgrades, other entries and a deadline are new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1249",
+      "relationship": "One entry at the front that waits for churn; #1316: one step at the count limit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5870",
+      "relationship": "Replays the churn budget of deposit steps; no bound on the wait."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5904",
+      "relationship": "A deadline for the builder withdrawal queue, which has no churn or carry."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/EpochPending.lean",
+      "relationship": "processPendingDeposits_pass and passPendingDeposits_applied describe one step; used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Upgrade.lean",
+      "relationship": "Gloas keeps a sublist of the queue; its step lemma is used here."
+    }
+  ],
+  "research_direction": "EthLib consensus: liveness of the validator deposit queue",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the deposit step of EthLib and the merged deposit results on 2026-12-27: none follows an entry on a chain, and #3406 names the deadline as future work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pending-deposit-deadline.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-pending-deposit-deadline.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3650f0ff52210b9199b7d96e92F9D39F85f415dE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-6"
+    },
+    "contributions": "The Lean statement and the proof were produced by the claude-opus-5-6 agent in Claude Code; the contributor directed the work."
+  },
+  "limitations": "The start is at Fulu or later: in Electra, deposits of the old mechanism can hold the queue back. The wait for finality is not bounded. An entry with builder credentials that waits at the upgrade to Gloas is left out, since the upgrade can take it out of the queue. It is an upper bound, not claimed to be attained. To be applied is to run applyPendingDeposit, which adds no validator for a new key with an invalid signature. The later wait of a postponed entry is not bounded. From PQ the reason for a postponement is not stated. The pinned mainnet config schedules Gloas, but not Heze or PQ, so (2) covers the crossing into Gloas, and only (1) the later two."
+}
