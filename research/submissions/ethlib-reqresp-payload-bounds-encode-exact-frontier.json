@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib ReqResp payload-bounds frontier: the written payload reads back at its type bounds iff its length fits cap, minimum and maximum (formal)",
+  "claim": "Anchored to the pinned EthLib ReqResp entry points EthLib.Networking.ReqResp.decodePayload, EthLib.Networking.ReqResp.encodePayload and EthLib.Networking.ReqResp.payloadBounds, with zero self-definitions in the root statement. For every payload cap below 2^63, every SSZ type shape and every payload: the payload encodePayload writes is read back by decodePayload at the type's payloadBounds exactly when the payload length is at most the cap, at least the type's smallest size, and at most the type's largest size when the type has one. The ReqResp writer and the bounded reader therefore agree exactly on the lengths the SSZ type and the network cap jointly allow: no length outside that interval is accepted at the type bounds and none inside it is refused.",
+  "novelty": "First exact writer-reader acceptance frontier at ReqResp payloadBounds: a fresh sweep on 2026-12-27 found the slug free (research artifacts and submissions both 404), GitHub searches for payloadBounds with encodePayload and for withinBounds_of_decodePayload with 0 hits, and bricks/evidence with only the interval-shape results #3905 and #2158. The nearest prior work is #3905 (the payloadBounds interval is nonempty exactly at a boundary cap) and rejected #2158 (payloadBounds saturation, empty-interval and cap-monotonicity laws); neither states when encodePayload output is accepted by decodePayload at the type bounds. Upstream proves the two directions separately for serialised values and decoded payloads; the exact length interval for the writer's own output is proved here. This is not an aggregate-attestation, PTC, DAO, payload-bodies, builder-preferences, blinded/builder/liveness, headers, indexed-payload-attestation, RLPx, Snappy, ENR, discv5, Noise or QUIC family; it is the CL ReqResp SSZ payload-bounds acceptance boundary.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3905, Req/resp payload-bounds wrap frontier (closed)",
+      "relationship": "Classifies when the payloadBounds interval itself is nonempty at oversized caps. It does not run encodePayload through decodePayload or state the exact accepted length interval for the writer's output; that frontier is proved here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2158, Exact EthLib payloadBounds saturation, empty-interval and cap-monotonicity laws (closed, rejected)",
+      "relationship": "States saturation and monotonicity of the bounds interval. It does not characterise acceptance of an encoded payload at those bounds; the exact iff here is the writer-reader agreement, not an interval law."
+    },
+    {
+      "reference": "ethereum/EthLib pinned EthLib/Networking/Proofs/ReqResp/Bounds.lean withinBounds_of_decodePayload and decodePayload_encodePayload_of_serialize",
+      "relationship": "Upstream proves a decoded payload lies within the type bounds, and a serialised value within the cap decodes at the bounds. Neither gives the converse for arbitrary payloads or the exact three-sided length condition; both directions are closed here."
+    }
+  ],
+  "research_direction": "EthLib CL ReqResp networking: exact SSZ payload-bounds acceptance frontier of the payload writer and bounded reader.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/ReqResp/Bounds.lean",
+        "title": "Exact ReqResp payload-bounds encode acceptance frontier for pinned EthLib (formal)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned payloadBounds, decodePayload and encodePayload definitions whose joint acceptance boundary is classified exactly here, using the pinned Proofs.ReqResp.Bounds and Proofs.ReqResp.Encoding lemmas.",
+        "priority_evidence": "Read at the pinned EthLib@e01e5968 policy stack and compiled against the pinned EthLib checkout at e01e59681bcd8bafc31f57d379922995829e2a2c with Lean 4.36.0; imported module EthLib.Networking.Proofs.ReqResp.Bounds."
+      }
+    ],
+    "discovery_basis": "On 2026-12-27 swept SCOREBOARD.md and GitHub open/merged PRs across Snappy, ENR, discv5, Noise, QUIC and ReqResp: QUIC packet-number window (#3798 merged), Snappy framing/block, ENR decode/multiaddrs/consensus entries, discv5 acceptNodes/exchange/session, Noise identity/frame and ReqResp stream/bounds-interval families were occupied or dead, including screened discv5 logDistance, gossip-cache and uvarint. The payloadBounds writer-reader acceptance iff was free (slug 404/404, payloadBounds+encodePayload 0, withinBounds_of_decodePayload 0; nearest #3905/#2158 disclosed). Blueprints main .open-math four files were refreshed and byte-identical to the fresh13 config (policyHash 6504cc88, protocolCommit 89ed6956, clientCommit da044c0f, EthLib e01e5968), so the pin had not rotated."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-reqresp-payload-bounds-encode-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Networking.Proofs.ReqResp.Bounds] (pinned EthLib@e01e5968): run lean --trust=0 with the pinned EthLib oleans on LEAN_PATH on the artifact source with the imports prepended (source has no import head; imports are in the bundle array), and in verifier-assembled wrapped form (imports plus a fresh namespace wrapping); both compile exit 0 with zero warnings and axioms propext, Classical.choice and Quot.sound only. The root statement has zero self-definitions and references only upstream decodePayload, encodePayload, payloadBounds and Desc minSize/maxSize; the proof references no match_/splitter/_private constant and does not simp or unfold any upstream match definition, and fixed tactics simp, aesop, decide and tauto each fail to close the root statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the ReqResp payload-bounds encode acceptance frontier after dedup sweeps (SCOREBOARD, GitHub open/merged PRs, slug, bricks, evidence) excluding dead, credited, in-review and screened-occupied Networking families, and stated and proved the exact three-sided length iff in Lean 4.36.0 anchored to pinned EthLib.Networking.Proofs.ReqResp.Bounds, compiled against the pinned EthLib checkout."
+  },
+  "limitations": "Exactness is for payloads the writer encodePayload produced, read at the same cap's payloadBounds for the stated SSZ shape, with the cap below 2^63 as upstream bounds require: it does not classify arbitrary wire bytes (upstream decodePayload_eq_ok_iff does), response-stream chunking, or whether a payload of an accepted length is a valid SSZ value of the shape."
+}
