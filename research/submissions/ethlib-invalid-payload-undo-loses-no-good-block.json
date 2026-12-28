@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "However many payloads the execution client calls invalid, the beacon node can undo each one and never drops a block that an honest execution node finds valid",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, InvalidPayloadUndo.result proves the following. Take a beacon node from Capella to Fulu whose fork choice store comes from an anchor by any run of the steps of the EthLib relation OptimisticStore.Interleaved: handlers, new blocks, optimistic payloads, valid payloads and earlier removals of invalid ones, in any order. Take an execution node of the Engine API model with any history of calls. The beacon node holds a block, and its execution node answers INVALID to the payload of that block, with some latest valid hash. The beacon node then runs Store.onInvalidPayload with exactly that hash. The theorem shows that this never fails, that the block is gone afterwards and that no block that is left builds on it, that the store gains or changes no block, and that the result is again a store of the same kind, so the theorem applies to the next invalid payload too. It also shows that every block whose payload is known as valid stays, both when the own execution node knows it as valid and when any other execution node does that started from the same block and saw other calls in another order. The only other case is that the two execution nodes hold different blocks under one hash; then the theorem names the colliding pair of Keccak-256 inputs.",
+  "novelty": "The library has the two halves apart. On the execution side it proves which latest valid hash an INVALID answer carries (SOUNDNESS.md, lines 9902 to 9912). On the beacon side it proves what the removal does for a hash that is given (onInvalidPayload_of_chain and its siblings), where the hash is an input and nothing says that it is right. The interleaved steps (OptimisticInterleave.lean) take any root as the first invalid block. No theorem feeds the answer of the one into the other, so nothing excludes that the walk over beacon blocks stops too early and drops good blocks. The theorem closes that gap. The proof has three parts that are not in the library. From the state transition it shows that the payload of each block in the store names the payload of its parent block, through the slots, the epochs and the block steps, and that this survives every import and every removal. It then shows that the walk over beacon roots and the walk of the execution node over payload hashes go in step, with the cases of an old valid end, of the zero hash and of a walk that leaves the store. And it shows that no descendant of an invalid payload is valid at any other execution node with the same start, up to a collision.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5918",
+      "relationship": "Merged, by the same author: when importAction gives an answer to the handlers, the fork choice store and the optimistic store stay in step and the removal does not fail. The latest valid hash is there any value, with no execution node behind it, so it cannot say whether a removed block was good. Here the hash is the one that the execution node computes, and the result is that no valid block is lost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6421",
+      "relationship": "Open, by the same author: a store that lost the bad blocks ends with the same justified and finalized block, head and vote as a store that never had them. It assumes that the two stores have the same blocks after the removals. Which blocks a removal takes, and that they are the right ones, is what is proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4397",
+      "relationship": "Merged: any run of invalid payloads keeps the optimistic and the fork choice store in agreement. It compares two views of one beacon node for a hash that is given and has no execution node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6186",
+      "relationship": "Merged, by the same author: each state that a store keeps, also after removals, ends a chain from the anchor. It is about what the kept states are, not about which blocks a removal must keep."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4612",
+      "relationship": "Closed: what the latest valid hash is on the payload tree of the execution side. It has no beacon store and no removal; here that hash is carried over to the beacon blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6511",
+      "relationship": "Open, by the same author: a payload that one execution node answers VALID is never answered INVALID by another. It has no beacon chain. Its comparison of two nodes is reused here for the part on any other execution node."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/OptimisticInterleave.lean",
+      "relationship": "Shows that both removals succeed after any steps, for any root taken as the first invalid block, and Optimistic.lean gives the removal for a latest valid hash with the first invalid block and the place that the hash names as premises. Here these premises are proved from the answer of the execution node."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node/LatestValid.lean",
+      "relationship": "Shows that an INVALID answer carries the latest valid hash of the chain of the payload in the execution node. It does not mention beacon blocks or the removal."
+    }
+  ],
+  "research_direction": "The beacon node and its execution node together: undoing an invalid payload is always possible and keeps every valid block",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for onInvalidPayload, firstInvalidBlock, removeDescendants, latest valid hash, invalidated payload, optimistic sync, undo and invalidate, and the titles of the newest ones up to 6517; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 7972 and 7973 say that the caller runs the removal for the hash of the answer; lines 9902 to 9912 say which hash the execution node answers. No line joins the two."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for onInvalidPayload, firstInvalidBlock, removeDescendants, latest valid hash, invalidated payload, optimistic sync, undo and invalidate, and the titles of the newest ones up to 6517; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Optimistic.lean",
+        "title": "EthLib, fork choice after an invalid payload",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Together with the relation Interleaved in Consensus/Proofs/ForkChoice/OptimisticInterleave.lean, defines firstInvalidBlock, removeDescendants and Store.onInvalidPayload, which the theorem runs."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for onInvalidPayload, firstInvalidBlock, removeDescendants, latest valid hash, invalidated payload, optimistic sync, undo and invalidate, and the titles of the newest ones up to 6517; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Node.lean",
+        "title": "EthLib, the node of the Engine API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the execution node and engine_newPayload as a step, whose INVALID answer and latest valid hash the theorem uses."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for onInvalidPayload, firstInvalidBlock, removeDescendants, latest valid hash, invalidated payload, optimistic sync, undo and invalidate, and the titles of the newest ones up to 6517; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Execution.lean",
+        "title": "EthLib, the payload step of a block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines processExecutionPayload, whose parent hash check links the payloads of the beacon blocks."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-28 for onInvalidPayload, firstInvalidBlock, removeDescendants, latest valid hash, invalidated payload, optimistic sync, undo and invalidate, and the titles of the newest ones up to 6517; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-invalid-payload-undo-loses-no-good-block.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-invalid-payload-undo-loses-no-good-block.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It is a theorem on the EthLib models of the two nodes and says nothing on client programs. It covers the forks from Capella to Fulu, where the block carries its payload, and a store of one fork; Gloas, where the payload comes apart from the block, has another removal and is not covered. The store is one of OptimisticStore.Interleaved, with the conditions of that relation: it starts from a store that the handlers reach and that does not know the parent of the anchor, and no imported block has the root of that parent. As premises, the anchor state names the payload of the anchor block and the anchor is not after its state. The execution node knows the payload of each block that the beacon node holds, from Paris on, with the same parent hash and with a block hash that is not zero, which is what sending each payload to it gives; this is assumed and not derived from the calls. The request of the bad payload passes the checks before execution, so an answer INVALID from those checks, which has no latest valid hash, is not covered. The two execution nodes start from one block, as Node.ofAnchor builds it, and know no block under its parent hash. Blocks that are neither valid nor below the bad one may be removed when they build on an earlier invalid payload, and may stay when they do not. A collision of Keccak-256 is not excluded but named. Part of the source is shared with the submission 6511 of the same author, which is still open."
+}
