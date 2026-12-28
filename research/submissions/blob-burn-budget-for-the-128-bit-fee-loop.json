@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Cumulative blob burn bounds excess gas across schedule changes in executed blocks",
+  "claim": "Take blocks 0 through k from Dencun or later. Each stateTransition succeeds with its own seal flag. For i < k, the chain before block i+1 is addBlock applied to the chain before i, block i and its post-state. At block i let F, M and T be the update fraction, maximum and target of its chainBlobSchedule, e its excess blob gas, u its blob gas used and S its opening supply in wei. Let G = GAS_PER_BLOB. Assume 2*e_0 <= 89*F_0. At each step F and M do not decrease, and the child satisfies M <= 2*T and 8*G*(M-T) <= F. For every j <= k, sum over i < j only: W is the sum of u_i times getBaseFeePerBlobGas at schedule i and excess e_i, and A is the sum of createdWei. Then S_j + W <= S_0 + A and 100*e_j <= 4502*F_j + floor(W/10^18). If S_0 + A < S_j + 98*10^18*F_j, then e_j < 46*F_j, even when block j uses no blob gas. If the same budget holds and F_j <= 2^24, every accumulator of the blob fee loop at block j, its product with e_j, every partial sum and the blob base fee are all strictly below 2^128.",
+  "novelty": "A block with no blobs burns no blob fees but can inherit high excess. A bound on what one sender can pay does not explain how much earlier blocks had to burn to reach that excess. This proof charges the rise to the parent at its own price, even when the child computes excess under a different schedule. It uses neither a fixed schedule nor a bound on the number of blocks.\nFor child excess x and fraction H, the two update rules and the reset give 2*x <= 2*e + u and 8*x <= 8*e + H. The positive part of 2*x - r*H grows by at most u. If it is nonzero, then 8*e >= (4*r-1)*F in the parent. For r = 89, 90, 91, comparison with 64 rounded integer terms gives parent price floors of 18, 30, 50 times 10^18. Weighting the three positive parts by 18, 12, 20 charges their combined increase only once. The weighted sum starts at zero and dominates 100*e - 4502*F. The supply inequality converts the strict budget into e_j < 46*F_j. With F_j <= 2^24, BlobBudget.result applies lt_two_pow_128_of_le directly to bound the loop values and fee below 2^128.\nThe submission ethlib-eip4844-blob-fee-exponential-accuracy bounds the Taylor approximation error of fakeExponential at a given input. Here cumulative blob burn across executed blocks bounds the input itself.\nAs a separate execution check, five two-blob Dencun blocks followed by an empty block gave e_5 = 47316992 at a change of F from 1048576 to 1048577. Here 100*e_5 exceeds 4502*F_5 by 11005546. The burn contributes 36220213 after division and the strict supply budget holds. This example is not a premise or a conjunct.",
+  "limitations": "This is a conditional invariant of successful EthLib transitions, not a proof of reachability at every fork or from an arbitrary genesis. The initial excess and schedule conditions matter. The supply inequality omits execution fees and other losses, so it need not be an equality. The strict budget suffices for e_j < 46*F_j without a fraction cap. Only the direct 128-bit bounds require F_j <= 2^24. The theorem does not establish either condition for every chain.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/904fd1b6080deaf86d0d1c87cf415f29fbee36d4/research/submissions/ethlib-eip4844-blob-fee-exponential-accuracy.json",
+      "relationship": "Bounds the Taylor approximation error of fakeExponential at a given input. Here cumulative blob burn across executed blocks bounds the excess input itself and composes with lt_two_pow_128_of_le (cited in provenance.sources)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/b8e2b5e6daa024998e1b5f9572bf00ca03e27732/research/submissions/eip7918-blob-excess-envelope.json",
+      "relationship": "Maximizes single-step EIP-7918 excess change under fixed parameters. This theorem tracks executed block prefixes across changing schedules using cumulative blob expenditure."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/5a1cdd683106f28249d974209860deeb78c07b20/research/submissions/ethlib-block-supply-burn-exact-frontier.json",
+      "relationship": "Accounts for single-block supply burn (complementing Supply.lean in provenance.sources). This result accumulates blob burn along multi-block runs to control later excess blob gas."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7faf2bc9ff8075501465acb79f488345429db96a/EthLib/Execution/Proofs/Blocks/BlobBaseFeeChain.lean#L204-L232",
+      "relationship": "The merged run theorem keeps the fee below 2^256 for fork schedules from a safe first fee (building on ExcessBlobGas.lean in provenance.sources). It does not bound cumulative burn or derive the 46-fraction condition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ea83ec37ec155a2d104beb03359bd27e7eb217c7/research/submissions/blob-base-fee-bounded-along-runs.json",
+      "relationship": "Bounds a single blob payment by a word and uses fork schedules for the run. Here earlier payments add up across allowed chain-specific schedule changes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/261f51724ae21d04cc651345890a769e378265f4/research/submissions/supply-ledger-along-chains.json",
+      "relationship": "Sums header burn before Glamsterdam. The blob-only inequality here needs no such cutoff and bounds how much the excess can rise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/9668dc0056537542149e1efa62ae7996006f4b67/research/submissions/blob-fee-chain-schedule-overflow-frontier.json",
+      "relationship": "Finds a 256-bit threshold for a fixed schedule and bounds growth by the number of headers. This proof instead bounds excess by expenditure."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/052433f06274a09c2fb263952d9355cf1c306423/research/submissions/mixed-block-receipt-supply.json",
+      "relationship": "Reconciles receipts and supply within one block from Glamsterdam. It does not relate the cost of past blocks to a later excess."
+    }
+  ],
+  "research_direction": "Execution layer: derive the excess bound for the 128-bit blob fee loop from the supply consumed along a run",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Fees/BlobBaseFee.lean#L28-L400",
+        "title": "EthLib integer blob fee series and excess update",
+        "authors": [
+          "Wilson Tran",
+          "Thomas Coratger",
+          "EthLib contributors"
+        ],
+        "relationship": "Uses the accumulator, partial sum, termination and single-step growth results to compare rounded terms and bound price from below.",
+        "priority_evidence": "The pinned file proves fakeExponential_eq_partialSum, partialSum_le_of_le and calcExcessBlobGas_le before this work."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/ExcessBlobGas.lean#L107-L221",
+        "title": "EthLib excess blob gas along executed blocks",
+        "authors": [
+          "Thomas Coratger",
+          "EthLib contributors"
+        ],
+        "relationship": "Uses blobGasUsed_le_of_stateTransition and follows the parent identification argument to recover the exact update from a successful child.",
+        "priority_evidence": "The pinned file establishes the usage cap and links the header check to addBlock."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Supply.lean#L109-L204",
+        "title": "EthLib supply after a successful block",
+        "authors": [
+          "Thomas Coratger",
+          "EthLib contributors"
+        ],
+        "relationship": "Uses stateTransition_supply_le and adapts its companion proof to identify the blob burn without replacing execution gas by header gas.",
+        "priority_evidence": "The pinned proof at lines 173 to 179 identifies the body output by uniqueness of the successful results."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Fees/BlobBaseFeeBound.lean#L216-L231",
+        "title": "EthLib 128-bit bounds for the blob fee loop",
+        "authors": [
+          "Thomas Coratger",
+          "EthLib contributors"
+        ],
+        "relationship": "Imports BlobBaseFeeBound and applies lt_two_pow_128_of_le to the schedule at block j using the fraction cap and the strict excess bound proved from the budget.",
+        "priority_evidence": "The pinned lt_two_pow_128_of_le states the 46-fraction condition and the separate bound on the fraction."
+      }
+    ],
+    "discovery_basis": "The question was how much a run must have burned before its excess can reach the 46-fraction boundary. The contribution is the integer price comparison and the three moving thresholds that convert the parent burn into a bound on the child. I checked the pinned proofs, the master and pq branches of EthLib, related merged submissions and open work on blob fees. That search did not find this cumulative argument and is not a claim of global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/blob-burn-budget-for-the-128-bit-fee-loop.json",
+    "reproduce": "Run pnp check research/submissions/blob-burn-budget-for-the-128-bit-fee-loop.json --lean for BlobBudget.result. Separate diagnostic on the pin: use chain 1, Dencun at time 0, deposit address 0, (T,M,F) = (1,2,1048576) at 0 and (1,2,1048577) at 6. Start genesis at 0 with excess 46792704, gas limit 30000000, base fee 10^9 and other fields zero or empty. For t = 1 to 5 use type 3 on chain 1 with gas 21000, execution and blob fee caps 10^9 and 10^20, two identical versioned hashes each made of 32 copies of byte 1, r = 1, s = t, other fields zero or empty. Fund only the five recovered senders with 10^26 wei each, nonce zero and empty code. At times 1 to 6 use buildPayload with target limit 30000000, other attributes zero or empty, transaction t alone through 5 and none at 6. Run stateTransition with seal false and addBlock with each returned state."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "contributions": "Developed the cumulative burn bound, the rounded price estimates, the moving potential and their Lean proofs with AI assistance. The cited EthLib contributors supplied the execution model and the underlying fee, header and supply lemmas.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
