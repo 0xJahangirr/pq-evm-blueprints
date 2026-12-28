@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Next base fee stays in 64 bits at 1.75x the supply threshold: 7*2^61, target 16.26M to 9.29M",
+  "claim": "For a London-or-later block that passes EthLib's state transition (EthLib.Execution.Blocks.stateTransition, ethereum/EthLib@e01e5968, Execution/Proofs/Blocks/BaseFeeBound.lean) with own base fee below 2^64 and gas limit at least 16, if five fourths of the supply plus created ether over the target plus one is below 7*2^61 then the base fee the block passes on (expectedBaseFee) is below 2^64. Upstream stateTransition_expectedBaseFee_lt_two_pow_64_five_fourths proves this only below 2^63, bounding the one-block EIP-1559 rise by a quarter of the fee via fee/target <= fee. At target at least 8 the rise is at most (fee+fee/8)/8, so the admissible supply quotient grows by a factor 7/4; at mainnet supply about 1.2e26 the required target falls from about 16.26M to about 9.29M. The constant is near sharp: at target 8 a full odd-limit block raises the fee by exactly max((fee+fee/8)/8,1) (calculateBaseFeePerGas_odd_full), so no threshold above about 7.014*2^61 works there and 7*2^61 is within 512/511 of optimal. The consumer is the next header's baseFeePerGas fitting the 64-bit fee representation, the stated concern of SOUNDNESS.md's base-fee section.",
+  "novelty": "Fresh GitHub PR search 2026-12-28 on pq-evm-blueprints: stateTransition_expectedBaseFee_lt_two_pow_64 0 hits, expectedBaseFee_lt 0, calculateBaseFeePerGas_lt_two_pow_64 0, createdWei 2 closed (supply conservation, unrelated), expectedBaseFee 2 (header classification, unrelated), calculateBaseFeePerGas 15 (nearest closed #3701 k-step envelope and #1203 one-block budget, neither states a supply threshold for 64-bit next fee). Delta: admissible supply quotient multiplied by 7/4 (2^63 to 7*2^61), required target at mainnet supply 16.26M to 9.29M, constant within 512/511 of the target-8 optimum given by the exact odd-full rise.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 EthLib.Execution.Blocks.stateTransition_expectedBaseFee_lt_two_pow_64_five_fourths (Execution/Proofs/Blocks/BaseFeeBound.lean)",
+      "relationship": "Upstream 64-bit next-fee bound at every London-or-later fork, but only for supply quotient below 2^63. This result relaxes that threshold by 7/4 at gas limit at least 16."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib.Execution.Blocks.stateTransition_expectedBaseFee_le_five_fourths (same file)",
+      "relationship": "Upstream bound of the passed-on fee by max of own fee and a full block at the supply quotient. It does not fold in the target-at-least-8 rise bound to get a 2^64 threshold; that fold is the new content."
+    },
+    {
+      "reference": "EthLib@e01e5968 calculateBaseFeePerGas_le_of_le_gasLimit and calculateBaseFeePerGas_odd_full (Execution/Proofs/Fees/BaseFee.lean)",
+      "relationship": "Upstream exact one-block rise bound and its attainment at odd full limit. Used here for the threshold and its near-sharpness; upstream does not state the resulting supply threshold."
+    },
+    {
+      "reference": "EthLib@e01e5968 SOUNDNESS.md, base-fee section",
+      "relationship": "Records that the passed-on fee stays below 2^64 while supply over target stays below 2^63 (five-fourths form needs target about 16M). This submission improves that recorded threshold to 7*2^61, target about 9.29M at mainnet supply."
+    },
+    {
+      "reference": "pq-evm-blueprints closed #3701 (k-step base-fee envelope)",
+      "relationship": "Nearest prior PR on calculateBaseFeePerGas: (7/8)^k to (9/8)^k envelope over k blocks. No supply quotient, no 64-bit threshold, no stateTransition hypothesis."
+    },
+    {
+      "reference": "pq-evm-blueprints #6305 (block gas 2^64 receipt bound, credited 150)",
+      "relationship": "Own credited result, different function and technique: receipt cumulative gas threshold doubled by joining fork regimes. Here the function is expectedBaseFee and the gain is the target-dependent EIP-1559 rise, not a regime join."
+    }
+  ],
+  "research_direction": "Execution fee accounting: when a passing block's next base fee fits the 64-bit fee representation.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-28 blueprints refill scan after #6305 credited: SOUNDNESS base-fee section records the 2^63 supply threshold; dedup stateTransition_expectedBaseFee_lt_two_pow_64/expectedBaseFee_lt/calculateBaseFeePerGas_lt_two_pow_64 all 0 PR, nearest closed #3701/#1203 no supply threshold. Assembled form compiled lean --trust=0 against verifier pin EthLib@e01e5968, axioms clean, source has no import lines."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-expected-base-fee-2pow64-threshold-175-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-expected-base-fee-2pow64-threshold-175-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5a429cb8f2A7565bdf61c99c5599BfA0F9C3c640",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Kernel-checked threshold improvement for EthLib expectedBaseFee: supply quotient below 7*2^61 (1.75x upstream 2^63) suffices for the next base fee to stay below 2^64 at gas limit at least 16, with near-sharpness at target 8 from the exact odd-full rise. Root statement quantifies over pinned EthLib declarations only, zero self-definitions, no trivial conjunct leaves."
+  },
+  "limitations": "Gas limit at least 16 (target at least 8) is required; below that the upstream 2^63 threshold is what is proved. The threshold 7*2^61 is near sharp only at target 8; for larger targets the optimal threshold is higher (approaching 8*2^61 as target grows) and is not claimed. No claim about the fee at or above the threshold."
+}
