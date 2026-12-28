@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact batch capacity of the EthLib churn queue under a deadline and request cap",
+  "claim": "Given an open queue at epoch e with a units left, positive fixed churn c and deadline d at or after e, a natural total t can be placed by d in at most n+1 UInt64 requests iff t is at most a + c times the smaller of d-e and floor((M-a)/c) + n floor(M/c), where M is the maximum UInt64 value. The witness executes the native placeInChurnQueue fold.",
+  "novelty": "Conservation alone counts service through the deadline but ignores the checked intermediate capacity of each placement. Even a request that fits one word may require a rounded capacity that does not. The first call can open fewer epochs because the initial residual shares its word. Draining its entire usable capacity resets the residual to zero and makes the full later bound attainable. Every total below the joint ceiling is realizable, including totals larger than a word. A reservation planner can decide feasibility without choosing a partition first.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1233",
+      "relationship": "Gives successful prefix epochs, splitting from one successful exit, and a maximum-word example. The new inverse criterion constructs a partition for every feasible total under any positive request cap, even beyond one word."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Churn.lean",
+      "relationship": "Supplies single-call outcomes and conservation on successful runs. The batch theorem solves the inverse existence problem for any total."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ChurnReservations.lean",
+      "relationship": "Includes a special split of the maximum word. This theorem optimizes over all splits with a request budget and deadline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5206",
+      "relationship": "Extracts charges from successful state transitions. Here feasibility is decided before any execution, for the fixed-rate primitive."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/832",
+      "relationship": "Single consolidation placement gives a rounded capacity constraint. The theorem optimizes a whole list of placements."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6423",
+      "relationship": "Bounds deadlines for an already successful consolidation trace with varying rates. Here the trace is synthesized at a fixed rate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4078",
+      "relationship": "Combines two successful placements under representability assumptions. Our criterion allows arbitrarily large natural totals."
+    }
+  ],
+  "research_direction": "Consensus exit and consolidation queue resource bounds in EthLib",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1233",
+        "title": "Exit queue prefix law",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Gives successful prefix epochs, splitting from one successful exit, and a maximum-word example. The new inverse criterion constructs a partition for every feasible total under any positive request cap, even beyond one word.",
+        "priority_evidence": "Credited Blueprints result 1233, pq-exit-queue-prefix."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Churn.lean",
+        "title": "EthLib churn queue proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Supplies single-call outcomes and conservation on successful runs. The batch theorem solves the inverse existence problem for any total.",
+        "priority_evidence": "Included in the pinned EthLib baseline at e01e5968."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ChurnReservations.lean",
+        "title": "EthLib churn reservations",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Includes a special split of the maximum word. This theorem optimizes over all splits with a request budget and deadline.",
+        "priority_evidence": "Included in the pinned EthLib baseline at e01e5968."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5206",
+        "title": "Recover both churn budgets and exact deadlines from parent payload endpoints",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Extracts charges from successful state transitions. Here feasibility is decided before any execution, for the fixed-rate primitive.",
+        "priority_evidence": "Credited Blueprints contribution 5206 in the public brick index."
+      }
+    ],
+    "discovery_basis": "Derived the attainable epoch increments from checked native arithmetic and compared the interval of feasible totals with exhaustive state enumeration."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/churn-batch-capacity.json",
+    "reproduce": "Verify EthLib.Consensus.placeInChurnQueue_batch_capacity with Blueprints Policy v7, Lean 4.36.0 and pinned EthLib e01e5968."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin (alaminvyn) authorized and scoped the work. Codex derived and formalized the theorem and wrote the independent enumeration. EthLib supplies the native queue and its supporting lemmas.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Native Lean proof and exhaustive small-word state enumeration"
+    }
+  },
+  "limitations": "Fixed rate and first permitted epoch no later than the starting epoch. Requests may be any UInt64 amounts. Actual validator balances, payload rules and changing rates can further constrain a concrete schedule."
+}
