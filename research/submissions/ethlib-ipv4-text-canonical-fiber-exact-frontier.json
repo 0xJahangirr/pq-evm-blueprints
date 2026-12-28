@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib IPv4 text frontier: dotted-decimal text is accepted as an address iff it is the canonical spelling (formal)",
+  "claim": "Anchored to the pinned EthLib IPv4 text entry points EthLib.Networking.Encoding.IpAddress.parseIpv4 and EthLib.Networking.Encoding.IpAddress.ipv4Text, with zero self-definitions in the root statement. For every character list and every four-byte address, with no other hypothesis: the IPv4 reader accepts the text as that address exactly when the text is the canonical dotted-decimal spelling of the address, each byte in decimal without a leading zero. No leading-zero, extra-field or alternate spelling is accepted, so the accepted text of an address is unique: libp2p multiaddr /ip4/ components and ENR IPv4 fields, which EthLib writes with ipv4Text and reads with parseIpv4, have exactly one spelling per address.",
+  "novelty": "First exact canonical-text fiber for EthLib IPv4 dotted-decimal text: a fresh sweep on 2026-12-27 found the slug free (research artifacts and submissions both 404), bricks with 0 hits for parseIpv4 and ipv4Text, and evidence titles and targets with 0 hits for parseIpv4, ipv4Text, dotted-decimal and dec-octet. The nearest prior work is #5035 (rejected, IPv6 group-byte codec with IPv4-mapped composition, a different surface), #5775 (credited, discv4 Neighbors capacity) and #4933 (rejected, ENR endpoint ports); none states which IPv4 texts are accepted. Upstream proves the round trip parseIpv4 (ipv4Text address) = some address and the per-octet reader characterization, but not that accepted text is unique. This is not an aggregate-attestation, PTC, DAO, payload-bodies, builder-preferences, blinded/builder/liveness, relay-withdrawals, e2hs-offset, RLP, blob-schedule, remote-signing or RLPx-ECIES family; it is the canonical-spelling boundary of IPv4 text in multiaddr and ENR.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #5035, IPv6 group-byte codec and IPv4-mapped composition (rejected)",
+      "relationship": "Classifies IPv6 group bytes and the IPv4-mapped composition; it does not characterize which dotted-decimal IPv4 texts parseIpv4 accepts or prove the accepted spelling is unique."
+    },
+    {
+      "reference": "ethereum/EthLib pinned EthLib/Networking/Proofs/Encoding/IpAddress.lean parseIpv4_ipv4Text and parseDecOctet_eq_some_iff",
+      "relationship": "Upstream proves the canonical spelling reads back and each octet field reads exactly as the decimal form of a number up to 255. Neither states the fiber: that every accepted text equals the canonical spelling. That uniqueness is proved here by splitOn reconstruction."
+    }
+  ],
+  "research_direction": "EthLib networking text encodings: exact canonical-spelling fiber of IPv4 dotted-decimal text used by multiaddr and ENR.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Encoding/IpAddress.lean",
+        "title": "Exact IPv4 canonical-text fiber for pinned EthLib (formal)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned parseIpv4, ipv4Text and parseDecOctet definitions whose accepted-text boundary is classified exactly here, using the pinned Proofs.Encoding.IpAddress parseIpv4_ipv4Text and parseDecOctet_eq_some_iff lemmas.",
+        "priority_evidence": "Read at the pinned EthLib@e01e5968 policy stack and compiled against the pinned EthLib checkout at e01e59681bcd8bafc31f57d379922995829e2a2c with Lean 4.36.0; imported module EthLib.Networking.Proofs.Encoding.IpAddress."
+      }
+    ],
+    "discovery_basis": "On 2026-12-27 swept the research slugs (slug free, artifacts and submissions 404), bricks (parseIpv4 0, ipv4Text 0), evidence titles and targets (parseIpv4/ipv4Text/dotted/dec-octet 0; nearest #5035 rejected IPv6 codec, #5775 credited discv4 Neighbors, #4933 rejected ENR ports). Dead, credited, in-review and screened-occupied families were excluded, including Engine checkAttributes (open #3551 first-error classification) and gossip nearFirst (#2983/#3103 classifications). Blueprints policyHash 6504cc88, protocolCommit 89ed6956, clientCommit da044c0f and EthLib e01e5968 were refreshed from main .open-math before selecting and had not rotated; evidence cap recomputed credited14d=9 decided14d=23 cap6 with 5 judging, failure streak 1 and no pause."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ipv4-text-canonical-fiber-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Networking.Proofs.Encoding.IpAddress] (pinned EthLib@e01e5968): run lean --trust=0 with the pinned EthLib oleans on LEAN_PATH on the artifact source with the imports prepended (source has no import head; imports are in the bundle array), and in verifier-assembled wrapped form (imports plus a fresh namespace wrapping); both compile exit 0 with zero warnings and axioms propext, Classical.choice and Quot.sound only. The root statement has zero self-definitions and references only upstream parseIpv4 and ipv4Text; the root proof term references no upstream match_/splitter/_private constant, and fixed tactics simp, aesop, decide and tauto each fail to close the root statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the IPv4 canonical-text fiber after dedup sweeps (research slugs, bricks, evidence) excluding dead, credited, in-review and screened-occupied families, and stated and proved the exact accepted-text iff in Lean 4.36.0 anchored to pinned EthLib.Networking.Proofs.Encoding.IpAddress, compiled against the pinned EthLib checkout."
+  },
+  "limitations": "Exactness is for the character-list IPv4 reader parseIpv4 and the canonical writer ipv4Text: it does not classify IPv6 text, the IPv4 tail inside IPv6 forms, or multiaddr component framing above the address text."
+}
