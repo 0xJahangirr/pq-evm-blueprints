@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Every WETH is backed by one ether: the deployed WETH contract always holds enough ether to pay all holders, over any run of blocks",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, WethBacked.result proves the following. Take any run of EthLib blocks from Dencun until before Hegota, with any transactions, callers and calldata. Let an account hold the 3124 bytes of code that mainnet holds at WETH, 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2. Suppose that before the blocks its ether is at least the sum of the balances that it stores, for any set of holders. Then after the blocks this still holds. The only way out is an explicit Keccak-256 clash that a frame of those blocks shows: another code with the hash of this code, or one word that is both the slot of an allowance and the slot of a balance. In that case the statement names the block, and WETH is still backed before it.",
+  "novelty": "EthLib proves the effects of deployed bytecode for four small system contracts, each for one call by the system, and its storage invariants speak of the storage of a contract alone. This is a solvency theorem for a real token: it ties the storage of the contract to its ether, through every call, any reentry and every revert, over whole blocks. New here: a reader that walks the bytecode and knows which word is the balance slot of which holder, which was loaded from there and has a given amount added or taken, that a check showed the balance covers the amount, and how much ether no balance counts at that moment. A proof for both gas meters shows that each step of a real frame agrees with it. The withdraw function lowers the balance first and sends the ether after, so a call back into the contract finds it backed. The sum counts each storage slot once, so it needs no premise that two holders never share a slot. The kernel checks a certificate of 73 marks for all paths of the code.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6317",
+      "relationship": "Open, by the same author: ether leaves a contract only when a frame of that contract sends it. It holds for any code and says nothing about storage or what the contract owes. This result does not use it as a dependency. It follows the actual WETH code and shows that what leaves is always covered by a balance that fell first."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5181",
+      "relationship": "Merged: ether is locked for ever in a contract whose code has no byte that can send it. WETH does send ether, so that test does not apply. Here ether leaves and the balances stay covered."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5584",
+      "relationship": "Merged, by the same author: another deployed contract, the leanXMSS verifier, answers as EthLib's verify. It follows one call of a code that writes no storage and sends no ether. Here the property is an invariant of storage and ether together over all calls and blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3625",
+      "relationship": "Merged: solvency of external builders on the beacon chain, a check on the balance of a builder in the consensus state. It has no contract, no bytecode and no token balances."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3459",
+      "relationship": "Merged: solvency of the fees of a frame transaction and of the state gas reservoir. It is on the accounting of gas inside one transaction, not on the storage and ether of a contract."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/StorageInvariant.lean",
+      "relationship": "Carries an invariant of the storage of one contract over blocks once each call of its code keeps it. Its invariant cannot mention the ether of the contract, so it cannot state that a token is backed. This result reuses its lemmas that other accounts keep the code and the storage."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/SystemCall",
+      "relationship": "Effects of the deployed bytecode of the beacon roots, block hash, withdrawal and consolidation contracts, for one system call each. None of them is a token or relates storage to ether."
+    }
+  ],
+  "research_direction": "Proves on the deployed mainnet code of WETH, for every run of EthLib blocks in the range, that the contract can pay all its holders.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for WETH, wrapped ether, ERC-20, token balance, allowance, solvency, backed by, holder and transferFrom. The hits are builder solvency on the beacon chain, fee solvency, sync committee seats and the allowance of block access lists. None is about a token or the code of a contract of users.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L3064",
+        "title": "EthLib SOUNDNESS.md, the system contracts",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lists the deployed contracts whose bytecode EthLib verifies: four system contracts. No contract of users is among them, and no statement ties the storage of a contract to its ether."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for WETH, wrapped ether, ERC-20, token balance, allowance, solvency, backed by, holder and transferFrom. The hits are builder solvency on the beacon chain, fee solvency, sync committee seats and the allowance of block access lists. None is about a token or the code of a contract of users.",
+        "reference": "https://etherscan.io/address/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2#code",
+        "title": "Wrapped Ether (WETH9), the contract on mainnet",
+        "authors": [
+          "The WETH9 authors"
+        ],
+        "relationship": "The contract whose deployed code the statement quotes. Its source keeps balances in slot 3 and allowances in slot 4, as the statement spells out."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for WETH, wrapped ether, ERC-20, token balance, allowance, solvency, backed by, holder and transferFrom. The hits are builder solvency on the beacon chain, fee solvency, sync committee seats and the allowance of block access lists. None is about a token or the code of a contract of users."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-every-weth-is-backed-by-one-ether.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-every-weth-is-backed-by-one-ether.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The ether can exceed the balances, since anyone can force ether into the contract, so the result is an inequality. It does not say that a given withdrawal succeeds: the gas and the receiver can still make it fail. That WETH is backed before the blocks is a premise; an account with that code and empty storage meets it. The statement does not derive it for the mainnet state of a given day. The blocks are those of EthLib, from Dencun until before Hegota; from Hegota the frame transactions need another argument. The code is a premise: the statement quotes the bytes that mainnet serves at that address, read on 2026-12-27 with eth_getCode from two providers. It assumes that no code of at most 23 bytes has the hash of this code. The clash of a frame is named as an alternative and not excluded, because Keccak-256 has collisions in principle; finding one is not known to be feasible. It does not prove that transfers follow the rules of allowances."
+}
