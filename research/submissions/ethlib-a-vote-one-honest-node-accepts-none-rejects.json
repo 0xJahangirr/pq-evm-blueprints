@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "On mainnet a vote that one honest node accepts is never rejected by another, so no honest node is penalized for passing on a vote",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, HonestVoteForwarded.result proves the following. A node passes on a single attestation only after the topic rules (validateSingleAttestation) accept it. The next node runs the same rules on its own store, and if it rejects the vote, it penalizes the sender. The rules compare the committee index and the subnet with a committee count read from the head state of the node, so two nodes with heads on different branches read them from different states. This theorem takes an execution of the network model in which each honest node starts from the store of one anchor, on mainnet, at each fork from Electra and before PQ. If one honest node accepts a vote on a subnet, then no honest node rejects that vote on that subnet, for any reason, at any of their times, with any seen messages and any clocks, whatever branches the two heads are on; or two honest nodes hold different blocks under one root, a collision of the hash. The limits are explicit: the target epoch of the vote is at most four epochs after the finalized block of each of the two nodes, and when the receiver knows the block of the vote, that block is on its finalized chain.",
+  "novelty": "The new core is that the count of committees that a node reads from its own head equals the count on the branch of the vote, on both nodes, although no two of the states involved need to be on one branch. Both branches descend from the finalized block of the node. Along each of them every chain step keeps the validators that are active in an epoch up to the lookahead of that finalized state, so the counts are equal. The accepted vote then ties the two nodes together: its index and its subnet passed against the count of the vote itself, so they pass against the head of the second node too. The other checks are carried over one by one: the two nodes hold one state for the voted block, hence one committee, one key and one answer to the signature, and one target block; the clock and the finality check can only ignore. No theorem of the library compares the outcome of a topic on two nodes, and none compares the head state with the state of a vote.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3804",
+      "relationship": "Closed: if the head state counts fewer committees than the state of the voted block, the topic rejects a vote that is valid on its branch. It takes that difference of the counts as a hypothesis. Here the counts are proved equal under the stated limits, and the outcomes on two nodes are compared."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5716",
+      "relationship": "Merged: two honest stores read one state for a vote and one checkpoint block, for aggregates and blocks that include them. It compares reads and not outcomes: it says nothing about the head state, the count of committees, the subnet or a reject on the second node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6489",
+      "relationship": "Open, by the same author: a node never rejects on the topic of blocks a block that its own handler accepts. It concerns blocks, one store and the key of the proposer; here the subject is votes, two nodes and the count of committees."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6448",
+      "relationship": "Open, by the same author: at Gloas attesters and payload committee members can always vote, and their own node takes the vote. It does not speak of the topic rules on another node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6300",
+      "relationship": "Open: at a change of fork the read of the head state fails with an error for votes of the earlier fork. That is an error and not a reject, and it needs two forks; here the chain is within one fork."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Gossip/Attestation.lean",
+      "relationship": "States the chain of checks of a single attestation on one store, and shows the reject for a wrong index or subnet. It relates neither two stores nor the head state and the state of the vote."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/RunKept.lean",
+      "relationship": "Shows that runs of steps keep the committees and the active validators of near epochs. It is the lemma behind the equal counts here; the topic rules and the fork choice do not appear there."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockAgreement.lean",
+      "relationship": "Shows that honest stores agree on the blocks and the states they share, or collide on a root. It is used here for the state of the voted block and gives the second case of the conclusion."
+    }
+  ],
+  "research_direction": "Agreement of the topic rules for votes between two honest nodes with different heads",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for never rejects, vote rejected, accepted by one node, forward, wrong subnet, committee index out of range, getCommitteeCountPerSlot, headState, cross-branch, validateSingleAttestation and SOUNDNESS lines 7427 and 7428; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Gossip/Attestation.lean",
+        "title": "EthLib, the topic rules of attestations",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines validateSingleAttestation, which checks the index and the subnet with the head state before it reads the state of the vote."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for never rejects, vote rejected, accepted by one node, forward, wrong subnet, committee index out of range, getCommitteeCountPerSlot, headState, cross-branch, validateSingleAttestation and SOUNDNESS lines 7427 and 7428; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestDuties.lean",
+        "title": "EthLib, the network model of honest validators",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the execution of honest nodes that the theorem is about."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for never rejects, vote rejected, accepted by one node, forward, wrong subnet, committee index out of range, getCommitteeCountPerSlot, headState, cross-branch, validateSingleAttestation and SOUNDNESS lines 7427 and 7428; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, gossip of votes (L7395, L7427-7428)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L7395 states that the topic rules read the head state before the clock; L7427-7428 state that each node reads a vote at its own store and that no theorem shows that two stores give the same state for one vote."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-28 for never rejects, vote rejected, accepted by one node, forward, wrong subnet, committee index out of range, getCommitteeCountPerSlot, headState, cross-branch, validateSingleAttestation and SOUNDNESS lines 7427 and 7428; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-a-vote-one-honest-node-accepts-none-rejects.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-a-vote-one-honest-node-accepts-none-rejects.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The preset and the configuration are those of mainnet, the signature checks are the BLS ones, and the chain is within one fork from Electra and before PQ. The anchor block is not after its state, and it is not after the start of the target epoch. Each of the two nodes has a nonempty filtered block tree and a finalized epoch other than the genesis epoch, and the target epoch is at most four epochs (MAX_SEED_LOOKAHEAD) after the epoch of the state of its finalized block, so a long time without finality is not covered. When the receiver holds the block of the vote, that block descends from its finalized checkpoint; a vote for a branch that the receiver has already finalized against is not covered. From Gloas, the payload status that the receiver keeps for the voted block is not invalid; this depends on its execution layer. The second case of the conclusion names two different blocks under one root and is not bounded in probability. The theorem excludes the outcome reject only: the receiver can still ignore the vote, for example when it does not know the block yet, has seen a vote of the validator for the epoch, or finds it too early or too late, and it can fail with an error when a read of its store fails. It concerns single attestations and not aggregates."
+}
