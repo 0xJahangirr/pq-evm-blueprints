@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Staked ether never leaves the deposit contract of mainnet: its deployed code can send none, whatever the blocks do (SOUNDNESS.md:5482)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, StakeLocked.result proves the following. Take any run of EthLib blocks from Dencun until before Hegota, with any transactions, callers and calldata. Let a contract hold the 6358 bytes of code that mainnet holds at the deposit contract 0x00000000219ab540356cBB839Cbe05303d7705Fa, and let no other code have the hash of that code. Then after the blocks the balance of the contract is at least what it was before, and it still holds the same code. No key, no call and no upgrade in that range takes out one wei.",
+  "novelty": "EthLib models the deposit contract as an abstract tree and says of the ether that a deposit sends that it stays in the balance of the contract, which the model does not hold. This closes that point on the deployed code. The known lock for contracts does not reach it. It asks that no byte of the code is an opcode of the call family, and here 1280 data bytes are CALL, CALLCODE, DELEGATECALL, CREATE, CREATE2 or SELFDESTRUCT. It also asks for no STATICCALL, and this contract runs eleven of them for SHA-256 and the copy of memory. New here: a proof, for both gas meters, that a frame of this code is always at the start of an opcode, also after a jump, a STATICCALL that returns, and a nested call back into the contract; that a STATICCALL carries no value; and a scan of the 6358 bytes that the kernel checks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5181",
+      "relationship": "Merged: ether is locked in a contract whose code has no byte of the call family, STATICCALL included, CREATE or SELFDESTRUCT. The deposit contract fails that test in 1291 bytes, so the theorem says nothing about it. Here the test is on the opcodes that can run, and STATICCALL is allowed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5963",
+      "relationship": "Open: moves the test of 5181 to the opcode positions and applies it to the six system contracts. It still asks for no STATICCALL at those positions. The deposit contract has eleven, so it is outside that theorem. The part that follows a frame through a STATICCALL and back is what this result adds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5776",
+      "relationship": "Merged: the byte test for one message at Hegota. It has the same limit on the bytes and covers no run of blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5883",
+      "relationship": "Merged, by the same author: the deposits of an accepted beacon block are the logs of the deposit contract. It is on the events. It has no balance and does not read the code of the contract."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5272",
+      "relationship": "Open: the deposit root of the abstract model of the contract. It concerns the tree of that model and neither ether nor the deployed code."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5584",
+      "relationship": "Merged, by the same author: another deployed contract, the leanXMSS verifier, answers as EthLib's verify. It is a different code and property. Only the approach, to prove a fact on the bytes that are on the chain, is shared."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/DepositContract.lean",
+      "relationship": "The abstract model of the deposit contract. It has the tree and the checks of a deposit, but no balance, no bytecode and no other caller."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/MeterReach.lean",
+      "relationship": "Shows that a frame stays at opcode positions for one gas counter, inside a simulation proof, with a private lemma. The deposit contract runs under both meters, so the fact is proved here for each lawful meter."
+    }
+  ],
+  "research_direction": "Proves on the deployed code of the mainnet deposit contract that the ether of all stakers stays in it over any run of blocks.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-26 for deposit contract, staked ether, locked, bytecode, runtime code, opcode position, jump destination, STATICCALL and SELFDESTRUCT. The hits are the byte test, its move to opcode positions without STATICCALL, and the tree and the events of the deposit contract. None covers the balance or the deployed code of the deposit contract.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5482",
+        "title": "EthLib SOUNDNESS.md, The deposit contract",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the gap: the ether that a deposit sends stays in the balance of the contract, which the model does not hold."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-26 for deposit contract, staked ether, locked, bytecode, runtime code, opcode position, jump destination, STATICCALL and SELFDESTRUCT. The hits are the byte test, its move to opcode positions without STATICCALL, and the tree and the events of the deposit contract. None covers the balance or the deployed code of the deposit contract.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-6110",
+        "title": "EIP-6110: Supply validator deposits on chain",
+        "authors": [
+          "Mikhail Kalinin",
+          "Danny Ryan",
+          "Peter Davies"
+        ],
+        "relationship": "Names the address of the deposit contract of mainnet, whose deployed code the statement quotes."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-26 for deposit contract, staked ether, locked, bytecode, runtime code, opcode position, jump destination, STATICCALL and SELFDESTRUCT. The hits are the byte test, its move to opcode positions without STATICCALL, and the tree and the events of the deposit contract. None covers the balance or the deployed code of the deposit contract."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-staked-ether-never-leaves-the-deposit-contract.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-staked-ether-never-leaves-the-deposit-contract.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It is a lower bound: the balance can also rise by a deposit or by ether that is forced in. It does not say that each deposit raises the balance by its amount. The blocks are those of EthLib, from Dencun until before Hegota; from Hegota the frame transactions need another argument. The code is a premise: the statement quotes the bytes that mainnet serves at that address, read on 2026-12-26 with eth_getCode, and does not prove which address holds them. It assumes that no other code has the same Keccak hash. The helper lemmas on the state are about contracts in general and could serve other codes with STATICCALL, but the statement is about this code."
+}
