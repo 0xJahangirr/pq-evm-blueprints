@@ -1,0 +1,47 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Deadline bounds for accepted consolidation requests across changing churn rates",
+  "claim": "For a successful pre-PQ EthLib consolidation request trace, an opening-capacity bound and every suffix demand bound at a lower churn rate suffice for ConsolidationBacklogBounded. The corresponding upper-rate bounds are necessary. The bounds agree at a constant rate.",
+  "novelty": "The theorem links actual accepted requests to two-sided capacity bounds across changing rates and activation-exit epochs. Suffix demand accounts for capacity discarded at resets. The resulting pre-slot predicate is the backlog hypothesis of ChainHolds.of_advanceSlotAcross.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5206",
+      "relationship": "Derives charges and exact deadlines inside one payload at fixed first epoch and rate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3780",
+      "relationship": "Propagates a backlog bound taken at the opening state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6149",
+      "relationship": "Bounds gross consolidation charges over a short window."
+    },
+    {
+      "reference": "https://leboudec.github.io/netcal/latex/netCalBook.pdf",
+      "relationship": "Theorem 1.4.1 gives classical workload and service curve context."
+    }
+  ],
+  "research_direction": "IV-H On-Chain Blueprints characterization of the pinned EthLib consolidation rule and a PQ upgrade premise.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Use actual request placement and queue reset semantics to bound the residual epoch under all prefix placements, then apply the closing deadline test."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/nazma-consolidation-request-deadlines.json",
+    "reproduce": "Run pnp check research/submissions/nazma-consolidation-request-deadlines.json --lean with the pinned Policy v7 verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4031a9a45aB4759e6A4Ce80A754c77A658bDd532",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "Nazma Akter authorized the research scope. Codex developed and checked the Lean proof."
+  },
+  "limitations": "Assumes successful accepted calls, explicit links preserving both queue fields, and bounds on the rates and first epochs. The predicate applies at the segment endpoint. The caller supplies trace coverage and the other slot premises."
+}
