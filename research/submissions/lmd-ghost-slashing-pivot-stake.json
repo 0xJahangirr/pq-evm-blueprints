@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact stake and boost margins when attester slashing changes the LMD-GHOST head",
+  "claim": "Suppose onAttesterSlashing accepts evidence from fork f1, updating store s to t. The justified checkpoint lookup in s returns a state J with at most 2^64 validators. At an independently chosen rule fork f2, getHead succeeds in both stores and returns different nodes. This includes pre-PQ evidence with PQ fork choice. Both stores return the same filtered node list. It contains a parent from which each walk returns its own head using that list and its own justified tally. At this parent s chooses child x and t chooses a different child y. Both stores successfully weigh both children. Write (w,z) for the weights of (x,y) in s and (u,v) for their weights in t. Then z <= w and u <= v. The swing S = (w - z) + (v - u) is strictly positive and satisfies S + L(y) + B(t,x) + B(s,y) = L(x) + B(s,x) + B(t,y) in natural numbers. L(n) sums effective balances in J over the old supporters of n whose indices occur in both attestations, counting each index once. B(r,n) is zero unless the ancestry check in r confirms that n is an ancestor of the pending boost node. If the check returns true, B(r,n) is boostScoreOfGloas from Gloas (Glamsterdam) onward and boostScore before then. If f2 precedes Glamsterdam or both stores return the same shouldApplyProposerBoost result at f2, then B(t,x) = B(s,x), B(t,y) = B(s,y), S + L(y) = L(x) and L(y) < L(x).",
+  "novelty": "The handler identifies new exclusions, but that alone does not explain a change of head. A walk can stop, break a tie or skip the tally for a payload decision. The proof preserves filtering independently of the evidence fork. While the walks agree they can only stop together. A chosen child certifies that the list is nonempty, so it contains the starting node. Each shared step stays in that list. At the split the proof recovers both comparisons from the actual child lists. Distinct siblings have different roots or different payload tie breakers, and the update preserves both keys. Two zero margins would reverse a fixed order. This also rules out a previous-slot payload decision at the split, since it would give both winners zero weight. For each child the proof subtracts the joint signers from the old supporter set and accounts for checked addition of the boost. An unchanged boost root alone does not settle the Gloas decision: the weak head test reads equivocators. The proof preserves the ancestry check and proposer score. If the old winner does not lose strictly more stake, the rule must be Gloas or later and the boost decision must differ.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Handlers.lean",
+      "relationship": "Characterizes acceptance and membership in the updated list of equivocators. The proof uses both facts to identify lost votes. The root preservation lemma at https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HeadTotality.lean#L240-L243 does not establish that the Gloas boost decision stays fixed."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Head.lean",
+      "relationship": "Gives the child lists, winning comparison and zero weight of a previous-slot payload decision. We use the lexicographic comparison lemma and pre-Gloas boost score at https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Ghost.lean#L941-L1056 to relate opposite choices in two stores, not just one weight to a model."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Supporters.lean",
+      "relationship": "Equates a successful attestation score with supporter stake in one store. The new loss term relates two such sets using the signer intersection."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/PayloadGhost.lean",
+      "relationship": "Defines the boost score from Gloas and proves head ancestry from a majority. Here no majority is assumed and the two boost decisions are kept separate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/e84e788841588e8d13260580653ac7986544d70b/research/submissions/pq-ghost-delayed-pivot.json",
+      "relationship": "Compares payload committee votes after a tick and block import with equal weight functions. Slashing instead preserves the tie breakers and changes the winning weight margins."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4d3051946fc06493e85d03f08c092aa929ac0e84/research/submissions/pq-invalid-payload-forkchoice-pruning.json",
+      "relationship": "Our earlier submission from the same wallet studies subtree removal after an invalid payload, including score changes and a concrete head switch. Here signer exclusion preserves the viable tree. For a change between successful head reads, we derive a positive sibling-margin identity from the joint signers and the boosts in both stores. No proof from that bundle is imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/d8ab089068f671b4d23d0d5b12d4593c1a3dcfbf/research/submissions/ethlib-vote-order-never-changes-head.json",
+      "relationship": "Proves head agreement under vote reordering with consistency assumptions. The related https://github.com/MuncleUscles/pq-evm-blueprints/blob/cd038d63984c3ac649eee8f1fc67e8d5378d7366/research/submissions/ethlib-forkchoice-heaviest-enumeration-exact.json studies permutations of weighted entries. Here the messages stay fixed and the proof separates sibling keys while the weights change."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/aa99b2a5b6ec79bd61afd8a8d00bb1e1ad7c1aec/research/submissions/ethlib-active-equivocators-registered-on-reachable-stores.json",
+      "relationship": "Uses registration of active equivocators on reachable stores to study head totality. Here success is a premise and the result quantifies a change between successful heads."
+    }
+  ],
+  "research_direction": "EthLib consensus fork choice: quantify the effect of accepted attester slashings on LMD-GHOST across forks, including PQ.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "We compared the slashing handler with the filtering, tally and boost rules in pinned EthLib and checked the related results above. The new step links the competing choices of two successful head walks to the exact stake removed by one accepted update. The proof uses EthLib directly, not a port or a prior submission bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lmd-ghost-slashing-pivot-stake.json",
+    "reproduce": "Run pnp check research/submissions/lmd-ghost-slashing-pivot-stake.json --lean with the pinned Policy v7 image and Lean 4.36.0. The bundle exports result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the two-walk argument, the exact stake and boost identity and the Lean proof with AI assistance. The consensus definitions and imported lemmas are from the EthLib contributors."
+  },
+  "limitations": "This is a necessary condition for a change of head node, not a sufficient condition or a claim that the block root must differ. It assumes acceptance, an indexable justified state and two successful head reads at one common rule fork. The evidence and state forks are independent of that fork. The theorem does not establish when a client accepts evidence across forks. From Gloas onward the theorem does not assert cancellation if the boost decision changes. The theorem does not prove reachability, signature validity, head totality or finality. A separate minimal Phase 0 run with acceptAll illustrates the premises, not real signatures. With eight validators, two slot-1 siblings and no boost, validator 7 supported the lower root and appeared in both attestations. The update changed the weights from (32000000000,0) to (0,0) Gwei and the higher root won the tie. This example is not part of the theorem."
+}
