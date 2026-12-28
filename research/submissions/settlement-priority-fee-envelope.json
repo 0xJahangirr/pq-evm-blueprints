@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Certifying the largest priority fee difference between two EthLib settlement batches",
+  "claim": "Over any nonempty closed interval of natural base fees, the largest signed difference of two arbitrary sums of priorityFeeOf is attained at an endpoint, at a left maximum fee minus the zero-base effective price, or at a right maximum fee. Only values inside the interval are needed. Rows have independent gas weights. The theorem allows duplicates and all constructors of the helper.",
+  "novelty": "For fixed gas receipts one can compare two settlement batches over a fee range with at most two plus the total row count tests. Checking both turns of every transaction is unnecessary. The left upper caps and right lower turns can be omitted because away from the retained points the signed difference has nondecreasing first differences. Its first maximum therefore cannot be interior there. This applies directly to the priorityFee field computed in settlement, where gasUsed is independent of the repricing argument.",
+  "research_direction": "Counterfactual settlement pricing for a fixed execution and refund trace",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1435",
+      "relationship": "Classifies the single transaction price and its one-step changes. We use the known price formula and prove a one-sided candidate reduction for differences of weighted batches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2454",
+      "relationship": "Single-transaction fee regimes and inversion do not select the peak of two portfolios."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2463",
+      "relationship": "Tip truncation for a transaction is an ingredient. The comparison permits both signs of the slope changes at coincident fee caps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6250",
+      "relationship": "Reconstructs settlement witnesses from payer bills and state deltas. We keep the executions fixed and compare beneficiary payment totals across base fees."
+    }
+  ],
+  "limitations": "This is a comparison of the pinned settlement arithmetic with fixed gas inputs. It does not predict re-execution, transaction inclusion or fee validity. For a comparison of admissible ordinary transactions restrict the interval accordingly. The ordinary helper gives zero for frame transactions. Their distinct disbursement is outside this interpretation.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/Settlement.lean",
+        "title": "EIP-1559 transaction settlement",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The effectiveGasPrice and priorityFeeOf definitions determine the retained turns. The settlement function supplies a fee-independent gas weight and its priorityFee field is used to pay the beneficiary.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation against indexed public PRs and the closest accessible submissions. No priority is claimed for the underlying mathematics. Coverage is limited by public indexing and terminology."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/settlement-priority-fee-envelope.json",
+    "reproduce": "Run pnp check research/submissions/settlement-priority-fee-envelope.json --lean with the pinned policy. Select TipEnvelope.peak."
+  },
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6"
+    },
+    "contributions": "AI-assisted research with OpenAI Codex. Codex wrote the Lean proof, the independent use example and the submission draft."
+  }
+}
