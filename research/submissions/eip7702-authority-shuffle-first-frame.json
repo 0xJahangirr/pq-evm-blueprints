@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Stable EIP-7702 authority shuffles preserve successful first call frames from Glamsterdam",
+  "claim": "At any fork from Glamsterdam, fix a chain ID, a message with a call target, a transaction state, a substate and the set of accounts whose first write is paid. Assume the current code and the code before the transaction are readable for every account. Let ys be a permutation of the EIP-7702 authorization list xs. For every address, filtering either list to tuples whose signatures recover that address must give the same ordered list. For each tuple in xs, any successful initial code lookup at the Keccak-256 hash of its delegation bytes must return those bytes. Tuples in xs with equal delegation code hashes must also have equal delegation bytes. Then for every first frame F with StateGasMeter, prepareFirstFrame returns .ok F on xs if and only if it returns .ok F on ys. This preserves the message, state, substate, refund and meter without a lower bound on gas or an assumption that both orders succeed.",
+  "novelty": "Two different authorities can both write accounts, share a code store and draw from the same gas reservoir. Equality of their final nonces or accessed addresses does not show that the second order can pay. The proof exchanges two successful steps by combining execution and state charges, then splitting the total in reverse order to construct the missing intermediate meter. It commutes the writes even when clearing code deletes storage and moves written keys into the read set. Code agreement and readability persist after each successful prefix. This lets the next tuple cross exactly the needed prefix without passing another tuple of its own authority. The resulting fold supplies the same inputs to gas commitment and code resolution. A proof about the success branch of processMessageCallWith can reuse the entire frame. As a separate Lean evaluation, take x = (1, 0x1234, 0, 0, 1, 1) and y = (1, 0, 0, 1, 1, 1) in tuple field order. They recover different authorities. On Glamsterdam, chain 1, with empty state, substate and paid set, call the authority of x with zero value, empty data and code, 223390 gas and 200000 in reserve. Both [x, y, x] and [y, x, x] select 0x1234, leave both nonces at 1 and exhaust both gas pools. This example is not a premise or part of the proof.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4b5a945c1de266fbbc19f85085ed80b0b4182a26/research/artifacts/ethlib-destroy-storage-wipe-exact-frontier.json",
+      "relationship": "Proves storage-wipe commutation without distinctness (subsuming our private helper wipePair, explicitly credited here rather than claimed as new). Our new contribution is exchanging metered EIP-7702 steps across Execution/Transactions/Authorization.lean and Evm/Gas/StateGas.lean (https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/Authorization.lean and https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Gas/StateGas.lean)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Rebuild.lean#L149-L199",
+      "relationship": "IndicatorsKept.applyAuthorization tracks code-indicator preservation along one authorization step (alongside https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/Process.lean). Here we commute distinct authorities across full prepareFirstFrame execution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/a381c254fec6a45856b580cecee9bc0710957de3/research/artifacts/eip8037-eip8141-stategas-reservoir-spill-and-frame-escrow.json",
+      "relationship": "Proves EIP-8037/8141 state-gas reservoir spill conservation. Here we construct the missing intermediate StateGasMeter to reverse two adjacent EIP-7702 authorization charges without assuming both orders succeed."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Authorization.lean",
+      "relationship": "Supplies single-step cases, code availability and the effect of delegation on other accounts. These facts do not exchange two writes or construct a successful run in another order."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FirstFrame.lean",
+      "relationship": "Decomposes and rebuilds one successful call. The proof replaces the authorization step in that run with the successful fold for the other list."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/a660720c0fb14b52b43f418c6ccc8ab19685387b/research/submissions/eip7702-authorization-nonce-frontier.json",
+      "relationship": "Asks whether some permutation covers a nonce sequence for one authority. Here every permitted permutation preserves a given frame for all authorities together."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/89e99012d133a38ac68b3f7945ae958908135307/research/submissions/ethlib-eip7702-duplicate-authorization-exact-frontier.json",
+      "relationship": "Removes an adjacent duplicate and preserves even errors. This result keeps multiplicities and exchanges distinct authorities whose steps can both change state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/21aa579ca2c2ea632a558806943bac6f456a3b7c/research/submissions/ethlib-eip7702-authority-delegate-warm-frames.json",
+      "relationship": "Tracks which addresses count as accessed after a successful preparation and in later frames. It does not establish success or meter equality for a reordered list."
+    }
+  ],
+  "research_direction": "Execution layer: when EIP-7702 authorization order matters for first call preparation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "We derived the shuffle property from the pinned authorization and call code. We compared the transaction proofs in EthLib and searched this research branch for work on permutations, duplicates and accessed addresses. This search does not establish priority outside those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7702-authority-shuffle-first-frame.json",
+    "reproduce": "Run pnp check research/submissions/eip7702-authority-shuffle-first-frame.json --lean with the pinned Policy v7 image and Lean 4.36.0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the stable shuffle theorem and its Lean proof with AI assistance, including the exchange of metered steps, the prefix invariant and the lift to first call frames."
+  },
+  "limitations": "This compares call preparation at fixed inputs other than the authorization list. It does not cover creation, earlier forks or the validity of a reordered signed transaction. The code agreement assumptions concern only delegation bytes in this list and their initial lookups, not global hash injectivity. Both orders can fail. A failure can retain different reads depending on which authority ran first, so the theorem does not equate error results."
+}
