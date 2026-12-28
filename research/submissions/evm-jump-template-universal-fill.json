@@ -1,0 +1,91 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "One constrained EVM fragment realizes every feasible prefixed jump bitmap test",
+  "claim": "Fix a fragment length, independent nonempty allowed byte sets, and a required, forbidden or unrestricted jump flag at each offset. One allowed fragment, chosen before seeing any prefix, passes all relative isValidJumpDest checks on the concatenated code for every prefix admitting any successful fill. The test is exact. Walk opcodePositions in the prefix and subtract its length from the last nextOpcode (start at zero). Every in-range position skipped by this carry must admit false. From the carry onward a unique backward table decides feasibility, including PUSH data extending past the end.",
+  "novelty": "A bytecode generator can settle the destination-mask obligation of Relocated.dest before the preceding code is known, whenever the independent byte constraints are the same. Fixed-code carry summaries do not select a shared completion. The proof chooses a locally winning byte per feasible offset, shows the choices compose on overlapping scans, and factors native flag queries on any concatenation through the final prefix step. With R i z meaning that a set mask bit at i implies z is true, this gives the precise destination field at offset prefix.size. Other relocation obligations remain separate.",
+  "research_direction": "Bytecode generation with constrained immediate data in EthLib",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6176",
+      "relationship": "Minimizes summaries for a fixed chunk across incoming carries. Here the bytes are unknown and must realize every individually feasible suffix demand together."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2452",
+      "relationship": "Studies fixed-segment boundary overshoot, not simultaneous construction under byte and flag restrictions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5740",
+      "relationship": "Characterizes the forward opcode walk. This result solves the inverse filling problem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6025",
+      "relationship": "Concerns appending bytes to a fixed prefix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3078",
+      "relationship": "Forward scan and flag laws inform the native entry-zero bridge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5090",
+      "relationship": "Establishes scan progress and exclusion of PUSH payloads. These facts alone do not select a shared completion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/786",
+      "relationship": "Fixed segments and incoming scan states. We quantify over permitted fragment completions before the prefix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2164",
+      "relationship": "Extrema for the number of boundaries in a given length. Our tests specify individual offsets."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Machine/JumpDest.lean",
+        "title": "EthLib scan specification",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses the native BoundaryFrom relation, step width and equivalence at zero.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Machine/JumpDest.lean",
+        "title": "Jump bitmap construction",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The zero-entry conclusion queries the actual flags used by the EVM.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Relocated.lean",
+        "title": "EthLib template destination mask",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The dest field supplies the concrete shape of a caller's flag requirements. No claim about the other fields.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation and public research related to Bytecode generation with constrained immediate data in EthLib. No priority is claimed for the underlying mathematical tools. The prior-art search is limited by public indexing and terminology."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/evm-jump-template-universal-fill.json",
+    "reproduce": "Run pnp check research/submissions/evm-jump-template-universal-fill.json --lean with the pinned policy. Select JumpTemplate.shared."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6"
+    },
+    "contributions": "AI-assisted research with OpenAI Codex. Codex drafted the theorem and proof. Separate Codex sessions performed technical reproduction and a prior-art assessment."
+  },
+  "limitations": "This concerns a fragment at the end of the given code. Earlier flags are unrestricted. It supplies the destination obligation only, not all of Relocated, stack validity or successful execution. A different required byte at the same position for different prefixes is outside the model. This is an existence and certificate theorem with no executable generator or performance claim."
+}
