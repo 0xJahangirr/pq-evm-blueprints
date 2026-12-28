@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Transactions that do not touch each other's data give the same result in every order: same gas, logs and status for each, and the same final state",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, AnyOrder.result proves the following. Take any number of transactions that EthLib's processTransaction runs one after the other in one block, from Dencun to before Hegota. Suppose that no transaction writes an account, or writes or wipes a storage slot, that another one reads or writes. The fee recipient of the block is excepted among the accounts, since every transaction pays it; the code of the transactions must not read its account. Then take any order of the same transactions. Each one still passes checkInclusion where it did before, at every count of block gas that let it in. Each one runs, with the same gas used, block gas, logs, error, returned bytes and refund. And the last block state holds the same account at every address, the fee recipient included, the same word in every storage slot and the same code under every hash.",
+  "novelty": "EthLib proves that a transaction gives the same output on a state that agrees with everything it read. Two orders of a block never meet that premise, because each transaction reads and writes the balance of the fee recipient, which differs between the orders. The proof splits a run at the end of its message and shows that the rest of the run only adds the fee to that balance, so a run may be moved to a state where the balance is another one. It also needs a fact that EthLib does not have: from Paris, every account whose slots a run writes, or whose storage it wipes, is an account that it reads. With these, the state after any set of the transactions is described by their writes and the sum of their fees, whatever the order, and an induction over the order gives the result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2590",
+      "relationship": "Closed, not merged: a self-contained model where a transaction is a read set, a write set and an update function. It has no EthLib definition, no gas and no logs, and its text says that the fee recipient must be declared as a normal location, so two real transactions always conflict in it. Here the runs are those of EthLib and the fee recipient is handled."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1831",
+      "relationship": "Closed, not merged: a conflict rule for schedules in an abstract model of access sets. Its text says that it is not stated over EthLib and has no gas and no state transition. Here the theorem is about processTransaction, its outputs and its block states."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/NoninterferenceRun.lean",
+      "relationship": "processTransaction_agrees_of_tracker: a transaction gives the same output on a block state that agrees on all it read or wrote. The fee recipient is always read, so this lemma never applies to two orders. Some private lemmas of this file are proved again in the source."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/AccessListAgrees.lean",
+      "relationship": "A transaction runs alike on states that agree with a block access list. It moves one transaction to a state with equal data, the balance of the fee recipient included. It compares no orders and no final states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1965",
+      "relationship": "Closed, not merged: how many rounds the keyed nonces of EIP-8250 need. It concerns the admission of nonces and has no execution of transactions."
+    }
+  ],
+  "research_direction": "Tells clients that run transactions in parallel, and builders that reorder them, exactly which data must be apart for the block to stay the same.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-26 for commute, any order, reorder, parallel, independent transactions, permutation, conflict, serializable and noninterference. The only hits on the order of transactions are 1831 and 2590, both closed and both abstract.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7928",
+        "title": "EIP-7928: Block-Level Access Lists",
+        "authors": [
+          "Toni Wahrstätter",
+          "Dankrad Feist",
+          "Francesco D'Amato",
+          "Jochem Brouwer",
+          "Ignacio Hagopian",
+          "Felipe Selmo",
+          "Rahul",
+          "Stefan"
+        ],
+        "relationship": "Records what each transaction reads and writes so that clients can run transactions in parallel. The conditions of the theorem are on these recorded sets."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-26 for commute, any order, reorder, parallel, independent transactions, permutation, conflict, serializable and noninterference. The only hits on the order of transactions are 1831 and 2590, both closed and both abstract.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/Process.lean",
+        "title": "EthLib, the run of a transaction",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines processTransaction, its message, the settlement of the gas and the deletions, over which the theorem is stated."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-26 for commute, any order, reorder, parallel, independent transactions, permutation, conflict, serializable and noninterference. The only hits on the order of transactions are 1831 and 2590, both closed and both abstract.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/State/Tracker.lean",
+        "title": "EthLib, the state of a transaction",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the recorded reads and writes and incorporateTxIntoBlock, which gives the block state after a transaction."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-26 for commute, any order, reorder, parallel, independent transactions, permutation, conflict, serializable and noninterference. The only hits on the order of transactions are 1831 and 2590, both closed and both abstract."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-independent-transactions-any-order.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-independent-transactions-any-order.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked. Short private lemmas of EthLib are proved again in the source, under its license."
+  },
+  "limitations": "From Dencun to before Hegota, for transactions with one message, not frame transactions. The conditions are on the accounts, slots and codes that the runs recorded in the first order. The code of a transaction must not read the account of the fee recipient, so a transaction that sends ether to it, for example as a direct payment to a builder, is outside, and so is one sent by it. Two transactions of one sender conflict, as both write its nonce. The first state must hold the code of every account, and if the fee recipient is an empty account its storage must be empty. Two codes that share a hash, among those stored by the runs or held at the start, must be equal; this is a premise and stands for the absence of a Keccak collision there. The checks that let a transaction enter are shown to pass at the same count of block gas; whether the block has room for it at its new place is a question on the gas counts that is not treated. Receipts add up the gas of the transactions before them, so their cumulative gas depends on the order. The theorem compares accounts, storage and codes, not the block access list or the state root. It proves nothing about clients that run in parallel, only the property of the protocol that they rely on."
+}
