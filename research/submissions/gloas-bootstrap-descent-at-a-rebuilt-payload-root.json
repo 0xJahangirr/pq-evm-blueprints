@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Gloas bootstrap acceptance at a matching Capella-to-Fulu payload root",
+  "claim": "Assume ordered fork epochs and a nonzero logs bloom size. Let B be a bootstrap in a Gloas or later format. Its header H differs from the empty header in SSZ value and its slot selects a fork f from Capella through Fulu. Suppose hashing a payload header E at f and rebuilding the execution root from H both succeed with root R. Let X and Y be the execution and current committee paths of B. Let m be the length of X minus the payload depth in the body, n the length of Y minus the committee depth at f, and j the block hash index in the payload header at f. There is a bootstrap A at f with the same beacon header and current committee, payload header E and paths X.drop m and Y.drop n. For every trusted root r and store T, B initializes T at r if and only if the first m - floor(log2 j) nodes of X and the first n nodes of Y are zero and A initializes some S at r with the following relation. T takes both committees and both participant maxima from S, sets both headers to H and has no best update. On success the first m nodes of X pass the normalized branch check for the execution block hash of H at j against R.",
+  "novelty": "The rebuild ignores both the leading padding and the last four execution siblings. Starting with its successful result, rather than a valid header, the proof recovers a verified inner path and splits or joins the received path at that exact root. This makes zero padding and the shorter body check necessary and sufficient. The state index at the common slot then gives a second cut for the committee. The result constructs one earlier input before the trusted root is chosen and transports initialization in both directions, including the returned store. It needs neither an upgrade history nor a path generated from E.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L8150-L8174",
+      "relationship": "Identifies what the rebuild does not read. This result supplies a conditional converse for initialization, not validity from root equality alone."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Execution.lean#L1219-L1443",
+      "relationship": "Starts from validity for the forward body binding. We use the rebuild equation and instead start from a matching root."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Upgrade.lean#L216-L329",
+      "relationship": "Preserves validity through a computed Electra to Gloas upgrade. The received bootstrap here need not come from an upgrade."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/Ssz/Merkle/Branch.lean#L372-L459",
+      "relationship": "Supplies both directions of branch composition. We identify the middle node with the rebuilt root and account for normalization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/7e9d3e38a9b8655dceb27feaebb5ac0f12f82cd5/research/submissions/gloas-execution-window.json",
+      "relationship": "Preserves the rebuilt value under branch replacement, not the checks on nodes outside the rebuild window."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/7e9d3e38a9b8655dceb27feaebb5ac0f12f82cd5/research/submissions/ethlib-light-client-store-init-exact.json",
+      "relationship": "Classifies initialization in one format. Here the two inputs have different header types and branch lengths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/7e9d3e38a9b8655dceb27feaebb5ac0f12f82cd5/research/submissions/cl-lightclient-header-validity-frontier-exact.json",
+      "relationship": "Classifies the header checks by fork but does not relate them at a common payload root."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/7e9d3e38a9b8655dceb27feaebb5ac0f12f82cd5/research/submissions/ethlib-lightclient-header-upgrade-comp-exact.json",
+      "relationship": "Equates direct and successive header upgrades. It does not construct a bootstrap from received paths."
+    }
+  ],
+  "research_direction": "Consensus light clients: bootstrap acceptance across fork formats",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Execution.lean#L1219-L1443",
+        "title": "EthLib execution root reconstruction and binding at the payload node",
+        "authors": [
+          "Caspar Schwarz-Schilling",
+          "Thomas Coratger",
+          "EthLib contributors"
+        ],
+        "relationship": "The forward argument cuts a verified branch at the payload. Here the rebuild fixes that cut before either bootstrap passes its checks.",
+        "priority_evidence": "The pinned file contains getLcExecutionRoot_rebuild and the forward binding getLcExecutionRoot_payloadHeaderRoot."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Upgrade.lean#L216-L329",
+        "title": "EthLib preservation of header validity through the Gloas upgrade",
+        "authors": [
+          "Thomas Coratger",
+          "EthLib contributors"
+        ],
+        "relationship": "The upgrade joins a generated inner proof to a valid outer proof. The matching root lets the reverse construction use received siblings instead.",
+        "priority_evidence": "The pinned upgrade proof builds the block hash path from an Electra header before checking the Gloas header."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/Ssz/Merkle/Branch.lean#L372-L459",
+        "title": "EthLib verification at joined Merkle indices",
+        "authors": [
+          "Caspar Schwarz-Schilling",
+          "Thomas Coratger",
+          "EthLib contributors"
+        ],
+        "relationship": "The proof applies the public split and append theorems to the unpadded part of the execution path.",
+        "priority_evidence": "The cited revision states verifyMerkleProof_append and verifyMerkleProof_of_append for arbitrary joined indices."
+      }
+    ],
+    "discovery_basis": "The question comes from the converse discussed in SOUNDNESS.md. I checked the pinned proofs, EthLib master and pq, related research submissions and open work on light clients. I found forward binding, upgrade and single-input results, but no two-way initialization rule constructing the earlier bootstrap from both received paths. The search was limited to these repositories."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gloas-bootstrap-descent-at-a-rebuilt-payload-root.json",
+    "reproduce": "Run pnp check research/submissions/gloas-bootstrap-descent-at-a-rebuilt-payload-root.json --lean with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "contributions": "I formalized and checked the bootstrap construction, the two path reductions and the store equivalence with AI assistance. The branch composition lemmas are from EthLib.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The result concerns the pinned initializer, not network admission or chain reachability. It assumes a nonempty header and successful matching roots. It neither derives validity from those roots alone nor identifies the received block hash with the block hash in E. It relates successes, not error codes."
+}
