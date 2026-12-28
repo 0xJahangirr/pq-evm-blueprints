@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Post-quantum honest slot-aggregate block processing and ProposesIncluded vote gathering with arbitrary parent execution requests",
+  "claim": "Over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (0 self-definitions in statement, standard axioms propext/Classical.choice/Quot.sound, formal_statement 16,535 B), PqParentRequestsProposes.result lifts the noParentRequests restriction noted in EthLib SOUNDNESS.md (L8728 and L8746) from post-quantum honest slot-aggregate blocks and honest proposer vote gathering (ProposesIncluded). For any fork >= .pq (with gloas : .glamsterdam <= fork) and any late-slot predicate late : Slot -> Prop (uniformly covering both current-epoch noLateSlot and late-vote windows), given valid committee counts, RANDAO ring lookahead, state WithinBudget/ParticipationMatches, PqProposalConditions, and a proposer able to produce a self-built HonestBlock carrying up to MAX_ATTESTATIONS_PQ slot-level aggregates whose parent execution payload passes processParentExecutionPayload (with arbitrary deposit, withdrawal, and consolidation requests) and whose block withdrawals pass, with budget and builder-pending-payment room raised by blockDepositAmount, the proposer constructs a signed PQ block satisfying ProposesIncluded config checks honest payloadVote key vrfSeed signing late gap state without ProposalConditions, without noParentRequests, and without pre-PQ SYNC_COMMITTEE_SIZE or EPOCHS_PER_ETH1_VOTING_PERIOD assumptions. Internally, the proof establishes BLS-free PQ stateBeforeOperations, honestSlotAggregate, processStark, foldlM_processAttestation, and processBlock_honestBlock_honestSlotAggregate_of_pq_le across processParentExecutionPayload_withinBudget, stepKeeps_processParentExecutionPayload, signingRecordsKept_processParentExecutionPayload, and getBlockStatements_eq_of_xmssPubkeys.",
+  "novelty": "Audited EthLib@e01e5968 SOUNDNESS.md (L8720-8760), HonestBlock.lean, HonestBlockInput.lean, HonestSlotAggregate.lean, LivenessBlock.lean, LivenessPq.lean, LivenessPqLate.lean, LivenessRecentVotes.lean, Transition/ParentRequests.lean, and all merged/open pq-evm-blueprints PRs on 2026-12-27. In EthLib@e01e5968: (a) processBlock_honestBlock_of_pq_le (HonestBlock.lean) lifted noParentRequests only for single-committee honestAttestation blocks, while processBlock_honestBlock_honestSlotAggregate (SOUNDNESS.md L8728) still requires noParentRequests; (b) LivenessBlock.exists_honestBlock_gathersIncludedVotes and LivenessPq.exists_honestBlock_gathersCurrentVotes both require ProposalConditions (which enforces noParentRequests via ProposalConditions.complete, SOUNDNESS.md L8746) and pre-PQ sync-committee/eth1-voting-period bounds, and gathersCurrentVotes covers only noLateSlot; (c) we eliminate both gaps in one BLS-free PQ construction yielding ProposesIncluded for arbitrary late : Slot -> Prop (feeding LivenessRecentVotes.exists_epochContinuationIncluded directly) without touching pre-PQ BLS pairing proofs.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 EthLib/Consensus/Proofs/HonestBlock.lean and SOUNDNESS.md:L8720-8746",
+      "relationship": "Proves processBlock_honestBlock_of_pq_le with parent requests only for single-committee honestAttestation blocks, while processBlock_honestBlock_honestSlotAggregate still requires noParentRequests; this theorem proves the slot-aggregate PQ block transition with arbitrary passing parent execution payloads."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Consensus/Proofs/LivenessBlock.lean, LivenessPq.lean, and LivenessRecentVotes.lean",
+      "relationship": "LivenessBlock.exists_honestBlock_gathersIncludedVotes and LivenessPq.exists_honestBlock_gathersCurrentVotes derive ProposesIncluded only under ProposalConditions (requiring noParentRequests); this theorem replaces ProposalConditions with arbitrary passing parent execution payloads for all late : Slot -> Prop, directly supplying ProposesIncluded to exists_epochContinuationIncluded."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Consensus/Proofs/Transition/ParentRequests.lean",
+      "relationship": "Supplies processParentExecutionPayload_withinBudget, stepKeeps_processParentExecutionPayload, signingRecordsKept_processParentExecutionPayload, and payment-weight non-increase used to transport WithinBudget, ParticipationMatches, PaymentRoom, and honest committee/key reads across arbitrary parent execution requests."
+    }
+  ],
+  "research_direction": "IV-I EthLib SOUNDNESS.md:L8728,L8746 closure: PQ honest slot-aggregate blocks and ProposesIncluded vote gathering with arbitrary parent execution requests",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Direct audit of EthLib@e01e5968 SOUNDNESS.md:L8720-8760, Consensus/Proofs/HonestBlock.lean, HonestBlockInput.lean, HonestSlotAggregate.lean, LivenessBlock.lean, LivenessPq.lean, LivenessRecentVotes.lean, and Transition/ParentRequests.lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-parent-requests-proposes.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7, ethlibLint: true, 6 independent kernels: leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron). Theorem PqParentRequestsProposes.result over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c; bundle 158,823 B (source 156,098 B); candidate.ndjson 144.8 MB (2,598,491 expr nodes); formal_statement 16,535 B (0 self-defs); IntakeProbe 0/1 automation-closed (EthLib 91, Init 37, Mathlib 3); statement_hash 711dfb2bbe816b6d6f7f90b9bc9ba2f93fd220be7e908529fe891102a029296f; bundle_hash 4f413f61deba6af09c1f83cc0977a9a96138e84a3edb471f235bdf084c2ffda9; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted formalization, BLS-free PQ slot-aggregate and ProposesIncluded proof construction with parent execution requests, Policy v7 audit, 6-kernel verification, and duplicate/upstream audit."
+  },
+  "limitations": "As in EthLib's processBlock_honestBlock_of_pq_le (SOUNDNESS.md L8731-8745), the parent execution payload (processParentExecutionPayload) and withdrawals (processWithdrawals) are assumed to pass, the honest block remains self-built (external builder bids are separate), and budget and builder-pending-payment room are raised by blockDepositAmount. End-to-end Casper FFG epoch continuation and finalization consume ProposesIncluded via LivenessRecentVotes.exists_epochContinuationIncluded."
+}
