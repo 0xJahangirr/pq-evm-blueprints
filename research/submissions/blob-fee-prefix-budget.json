@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An optimized prefix certificate for an EthLib EIP-4844 blob-fee ceiling",
+  "claim": "After k steps of the native integer fee series, let s be the accumulated sum, a the current term, d the schedule fraction, and n the excess. Suppose d(k+1) exceeds n and a is positive. A candidate ceiling p leaves positive room H = d(p+1) - s. For each natural radius r, put q = d(k+1+r). The test a(2q + d r(r+1)) < 2(q-n)H certifies that the native fee is at most p. Some radius passes this test if and only if the single radius max(0, floor((H-1)/a)-1) passes it.",
+  "novelty": "The frozen-ratio geometric bound uses r=0. A larger divisor gives a tighter recurrence after r steps. The proof pays for using it early by summing the decreasing divisor deficits, each weighted by at most a. This yields the triangular penalty without evaluating those r terms. The certificate margin has first difference 2d(a(r+2)-H). The turning point selects the best radius for the ceiling test by one integer division, including ties and radius zero. With the Dencun fraction and excess 64 times GAS_PER_BLOB, after two terms the selected bound certifies 13 wei per blob gas while the geometric bound gives 22. The full loop returns 12.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/3745",
+      "relationship": "Proves a sufficient stopping depth and global fee bound. This proof uses pinned accumulator and termination facts and certifies a price ceiling at a prefix that can have positive terms remaining."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/641",
+      "relationship": "Bounds the fee relative to the true exponential. The prefix certificate uses the integer loop state and a tunable majorant for the remaining rounded sum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4254",
+      "relationship": "Identifies when the unscaled sum stabilizes. A fee ceiling can already be certified while the unscaled sum keeps growing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6084",
+      "relationship": "Proves a zero-excess identity, lower fee bound and excess-update cap. Those conclusions do not bound the tail of a concrete partially evaluated quote."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3699",
+      "relationship": "Studies monotonicity, a linear lower bound and the reserve comparison. Here the consumer can derive an upper price certificate from a live prefix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4433",
+      "relationship": "Studies the exact crossing out of the fee-1 plateau at fixed fractions. The prefix test applies to any price ceiling and positive update fraction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4836",
+      "relationship": "The credited fee-1 characterization and schedule comparison settle fixed input thresholds. The present bound addresses a different input, the current partial loop state, and an arbitrary supplied price ceiling."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-4844#gas-accounting",
+      "relationship": "Defines the blob base fee and bounded integer terms used in the native pricing rule."
+    }
+  ],
+  "research_direction": "EthLib execution layer fee accounting and EIP-4844 blob-fee quoting",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/pull/3745",
+        "title": "Bound the steps and the size of the blob fee exponential",
+        "authors": [
+          "tcoratger"
+        ],
+        "relationship": "Proves a sufficient stopping depth and global fee bound. This proof uses pinned accumulator and termination facts and certifies a price ceiling at a prefix that can have positive terms remaining.",
+        "priority_evidence": "Merged EthLib proof introduces the next-divisor half-rate estimate and the bound on the terminal accumulator."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/641",
+        "title": "Two-sided comparison of the blob base fee and the real exponential",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Bounds the fee relative to the true exponential. The prefix certificate uses the integer loop state and a tunable majorant for the remaining rounded sum.",
+        "priority_evidence": "Credited Blueprints #641 gives a Taylor comparison with a real-exponential rounding margin."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4254",
+        "title": "Exact fuel frontier of the EthLib fake exponential",
+        "authors": [
+          "zhaoyuhan55"
+        ],
+        "relationship": "Identifies when the unscaled sum stabilizes. A fee ceiling can already be certified while the unscaled sum keeps growing.",
+        "priority_evidence": "Closed Blueprints #4254 describes stabilization at the first zero term and the checker resource failure."
+      }
+    ],
+    "discovery_basis": "Screened public EthLib and Blueprints results on the integer fee loop, rounded price estimates, fixed thresholds and termination. Derived the positive-tail bound and the radius decision independently. The Ethereum fee rule and EthLib accumulator definitions remain the native baseline."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/blob-fee-prefix-budget.json",
+    "reproduce": "Run the pinned Blueprints Policy v7 six-checker verifier on the artifact with Lean 4.36.0 and EthLib e01e5968. The selected declaration is getBaseFeePerBlobGas_le_of_prefix_budget."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin (alaminvyn) directed and scoped this research. Codex derived the certificate, formalized its proof, and ran the arithmetic and local verification checks.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Lean proof with integer-series cross-checks and prior-art review"
+    }
+  },
+  "limitations": "The sufficient certificate can fail even when the true fee meets the ceiling. The equivalence optimizes only this family of radius tests. The theorem starts after the next divisor exceeds the excess and assumes positive room and a positive accumulator. No end-to-end speed or gas reduction is claimed. The pricing example uses a specified schedule and input rather than an observed production block."
+}
