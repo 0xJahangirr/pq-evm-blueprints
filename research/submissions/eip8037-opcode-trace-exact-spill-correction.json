@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8037: Exact SSTORE spill correction between adjacent opcode trace entries",
+  "claim": "At every fork from Glamsterdam, for any trace configuration and inputs, suppose traceRun returns ok (out, t). On those inputs runTransactionWith with StateGasMeter, recording every event in order from an empty list, returns ok with the same out and one list for all indices. Index its steps with nonempty code, skipping message ends. Take adjacent entries x and y of t.logs at i and i+1 with equal depth, x.error = none and x.op outside CALL, CALLCODE, DELEGATECALL, STATICCALL, CREATE and CREATE2. At those indices the events are a step from v returning ok (next w) and a step from w with some result. Indeed step fork v = ok (next w), w is running, and x.gas and y.gas equal gasLeft in v and w respectively. In integers d = x.gas - y.gas - x.gasCost equals spill in w minus spill in v. Its absolute value is at most STORAGE_SET_STATE_GAS (97920). Unless x.op is SSTORE, d = 0. For SSTORE the stack in v starts with key k then new value n. Let o and c be the original and current values in v at the current target and big-endian key k. Then d = max(sstoreStateGas(fork,o,c,n) - v.gas.reservoir, 0) - min(sstoreStateRefill(fork,o,c,n), v.gas.spill).",
+  "novelty": "For these pairs the logged cost measures a drop in gas held (gas left plus spill), not necessarily in gas left. A price for one instruction does not identify which frame the next log describes. The proof pairs the tracer with a complete event record and projects both from one run. Until the log fills, a last eligible entry at the current depth carries the actual successor and its event index. If the final entry from a child qualifies, it is deeper than the resumed caller. After the limit, later events preserve the established indices. The transaction and frame inductions also rule out routing a refill to another transaction frame. This connects the two reported gas readings to the storage key, values and gas pools even with stack and storage logging disabled. It characterizes the intended behaviour, not a defect.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L10726-L10740",
+      "relationship": "Describes how spills and refills can break the equation from before Glamsterdam. The theorem gives the signed correction and its bound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/TraceGas.lean#L821-L867",
+      "relationship": "traceRun_gas assumes a fork before Glamsterdam. Its conclusion compares two gas readings without identifying the intervening machine states."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Trace.lean#L321-L428",
+      "relationship": "The logger skips empty code and stops appending at a positive limit. TransactionTrace.ofRun uses its logs unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Instructions/Storage.lean#L282-L319",
+      "relationship": "sstoreStep_eq_ok exposes the two pops and the slot access. The running successor rules out an exceptional halt."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Gas/StateGas.lean#L93-L115",
+      "relationship": "A state charge draws from the reservoir first. A refill returns execution gas up to the spill. These meter operations alone say nothing about adjacency."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Instructions/Storage.lean#L105-L283",
+      "relationship": "The state charge and refill use mutually exclusive slot conditions. storageSetStateGas_eq gives 97920 for the price of one new slot."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/214098b6f36447b4f270ffb86e206432f8986f88/research/submissions/ethlib-frame-memory-within-gas.json",
+      "relationship": "Bounds the sum of gas and memory price at each trace entry. It does not link adjacent entries through the successor of a step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/214098b6f36447b4f270ffb86e206432f8986f88/research/submissions/eip8037-undo-pools-pq.json",
+      "relationship": "Studies when undoing a creation restores the same pools and runs a fixed program with an intervening write. Here the program and trace limit are arbitrary."
+    }
+  ],
+  "research_direction": "EthLib execution: characterize state gas in the transaction opcode logger from Glamsterdam",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/TraceGas.lean",
+        "title": "Proofs: the gas of the entries of the opcode trace",
+        "authors": [
+          "Thomas Coratger",
+          "Ivan Litteri",
+          "Caspar Schwarz-Schilling"
+        ],
+        "relationship": "Uses stepCost_next and adapts the induction for the earlier meter. The new invariant links the trace to indexed events and records the actual next frame rather than just its gas.",
+        "priority_evidence": "EthLib history at the pin records 9c6212fb4 for consecutive entries, f31d65b2f for excluding state gas from cost and 1384bdcf9 for the SSTORE proof. See lines 106-112, 162-216 and 375-867."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/ObserveFrames.lean",
+        "title": "Proofs: an observed run keeps an invariant of the frames that it steps",
+        "authors": [
+          "Caspar Schwarz-Schilling"
+        ],
+        "relationship": "Adapts the frame and message inductions. The upstream invariant must survive arbitrary recorded step results, whereas adjacency needs the actual result of the previous step.",
+        "priority_evidence": "EthLib commit a2dfb5d0d introduced this file before the pin. Lines 26-139 and 214-295 give the frame and message arguments."
+      }
+    ],
+    "discovery_basis": "Discovery refers only to the new Lean theorem linking adjacent trace entries to the exact spill correction, not to the underlying EthLib gas rules and observer proofs credited in provenance.sources. The starting point was the distinction in SOUNDNESS.md between reported cost and execution gas. I checked the pinned RPC proofs, the corresponding trace gas files on the local pq and master branches, merged research submissions and relevant open titles. I found no such joint statement in that search. This is not a claim of global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8037-opcode-trace-exact-spill-correction.json",
+    "reproduce": "Run pnp check research/submissions/eip8037-opcode-trace-exact-spill-correction.json --lean with the pinned policy and Lean image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "contributions": "Developed and checked the indexed trace invariant, the signed storage correction and the execution examples with AI assistance. Adapted the EthLib arguments credited above.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The theorem starts at traceRun with supplied inclusion data. It does not check signatures or block inclusion, assert transaction success, or infer hidden storage from the log alone. It makes no claim across depth changes, after a first error or after a call or creation. A separate Lean evaluation on Glamsterdam used empty state, legacy creation code 0x60015f555f5f5500, gas 500000, intrinsic gas 24118, no trace limit and no stack or storage logging. Both observers reported gas used 209927. At index 2 the difference was 292277 - 182257 - 12100 = 97920. At index 5 it was 182253 - 280073 - 100 = -97920. Spill went from 183600 to 281520 and back. With limit 1 the logger retained one of seven steps. These checks illustrate the bound and are not proof assumptions."
+}
