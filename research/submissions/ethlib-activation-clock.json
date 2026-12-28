@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Electra on, across Gloas, Heze and PQ, finality alone sets when a validator activates: a fixed lookahead past the finality of its eligibility, in order",
+  "claim": "Over pinned EthLib@e01e5968. ActivationClock.result takes a chain from a genesis state built from deposits (any successful slots, signed blocks and fork upgrades) to a state start at Electra or later, and on to a state now, across any later upgrades. An epoch has at least 2 slots and MAX_SEED_LOOKAHEAD is below 2^62. Let w be any validator of the registry of now. (1) w has an activation epoch exactly when its eligibility epoch is at most the finalized epoch of now. (2) Take a slot of the chain after start. If the finalized epoch is below the eligibility epoch of w before that slot, and at least that after it, then the slot begins an epoch, and the activation epoch of w is that new epoch plus MAX_SEED_LOOKAHEAD. (3) If the eligibility epoch of w was above the finalized epoch of start and w has an activation epoch at now, then the chain from start to now has such a slot. (4) If the eligibility epoch of w was above the finalized epoch of start, then w activates no later than any validator u of now with an eligibility epoch no earlier than that of w. So two validators with the same such eligibility epoch have the same activation epoch. (5) If at start the validator at the place of w has no eligibility epoch and an effective balance of at least MIN_ACTIVATION_BALANCE, and now is in a later epoch, then the eligibility epoch of w is the epoch of start plus 1.",
+  "novelty": "Upstream has one direction of (1): Run.eligibility_le_finalized says that an activated validator had a finalized eligibility. Nothing at the pin says that a finalized one is activated, at which epoch, or in which order, on a chain. SOUNDNESS.md, on why the window of joins of the weak subjectivity period fails, says without a theorem that after a long stall of finality the waiting validators \"all activate soon after\" it resumes. (2) and (4) make it exact: all whose eligibility the same slot finalizes activate in one epoch, however many they are. New in the proof: (a) an exact law of one slot for the registry, from the registry updates up to the last upgrade of that slot, against the finalized epoch that the same slot leaves; (b) the invariant that no validator with a finalized eligibility waits, from the upgrade to Electra on; (c) the unique slot at which finality passes an epoch, and the order that follows. The merged #779 and #5900 describe one state or one pass, and #5648 the order of the statuses on a chain, with no epoch and no link to finality. A search of PR titles on 2026-12-27 found no other.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5648",
+      "relationship": "On runs, a validator status only moves forward, with two exceptions. It proves that a set eligibility epoch stays, and that the upgrade to Electra unsets it for those not activated; both facts are proved here again as steps. It does not say when a status changes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/779",
+      "relationship": "Outcomes of one Electra registry pass from its input state; no chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5900",
+      "relationship": "The queue of one state before Electra, where a churn limit applies."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3271",
+      "relationship": "The delay computeActivationExitEpoch as a function of an epoch."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ActivationExitOrder.lean",
+      "relationship": "Run.eligibility_le_finalized is one direction of (1); used for (2)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/RegistryOutcomes.lean",
+      "relationship": "processRegistryUpdates_cases_of_electra gives the outcomes of one pass; used."
+    }
+  ],
+  "research_direction": "EthLib consensus: when validators activate, and the weak subjectivity window",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read SOUNDNESS.md on the churn windows of the weak subjectivity period and the registry proofs of EthLib on 2026-12-27: the activation after a stall is prose only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-activation-clock.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-activation-clock.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3650f0ff52210b9199b7d96e92F9D39F85f415dE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-6"
+    },
+    "contributions": "The Lean statement and the proof were produced by the claude-opus-5-6 agent in Claude Code; the contributor directed the work."
+  },
+  "limitations": "The start is at Electra or later; before it a churn limit applies. For a validator whose eligibility was already finalized at start, (2) to (4) give no epoch, as it can have been activated before Electra under that limit. When finality advances is not bounded. The activation epoch is the one in the registry: the theorem does not say that the validator is active then, as the upgrade to PQ can give it an earlier exit. No bound on the joins of a weak subjectivity period is claimed. The two premises on the preset hold on mainnet and minimal, but this is not part of the theorem."
+}
