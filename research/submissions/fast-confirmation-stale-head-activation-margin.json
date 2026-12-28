@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact fast-confirmation margins for stale heads across fork upgrades",
+  "claim": "Fix a forward-reachable caller store in an honestForkChoice execution with CommitteeWindowsFit. Assume successful reads of a held head state H, its pulled-up state S and a positive current slot t. S must fit its registry limit. At the store epoch, let A be the active indices in S and W the sum of effective balances in S. The next epoch boundary and W(A) must be below 2^64. Both committee reads from H succeed: Y before t in this epoch and Z from t through its end. Let D contain exactly the members of A with no record or no assigned activation in H. Then D equals A minus the indices active in H at this epoch, and also A minus the union of Y and Z. Let R be D union the members of Z in A. Its complement B in A is the active part of Y in S. The total and prefix weight reads succeed with T = max(I, W(A)) and Q = max(I, W(B)), except Q = 0 at the first slot of the epoch. Here I is one balance increment. For every natural margin m, TargetCountBounds holds exactly when Byzantine stake in B is at most the configured b percent of W(B) and 3 * (floor((T - Q) / 100) * (100 - b)) + m <= 3 * W(honest unslashed members of R), using natural arithmetic. The pull may cross upgrades.",
+  "novelty": "SOUNDNESS.md lines 6092 and 6450 identify the gap beyond MAX_SEED_LOOKAHEAD. A stale head can omit active validators from both windows. Instead of transferring membership to the head, the proof identifies every omission. Assigned activations persist across upgrades and exits can move earlier but not later, so an active validator with an assigned activation at the head cannot have exited there by the store epoch. Registry growth also keeps every prefix lookup valid, even for validators no longer active. This gives successful reads for the actual filter and both weights. The exact rounded test is necessary as well as sufficient, unlike the sufficient stake estimates in TargetCount. Its reverse direction supplies the bounds premise of Execution.honestTargetVotes_of_byzantineStakeAtMost wherever the other hypotheses hold.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+      "relationship": "Lines 6085-6095 and 6443-6453 describe the head age restriction and distinguish head committees from actual voting duties."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/TargetCount.lean",
+      "relationship": "Defines the bounds and gives a sufficient suffix test for nearby heads. The result keeps the same predicate and corrects the suffix for missing activations."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/HistoricalTransport.lean",
+      "relationship": "Places each window member at an active slot. The historical weight argument uses the same fork for committees and balances."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ExitStep.lean",
+      "relationship": "Run.loweredLifecycle preserves records and assigned activations while allowing earlier exits. It does not compare committee windows."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/FastConfirmation.lean",
+      "relationship": "Lines 181-223 define the weight branches and the head advancement across upgrades used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/5ae2aed44229c13abfc4abc6d978515fc8068d60/research/submissions/committee-range-partition-v2.json",
+      "relationship": "Partitions successful committee reads on one head. It assumes those reads and does not compare activity after advancing the head."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/5ae2aed44229c13abfc4abc6d978515fc8068d60/research/submissions/ethlib-fast-confirmation-ffg-justification-liveness-safety.json",
+      "relationship": "The justification and conflict result assumes TargetCountBounds. This theorem characterizes that input, not the downstream conclusions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/5ae2aed44229c13abfc4abc6d978515fc8068d60/research/submissions/fcr-margin-drift-all-forks-tight-electra.json",
+      "relationship": "Bounds changes in stake over runs rather than the feasible target count margins at one event."
+    }
+  ],
+  "research_direction": "Consensus fork choice: exact target count bounds when a stale head misses activations across upgrades",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/TargetCount.lean",
+        "title": "Proofs: the target count of the rule from the votes of the store",
+        "authors": [
+          "fradamt-agent",
+          "Caspar Schwarz-Schilling",
+          "saeta.eth",
+          "Thomas Coratger"
+        ],
+        "relationship": "Extends the head partition and near-head comparison at lines 184-340 and 503-635. Uses TargetCountBounds unchanged and replaces the age restriction with an exact deficit.",
+        "priority_evidence": "At e01e5968, git blame traces the bounds to e0553e91cd, the suffix argument to 4f26bc9ef1 and the stake comparison to e74c1fd721."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/HistoricalTransport.lean",
+        "title": "Checked reads for historical-anchor transport",
+        "authors": [
+          "fradamt-agent",
+          "Thomas Coratger"
+        ],
+        "relationship": "Adapts the private filteredTotal_exists and maximum_exists_of_total arguments to a possibly different balance fork. Proves the exact filtered set and weight.",
+        "priority_evidence": "At e01e5968, lines 41-68 and 275-300 trace the filter and weight construction to ff60130962. Lines 374-387 supply window membership."
+      }
+    ],
+    "discovery_basis": "Discovery refers only to the new Lean characterization of missing activations and feasible margins, not to the underlying committee partition and checked balance arguments credited in provenance.sources. I compared the pinned EthLib proofs, merged track records through 26f38105a6c4 and related open work on committee weights, stake ceilings and activation timing. I found no such equivalence with successful reads across forks in that search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fast-confirmation-stale-head-activation-margin.json",
+    "reproduce": "Run pnp check research/submissions/fast-confirmation-stale-head-activation-margin.json --lean with the pinned Policy v7 image for Lean 4.36.0 and EthLib at e01e5968. The selected theorem is result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed and checked the stale-head deficit, cross-fork reads and exact margin equivalence with AI assistance, extending the credited EthLib arguments."
+  },
+  "limitations": "This characterizes a stake assumption for a held root. It neither selects the head nor proves that the stake tests hold. It does not identify head committees with actual voting duties, prove that votes were sent or establish confirmation safety. The honest vote theorem retains its caller, stale-voter and fork-window requirements. Natural subtraction stops at zero, including when b exceeds 100. The result does not guarantee success of the checked support calculation."
+}
