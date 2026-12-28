@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib KZG hex-list decode splice: concatenated setup lists decode part by part, fail only as invalidTrustedSetup, and succeed entry-for-entry (formal)",
+  "claim": "For the pinned EthLib KZG trusted-setup hex stage (EthLib@e01e5968, EthLib.Cryptography.Kzg.TrustedSetup.hexListToBytes over EthLib.Base.hexBytes?), decoding a list of hexadecimal strings splices and checkpoints exactly. Splice: decoding a concatenated list of hex strings is decoding the first part, then the second, and concatenating the byte arrays, with the first failure of either part preserved in order, so no entry is dropped, duplicated or reordered at a split. Failure: the decode fails exactly when some entry is not hexadecimal, and the only error it ever raises is invalidTrustedSetup, never a size or point error. Success: a decode succeeds with exactly as many byte arrays as there are entries exactly when every entry is hexadecimal, so the three embedded setup lists decode entry-for-entry or not at all. Zero hypotheses.",
+  "novelty": "First exact splice law of the pinned EthLib KZG hexListToBytes stage: decoding a concatenation of hex-string lists is the sequential decode of the parts with concatenated output, its failure is exactly the presence of a non-hexadecimal entry with the single error invalidTrustedSetup, and its success is exactly every entry hexadecimal with one byte array per entry. Closed work on this track classifies the ofBytes acceptance frontier downstream of this stage, the hexBytes? digit laws below it, and the blob field decoding beside it; none states the concatenation splice, the single-error spectrum, or the entry-for-entry success law of hexListToBytes itself, a symbol no PR on this track mentions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4052",
+      "relationship": "Closed KZG trusted-setup decoder frontier for TrustedSetup.ofBytes: decode-before-length acceptance and monomial layout. It classifies the stage downstream of hexListToBytes, taking already-decoded byte arrays; it does not state how the hex-string lists themselves splice, fail or succeed entry-for-entry."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2215",
+      "relationship": "Closed EthLib hex digit and hexBytes? laws. It classifies the single-string reader below this stage, not the list decode splice, its single-error spectrum, or its entry-for-entry success law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1473",
+      "relationship": "Closed KZG blob field decoding: a blob decodes iff every 32-byte chunk is below the BLS modulus, first invalid chunk. It is the blob byte-chunk face, not the trusted-setup hex-string list stage proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6363",
+      "relationship": "Own in-judging DER ascending/headers splice on this track; DER sibling scan, unrelated declarations and face, disclosed as own concurrent work."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6353",
+      "relationship": "Own merit-rejected JSON document write splice on this track; JSON conversion walks, unrelated declarations and face, disclosed as own rejected work."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6122",
+      "relationship": "Own merit-rejected KZG powers/shift splice on this track; polynomial powers, unrelated declarations to the trusted-setup hex stage, disclosed as own rejected work on the wider KZG face."
+    }
+  ],
+  "research_direction": "EthLib Cryptography.Kzg.TrustedSetup hex stage: hexListToBytes concatenation splice, single-error spectrum and entry-for-entry success.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Kzg/TrustedSetup.lean",
+        "title": "EthLib Cryptography.Kzg.TrustedSetup at the track pin",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "hexListToBytes definition proved over directly by import; no transcription. The module was verified at the pin via the GitHub API on 2026-12-28 (hexListToBytes signature and body identical at the pin).",
+        "priority_evidence": "EthLib pin long predates this submission; the splice, spectrum and success theorem and proof are original to this record."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-4844",
+        "title": "EIP-4844: Shard Blob Transactions",
+        "authors": [
+          "Ethereum EIP contributors"
+        ],
+        "relationship": "Normative KZG trusted setup whose embedded hex lists this stage decodes.",
+        "priority_evidence": "Published EIP predates this submission."
+      }
+    ],
+    "discovery_basis": "Collision scans 2026-12-28 for the blueprints refill after own #6353 JSON document write splice was merit-rejected (blueprints in judging only #6363 DER splice, limit 2): blueprints research submissions 1635, no hexlist slug (trusted-setup slugs are the ofBytes acceptance frontier and final setup verification, disclosed); pnp bricks pq-evm-blueprints 1586 live indexed, symbol hexListToBytes 0; GitHub repo-scoped PR search hexListToBytes 0, slug 0, hexBytes 3 closed (single-string laws, disclosed). Own open blueprints PRs re-scanned before claiming: only #6363. Saturated or occupied faces screened and dropped the same day: delegation indicator, keyed nonces, SEC1, RFC6979, blob base fee, error format, bit reversal, denominations, Word32, SHA-512, BLAKE2b, versioned hash, ceil32/wordCount, EVM stack push/pop, RLP scalar, modexp readNat, powBits, precompile table dispatch, frame codec, writeSlots/applySlots state merge, Fork Since/Until/During gates, KZG blob field decoding, memory gas/extendMemory, child incorporation, BLS key paths, blob schedule acceptance. Closed own faces avoided: JSON document write (just merit-rejected #6353), DER ascending/headers (#6363 in judging), KZG powers/shift (#6122), StateGasMeter, BLS Miller, base58, canonical PUSH, floorTokens, CALL, rpc-ratio and trie transport (own credited). Proof verified locally by lean --trust=0 on the real olean stack, axioms propext/Classical.choice/Quot.sound, canonical pp.all about 2.9KB, triviality probe simp/simp_all/grind closes 0 of 3 parts (aesop absent from this stack)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-kzg-hexlist-decode-splice-exact.json",
+    "reproduce": "pnp check research/submissions/ethlib-kzg-hexlist-decode-splice-exact.json with the pinned pq-evm-blueprints config; artifact source compiles under Lean 4.36.0 --trust=0 with the listed EthLib imports, no sorry, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE45819947B9888B023696C915321B9370bc695e2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the KZG hex-list decode splice after credited, bricks and open/merged collision scans on 2026-12-28, screening the delegation, keyed-nonce, SEC1, stack, RLP scalar, modexp, powBits, precompile-table, state-merge, fork-gate and blob-decoding faces and dropping each as occupied; proved the concatenation splice, the single-error spectrum and the entry-for-entry success law in Lean against the pinned EthLib declarations."
+  },
+  "limitations": "Splice, failure and success laws of the pinned hexListToBytes stage only. It does not classify the ofBytes acceptance frontier, the embedded setup contents, or the G1/G2 point decoding downstream."
+}
