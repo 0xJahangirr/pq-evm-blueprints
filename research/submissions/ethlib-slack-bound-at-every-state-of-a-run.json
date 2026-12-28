@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The FFG slack bound holds at every state of one run: discharging the run premise EthLib's soundness notes say a caller cannot meet",
+  "claim": "Contribution.result proves EthLib's slack bound for a caller who holds one run. The pinned stake_sdiff_activeSetAt_le_of_run bounds the stake that leaves the active set between an epoch and the next, read at a state before Gloas whose chain reaches a state before the quantum fork, by the stake of the validators whose exit epoch was already set at x plus the departure allowance of a run from x to that very state, and asks the caller for that run. The result takes instead any run from x, any one of its states, the consolidation churn at each of its sites and each of its charges bounded over the whole run, and gives the same bound at that state for a run it builds itself. It rests on run_split_at_mem_states, proved here: a run splits at every one of its own states into a prefix and a suffix whose append is the run, which the library has only for a monotone flip and for the step past a state, not for plain membership. The two carry-overs are proved from the library's own append laws: the consolidation sites and the departure charges of the prefix are among those of the whole run. The statement names only EthLib's own objects. Lean 4.36.0 over the pinned EthLib; axioms propext, Classical.choice and Quot.sound; no sorry, no decide, no native_decide.",
+  "novelty": "The gap is stated in SOUNDNESS.md and is about the shape of a hypothesis, not a missing bound: the library's run splits are Run.split_at_flip, Run.cross_split and Run.split_next, none of which splits at a state picked out by plain membership, which is what a caller holding one run has. The novelty is the join: the split plus the library's append laws turn uniform bounds over one run into the per-run bounds the slack lemma reads, so the bound holds along a whole run at once. The bare split lemma was submitted on its own and rejected as plumbing with no protocol consequence; here it carries one. No credited record on this track discharges this premise.",
+  "limitations": "The bound is read at a state of the run, and the caller still supplies that the state's chain reaches a state before the quantum fork, as the pinned lemma does. The departure allowance is the library's own and is not improved here, so the bound says little when the churns or charges are large, and the state must be before Gloas, where the exit churn has a cap of its own. The run from x is existential: the caller gets the bound, not a handle on the prefix.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/EthLib/Consensus/Proofs/Transition/FfgSlackChurn.lean",
+      "relationship": "The pinned slack bound whose run-valued premise this record discharges."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/EthLib/Consensus/Proofs/Transition/Trace.lean",
+      "relationship": "The pinned Run, its append, its states and the splits at a monotone flip and at the next step, none of which splits at an arbitrary state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/EthLib/Consensus/Proofs/Transition/DepartureQueue/Sites.lean",
+      "relationship": "The pinned append law for the consolidation sites, which carries the caller's churn bound to the prefix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4546",
+      "relationship": "A rejected submission of the bare split lemma, judged routine plumbing with no protocol consequence. This record supplies the consequence it lacked."
+    }
+  ],
+  "research_direction": "Direct safety: the run premises of the slack and change terms met along one run",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Regenerated the SOUNDNESS.md lines that state a gap and carry no citation from a credited record, then kept the lines naming a premise a caller cannot meet rather than a missing lemma. Reading the callers showed the premise is a run to the state the bound is read at, which one run plus a split at an arbitrary state supplies, and the library's append laws carry the churn and charge bounds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-slack-bound-at-every-state-of-a-run.json",
+    "reproduce": "Lean 4.36.0 against the pinned EthLib with its Mathlib: lake env lean --trust=0 exits 0 on the bundle, whose imports are EthLib.Consensus.Proofs.Transition.Trace, .ChainRoots, .FfgSlackChurn and the two DepartureQueue modules. #print axioms Contribution.result reports propext, Classical.choice and Quot.sound only. Equivalently run pnp check research/submissions/ethlib-slack-bound-at-every-state-of-a-run.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x25A928DBf631e3dE4487b6CaAdcE9c81702418Ba",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found the soundness line that names the undischargeable run premise, proved that a run splits at every one of its own states, carried the caller's churn and charge bounds from the whole run to the prefix through the library's append laws, and joined those to the pinned slack bound so that it holds at every state of one run with no run-valued premise."
+  }
+}
