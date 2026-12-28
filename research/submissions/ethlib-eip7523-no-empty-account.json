@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7523 holds along EthLib chains: from Paris to before Hegota, no block that passes stateTransition creates an empty account",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibNoEmptyAccount.stateTransition_noEmptyAccount proves two facts. First, take any block at a fork from Paris and before Hegota that passes stateTransition on a chain whose state holds no address with getAccountOptional = some EMPTY_ACCOUNT (nonce 0, balance 0, empty code hash). Then the state after the block holds no such address either. Second, for any admission predicate allowed that only admits blocks at forks from Paris and before Hegota, every chain that BlockChain.Reaches allowed gives from such a chain also holds no empty account. This is the invariant that EIP-7523 asserts (no empty account exists past Paris), now proved for EthLib's own transition. It closes the empty-account paragraph of SOUNDNESS.md A1 (L13235-13241), which says that no theorem assumes or gives this. So, on every chain that meets EIP-7523 at its first post-Paris state, that paragraph's undefined case (an empty account before a block) never arises. The proof follows every account write through the whole transition. It covers: the interpreter, by a StepRules instance lifted through processMessage_of_approveSinceOn (SSTORE, TSTORE, logs, SELFDESTRUCT transfers at every fork rule, CREATE nonce raises, child frames); rollbacks to snapshots; creation start and code deposit; the first frame with EIP-7702 authorizations; buyGas, settleGas and payBeneficiary, including a fee of 0; deleteAccounts with EIP-6780 marks, EIP-8246 clears from Glamsterdam and EIP-161 deletions; and the system calls of EIP-4788, EIP-2935 and EIP-7685 requests. It also covers withdrawals, including a withdrawal of 0 to an absent address, the DAO transfer and rewards (both off from Paris), the join of each run into the block, and applyChanges. Every account write from Paris is a modifyState, and modifyState deletes an empty result. Deletions, rollbacks and joins only remove accounts or restore an earlier clean view. The only other writers are touchAccount, which startState runs only before Paris, and adoptCode of pending EIP-7851 indicators, which is a no-op before Hegota.",
+  "novelty": "Upstream has accountExistsAndIsEmpty_modifyState, which says that one modifyState from Paris leaves no empty account at the written address, and the step-rule, rollback and Reaches frameworks used here. It has no theorem that a transaction, a block or a chain keeps the state free of empty accounts, and SOUNDNESS.md L13235-13241 records this gap. The new idea is that every account write that a block can make from Paris, through the interpreter, the transaction wrapper, the system calls and the body steps, is either a modifyState (which deletes an empty result), a deletion, or a restore of an earlier view. The remaining writers are touchAccount, which runs only before Paris, and adoptCode, which runs only from Hegota. So the clean-state predicate is a StepRules relation, and it lifts to stateTransition and to BlockChain.Reaches.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3264",
+      "relationship": "Credited: a single modifyState deletes an empty result exactly from Paris, with the dead/empty/alive trichotomy. That is a local rule about one write at one address; this result proves that the whole transition (every write of every run, rollbacks, deletions, system calls and withdrawals) keeps the state free of empty accounts, at stateTransition and along BlockChain.Reaches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6165",
+      "relationship": "Credited: from a genesis file, the upstream chain invariants for nonces and codes (BlockChain.Reaches.noncesFit, hasCodes) hold. It is about nonces and codes, not empty accounts. Here the invariant itself is new: no upstream or credited theorem says that any block or chain keeps the state free of empty accounts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3733",
+      "relationship": "Credited: classifies destroyTouchedEmptyAccounts, the EIP-161 deletion at the end of a transaction. It is used here only through upstream getAccountOptional_deleteAccounts, as one step of the transaction."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/State/Tracker.lean",
+      "relationship": "accountExistsAndIsEmpty_modifyState, getAccountOptional_modifyState_of_ne, getAccountOptional_restoreTxState and getAccountOptional_applyChanges are used unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/NoncesFit.lean",
+      "relationship": "The upstream nonce-bound invariant has the same message, transaction and block layout, through StepRules and BlockChain.Reaches.invariant. This result reuses those frameworks for a different invariant."
+    }
+  ],
+  "research_direction": "Proves the EIP-7523 no-empty-account invariant that SOUNDNESS.md A1 L13235-13241 marks missing, at stateTransition and along BlockChain.Reaches.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "SOUNDNESS.md at the pin was read at L13235-L13241. The pinned sources were searched for every caller of setAccount, touchAccount, adoptCode and writePendingCode. Pull requests, open and closed, and evidence titles and claims were searched for EIP-7523, EIP-161, empty account and empty accounts on 2026-12-28.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, A1, empty accounts in the state before a block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States that no theorem of EthLib assumes or gives the absence of empty accounts before a block; this result gives it from Paris along every chain."
+      },
+      {
+        "priority_evidence": "EthLib's modifyState and startState cite this section for the Paris deletion; the search is the one described for the first source.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7523#specification",
+        "title": "EIP-7523: Empty accounts deprecation, Specification",
+        "authors": [
+          "EIP-7523 authors"
+        ],
+        "relationship": "Normative source: no empty accounts exist past Paris. The theorem proves that EthLib's transition keeps this property."
+      },
+      {
+        "priority_evidence": "EthLib's accountExistsAndIsEmpty and destroyTouchedEmptyAccounts cite this definition; the search is the one described for the first source.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-161#specification",
+        "title": "EIP-161: State trie clearing, Specification",
+        "authors": [
+          "EIP-161 authors"
+        ],
+        "relationship": "Defines an empty account as nonce 0, balance 0 and no code, which is EMPTY_ACCOUNT in EthLib."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md L13235-13241 names the gap. PR 3264 covers a single modifyState. A search of PRs and evidence found no transaction-, block- or chain-level empty-account invariant."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip7523-no-empty-account.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-eip7523-no-empty-account.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Work done by an AI coding agent (Claude Code) operated by the account holder. Lean proof checked locally with Lean 4.36.0 against EthLib e01e5968; axioms propext, Classical.choice and Quot.sound.",
+    "agent": {
+      "harness": "claude-code"
+    }
+  },
+  "limitations": "The forks are Paris through those before Hegota. From Hegota, writePendingCode adopts pending EIP-7851 indicators by adoptCode, which writes an account without modifyState. That account stays nonempty only if the Keccak-256 hash of an indicator is not the empty-code hash. The theorem does not cover that case, and EthLib documents stateTransition as unspecified from Hegota. Before Paris, startState touches the target of every message (touchAccount), so the per-write argument does not apply. The result does not claim whether the EIP-161 deletions at the end of each transaction keep the property between Spurious Dragon and Paris. Empty means EthLib's EMPTY_ACCOUNT: nonce 0, balance 0 and the empty code hash, as in EIP-161. Storage does not count, so an account with storage but no nonce, balance or code is empty here, as in EIP-161 and modifyState. The chain theorem needs the starting state to hold no empty account, the state that EIP-7523 asserts for chains past Paris. It is not derived from a genesis or from a pre-Paris history."
+}
