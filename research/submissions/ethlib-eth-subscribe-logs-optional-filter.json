@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib eth_subscribe refuses the optional-argument logs form: [\"logs\"] invalid params, [\"logs\", {}] installs the all-logs subscription",
+  "claim": "Formal theorem over the pinned EthLib eth_subscribe entrypoint SubscriptionTable.dispatch and subscriptionKind (imports EthLib.Execution.Rpc.Subscribe and EthLib.Execution.Proofs.Rpc.Subscribe; zero dependencies). The pinned subscribe.yaml marks the second parameter of eth_subscribe optional for every kind, and the empty filter {} matches every log. For every subscription table and chain views, dispatch of [\"logs\"] nevertheless answers invalid params \"logs: missing filter\" and leaves the table unchanged, while [\"logs\", {}] installs a logs subscription with the empty range filter under the next identifier. That empty filter's changes report every log of every entered block as added and every log of every left block as removed, with no address, topic or range restriction, and every reported added or removed log comes from such a block. So the optional-argument form the source allows is the one form EthLib refuses, although its explicit empty-filter equivalent subscribes to all logs. No sorry/native_decide/bv_decide; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Three-gate check 2026-12-28: research slugs (1634) contain no eth_subscribe logs optional-filter slug (nearest are the subscribe lifecycle frontier, notification interval composition and subscription poll history); bricks symbol query for subscriptionKind and an eth_subscribe logs optional filter query match 0 of 291 indexed bricks on this track; GitHub PR search on this track for subscriptionKind, \"logs: missing filter\" and eth_subscribe optional finds the neighbours distinguished in prior_art but no result that the source-optional omitted-filter form is refused while the explicit empty filter installs an all-logs subscription. The lifecycle frontier classifies parse forms without the source optionality or the empty filter's all-logs completeness; that defect statement is new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4459",
+      "relationship": "Merged as ethlib-eth-subscribe-lifecycle-frontier. Exact parse iff for the four subscription forms, identifier frame and restore laws. It records that logs parses with a filter argument, but does not state the subscribe.yaml optionality of the second parameter, that the omitted form is refused at dispatch with the table unchanged, or that the explicit empty filter reports every entered and left log."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4813",
+      "relationship": "Closed. Eth_subscribe notification interval composition: pending partition and replacement. Notification composition only; no statement about the optional logs argument or the empty filter."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5300",
+      "relationship": "Closed. Eth_subscribe serve state frontier exact. Serve-state classification; it does not state the omitted-filter refusal against the source's optional second parameter."
+    }
+  ],
+  "research_direction": "Execution JSON-RPC eth_subscribe: optional kind argument and the empty logs filter",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://raw.githubusercontent.com/ethereum/EthLib/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Subscribe.lean",
+        "title": "EthLib Execution.Rpc.Subscribe (pinned EthLib@e01e5968)",
+        "relationship": "Defines subscriptionKind, which answers [.str \"logs\"] with invalidParams \"logs: missing filter\" under the comment that the source marks the filter optional and the empty filter {} matches every log, and SubscriptionTable.dispatch, which leaves the table unchanged on that error. Its olean is built as the import of the merged subscribe lifecycle artifact.",
+        "priority_evidence": "Pinned Policy libraries for this track; theorem is over the pinned declarations named in the claim, zero dependencies.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/execution-apis/blob/074c220c6a19b89f5c75642c23a44e036c35a60c/src/eth/subscribe.yaml",
+        "title": "execution-apis subscribe.yaml (pinned 074c220)",
+        "relationship": "The eth_subscribe source the pinned module cites: the kind parameter is required and the kind-specific arg parameter is required: false, with the logs filter as its logs shape; logs notifications are Log objects matching the supplied Filter.",
+        "priority_evidence": "Source cited by the pinned EthLib module header at the same commit.",
+        "authors": [
+          "execution-apis contributors"
+        ]
+      },
+      {
+        "reference": "https://raw.githubusercontent.com/ethereum/EthLib/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Subscribe.lean",
+        "title": "EthLib Execution.Proofs.Rpc.Subscribe (pinned EthLib@e01e5968)",
+        "relationship": "Proves SubscriptionTable.dispatch_subscribe and publicly imports the filter-changes proofs (changes_added_complete, changes_removed_complete, changes_added_sound, changes_removed_sound) used here. Its olean is built as the import of the merged subscription poll history artifact.",
+        "priority_evidence": "Pinned Policy libraries for this track, same pin as the subscribe source.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://raw.githubusercontent.com/ethereum/EthLib/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Filter.lean",
+        "title": "EthLib Execution.Rpc.Filter (pinned EthLib@e01e5968)",
+        "relationship": "Defines Filter, Filter.selects and filterOfJson: the empty object reads as the range filter with no bounds, no address and no topics, which selects every log.",
+        "priority_evidence": "Pinned Policy libraries for this track, same pin as the subscribe source.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Scouted 2026-12-28 against research slugs (1634), bricks symbol and query search (subscriptionKind 0, eth_subscribe logs optional filter 0 of 291 on this track), and GitHub open/merged/closed PR search on this track (subscriptionKind, logs missing filter, eth_subscribe optional); nearest neighbours distinguished in prior_art. The gap was verified from the pinned subscriptionKind definition and its comment, the pinned subscribe.yaml arg required: false, and filterOfJson on the empty object before formalizing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eth-subscribe-logs-optional-filter.json",
+    "reproduce": "Open-Mathematics-Check static preflight on the PR; hosted Lean verification (pinned Policy libraries) after the signed claim. Locally core.lean (same source against a same-shape stub of the pinned SubscriptionKind, subscriptionKind, SubscriptionTable.subscribe/dispatch, Filter/selects, LogChange and chain-view block lists, with verbatim-signature axioms for the upstream dispatch_subscribe and filter-changes soundness/completeness theorems) compiles Lean 4.36.0 --trust=0 exit 0 with no output, axioms propext/Classical.choice/Quot.sound plus the five stubbed upstream theorems, no sorry/native_decide/bv_decide, and no candidate private declarations. Intake probe: the dispatch and completeness parts stay open under rfl/simp/simp_all/omega/decide/grind and simp_all/grind/simp with the same-shape reachable definitions (the two soundness parts fall only against the stub's empty changes, not the pinned changes). pnp check static estimate in check.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof: at the pinned eth_subscribe dispatch, the source-optional omitted-filter logs form is refused with invalid params and the table unchanged, while the explicit empty filter installs a logs subscription whose changes report every entered log as added and every left log as removed and nothing else. Stub-checked Lean 4.36.0 --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound plus the five upstream lemmas."
+  },
+  "limitations": "The dispatch and filter-changes functions alone: transport availability of eth_subscribe and any parameter normalization a full node applies before dispatch are outside the statement. Completeness is stated for logs in the receipt infos of entered and left blocks, the form the upstream filter-changes theorems give; constructing a concrete chain view is not part of the statement."
+}
