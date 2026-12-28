@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Gossipsub forwards to each peer fit the received RPC byte budget",
+  "claim": "Fix any payload cap and bytes that EthLib decodeRpc decodes at that cap to an RPC. Start with a router whose mesh, fanout and peerTopics lists are empty and whose explicit peers have no duplicates. Apply any finite list of transitions satisfying RouterStep, in order. At the resulting state, call receiveRpc on that RPC with positive seen_ttl. The validator must not accept any message with empty data among the publishes of this RPC. The other parameters, client choices, both backoff times, peer standings, message ID function, time and sender are arbitrary. For any peer q, take the first forward.length entries of the output rpcs list and keep those addressed to q. (1) The sum of the sizes of their Rpc.encode byte arrays is at most the length of the received bytes. (2) For every RPC r in this selection, decodeRpc at the same cap returns r on r.encode.",
+  "novelty": "EthLib leaves the size check on propagation to the caller. A bound on one compressed payload does not account for its topic or the cost of sending several messages separately. Here the budget is the actual input length, even when the input is shorter than the protocol limit. The proof bounds the length of a rewritten varint by the bytes the reader consumed, including padded inputs. It carries a sum of charges through the protobuf reader, including skipped groups. Inside a message, the last data and topic values draw on disjoint fields. Nonempty data rules out a missing data field. Each enclosing publish record then covers an entire outgoing RPC with one message. After filtering the forward prefix by recipient, distinct peer-message pairs give distinct messages. Removing one matching input occurrence per forward suffices even if publishes repeat or IDs coincide. This supplies the missing size premise for the round trip of each actual outgoing forward.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4177-L4184",
+      "relationship": "The decoder limits the whole RPC body. The encoder leaves the size of propagated RPCs to its caller. The theorem addresses full-message forwards for one recipient at a time."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Steps.lean#L201-L231",
+      "relationship": "The run invariant rules out duplicate recipient-message pairs. It does not compare their encoded sizes with the input."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Router.lean#L2229-L2245",
+      "relationship": "The router proof places each forward among the accepted input messages. The byte bound uses this fact to exclude missing data on those messages alone."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Rpc.lean#L237-L243",
+      "relationship": "The round trip assumes the encoding fits. Here the per-peer sum and the size check on the input establish that premise for every selected forward."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/0a2929a00dd6dd6c44a39b11c47a70485f138608/research/submissions/gossipsub-mesh-quota-run-invariant.json",
+      "relationship": "The mesh quota bounds recipients per message ID under mesh restrictions. This theorem fixes one recipient, including an explicit peer, and sums bytes across messages."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/0a2929a00dd6dd6c44a39b11c47a70485f138608/research/submissions/ethlib-protobuf-records-group-frontier.json",
+      "relationship": "The group result classifies matching and mismatched end tags for small keys. The byte argument bounds the remainder after any successful group skip."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Payload.lean#L110-L119",
+      "relationship": "Bounds a single compressed payload against the 1024-byte framing allowance. It does not account for the topic field or the aggregate encoded byte cost of forwarding multiple messages separately per peer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/0a2929a00dd6dd6c44a39b11c47a70485f138608/research/submissions/protobuf-varint-reader-overflow-frontier.json",
+      "relationship": "Establishes varint reader value bounds and group continuation properties (valueOf_lt and groups_ok) analogous to our private groups_bound helper. Here we lift varint rewrite length bounds through nested protobuf records and Gossipsub router forwards."
+    }
+  ],
+  "research_direction": "EthLib consensus networking: byte limits for Gossipsub propagation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The per-peer inequality and its Lean proof grew out of tracing the caller obligation in SOUNDNESS.md through the RPC reader and the router. We refined our local Lean prototype by making both conclusions explicit and proving distinctness directly on the filtered pairs. We checked the pinned EthLib networking proofs, related merged submissions through 9efb32c22918 and open work by topic. This search does not establish global priority. No external proof was ported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gossipsub-forward-rpcs-fit-received-wire-per-peer.json",
+    "reproduce": "Run pnp check research/submissions/gossipsub-forward-rpcs-fit-received-wire-per-peer.json --lean with the pinned Policy v7 image to verify ForwardBudget.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the nested byte bound, its application to the router and the Lean proof with AI assistance. The imported codecs, router and cited library lemmas are from the EthLib contributors."
+  },
+  "limitations": "This bounds full-message forwards from one receipt per peer, not the sum across peers. It excludes answers to requests, controls, partial messages and stream length prefixes. The validator condition matters: if a message omits data, the decoder supplies empty data and the writer adds a field. If the router has joined the empty topic and accepts the message in [18,2,34,0], the four input bytes can yield a six-byte forward. The theorem does not assert that every validator enforces the condition."
+}
