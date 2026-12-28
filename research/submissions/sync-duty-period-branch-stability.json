@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A sync duty fetched a period ahead is the same on every branch, across forks and across the boundary",
+  "claim": "Take any EthLib beacon state from Altair on, and any later state that a run of slots, blocks and fork upgrades reaches from it, at any fork before PQ, on any branch. Ask the sync committee duties endpoint of the first state for an epoch of its current sync committee period, or of the next period, for validators already in its registry. Then the answer is exactly the answer of the later state for the same epoch and the same validators, both while the later state is still in the first period and after it has crossed into the next period whose duty was fetched ahead. No seat moves: the committee is a stored field that rotates at the boundary, and the registry only appends, so a validator client may cache sync duties for a whole period through reorgs, upgrades and the boundary.",
+  "novelty": "Credited attester-duty work (PR 6184) proves a duty fetched one epoch ahead stays the same on every branch and across forks, and its limitations explicitly state that it covers the attester duties, not the sync committee duties. This record closes that named gap for sync duties, whose horizon is a whole sync committee period rather than one epoch. The obstacle is different: the committee is not drawn from a RANDAO seed but stored in the state and rotated at the period boundary, and seats are matched by public key against a registry that only appends. Credited sync-duty work (PR 3760) compares the duties and committee answers at one state, and PR 5821 certifies subnet coverage from one fixed response; neither compares answers across states, branches, forks or the period boundary.",
+  "prior_art": [
+    {
+      "reference": "Credited pq-evm-blueprints attester duty same on branches and forks (PR 6184)",
+      "relationship": "Attester duty fetched one epoch ahead is stable across branches and forks by RANDAO seed invariance; its limitations explicitly exclude the sync committee duties, whose stored-committee rotation across the period boundary is proved here."
+    },
+    {
+      "reference": "Credited pq-evm-blueprints sync duties and committee answers agree seat by seat (PR 3760)",
+      "relationship": "Coherence of the two sync answers at one state under key uniqueness; it does not compare the duties answer across later states, branches or forks."
+    },
+    {
+      "reference": "Credited pq-evm-blueprints sync subnet coverage certificate (PR 5821)",
+      "relationship": "Subnet coverage from one successful duties response at a fixed state and period; no claim that the response itself is stable across states."
+    },
+    {
+      "reference": "Closed pq-evm-blueprints sync duties seat fiber (PR 5294)",
+      "relationship": "Seat accounting for a whole-registry request at one state; closed, and not a cross-state stability statement."
+    },
+    {
+      "reference": "Pinned EthLib sync committee provenance theorems (Consensus/Proofs/Transition/SyncCommitteeProvenance.lean)",
+      "relationship": "Upstream committee-key invariance inside a period and rotation across one boundary; the duties-answer equality for a validator client is proved here from them."
+    }
+  ],
+  "research_direction": "Sync committee duty stability across branches, fork upgrades and the period boundary",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/SyncCommitteeProvenance.lean",
+        "title": "Registry provenance of sync committees (committee invariance and rotation)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream current/next committee key invariance along runs, used to identify the committee of the fetched period at the later state.",
+        "priority_evidence": "Credited PR 6184 limitations explicitly exclude sync committee duties; corpus and closed-PR searches for sync duties found seat accounting and one-state coherence only, no cross-state stability record."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2c/EthLib/Consensus/BeaconApi/Duties.lean",
+        "title": "Beacon API duties answers (syncDuties, syncDuty, syncSeats)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream duties endpoint whose whole answer is proved unchanged.",
+        "priority_evidence": "Closest records PR 6184, PR 3760, PR 5821, closed PR 5294 and open PR 2294 read in full; none states equality of syncDuties across a run."
+      }
+    ],
+    "discovery_basis": "Credited limitations mining: PR 6184 limitations state the attester result does not cover sync committee duties; closest-5 full-text and closed double search found no sync-duty stability record."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sync-duty-period-branch-stability.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sync-duty-period-branch-stability.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof that the syncDuties answer for an epoch of the current or next sync committee period is unchanged at every state a run reaches, across branches, fork upgrades before PQ and the period boundary, closing the sync-duty gap stated in credited PR 6184 limitations."
+  },
+  "limitations": "Forks from Altair to before PQ, where a state holds sync committees; the period length is nonzero, as on mainnet. Requested validators must already be in the registry of the first state, since a validator that joins later has no duty to fetch ahead. The epoch must lie in the current or next period of the first state, the two periods its answer can name. Proposer and payload timeliness duties, also named in PR 6184 limitations, are not covered."
+}
