@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Two execution nodes never disagree on a block: what one answers VALID the other never answers INVALID, whatever each saw before, or Keccak collides",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, ExecutionNodesAgree.result proves the following. Take two nodes of the Engine API model that start from the same block. Each then gets its own calls, in any number and order: payloads, forkchoice updates, builds. Now both get one engine_newPayload request, and the first node answers VALID. The theorem shows that the second node answers neither INVALID nor INVALID_BLOCK_HASH. It also shows that, if the second node knows the block after that, then any forkchoice update that names it makes the second node run the block and its missing ancestors, and leaves it with the same state after the block as the first node. And it holds for the whole history: each block that is valid in the first node and has been judged in the second has the same record in both, with the same state. The only other case is that the two nodes know two different blocks under one hash, and then the theorem names the colliding pair of Keccak-256 inputs, from the headers, the transactions or the withdrawals.",
+  "novelty": "The library shows only that one node agrees with itself over time: SOUNDNESS.md says at lines 9930 to 9940 that a payload answered VALID stays VALID in every node reached after, and the same for INVALID. It has no theorem on two nodes with different histories, apart from INVALID_BLOCK_HASH, which the request alone decides. This is not a consequence of the transition being a function, since the answer of a node depends on what it has stored: a node answers INVALID from its record without running anything, a child of a block that it holds as invalid is recorded as invalid too, and a run reads the chain of recent blocks out of the store of the node. The proof gives an invariant for every reachable node. Each valid block has a run on its parent down to the starting block, and each invalid block either failed on a valid parent or has an invalid parent. An induction along the valid chain of the first node then shows that the second node has the same parent record, sees the same recent blocks and the same total difficulty, and so cannot have seen the block fail. For the update, the proof shows that the number of known blocks is enough fuel for the validation of the chain, that each block on the way is held by the second node, and that each of them runs to the same state.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6346",
+      "relationship": "Open, by the same author: one node never rejects a block that it built itself. It compares one node with its own build. The theorem here is on two nodes with different histories and on every block, whoever built it. The proof reuses its lemmas on the origin of invalid blocks and on hash collisions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3622",
+      "relationship": "Open: which statuses, reasons and hashes a single engine_newPayload call can answer. It is about one call on one chain and does not compare the answers of two nodes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4865",
+      "relationship": "Closed: what a node records after one run of a payload. It is a law of one recording step, with no run of calls and no second node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4073",
+      "relationship": "Closed: when a forkchoice update validates its head and when it answers syncing. It covers one step of one node and not the state that the validation reaches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6016",
+      "relationship": "Merged: the size of the tree is enough fuel for every walk over the known payloads. It is about the walks of the forkchoice answer, not about validateChain, and has no second node."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node.lean",
+      "relationship": "Shows that a payload answered valid or invalid gets that answer again in every node reached from this one. Two nodes that went different ways from one start are not reached from each other, so it does not compare them."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node/Ancestry.lean",
+      "relationship": "Shows that the chain of a valid block stays the same in later nodes of one run. It is used here for each of the two nodes; that the chains of the two nodes are equal is new."
+    }
+  ],
+  "research_direction": "Agreement between execution nodes: the verdict on a block does not depend on what the node saw before",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for engine_newPayload, two nodes, agree, disagree, consensus split, validity, idempotent, validateChain, forkchoiceUpdated and Reachable, and the titles of the 100 newest ones for engine, node and valid; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 9930 to 9940 describe what is proved on repeated answers: they concern one node and the nodes reached from it."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for engine_newPayload, two nodes, agree, disagree, consensus split, validity, idempotent, validateChain, forkchoiceUpdated and Reachable, and the titles of the 100 newest ones for engine, node and valid; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Node.lean",
+        "title": "EthLib, the node of the Engine API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the node, engine_newPayload and engine_forkchoiceUpdated as steps, and the validation of the chain of a head."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for engine_newPayload, two nodes, agree, disagree, consensus split, validity, idempotent, validateChain, forkchoiceUpdated and Reachable, and the titles of the 100 newest ones for engine, node and valid; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node/Ancestry.lean",
+        "title": "EthLib, ancestry of the known blocks",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Source of the fact that a later node sees the same chain below a valid block."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-28 for engine_newPayload, two nodes, agree, disagree, consensus split, validity, idempotent, validateChain, forkchoiceUpdated and Reachable, and the titles of the 100 newest ones for engine, node and valid; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-two-execution-nodes-never-disagree-on-a-block.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-two-execution-nodes-never-disagree-on-a-block.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Both nodes run the EthLib model with the same configuration and transition settings and start from the same block, as Node.ofAnchor builds it; it says nothing about differences between client programs. The steps are those of Reachable, one after the other, so concurrent calls, pruning of blocks and restarts are outside. As a premise, after the request neither node knows a block under the parent hash of the starting block, which is the condition that the library itself uses. The second node may answer SYNCING or ACCEPTED, or with an error when its run is aborted; the theorem excludes only the two invalid answers. The claim on the state after an update needs the second node to know the block, so to have its ancestors down to the starting block. A collision of Keccak-256 is not excluded but named. Part of the source is shared with submission 6346 of the same author, which is still open."
+}
