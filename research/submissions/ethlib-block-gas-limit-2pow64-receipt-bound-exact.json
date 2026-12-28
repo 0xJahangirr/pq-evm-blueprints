@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Block gas records in 64 bits up to gas limit 2^64: parent bound dropped, threshold doubled from 2^63",
+  "claim": "For a block that passes EthLib's state transition (EthLib.Execution.Blocks.stateTransition, ethereum/EthLib@e01e5968, Execution/Proofs/Blocks/BodyGas.lean) at any fork, if the block's own gas limit is below 2^64 then every transaction gas limit and every receipt cumulative gas of the body is below 2^64, with no hypothesis on the parent's gas limit. Upstream stateTransition_gas_lt_of_gasLimit proves this only below 2^63, bounding a receipt by execution gas plus state gas, each at most the gas limit; stateTransition_gas_lt_of_lt and stateTransition_gas_lt instead bound the parent. SOUNDNESS.md records the remaining case explicitly: no theorem gives both bounds for a block whose own gas limit is 2^63 or more and whose parent is 2^63 or more. This closes that case up to 2^64, doubling the admissible gas limit: before Glamsterdam a receipt records at most the gas limit itself, and from Fusaka the upstream bound needs no gas-limit hypothesis at all, so the factor of two was an artefact of joining the regimes. The 64-bit receipt encoding is the consumer.",
+  "novelty": "Fresh GitHub PR search 2026-12-27 on pq-evm-blueprints: stateTransition_gas_lt 0 hits, cumulativeGasUsed 10 hits (fee-history weights #5671, receipt prefix sums #3724, Glamsterdam divergence sandwich #3188, simulate/tracer/RPC classifications; none bounds receipt cumulative gas by the block gas limit threshold), gas limit 2^63 7 hits (gas-limit rule frontier #6042, about which parents admit children below 2^63, not receipt bounds). Upstream SOUNDNESS.md (Transaction gas section) states the gap verbatim in substance: no theorem gives both bounds for a block whose own gas limit is 2^63 or more and whose parent is 2^63 or more, as the rule reads it. Delta: admissible block gas limit doubled from 2^63 to 2^64 and the parent hypothesis removed, at every fork, by joining the pre-Glamsterdam receipt bound (at most the gas limit) with the from-Fusaka unconditional bound at Glamsterdam.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 EthLib.Execution.Blocks.stateTransition_gas_lt_of_gasLimit (Execution/Proofs/Blocks/BodyGas.lean)",
+      "relationship": "Upstream proves both 64-bit bounds only for gas limit below 2^63, via execution plus state gas each at most the gas limit. This result doubles the threshold to 2^64; the factor of two is unnecessary in each fork regime separately."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib.Execution.Blocks.stateTransition_gas_lt_of_lt and stateTransition_gas_lt (same file)",
+      "relationship": "Upstream alternatives bound the parent's gas limit as the rule reads it (below 2^63, resp. 2^62) before Glamsterdam, resp. at every fork. This result needs no parent hypothesis at all, only the block's own gas limit below 2^64."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib.Execution.Blocks.applyTransactions_cumulativeGasUsed_le_of_lt (same file)",
+      "relationship": "Upstream body-level bound: before Glamsterdam each receipt records at most the gas limit. It is not lifted to stateTransition with a 2^64 threshold upstream; that lift, joined with the Fusaka regime, is the new content."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib.Execution.Blocks.stateTransition_gas_lt_of_fusaka (same file)",
+      "relationship": "Upstream from-Fusaka bound with no gas-limit hypothesis, via per-transaction caps and block size. Alone it leaves every pre-Fusaka fork to the parent or 2^63 hypotheses; this result covers all forks under one hypothesis."
+    },
+    {
+      "reference": "EthLib@e01e5968 SOUNDNESS.md, Transaction gas section",
+      "relationship": "SOUNDNESS.md records that no theorem gives both bounds for a block whose own gas limit is 2^63 or more and whose parent is 2^63 or more. This submission is that statement for gas limits below 2^64."
+    },
+    {
+      "reference": "pq-evm-blueprints closed #3188 (cumulative receipts vs header gas, tight factor two)",
+      "relationship": "Nearest prior PR: Glamsterdam divergence between cumulative receipt gas and header gas with tight factor two. It does not state a 64-bit bound, a gas-limit threshold, or drop the parent hypothesis; the factor two there is the divergence, here it is the removed threshold loss."
+    },
+    {
+      "reference": "pq-evm-blueprints closed #6042 (gas-limit rule exact upper frontier)",
+      "relationship": "Classifies which parent gas limits admit children below 2^63 under the gas-limit rule. It says nothing about receipt cumulative gas or transaction gas limits fitting in 64 bits."
+    }
+  ],
+  "research_direction": "Execution gas accounting: when a passing block's transaction and receipt gas fit the 64-bit receipt encoding.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-27 blueprints reserve scan under the tightened gate (pinned declaration as subject, named consumer, quantified delta): SOUNDNESS.md Transaction gas section records both 64-bit bounds as missing for gas limit and parent at or above 2^63; dedup stateTransition_gas_lt 0 PR, cumulativeGasUsed nearest closed #3188 (divergence sandwich, no threshold), gas-limit 2^63 nearest closed #6042 (rule frontier, no receipt bound). Assembled form (import Init + EthLib.Execution.Proofs.Blocks.BodyGas + namespace B_ wrap + source) compiled lean --trust=0 against verifier pin EthLib@e01e5968 (pinned/EthLib-e01e, lake build BodyGas 1719 jobs), axioms propext/Classical.choice/Quot.sound only, no match-splitter dependency (proof term uses upstream public theorems only), source has no import lines. Reserve only: no PR, no claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-block-gas-limit-2pow64-receipt-bound-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-block-gas-limit-2pow64-receipt-bound-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5a429cb8f2A7565bdf61c99c5599BfA0F9C3c640",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Kernel-checked threshold improvement for EthLib stateTransition gas bounds: gas limit below 2^64 (doubled from upstream 2^63) suffices at every fork with no parent hypothesis, joining applyTransactions_cumulativeGasUsed_le_of_lt before Glamsterdam with stateTransition_gas_lt_of_fusaka from Glamsterdam. Root statement quantifies over pinned EthLib declarations only, zero self-definitions, no trivial conjunct leaves."
+  },
+  "limitations": "The hypothesis is the block's own gas limit below 2^64; at or above 2^64 the pre-Glamsterdam receipt bound (at most the gas limit) no longer gives a 64-bit bound, and no claim is made there, although from Fusaka the upstream unconditional bound still applies. The conclusion is the same pair of bounds as upstream stateTransition_gas_lt_of_gasLimit, including the existential body output; no sharper per-receipt bound is claimed."
+}
