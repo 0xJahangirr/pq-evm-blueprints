@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Shortest light client replay for every signature period preserves strict finality advances",
+  "claim": "Fix any preset, configuration, fork, signature checks and genesis validators root. Start with a successful initializeLightClientStore call and any finite log of successful processLightClientUpdate calls. A receipt records the update and its clock slot. Let b be the bootstrap period. The horizon H is the finalized period plus one if the next committee is known. It starts at b.\n\nFor every prefix and every k >= b, H exceeds k exactly when the prefix contains an ordinary update with isFinalityUpdate = true whose finalized header is in period k, whose next committee is nonempty and whose participation is at least two thirds. One selection works for all prefixes. For each k from b up to but excluding the final horizon, take the first such receipt. Its index lies before a prefix boundary exactly when that prefix has H > k. Starting from the same store, these receipts succeed in order at their recorded clocks, reaching horizon k + 1 after the receipt for k.\n\nTake any further update that would succeed at any original prefix, with signature period q. Then b <= q <= H at that prefix. After the first q - b selected calls, the replay has horizon q and accepts that update at the same clock with the same signing committee. If the original call strictly increases the finalized slot, the replay call does too and returns the identical finalized header. Every successful history of m ordinary calls from the same store has H <= b + m. Since a signature period cannot exceed H at validation, q - b is the minimum number of preceding calls, even among histories using other receipts.",
+  "novelty": "Knowing which receipt installed a committee in the original run does not show that it passes validation after deletions. The replay store for a live signature period has that period as its horizon, the same signing committee and a finalized slot no later than the original one. If its finalized period is earlier, the attestation is fresh for replay. At equal finalized periods a known next committee in the replay must agree with the original next committee. These facts preserve relevance and the check for conflicting committees. A crossing receipt then advances both horizons, even if the two stores apply it for different reasons. One replay serves queries at every prefix without fixing the number of rotations or requiring a copy of the terminal store.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L8241-L8273",
+      "relationship": "The light client contract describes header monotonicity, committee rotation and the link between validation and processing. It does not give a shortest replay."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Sync.lean#L289-L398",
+      "relationship": "The processing equation gives the store fields after one call. The proof distinguishes learning a nonempty committee from rotating to an empty next committee."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Sync.lean#L964-L1067",
+      "relationship": "The validation conditions and their equivalence to processing success supply the checks that must hold again in the shorter history."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/2824b22b0921bc6fe4d6c537bc0c15024f5d2335/research/submissions/committee-route.json#L5-L6",
+      "relationship": "Committee route traces installations and bounds horizon growth in the original history, including timeouts. Here the new question is whether the selected receipts execute on their own and suffice for every successful query."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/a05d0eae18c8699c4b1c9c694abee28158c500cf/research/submissions/light-client-four-receipt-store-replay.json#L5-L6",
+      "relationship": "Four receipts suffice to recover one full terminal store within a single finalized period when the next committee is known initially, under positive committee size and initial participant-maximum bounds. This replay starts at bootstrap and minimizes the calls needed for each signature period."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/3a5e88338eca78f23c6d1ceff7a9b987b3bcbd74/research/submissions/ethlib-light-client-honest-run-committee-continuity.json#L5-L6",
+      "relationship": "The honest run result connects consecutive full node outputs to client rotations. Here successful receipts need not come from one chain or arrive in slot order."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/c2cca78be2f1cfb2001a094991e2dbf4f49096de/research/submissions/period-history.json#L5-L6",
+      "relationship": "Period history minimizes a server log for range answers. The client instead rechecks each retained update against a store changed by earlier deletions."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#removed-features",
+      "relationship": "EIP-8530 removes sync committees and their light client protocol at the PQ fork. This is a scope boundary, not a requirement for replay optimality."
+    }
+  ],
+  "research_direction": "Consensus layer: minimum histories for checking light client updates from a trusted bootstrap",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The first receipt rule and the simultaneous replay invariant were derived from the pinned EthLib processing and validation equations. The related submissions above are comparisons, not proof dependencies. No external proof was ported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-light-client-shortest-committee-replay.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-light-client-shortest-committee-replay.json --lean with the pinned verifier. Inspect result for the prefix equivalence, history bound and shared replay."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "I developed the replay invariant and formalized the selection rule, minimum length and finality guarantee in Lean with AI assistance."
+  },
+  "limitations": "The history contains only successful ordinary updates on one fixed fork, including finality and optimistic updates in their ordinary form. It excludes timeout calls and fork upgrades. Each query runs separately from its replay prefix. The result does not reproduce errors, optimistic headers, the entire store or all finality changes in one shortened run. It proves a property of EthLib calls, not signature security or protocol availability after the PQ fork."
+}
