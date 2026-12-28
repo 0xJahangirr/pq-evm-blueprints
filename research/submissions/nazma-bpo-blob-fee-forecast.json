@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Mainnet blob fee forecasts bound the child price at BPO1 and BPO2",
+  "claim": "In a valid mainnet EthLib chain view, the next blob fee quote of a parent at or after Fusaka bounds the actual blob price of its direct canonical child when the forecast and child forks are Fusaka and BPO1, or BPO1 and BPO2, and the parent's usage fits the forecast schedule.",
+  "novelty": "Header validity identifies the child's excess. Two inequalities bound the difference between actual and forecast excess across reserve branches. The proof compares rounded exponential accumulators from the quadratic term onward and handles the constant and linear terms at their own scales. It establishes price bounds for the low-excess ranges with bounded kernel reductions. The actual excess may exceed the forecast excess.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/5502",
+      "relationship": "Identifies the forecast and actual price when the fork and schedule agree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4836",
+      "relationship": "Orders fees at a common excess as the update fraction changes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/434",
+      "relationship": "Bounds excess across a configurable maximum change."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3982",
+      "relationship": "Characterizes when the EIP-7918 reserve branch is selected."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/646",
+      "relationship": "Examines a finite two-upgrade envelope for a different optimization goal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6395",
+      "relationship": "Bounds excess from cumulative blob fees burned."
+    },
+    {
+      "reference": "https://github.com/ethereum/execution-apis/pull/1004",
+      "relationship": "Defines the parent-time convention for the next-block prediction."
+    }
+  ],
+  "research_direction": "IV-H On-Chain Blueprints characterization of the pinned EthLib blob fee forecast rule.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compare executable prices through the two mainnet schedule changes using the parent-time quote and canonical child header validity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/nazma-bpo-blob-fee-forecast.json",
+    "reproduce": "Run pnp check research/submissions/nazma-bpo-blob-fee-forecast.json --lean with the track-pinned Policy v7 verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4031a9a45aB4759e6A4Ce80A754c77A658bDd532",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "Nazma Akter (GitHub nazma87786) approved the research scope. Codex developed and locally checked the proof."
+  },
+  "limitations": "A sender can use the bound for the fee cap comparison if the quote is for the actual direct parent and the cap is representable. The theorem covers two mainnet activations. Inclusion, other transaction checks, reorgs and later blocks are outside its scope."
+}
