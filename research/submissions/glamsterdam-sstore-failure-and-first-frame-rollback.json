@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact SSTORE gas failure and first-frame rollback from Glamsterdam",
+  "claim": "From Glamsterdam, take a prepared EthLib message call with StateGasMeter whose first frame enters ordinary code and reaches a running, error-free SSTORE. The frame is not static, has no transaction frame view, has both operands and runs at an account that exists. Let g and r be execution gas left and reservoir before the step, p the execution price and d the state charge. Gas held is execution gas left plus spill. The unique step stops exactly when g <= 2300, g < p or g + r < p + d. It then reports out of gas with empty output and a halted meter. State and substate stay as before the step if g <= 2300, otherwise as after warming the key and recording the read. A running successor has no error, stores the new word, adds the signed refund and reduces gas held by p. If this step halts or the same frame later stops with REVERT, the block state agrees with the prepared snapshot. processMessageCall returns that snapshot with the final read and created-account records, the initial frame refund, baseline reservoir, restored state gas usage, final error and output, no real or simulated logs and empty deletion and touch sets. It returns the gas held at the stop: zero on immediate failure and at most the pre-step gas held minus p on a later REVERT.",
+  "novelty": "The test uses the balances before SSTORE even though the interpreter refills before charging. A nonzero refill forces a write back to zero that takes no state gas and costs at most the stipend even with a cold key. So a refill cannot rescue an unaffordable write. The stipend failure raises an exception, but a later shortage returns a stopped successor that retains the read. The proof joins either step or a successful step and a reverting suffix to the path from entry. It carries the block state and meter baseline through the frame and derives the entire call result without assuming a failed call output. This gives a rewrite for the message call in runTransaction before settlement. For example, on Glamsterdam install 0x60015f555f5ffd at the address of twenty 02 bytes in an empty state. Call from twenty 01 bytes with zero value, no authorizations, empty substate, g + 5 gas and reservoir r. Two pushes reach SSTORE at byte 3 with key zero and value one. The cold zero slot costs 12100 execution gas and 97920 state gas. With (g,r) = (12099,97921) the total suffices but the step fails. At (12100,97920) the write succeeds and the next push fails. At (110024,0) the write leaves 4 gas and 97920 in spill. Two pushes spend the 4 and REVERT returns 97920 gas with the slot back at zero.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Rules.lean#L1707-L1803",
+      "relationship": "The one-counter rule assumes a funded write and a successful storage update. Here the two balances decide whether the write runs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/MeterRules.lean#L188-L213",
+      "relationship": "The meter relation preserves the grant and committed spill. The call calculation also needs preservation of the reservoir baseline."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Failed.lean#L512-L536",
+      "relationship": "Given a failed call output, this compares reads with a snapshot. Here the reached execution determines the output itself."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/TraceGas.lean#L162-L195",
+      "relationship": "The gas held identity assumes an error-free SSTORE result. Here it bounds the gas returned after a later REVERT."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/fb88e4dadc21076f19b3fb42907e5110c4202bde/EthLib/Execution/Proofs/Evm/Logic/FaultTables.lean#L813-L859",
+      "relationship": "The later upstream price rule covers a single counter before Glamsterdam and assumes the stipend check passes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/fb88e4dadc21076f19b3fb42907e5110c4202bde/EthLib/Execution/Proofs/Evm/Call/StateGasRestore.lean#L41-L54",
+      "relationship": "This later commit recovers spill and reservoir facts from a failed message and adds StateGasMeter.baselineRules in MeterRules.lean (reproved privately here at pinned e01e59681). It does not predict failure from SSTORE or derive processMessageCall."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/26f38105a6c457c21681edccb61b2dc483c7d554/research/submissions/ethlib-sstore-sentry-sequence-least-gas.json",
+      "relationship": "The least gas result concerns warm writes to one slot before Glamsterdam, without a state gas reservoir."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/26f38105a6c457c21681edccb61b2dc483c7d554/research/submissions/eip8037-undo-pools-pq.json",
+      "relationship": "This studies how an undo credits the pools and runs fixed successful bytecode. The present result covers a reached instruction and a failed call."
+    }
+  ],
+  "research_direction": "Connect storage instruction gas accounting to the call output that the transaction consumes before settlement.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Logic/Rules.lean#L1707-L1803",
+        "title": "EthLib Logic.sstoreStep_eq (one-counter SSTORE)",
+        "authors": [
+          "Giulio rebuffo",
+          "Thomas Coratger"
+        ],
+        "relationship": "Adapts the stack, access and non-frame simplifications to the state gas meter, with no premise that the write is funded.",
+        "priority_evidence": "EthLib eca10c5a4 introduced the SSTORE rule. Changes for Glamsterdam and frames include 4b918e159 and b185caf83."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/MeterRules.lean#L188-L213",
+        "title": "EthLib StateGasMeter.meterRules and MeterRules.runFrame",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "Uses the grant and committed invariant and adapts the proof by meter operation to preserve the baseline.",
+        "priority_evidence": "EthLib b8801a50e95bdf4439e602b32413cdee2155117b introduced the meter relation for message runs."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/fb88e4dadc21076f19b3fb42907e5110c4202bde/EthLib/Execution/Proofs/Evm/Logic/FaultTables.lean#L813-L859",
+        "title": "EthLib Logic.price_shortG_of_sstore before Glamsterdam",
+        "authors": [
+          "saeta.eth"
+        ],
+        "relationship": "Extends the failure question to two pools and the enclosing call. This later upstream theorem is context, not an import.",
+        "priority_evidence": "EthLib 3fc002fbfe4431d409727c988fb7bc31fb746a10 added this rule. Its fork bound excludes Glamsterdam."
+      }
+    ],
+    "discovery_basis": "Discovery refers only to the new Lean theorem linking the two-pool failure test to first-frame rollback, not to the underlying SSTORE and meter rules credited in provenance.sources. I checked the pinned EthLib proofs, later pq rules, merged track submissions and open work on SSTORE and state gas. The closest cases concern price tables, direct write sequences, successful trace entries or an assumed failure. I found no matching derivation of the failed call output in that search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/glamsterdam-sstore-failure-and-first-frame-rollback.json",
+    "reproduce": "Run pnp check research/submissions/glamsterdam-sstore-failure-and-first-frame-rollback.json --lean with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Refined and checked the Lean proof and bytecode examples with AI assistance. The proof adapts the cited EthLib arguments under CC0-1.0."
+  },
+  "limitations": "This characterizes EthLib, not a defect or a gas optimization. It assumes successful call preparation, ordinary code entry and a path to SSTORE. The output clause excludes other later halts, including a later out-of-gas failure. It does not cover transaction admission, settlement or net metering of arbitrary reverted writes."
+}
