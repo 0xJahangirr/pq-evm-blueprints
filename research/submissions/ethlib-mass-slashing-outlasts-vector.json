@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Most of a mass slashing escapes the correlation penalty: of 12 million ETH slashed within a day on Electra or Fulu, at least 8.86 million never pays it",
+  "claim": "Over pinned EthLib@e01e5968, mainnet preset and config, any signature checks. MassSlashing.result takes a run from a genesis state to a state x at Electra or later, a run attack of slots and signed blocks from x to m, and a run after from m to a state y before Glamsterdam. Premise quiet: each validator that is slashed at y is already slashed at m. Let S be any finite set of validators and W numbers such that, for each i in S, a step of attack slashes i, and in the state before that step i is not slashed, has no exit epoch (FAR_FUTURE_EPOCH) and has the effective balance W i (Gwei). Validator i pays at a state z if the slashings stage of the epoch transition from z, which charges the correlation penalty, changes its balance. Let free be the sum of W over the i in S that pay at no state that attack or after passes. Then (1) the sum of W over S is at most free plus 256 ETH times (epoch of m + 12,028 - epoch of x). (2) If the epoch of m is at most the epoch of x + 225 (one day) and the sum of W over S is at least 12,000,000 ETH, then free is at least 8,860,000 ETH.",
+  "novelty": "The correlation penalty is meant to take up to the whole stake when a third of all stake is slashed together. Nothing at the pin or in the credited records relates the exit queue to the 8,192 epochs that the slashings vector remembers. The proof shows that from Electra on the queue wins: exits leave at 256 ETH an epoch at most, a slashed validator is charged 4,096 epochs before it may withdraw, and that is at least 256 epochs after its exit, so a charge at epoch c needs an exit by c + 3,840; with no slashing after m the vector is empty from epoch(m) + 8,192 on. So only stake whose exit comes by epoch(m) + 12,031 ever pays. New in the proof: (a) a potential, the exit churn still free up to an epoch H, that no operation, epoch stage, slot or upgrade raises, and that each exit by H spends in full (churn, spend, exits, later, up); (b) a law for blocks with any number of slashings, that the weight of the slashed validators plus the potential does not grow (L.slash, L.trans, block), and its lift to runs, where the weights are read at the step that slashes (total); (c) entry by entry, the vector holds zero for all epochs after the last slashing (slot, zero), and an empty vector charges nobody (pays); (d) the date of the charge along the run (pre, due). The upstream bound on departures over a run (DepartureQueue) could not be used: it adds the consolidation queue, which spoils the number. Our own open #6433 bounds from above what one slashed validator loses. This result is no companion of it: it is on the total over a set of offenders, it follows from the exit queue, which plays no part there, and it uses none of its lemmas. The merged #5253 describes the contents of the vector along runs and says nothing on who is charged from it; the proofs of (c) for the epoch stages follow the same upstream lemmas as its artifact. PR titles and the evidence index were searched on 2026-12-28 for slashing, correlation, penalty, exit queue and churn.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1269",
+      "relationship": "Closed without a verdict: the epochs in which ONE slashing is in the vector, at PQ and over empty slots. No exit queue, no amount of stake, no blocks. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5253",
+      "relationship": "Merged: what the slashings vector holds along every run. Nothing on the exit queue or on which offenders are charged. The laws of the epoch stages here follow a similar path; not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6433",
+      "relationship": "Open, by the same contributor: an upper bound on the loss of one slashed validator. See novelty for why this is a separate result. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/680",
+      "relationship": "Merged: over a run without blocks, epoch totals recover the entries of the vector and give the debit at the next epoch. No exit queue, so not who is charged in time."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1080",
+      "relationship": "Merged: the exact penalty amounts, and that the correlation penalty takes all from a third of the stake on. It takes the charge as given; here most of that stake is never charged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5212",
+      "relationship": "Merged: the PQ upgrade lowers the total stake and so multiplies the penalty of those slashed before. Later fork; the runs here end before Gloas."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/DepartureQueue/Window.lean",
+      "relationship": "Used: the window lemma of the churn queue for one exit and the bound on the carried churn. Its bound over runs counts consolidations too and was not usable."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/SlashedExit.lean",
+      "relationship": "Used: a slashed validator on a run from genesis has an exit epoch. It gives no date and no amount."
+    }
+  ],
+  "research_direction": "EthLib consensus: what slashing costs along chains",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the slashing, exit queue and slashings vector proofs of EthLib and the credited records on slashing on 2026-12-28. Each treats one state, one validator or the vector alone; none compares the queue with the vector."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-mass-slashing-outlasts-vector.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-mass-slashing-outlasts-vector.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3650f0ff52210b9199b7d96e92F9D39F85f415dE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-6"
+    },
+    "contributions": "The Lean statement and the proof were produced by the claude-opus-5-6 agent in Claude Code; the contributor directed the work."
+  },
+  "limitations": "This follows from the consensus specification that EthLib models; it is not a fault of EthLib. Only the correlation penalty is treated: the initial penalty, the penalties for missed votes and the lock until withdrawal still apply to every slashed validator. Validators that had an exit epoch when they were slashed are not counted, since their exits may lie anywhere in the queue. The premise that nobody is newly slashed after m is needed, as later slashings refill the vector. It does not restrict the chain, only the choice of m: it holds when m is the state right after the last slashing. attack may then be long, and then the bound grows by 256 ETH an epoch. \"Never\" means up to the end of the run, which stops before Glamsterdam. The bound is on the stake that may pay, not on the size of the penalty, and free is a lower bound: a queue that is already long lets more escape. No run with a mass slashing is constructed. For slashings of less than about 3.14 million ETH in a day the theorem says nothing."
+}
