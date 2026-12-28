@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The deposit counter of mainnet never goes back and never passes 2^32 - 1: proved on the deployed code, over any run of blocks (SOUNDNESS.md:9605)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, DeployedCount.result proves the following. Take any run of EthLib blocks from Dencun until before Hegota, with any transactions, callers and calldata. Let a contract hold the 6358 bytes of code that mainnet holds at the deposit contract 0x00000000219ab540356cBB839Cbe05303d7705Fa, and let that code alone have its Keccak hash. Let its storage slot 32, where it counts the deposits, start at 2^32 - 1 or less. Then after the blocks the word in that slot is at least what it was before, and it is still at most 2^32 - 1.",
+  "novelty": "SOUNDNESS.md says that the deposit contract accepts at most 2^32 - 1 deposits in total and that EthLib relies on it for the 2^40 bound on the registry. EthLib proves the limit only for an abstract model of the contract, with no bytecode, no storage and no other caller. This proves it on the deployed code. The code writes storage at two places. One takes its slot from a loop, so nothing in the instruction itself says that it misses the counter. New here: a reader that walks the bytecode with partial knowledge of the stack (a known number, the stored count, the count plus one, or a flag that the count is below the limit), a proof for both gas meters that each step of a real frame agrees with it, also through STATICCALL, a nested call back into the contract and a revert, and a certificate of 403 marks at jump destinations that the kernel checks. It shows that every write to slot 32 adds exactly one to the count, after the check of the limit.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6001",
+      "relationship": "Open, by another author: the consensus side of the same passage. It bounds the validators by the deposits a chain took in, and gets the limit 2^32 - 1 from a condition on request indices or from EthLib's abstract contract model. It has no execution state and no bytecode. This result is the other side: the deployed contract keeps its counter within that limit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5272",
+      "relationship": "Open: the deposit root of the abstract model, by pushes of leaves, up to its limit. It concerns the tree of that model, not the deployed code, its storage or a run of blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4713",
+      "relationship": "Open: which check of the abstract deposit call fails first, the full tree included. It is one call of the model, with no EVM frame, no reentry and no storage slot."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5883",
+      "relationship": "Merged, by the same author: the deposits of an accepted beacon block are the logs of the deposit contract. It is on the events and does not read the code or the counter of the contract."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5181",
+      "relationship": "Merged: ether is locked in a contract whose code has no byte of the call family. It is on the balance, and a test on single bytes says nothing about which storage slot a write reaches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5584",
+      "relationship": "Merged, by the same author: another deployed contract, the leanXMSS verifier, answers as EthLib's verify. It follows one call of a code that writes no storage. Here the property is an invariant of storage over all calls and blocks."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/DepositContract.lean",
+      "relationship": "The abstract model of the deposit contract. A leaf joins its tree only below 2^32 - 1 deposits. It has no bytecode, no storage and no other caller, so it does not speak of the contract on the chain."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/StorageInvariant.lean",
+      "relationship": "Carries an invariant of storage over blocks once each call of the code is known to keep it. This result uses it. The missing part, that each call of the deposit code keeps the bounds, is what is proved here."
+    }
+  ],
+  "research_direction": "Proves on the deployed code of the mainnet deposit contract the limit on deposits that EthLib takes from outside its model.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-26 for deposit count, deposit_count, MAX_DEPOSIT_COUNT, deposit contract, 4294967295, BUILDER_INDEX_FLAG, registry 2^40 and the SOUNDNESS line. The hits are the abstract model of the contract, its events and the consensus side of the registry bound. None reads the counter or the deployed code.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L9605",
+        "title": "EthLib SOUNDNESS.md, the bound on the validator registry",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Says that the deposit contract accepts at most 2^32 - 1 deposits in total, and that the transition does not carry the contract, so it does not prove the premise."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-26 for deposit count, deposit_count, MAX_DEPOSIT_COUNT, deposit contract, 4294967295, BUILDER_INDEX_FLAG, registry 2^40 and the SOUNDNESS line. The hits are the abstract model of the contract, its events and the consensus side of the registry bound. None reads the counter or the deployed code.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-6110",
+        "title": "EIP-6110: Supply validator deposits on chain",
+        "authors": [
+          "Mikhail Kalinin",
+          "Danny Ryan",
+          "Peter Davies"
+        ],
+        "relationship": "Names the address of the deposit contract of mainnet, whose deployed code the statement quotes."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-26 for deposit count, deposit_count, MAX_DEPOSIT_COUNT, deposit contract, 4294967295, BUILDER_INDEX_FLAG, registry 2^40 and the SOUNDNESS line. The hits are the abstract model of the contract, its events and the consensus side of the registry bound. None reads the counter or the deployed code."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-mainnet-deposit-counter-only-grows-within-its-limit.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-mainnet-deposit-counter-only-grows-within-its-limit.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It does not say that each accepted deposit raises the counter, only that the counter never falls and stays within the limit. It does not derive the 2^40 bound on the registry, which also needs the consensus side. The start within the limit is a premise; the contract was created with 0. The blocks are those of EthLib, from Dencun until before Hegota; from Hegota the frame transactions need another argument. The code is a premise: the statement quotes the bytes that mainnet serves at that address, read on 2026-12-26 with eth_getCode, and does not prove which address holds them. It assumes that no other code has the same Keccak hash."
+}
