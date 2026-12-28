@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Two endpoint fees decide exact EIP-1559 coverage and unique gas reconstruction",
+  "claim": "Fix a parent gas limit of at least two and any parent base fee. Over any closed integer gas-use interval [a,b], every integer between the two native endpoint fees is achieved exactly when their difference is at most b-a. The update is strictly increasing there exactly when that difference is at least b-a.",
+  "novelty": "For replay with uncertain gas use, two native evaluations certify whether an interval representation introduces impossible fees and whether any observed output can have multiple inputs. A monotone sequence such as 0,0,2 fails both tests despite equal spans. The quotient step on each side of target and the compulsory one-wei rise force a common direction of distortion, even across target. At equal spans every subinterval is tight.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1203",
+      "relationship": "Branch laws and monotonicity give endpoint bounds. They leave open whether every fee in those bounds is realized."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1364",
+      "relationship": "Provides one-step formulas. This work distinguishes gaps from repeated outputs across any window."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3701",
+      "relationship": "Bounds chains and characterizes moves relative to the parent fee. Here the endpoints are two competing gas observations for one parent."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6366",
+      "relationship": "Uses convex fibers to combine replays of a fixed trace. Convexity alone allows both holes and collisions."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-1559",
+      "relationship": "Specifies the update. EthLib supplies calculateBaseFeePerGas, branch laws and monotonicity."
+    }
+  ],
+  "research_direction": "Native EthLib execution fee rule characterization for interval replay",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1203",
+        "title": "One-block base fee budget",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "Branch laws and monotonicity give endpoint bounds. They leave open whether every fee in those bounds is realized.",
+        "priority_evidence": "Public Blueprints submission #1203 predates this proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1364",
+        "title": "Base fee exact formula and monotonicity",
+        "authors": [
+          "GrimxGrim"
+        ],
+        "relationship": "Provides one-step formulas. This work distinguishes gaps from repeated outputs across any window.",
+        "priority_evidence": "Public Blueprints submission #1364 predates this proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3701",
+        "title": "Base fee chain envelopes",
+        "authors": [
+          "mrdq95073844"
+        ],
+        "relationship": "Bounds chains and characterizes moves relative to the parent fee. Here the endpoints are two competing gas observations for one parent.",
+        "priority_evidence": "Public Blueprints submission #3701 predates this proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6366",
+        "title": "Pairwise gas checkpoints",
+        "authors": [
+          "metaremover"
+        ],
+        "relationship": "Uses convex fibers to combine replays of a fixed trace. Convexity alone allows both holes and collisions.",
+        "priority_evidence": "Public Blueprints submission #6366 predates this proof."
+      }
+    ],
+    "discovery_basis": "Analyzed adjacent quotient increments, then eliminated the slope regime with endpoint equality. Independently enumerated image sizes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/base-fee-interval-resolution.json",
+    "reproduce": "Use the Blueprints v7 verifier and EthLib e01e5968. Target EthLib.Execution.Fees.BaseFee.intervalResolution."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin scoped and authorized the work. Codex developed and checked the Lean proof using the native EthLib implementation and its branch and monotonicity lemmas.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Native proof with separate image enumeration and overlap review"
+    }
+  },
+  "limitations": "Arithmetic update only. Restrict b to the parent gas limit for legal gas-use ranges. No transaction realizability, header validity or multiblock independence claim."
+}
