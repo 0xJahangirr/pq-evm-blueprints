@@ -1,0 +1,35 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The JSON-RPC strictness check is justified by half of what its own comment assumes, and that half is sharp",
+  "research_direction": "Priority 2, upstream-ready CL: a reader's strictness check whose written justification assumes two conditions where one suffices, with the other sharp.",
+  "claim": "Over pinned EthLib@e01e5968, two conjuncts settle the justification of the object strictness check in `EthLib/Serialization/JsonRpc.lean`. `hasExactly fs names` tests that an object has as many fields as there are expected names and that every expected name is present; `hasOnly fs names` is the stronger property that no field has a name outside the expected ones. The definition's comment justifies using the cheap test in place of the strong one with: \"The names of an object and the expected names are each distinct. So the same count and every expected name present suffice.\" **First, the sufficiency holds assuming only that the expected names are distinct.** For every field list and every list of expected names, if the expected names are `Nodup` and `hasExactly` holds then `hasOnly` holds. Nothing is assumed about the object's own names, because matching counts together with every expected name present already rule out a repeated field name: a repeat would leave some expected name absent. So one of the comment's two conditions is not needed. **Second, the condition that remains is sharp.** With `fs = [(\"a\", null), (\"x\", null)]` and `names = [\"a\", \"a\"]` the counts match and every expected name is present, so `hasExactly` is true, while the field named \"x\" is outside the expected names, so `hasOnly` is false. Dropping distinctness of the expected names therefore breaks the justification outright. The two conjuncts are one statement about one hypothesis set: the first removes a condition, the second shows the remaining one cannot go too.",
+  "novelty": "Screened 2026-12-28 by the module-frontier method. In the pinned tree there is **no theorem anywhere in any proofs directory naming `hasExactly`, `hasOnly` or `outsideField`** — the check and its justifying comment are unproved. Rival screen: the nearest open filing is 4342 (`Execution JSON-RPC envelope exact`), whose claim was read in full. It classifies `EthLib.Execution.Rpc.Request`, a different module, and states that a request reads exactly when its object holds only the four members; it never names `hasExactly`, `hasOnly`, `outsideField`, `paramsArray` or `nullable`, and it says nothing about when the cheap count-and-presence test may stand in for the strong one. That substitution, and the hypotheses it needs, is what this record settles. The content is not the branch behaviour of either predicate, which is immediate, but that the written justification over-assumes and that what is left is sharp. The check guards step 1 of `engine_newPayloadV3`, so an object with an unexpected member must be rejected; the record shows the cheap test really does reject it, and under which single hypothesis.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Serialization/JsonRpc.lean:152 (hasExactly, with the justifying comment at :155-157), :161 (outsideField), :165 (hasOnly)",
+      "relationship": "The comment at lines 155-157 is the only statement of this justification in the library and it is prose, not a theorem. No proofs directory contains a theorem naming any of the three definitions, so there is nothing here to restate or to strengthen; the record proves the comment's claim from a weaker hypothesis than the comment assumes and bounds it with a witness."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "A scan for definitions with no theorem naming them whose docstrings promise something (always, never, exactly, only, must, at most). This one promised a sufficiency argument rather than a behaviour, which made it checkable: the argument turned out to use one of its two stated conditions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-hasexactly-sufficiency-sharp.json",
+    "reproduce": "pnp check research/submissions/ethlib-hasexactly-sufficiency-sharp.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Found the module by census and the exemption by reading the two field calls against each other, proved the presence rule in both directions, the exemption, the code-0 collapse and the ceiling, and measured four negative controls."
+  },
+  "limitations": "The record is about the two predicates, not about any reader that calls them: it does not claim that `engine_newPayloadV3` or any other step passes distinct expected names, only that the justification is sound when it does. Whether every call site in fact passes a `Nodup` list is not screened here. The witness shows the hypothesis cannot simply be dropped; it does not show that `Nodup` is the weakest possible condition, and a weaker one may exist. The converse is not claimed. `hasOnly` together with every expected name present does not give `hasExactly`, because a repeated field name keeps the counts apart, and this record states nothing about that direction; that is where distinctness of the object's own names would be needed. Nothing is claimed about `onlyKeys`, the `Read` wrapper over `outsideField`, or about which error text a rejection carries."
+}
