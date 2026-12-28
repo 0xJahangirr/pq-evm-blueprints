@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An execution node never rejects a block that it built itself: whatever calls come between, engine_newPayload does not answer INVALID, or Keccak collides",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibOwnPayload.result proves the following. Take a node of EthLib's Engine API model that starts from one block, and any sequence of its calls. Suppose engine_getPayload then returns a payload that the node built. Let any further calls follow, as long as the node learns no block under the parent hash of its starting block. Send the payload back with engine_newPayload, at any version that takes its fork, with the values returned beside it: versioned hashes, parent beacon block root, requests, and from Glamsterdam the access list and the slot. Then one of three things holds. The answer is VALID with the hash of the payload. Or it is ACCEPTED, and the head of the node is no longer the parent of the payload. Or the node knows an invalid block under the same hash, and that block together with the built one gives a Keccak-256 collision: between the two header encodings, or in a pair that the search over the tries of the two transaction lists or of the two withdrawal lists returns.",
+  "novelty": "SOUNDNESS.md L9895 states the gap: newPayloadStep_of_getPayloadStep also assumes that the node does not know the block of the build as invalid. That theorem covers one update, one request and one answer in a row. Here the assumption is gone, and any calls may come before the build, between the build and the request, and between the request and the answer. The proof needs two invariants of reachable nodes that are not at the pin. First, each block that a node records as invalid has an invalid parent, or fails to execute on a parent that the node had accepted, whatever the version of the call. Second, each stored build was made on an accepted head and passes execution there, and it stays so while the node learns more blocks. An invalid record under the hash of the build therefore needs a different block, and equal hashes of different blocks are turned into a named collision.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node/Proposal.lean",
+      "relationship": "newPayloadStep_of_getPayloadStep composes one update, one request and one answer into VALID, and assumes that the node does not know the built block as invalid. That assumption is removed here, and any calls may come in between."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5887",
+      "relationship": "Merged: on the consensus side, a beacon block with the payload its proposer's execution layer built passes the execution step iff its blobs and withdrawals pass. It has no Engine API node, no stored invalid blocks and no calls in between."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5843",
+      "relationship": "Merged: a payload ID can fail to return a payload, when the build fails or has blob transactions. It is about engine_getPayload giving nothing; here the payload was returned and the question is the answer to it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4900",
+      "relationship": "Closed: the block value that engine_getPayload reports is paid to the fee recipient. It is about the amount beside the payload, not about the answer of engine_newPayload."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1531",
+      "relationship": "Closed: a classification of the answers of single engine_newPayload and engine_getPayload calls. It does not link the payload of one call to the answer of a later one over a run of the node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4831",
+      "relationship": "Closed: when engine_getPayload answers with the wrong fork error for a stored build. It covers the request for the payload only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4817",
+      "relationship": "Closed: when engine_getPayload answers with an error on the requests of a stored build. It covers the request for the payload only."
+    }
+  ],
+  "research_direction": "Removes the assumption of SOUNDNESS.md L9895 that a node does not know its own built block as invalid, over any calls of the Engine API.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "SOUNDNESS.md and the Engine proofs at the pin were searched for the assumption on a known invalid block. Pull requests, open and closed, were searched for own payload, built payload, payload it built, getPayload, newPayload VALID and round trip.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Node.lean",
+        "title": "EthLib, the Engine API node",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the node, its steps and its known blocks, on which the result is stated."
+      },
+      {
+        "priority_evidence": "SOUNDNESS.md and the Engine proofs at the pin were searched for the assumption on a known invalid block. Pull requests, open and closed, were searched for own payload, built payload, payload it built, getPayload, newPayload VALID and round trip.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node.lean",
+        "title": "EthLib, reachable nodes of the Engine API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines Reachable, any sequence of calls, and its consistency facts."
+      },
+      {
+        "priority_evidence": "SOUNDNESS.md and the Engine proofs at the pin were searched for the assumption on a known invalid block. Pull requests, open and closed, were searched for own payload, built payload, payload it built, getPayload, newPayload VALID and round trip.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States at L9895 the assumption that is removed here."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md and the Engine proofs at the pin were searched for the assumption on a known invalid block. Pull requests, open and closed, were searched for own payload, built payload, payload it built, getPayload, newPayload VALID and round trip."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-node-never-rejects-its-own-payload.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-node-never-rejects-its-own-payload.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The collision case is part of the result: a collision of Keccak-256 is not excluded, it is named. The node starts from one block, as Node.ofAnchor builds it, and must not learn a block under the parent hash of that block. The calls are those of EthLib's Reachable, which models the node as one sequence of steps, so concurrent calls, pruning and restarts are outside. The payload must be one that engine_getPayload returned, so a build with blob transactions, which the model does not return from version 3, is not covered. ACCEPTED means that the head has moved; the block is then not executed by that call."
+}
