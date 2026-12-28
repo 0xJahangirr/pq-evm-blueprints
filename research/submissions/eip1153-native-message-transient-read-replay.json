@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Replay every successful TLOAD from TSTORE events and nested message rollbacks",
+  "claim": "At every fork, take any message, transaction state, substate and lawful meter within the message gas bound. If processMessage returns .ok, processMessageWith prepending events to [] returns the same frame and one reverse trace. For each address and key, replay starts with the entry word and an empty stack of saved words. Each step starts with the tracked word and records the actual result. A step error preserves word and stack. A child launch pushes the word and leaves it unchanged in replay and in the caller. A .next step keeps the saved stack and ends with the updated word. On .next, a decoded TSTORE has a key above a value on the operand stack. Replay takes that value if the current target and big-endian key match. All other .next steps preserve the word. On .next, a decoded TLOAD has a key on top and for a match replaces it with the tracked word above the unchanged stack tail. Each child end pops a saved word and restores it on error, otherwise keeping the current word. The child state agrees. The saved stack ends empty. The root holds the entry word on error and the final tracked word otherwise.",
+  "novelty": "A TLOAD can see a write that a later rollback discards. The proof keeps replay consistent with live state through nested writes to the same slot, rollback and code deposition. Before rollback, frameEnd states that the raw frame agrees with replay when f.error = none.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Instructions/TransientStorage.lean#L168-L175",
+      "relationship": "The TLOAD input state must equal the TSTORE output state. Compare https://github.com/MuncleUscles/pq-evm-blueprints/blob/537a6df4895431b6e134a7759e3ddd91ff9eae4d/research/submissions/transient-storage-opcodes-normal-form.json (TSTORE/TLOAD normal form under state equality, not recursive replay)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/TransientStorageAway.lean#L286-L305",
+      "relationship": "Preservation excludes frames at the queried address."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/Observe.lean#L281-L288",
+      "relationship": "We use processMessageWith_modify to recover the same frame with recording enabled."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/ObserveFrames.lean#L139-L210",
+      "relationship": "We adapt the gas induction to relate history to live state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FrameTransientStorage.lean#L251-L301",
+      "relationship": "This compares runs after clearing transient storage, not reads within one run. Compare https://github.com/MuncleUscles/pq-evm-blueprints/blob/537a6df4895431b6e134a7759e3ddd91ff9eae4d/research/submissions/eip8141-transient-storage-noninterference.json (paid-frame noninterference, not per-read replay)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/537a6df4895431b6e134a7759e3ddd91ff9eae4d/research/submissions/ethlib-transient-guard-recursive.json",
+      "relationship": "This preserves one held lock under code assumptions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/537a6df4895431b6e134a7759e3ddd91ff9eae4d/research/submissions/ethlib-call-tracer-logs-are-receipt-logs-depth-first.json",
+      "relationship": "Receipt logs omit reverted children. Replay includes their reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/537a6df4895431b6e134a7759e3ddd91ff9eae4d/research/submissions/eip8151-ecrecover-signer-read-block-access-list.json",
+      "relationship": "The signer read survives reverts, unlike a transient write."
+    }
+  ],
+  "research_direction": "EVM execution: transient reads within a message tree",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "EthLib's SOUNDNESS.md (lines 2961-2967) leaves open what TLOAD reads after TSTORE within a frame. We checked the pinned interpreter, observer and storage proofs and related merged submissions, not all external literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip1153-native-message-transient-read-replay.json",
+    "reproduce": "pnp check research/submissions/eip1153-native-message-transient-read-replay.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the replay invariant and refined our local Lean prototype with AI assistance."
+  },
+  "limitations": "At every fork, replay covers only histories in one message trace. Before Dencun neither TSTORE nor TLOAD decodes. The returned frame may report an error. The result excludes outer Except.error, frame preparation and transaction settlement."
+}
