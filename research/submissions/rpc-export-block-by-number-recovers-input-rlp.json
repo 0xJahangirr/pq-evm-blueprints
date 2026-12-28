@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "RPC block getters recover input RLP and byte counts by height after access-list pruning",
+  "claim": "Suppose EthLib builds an RPC view v with viewOf from a list of pairs (fork name, block encoding). For any list D of block numbers, w = v.pruneAccessLists D satisfies ChainView.Valid with the original checkSeal flag. Its canonical chain has the same length as the input list. For each input (name, raw) at zero-based index i, the number of the lowest block in w plus i resolves to the canonical record at index i. At that number, rawBlock returns exactly raw. The blockByNumber getter returns a JSON object whose size field is quantityJson raw.size when asked for transaction hashes. It also does so when asked for full transaction objects if the record is before Hegota or contains no frame transactions. This includes the lowest block and does not require a Fusaka size bound.",
+  "novelty": "SOUNDNESS.md leaves the RLP form as a hypothesis before Fusaka and gives no writer guarantee for the lowest block. A successful export provides more information than validity alone. Rebuilding each transaction item at its original index recovers the decoded body, so encoding it returns the exact input bytes. The record fold maintains this correspondence together with the transition from each preceding state and its full history. Pruning preserves that history and removes only the obligation to identify a discarded list. At the lowest block there is no transition to use. The export checks that its transaction list is empty, and the input encoding contains an encoding of each ommer header, so the writer can compute every required hash. A runtime check with two Paris blocks over the empty allocation, checkSeal false and D = [0,1,1] returned the original 510 bytes at each height and size 0x1fe in both modes. This example is not a premise of the proof.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L10147-L10155",
+      "relationship": "Documents the conditional block size result, the pre-Fusaka encoding hypothesis and the missing guarantee for the lowest block. The theorem covers views built from accepted encodings."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Exports/Rpc.lean#L108-L136",
+      "relationship": "The full-history fold equation replaces the array implementation. The proof tracks the matching input prefix and all successor transitions through this fold."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Block.lean#L183-L422",
+      "relationship": "The size theorem starts from a successful writer. The writer criterion starts from a valid view and a successor index. Here both getters succeed from export success, including at index zero under the stated mode condition."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Raw.lean#L94-L143",
+      "relationship": "The reverse direction decodes an already successful raw block given the forks of its ommers. The header results compare hashes. Neither identifies input bytes from an export position."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/5ae2aed44229c13abfc4abc6d978515fc8068d60/research/artifacts/eth-config-pruned-genesis.json",
+      "relationship": "The genesis argument compares eth_config across two views with explicit context. This theorem handles one export with or without explicit context and prunes access lists, not blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/5ae2aed44229c13abfc4abc6d978515fc8068d60/research/submissions/peb-ethlib-engine-node-chainview-valid.json",
+      "relationship": "Engine reachability gives validity for Node.chainView under anchor conditions. The RPC export instead starts with encoded blocks and a state and accepts either seal setting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/5ae2aed44229c13abfc4abc6d978515fc8068d60/research/submissions/raw-resource-error.json",
+      "relationship": "Classifies raw getter responses given a resolution outcome. Here the input index determines the resolved record and the successful response."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/5ae2aed44229c13abfc4abc6d978515fc8068d60/research/submissions/ethlib-eip8141-rpc-frame-defects.json",
+      "relationship": "Studies failures with full frame transaction objects on an earlier revision. The positive guarantee here keeps the frame restriction for full objects but not for raw bytes or transaction hashes."
+    }
+  ],
+  "research_direction": "Execution-layer RPC soundness: link accepted block encodings to canonical lookups after access-list pruning",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Exports/Rpc.lean#L108-L136",
+        "title": "The chain view of the RPC export: recordsOf_eq",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "Uses the upstream full-history fold equation, including the Paris history reduction. The new invariant relates every input position to raw bytes and proves all successor transitions for the pruned view.",
+        "priority_evidence": "The pinned implementation proves the array-to-list refinement at lines 108-136, not the indexed export postcondition."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Block.lean#L183-L422",
+        "title": "The JSON form of a block: size and conditional writer success",
+        "authors": [
+          "Thomas Coratger",
+          "gk.monk",
+          "Alexander Hicks",
+          "fradamt-agent",
+          "Wilson Tran"
+        ],
+        "relationship": "Uses size_blockJson at all heights and Valid.exists_blockJson_eq_ok_iff above the lowest block. Adapts the nested RLP argument for the lowest block without calling the private writer lemmas. Derives validity and the exact input encoding instead of assuming them.",
+        "priority_evidence": "Pinned lines 183-190, 250-269 and 369-422 establish the size, ommer hash argument and successor criterion. SOUNDNESS.md lines 10151-10155 record their limits."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/5ae2aed44229c13abfc4abc6d978515fc8068d60/research/artifacts/eth-config-pruned-genesis.json",
+        "title": "Explicit genesis context preserves eth_config after pruning",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "The checkedContext proof is a precedent for inverting viewOf with bind_ok_iff and branching on genesis. This proof handles absent context too, keeps the successful block and record equations, and proves a different getter contract. It imports no research bundle.",
+        "priority_evidence": "The merged artifact at 5ae2aed4 uses the genesis split to recover configuration fields, not canonical records or block encodings."
+      }
+    ],
+    "discovery_basis": "Discovery refers only to the new Lean theorem connecting each RPC export input to its pruned canonical record, raw bytes and JSON size by height, not to the underlying fold equation, block writer results and genesis case analysis credited in provenance.sources. The proof extends those techniques with an indexed invariant, a proof that pruning preserves the transition evidence, and a writer argument for the unexecuted lowest block. A search of the pinned EthLib execution proofs and the research tree at 26f38105 found the related results listed in prior_art but no theorem with this input-to-getter conclusion. This is a repository-level comparison, not a claim of priority outside those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rpc-export-block-by-number-recovers-input-rlp.json",
+    "reproduce": "Run pnp check research/submissions/rpc-export-block-by-number-recovers-input-rlp.json --lean with the Policy v7 image for EthLib e01e59681bcd8bafc31f57d379922995829e2a2c and Lean 4.36.0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty developed and checked the indexed Lean proof with AI assistance, building on the EthLib codec and RPC results and the genesis case analysis credited above."
+  },
+  "limitations": "The premise is a successful viewOf call, not acceptance of arbitrary inputs. The lowest block comes with its state and does not run through a transition. The result concerns typed numeric getters, not request parsing, text responses, side blocks or pending blocks. It does not promise full transaction objects for blocks containing frame transactions from Hegota onward. It gives no independent block size limit or support for forks rejected by the export."
+}
