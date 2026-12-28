@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib receipt item exact frontier: decode after encode is identity, four fields, three for frame receipts from Hegota (formal)",
+  "claim": "For EthLib at the pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c, Contribution.result classifies the receipt RLP item codec EthLib.Execution.Blocks.Receipt.toItem and Receipt.ofItem, the L_R list of Yellow Paper section 4.4.1 that the receipts root hashes, at every fork. Decoding the encoded receipt returns it exactly, Receipt.ofItem r.toItem = .ok r, so the receipt writer is injective at every fork: no two receipts of a fork share an item. The item is a list of exactly four fields, outcome, cumulative gas, Bloom filter and logs, for a regular receipt, and exactly three fields, cumulative gas, payer and frame receipts, for an EIP-8141 frame receipt; a three-field list is rejected with wrongFieldCount 4 3 at every fork before Hegota, so the frame form exists exactly from Hegota on. The outcome item itself reads back exactly at every fork, the 32-byte post-state root before Byzantium and the EIP-658 status scalar from Byzantium on. The root statement references only EthLib and core declarations.",
+  "novelty": "Three-gate search on 2026-12-27: (1) credited research-branch slugs (1490 submissions in the recursive tree) contain no receipt item roundtrip result; receipt slugs cover cumulative gas columns, logs numbering, frame receipt gas and receipts answers, a different object. (2) pnp bricks over 1428 indexed bricks returns 0 for the symbols EthLib.Execution.Blocks.Receipt.toItem, Receipt.ofItem and Outcome.toItem and 0 for a receipt item outcome bloom logs frame query. (3) GitHub PR search in MuncleUscles/pq-evm-blueprints returns 0 for Receipt.toItem and 0 for the slug; the single Receipt.ofItem hit (#1399, closed) is a first-failure decoding taxonomy, the single Outcome.toItem hit (#4949, open) shows an outcome cannot carry both success and a state root across Byzantium, and the Hegota frame receipt codec hits (#4296, #3996, closed) classify the frame form alone. None states that decoding the encoded receipt is the identity at every fork, that the receipt writer is injective, or the exact four-field regular against three-field frame frontier with the three-field form rejected before Hegota and the outcome read back across the Byzantium boundary. EthLib states no readback law for the receipt codec. The log entry codec (#3786, closed) is one component inside the logs field; this result is the receipt-level frontier over it.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Execution/Blocks/Receipt.lean",
+      "relationship": "Defines Outcome (post-state root before Byzantium, EIP-658 status from Byzantium), Receipt (regular four-field and EIP-8141 frame three-field forms), Receipt.toItem and Receipt.ofItem reading the fields in order and rejecting a three-field list before Hegota. The present result is the exact codec frontier: decode after encode is the identity at every fork, the writer is injective, the field count is exactly four for a regular receipt and three for a frame receipt, and the outcome item reads back across Byzantium."
+    },
+    {
+      "reference": "Yellow Paper section 4.4.1 (receipt L_R), EIP-658, EIP-2718, EIP-8141 receipt encoding",
+      "relationship": "Normative sources of the receipt item: outcome, cumulative gas, Bloom filter and logs, with the status replacing the state root at Byzantium by EIP-658 and the frame receipt form added by EIP-8141. The frontier shows the EthLib codec writes and reads back exactly these parts, with no part dropped, reordered or aliased at any fork, and the frame form admitted exactly from Hegota on."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1399, #4296 and #3786 (closed), #4949 (open)",
+      "relationship": "Nearest neighbours: receipt decoding first-failure taxonomy, Hegota frame receipt codec, log entry codec, and the outcome across Byzantium. None states the receipt-level decode-after-encode identity, receipt writer injectivity, or the exact four-against-three field frontier proved here."
+    }
+  ],
+  "research_direction": "EthLib execution blocks: exact receipt RLP item codec frontier across all forks.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Receipt.lean",
+        "title": "EthLib receipt",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines Outcome, Receipt, Receipt.toItem and Receipt.ofItem over the pinned EthLib revision, citing the Yellow Paper, EIP-658, EIP-2718 and EIP-8141 for the frame form.",
+        "priority_evidence": "Pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c named in the track policy."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-658",
+        "title": "EIP-658: Embedding transaction status code in receipts",
+        "authors": [
+          "Ethereum contributors"
+        ],
+        "relationship": "Replaces the intermediate state root in the receipt outcome with a status scalar from Byzantium, the outcome boundary of the frontier.",
+        "priority_evidence": "Pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c named in the track policy; EIP-658 is cited in the EthLib Receipt module."
+      }
+    ],
+    "discovery_basis": "Three-gate search across credited slugs (1490), pnp bricks (1428, symbol matches 0 for Receipt.toItem, Receipt.ofItem and Outcome.toItem) and open plus closed PR titles/keywords: Receipt.toItem returns 0 PRs and no credited slug covers the receipt item codec. The non-obvious part is that the fork-indexed outcome, the Bloom filter and logs, and the Hegota-only frame form all read back exactly at every fork, so decode after encode is the identity, the writer is injective, and a three-field list is rejected exactly before Hegota."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-receipt-item-roundtrip-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check on this submission with --lean. Locally the artifact source with imports [EthLib.Execution.Blocks.Receipt] compiles under Lean 4.36.0 with --trust=0, exit 0, also in the wrapped namespace form, and #print axioms Contribution.result gives propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A0Bb66E18685edd000d5116A39DcDd7af48D388",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact receipt item codec frontier: scalar big-endian readback with no leading zero, per-field codec readback for outcome, cumulative gas, Bloom filter, logs, payer and frame receipts, giving decode-after-encode identity and writer injectivity at every fork and the exact four-field regular against three-field Hegota frame frontier."
+  },
+  "limitations": "This classifies the pinned EthLib receipt item codec as defined: the RLP item of a receipt and its decoding at the same fork. It does not classify receipt validity rules, the typed-receipt byte envelope of EIP-2718, RLP byte encoding of the item, or decoding an item at a fork other than the one that wrote it, which the field count and outcome form reject or read as a different receipt form."
+}
