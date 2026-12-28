@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An accepted child block recovers its full parent's execution requests across one fork without the payload envelope",
+  "claim": "Use the mainnet preset with any ordered consensus fork schedule. Start from genesis, take the upgrades due there and follow any run. Suppose two successive stateTransitionAcross calls with validation enabled accept a parent and a child, the signed child decodes from SSZ bytes, and the child bid names the parent bid's block hash as its parent hash. Allow skipped slots and epochs. Both blocks are at Gloas or later, and a PQ child requires a parent at Heze or later. The child's parent requests encode successfully as execution layer rows, one type byte and data per nonempty list. At the parent fork, getExecutionRequests parses those rows as the projection of the carried requests to that fork. The SSZ hash tree root of the projection equals the execution requests root in the parent bid. For every candidate at the parent fork, converting it to the child fork gives exactly the carried requests if and only if encoding it gives those same rows. No payload envelope is an input.",
+  "novelty": "A proposer can copy requests from a stored envelope. The reverse question is what a node can reconstruct from a validated child before it has that envelope. Gloas, Heze and PQ hash containers with five, seven and eight fields, while the row encoder omits empty lists. The proof tracks the installed bid slot, block hash and request root through slot processing and upgrades, including unpaid bids. The schedule at that slot determines which root the child checked. The successful count checks force the fields lost on projection to be empty, so conversion back is exact. The signed child bytes give a size witness for the nested request lists even though deposits have no count bound in the type. Conversion to the later fork preserves rows, and deterministic parsing at the parent fork turns row equality into an exact copy test. This connects block validation to a byte comparison for a later envelope, without inferring equality from a hash.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7582-L7589",
+      "relationship": "The proposer argument assumes a copy from the store. The theorem recovers a root-matching value and characterizes that copy condition for a candidate at the parent fork."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ParentPayload.lean#L64-L150",
+      "relationship": "The local formulas select the root layout given a bid epoch. Here the two validated transitions supply the bid and the schedule determines its fork."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestProposer.lean#L1374-L1376",
+      "relationship": "The parser equivalence is for one fork. The new argument proves successful encoding from signed child bytes and transports the rows between forks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/097469273bebaecd346061a170dba5a831cd1c87/research/submissions/ethlib-parent-requests-root-fork-boundary-exact-frontier.json",
+      "relationship": "Classifies the local root gate and its errors. It does not recover parent-format requests and rows from a pair of accepted transitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/097469273bebaecd346061a170dba5a831cd1c87/research/submissions/eip7732-builder-reveal-join.json",
+      "relationship": "Relates a timely reveal and an honest next-slot proposal to parent processing. Here no reveal or honest proposal is assumed and the blocks can span skipped epochs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/097469273bebaecd346061a170dba5a831cd1c87/research/submissions/ethlib-pq-parent-requests-root-gloas-parent-defect.json",
+      "relationship": "Identifies the Gloas to PQ layout mismatch. The adjacency premise explicitly excludes that pair."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/097469273bebaecd346061a170dba5a831cd1c87/research/submissions/ethlib5566-parent-payload-prefork-pq.json",
+      "relationship": "Proves a local pre-PQ parent payload check without reconstructing parent-format requests, row encoding, or the exact byte-for-byte copy equivalence across accepted transitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/097469273bebaecd346061a170dba5a831cd1c87/research/submissions/pq-boundary-registrations-discarded.json",
+      "relationship": "Analyzes discarded last-Heze-slot PQ registration requests across the PQ upgrade boundary. It does not prove cross-fork parent request recovery or the exact row-list copy test."
+    }
+  ],
+  "research_direction": "Consensus transition proofs for full-parent execution requests across Gloas, Heze and PQ",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Original proof over the pinned EthLib interfaces. The recovery question was checked directly against the pinned transition, SSZ and proposer theorems and the commit-pinned pq-evm-blueprints prior_art records (in particular the local root-gate classification, which is prior art rather than a proof dependency). The comparison is limited to these sources and does not assert global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-recover-parent-requests-from-child-block.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-recover-parent-requests-from-child-block.json --lean with Lean 4.36.0 and ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c. The standalone module targets EthLib/Consensus/Proofs/Transition/ParentRequestRecovery.lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized and checked the bid invariant, fork projection, nested encoding argument and parent request recovery theorem with AI assistance. The imported EthLib definitions and lemmas are CC0-1.0."
+  },
+  "limitations": "Covers full parents within Gloas, Heze or PQ and the Gloas to Heze and Heze to PQ boundaries. A PQ child checks every pre-PQ parent in Heze form, so the result excludes Gloas to PQ. The theorem is parameterized by abstract SignatureChecks and uses EthLib's Trace.Genesis predicate, which permits genesis states whose launch validity is not separately asserted. Full joint satisfiability of the two accepted-block transition premises is not separately constructed in this bundle. The theorem does not establish availability of the payload envelope or identify an unseen envelope by hash equality. The exact copy test compares rows of requests at the parent fork, not entire envelopes."
+}
