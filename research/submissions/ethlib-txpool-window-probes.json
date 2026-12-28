@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Shortest txpool_content tests for bounded changes to head nonces",
+  "claim": "EthLib.Execution.Rpc.servePool_window_probes constructs a shortest test for whether a new head agrees with a reference across a suite of prepared pools. Give each sender a closed nonce window containing its reference nonce N. Flatten the suite and drop fixed senders and keys outside the windows. For each sender keep N if present, else the nearest occupied nonce on each side if available. Take the first record per selected key in original order. At every head in the windows, equality of the two servePool JSON responses to txpool_content on this sublist with no parameters and one explicit ID is equivalent to agreement on all original pools for txpool_content, txpool_status and txpool_contentFrom with every explicit ID and positional parameter list. Among lists using only original sender and nonce pairs the theorem characterizes every valid test. Each selected key is required unless it is N and the competitor includes the immediate neighbour on every side where the nonce can move. The construction uses the fewest records both overall and per sender, at most two per sender. Independently of the windows, the theorem gives an exact closed interval test for agreement, a single comparison on the full concatenation and an agreeing view with one canonical record and the least possible set of head accounts.",
+  "novelty": "One short comparison preserves the agreement decision for the entire suite even when the short replies differ from the originals. Reading sender and decimal nonce keys from nested JSON proves that a change is visible exactly when an occupied key lies between the old and new nonce, endpoints included. The finite criterion classifies all tests without enumerating heads. Moving a single sender to a distinct selected boundary forces that exact key. At an occupied reference nonce both adjacent moves matter if permitted. For N = 1 and keys 0, 1 and 2, the pair 0 and 2 can replace 1. If the nonce can only rise, 2 alone works. A fixed sender needs no key. Distinct required sides yield simultaneous lower bounds even for reordered lists and repeated keys.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/TxPool.lean#L111-L192",
+      "relationship": "Defines the split, the nested sender and nonce JSON maps and the native pool server. I relate the responses of two heads across a suite of inputs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/7390",
+      "relationship": "Moves generated txpool tests from a replayed head to a genesis fixture and compares the replies on one pool. My equivalence gives an exact criterion for any suite of prepared pools."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/7398",
+      "relationship": "Pins the expected nonce split including a nonzero nonce. My construction determines which positive nonces need an account in a replacement fixture."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6137",
+      "relationship": "Gives a sufficient condition for one sender at equal head nonces. I characterize agreement for all three methods across changing nonces and a suite of identical prepared inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6225",
+      "relationship": "Describes membership while raising the next nonce within a pending run and disappearance after a jump, with examples of promotion. My criterion covers both directions and proves the converse from actual JSON key reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6295",
+      "relationship": "Minimizes a cache preserving full pending lists over nonce ranges. My test preserves the agreement decision across views. At an occupied reference key, immediate neighbours on movable sides can replace that key."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6315",
+      "relationship": "Preserves ordered pending and queued lists after appends with nondecreasing next nonces. Here the fixtures are fixed, heads can move in both directions and a stale key may be necessary to distinguish a rewind."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5598",
+      "relationship": "Minimizes a replay of arrivals for prescribed queue promotions at fixed nonces. This test detects differing fixture replies at a new head."
+    }
+  ],
+  "research_direction": "Minimum transaction pool tests for comparing RPC fixtures across bounded head changes",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/TxPool.lean#L111-L192",
+        "relationship": "Defines the split, the nested sender and nonce JSON maps and the native pool server. I relate the responses of two heads across a suite of inputs.",
+        "title": "EthLib transaction pool methods",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib source at e01e5968."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/TxPool.lean#L78-L185",
+        "relationship": "Provides pending coverage and the uniqueness and existence of a first record for each key. I use them to recover the interval condition from nested JSON.",
+        "title": "EthLib first occurrences and nonce runs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib source at e01e5968."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Request.lean#L39-L155",
+        "relationship": "The request and response round trips let the proof work through servePool including the real ID and result envelope.",
+        "title": "EthLib JSON RPC request and response laws",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib source at e01e5968."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Account.lean#L31-L36",
+        "relationship": "A missing address reads as the empty account. This gives the lower bound on stored accounts and the one-record construction.",
+        "title": "EthLib account reads at a block",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib source at e01e5968."
+      }
+    ],
+    "discovery_basis": "I reviewed the pinned pool modules, two upstream fixture changes and the available intake records. I searched Blueprints pull requests for txpool, poolSplit and server queries and read the theorem statements in 6137, 6225, 6295 and 6315. I found no earlier classification of the tests giving an exact agreement decision for a whole suite under per-sender bounds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-txpool-window-probes.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-txpool-window-probes.json --lean in the pinned environment. Inspect EthLib.Execution.Rpc.servePool_window_probes and the private proofs replies_iff, covered, interval_hit, covers_of_detector, count_bound and one_block."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8d594416821aca329a18C9C9a25f8B1DE6f3e297",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex prepared this contribution for evgk. Codex derived the interval test, classified valid replacement keys, proved the minimum record count and least account set and checked synthetic examples with the native pool methods."
+  },
+  "limitations": "Each comparison uses the same prepared records in the same order at both heads. Requests use requestJson and explicit IDs, including null and parameter errors. This excludes transaction preparation, raw input parsing, notifications, batches and other methods. The short reply does not reconstruct the individual replies. Competitors may repeat, reorder or change payloads but use only original keys. The minimum ranges over all test views in the windows, including independent changes to individual senders. Smaller families may need fewer records. The pinned model uses natural account nonces. The least account view is unrestricted and may fall outside chosen windows. No chain validity, runtime or byte bound is claimed."
+}
