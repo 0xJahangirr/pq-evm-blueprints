@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Gossipsub topic score decay iterated exact frontier: product-or-zero after n+1 intervals, sharp erasure iff (EthLib@e01e5968)",
+  "claim": "GossipDecayIterateExact.gossip_decay_iterate_exact gives the exact value of a generic gossipsub score counter and of every topic counter after any positive number n+1 of decay intervals in EthLib/Networking/Gossip/Score.lean at EthLib@e01e5968, under TopicScoreParams.Valid, a positive threshold z (the decayToZero value passed to TopicScoreParams.decay), and nonnegative starting counters, with no self-defined constant in the statement. For a generic counter with factor f in [0,1] and start v >= 0, Nat.repeat (decayCounter f z) (n+1) v equals the untruncated product v * f^(n+1) whenever z <= v * f^(n+1), and equals 0 iff v * f^(n+1) < z: the erasure interval is sharp and no truncation defect accumulates before it. The same exact product-or-zero frontier holds for all four topic counters (firstMessageDeliveries, meshMessageDeliveries, meshFailurePenalty, invalidMessageDeliveries, each with its own Valid factor in (0,1)) under iterated TopicScoreParams.decay, with graftedAt preserved, and P2, P3b and P4 reading the decayed first-delivery, mesh-failure and squared invalid-delivery counters.",
+  "novelty": "Upstream EthLib proves only one-step decay facts and mere existence of an erasure time (decayCounter_eq_zero, decayCounter_le, decayCounter_iterate_eq_zero in Networking/Proofs/Gossip/Score.lean); nothing gives the exact counter value at interval n+1 or the sharp erasure iff v * f^(n+1) < z in the positive-threshold regime. Closed PR #3142 classified a single decay step only; closed PR #4796 and #5616 characterized the nonpositive-threshold regime (exact v * f^n, never clearing) and finite erasure existence for positive threshold, without the positive-threshold exact value at each interval, the erasure iff, the four topic counters, or the P2/P3b/P4 readings; closed PR #1756 was a broad peer scoring classification. The new step is the induction showing truncation never bites before erasure: while the untruncated product stays at or above z every iterate equals that product exactly, so the first zero occurs exactly at the first interval whose product drops below z. Positivity of the threshold is an explicit hypothesis separating this frontier from the nonpositive regime of #4796/#5616. Generic counter and topic clauses are bundled in one conjunction so the family is not split across submissions.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Networking/Proofs/Gossip/Score.lean",
+      "relationship": "Upstream proves decayCounter_eq_zero, decayCounter_le and decayCounter_iterate_eq_zero (existence of an erasure time for factor below 1 and positive threshold). It does not give the exact value after n+1 intervals, the sharp erasure iff against v * f^(n+1), iterated topic decay equations, or P2/P3b/P4 readings proved here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3142 (closed)",
+      "relationship": "Exact classification of one gossipsub decay step: single-counter product against threshold, one-step topic/peer field replacement, P2/P3b/P4 one-step readings, zero fixed point and bounds. It does not classify iterates, the exact value after n+1 intervals, or erasure iff by the (n+1)-th power product."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4796 and PR #5616 (closed)",
+      "relationship": "Characterize repeated decay in the nonpositive decayToZero regime (every iterate exactly v * f^n, positive counters never clear, including under Valid params with decayToZero = 0) and finite erasure existence for positive threshold, #5616 focused on the behaviour penalty. Neither gives the positive-threshold exact value at interval n+1, the sharp erasure iff, all four topic counters, or the P2/P3b/P4 readings proved here; no novelty is claimed for the nonpositive regime or mere erasure existence."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1756 (closed)",
+      "relationship": "Broad exact classification of EthLib gossip peer scoring mentioning decayCounter among many surfaces; it does not state the iterated-decay closed form, positive-threshold erasure iff, or iterated topic decay equations."
+    }
+  ],
+  "research_direction": "Exact EthLib gossipsub scoring invariants: iterated decay closed form and sharp erasure frontier, upstream-ready for gossip score proofs.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Gossip/Score.lean",
+        "title": "EthLib Networking.Gossip.Score at e01e5968",
+        "relationship": "Pinned definitions of decayCounter, TopicScoreParams.decay and the P2/P3b/P4 components characterized here.",
+        "priority_evidence": "The EthLib definitions predate this work; only the iterated exact frontier characterization is claimed.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched 2026-12-26: gh search prs --repo MuncleUscles/pq-evm-blueprints (open and closed, limit 100): \"decayCounter\" 3 hits, all closed (#4796, #3142, #1756); \"gossip decay\" 2 closed (#4796, #5616); \"decay iterate\" 0; \"score counter decay\" 1 closed (#3142); \"TopicScoreParams.decay\" 1 closed (#3142); \"ScoreParams.decay\" 2 closed (#5616, #3142); \"decayToZero\" 2 closed (#5616, #4796); \"gossipsub decay\" 0; \"counter decay\" 1 closed (#3142); \"heartbeat decay\" 0; \"decay frontier gossip\" 0; \"peer score decay\" 0. Bodies of #3142, #1756, #4796 and #5616 were read: one-step classification, broad scoring classification, and nonpositive-threshold/finite-erasure results respectively; none states the positive-threshold exact iterate value or sharp erasure iff. Grep of research/submissions on the research branch (ff0387b93) found 0 files mentioning decayCounter, ScoreParams.decay or TopicScoreParams.decay. Upstream Networking/Proofs/Gossip/Score.lean has only one-step facts and erasure existence for decay."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gossipsub-decay-iterate-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-gossipsub-decay-iterate-exact-frontier.json --lean. Locally verified with Lean 4.36.0 --trust=0 -DwarningAsError=true against EthLib@e01e5968 (21-module closure of EthLib.Networking.Gossip.Score), exit 0; axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA8963657e30B983d31b955F96eF1E31A07256c7D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof by the contributor's agent (Muse) under Gm's direction: candidate selection after open-and-closed PR duplication searches and reading the closed decay neighbours #3142, #1756, #4796 and #5616, statement design over pinned EthLib types with zero self-defined constants, the no-truncation-defect induction for the generic counter, topic iterate field equations, P2/P3b/P4 readings, and local kernel compilation with axiom check."
+  },
+  "limitations": "Positive threshold z only: the nonpositive regime (exact v * f^n, never clearing) is the closed #4796/#5616 territory, deliberately not restated. Starting counters are assumed nonnegative and topic factors come from Valid (in (0,1)); the generic clause allows factor in [0,1]. Peer-level ScoreParams.decay, the behaviour penalty and P7, configured/unconfigured topic routing, P1, P3 and P5/P6 components, mesh delivery caps and score aggregation beyond P2/P3b/P4 readings of decayed topic counters are not characterized. Hosted six-checker verification runs after submission."
+}
