@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Consensus.Proofs.Transition.Operations"
+  ],
+  "source": "/-!\n# A voluntary exit fixes the withdrawable epoch exactly\n\nSPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n\nA successful voluntary exit takes a validator that is\nactive in the current epoch and not yet exiting to one\nwhose withdrawable epoch is exactly its exit epoch plus\nthe minimum withdrawability delay; with a nonzero delay\nthe exit epoch is no longer the far future. The registry\nsizes are kept, the exit is not for a later epoch, and\nno partial withdrawal is pending for the validator.\nThe pinned EthLib function is\n`EthLib.Consensus.processVoluntaryExit`.\n-/\n\nopen EthLib.Base\nopen EthLib.Consensus\n\nnamespace VoluntaryExitDelay\n\ntheorem voluntaryExitWithdrawableDelayExact {p : Preset} {f : Fork}\n    {cfg k x} {s a : BeaconState p f}\n    (computed : processVoluntaryExit cfg k s x = .ok a) :\n    (∃ v e, getValidator s x.message.validatorIndex = .ok v ∧\n      isActiveValidator v (getCurrentEpoch s) = true ∧\n      v.exitEpoch = FAR_FUTURE_EPOCH ∧\n      getValidator a x.message.validatorIndex = .ok e ∧\n      e.withdrawableEpoch.toNat =\n        e.exitEpoch.toNat + cfg.MIN_VALIDATOR_WITHDRAWABILITY_DELAY.toNat ∧\n      (cfg.MIN_VALIDATOR_WITHDRAWABILITY_DELAY ≠ 0 →\n        e.exitEpoch ≠ FAR_FUTURE_EPOCH)) ∧\n    (SameSizes s a ∧ x.message.epoch ≤ getCurrentEpoch s ∧\n      checkNoPendingWithdrawal s x.message.validatorIndex = .ok ()) := by\n  obtain ⟨v, found, active, far, notLater, -, noPending, -⟩ :=\n    processVoluntaryExit_checks computed\n  obtain ⟨e, read, delay, notFar⟩ := processVoluntaryExit_exited computed\n  exact ⟨⟨v, e, found, active, far, read, delay, notFar⟩,\n    sameSizes_processVoluntaryExit computed, notLater, noPending⟩\n\nend VoluntaryExitDelay\n\n",
+  "theorem": "VoluntaryExitDelay.voluntaryExitWithdrawableDelayExact",
+  "dependencies": []
+}

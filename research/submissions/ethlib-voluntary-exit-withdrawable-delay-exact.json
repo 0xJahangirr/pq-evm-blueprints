@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib voluntary exit exact: active far-future validator exits with withdrawable epoch at exit plus delay",
+  "claim": "Cross-function transition refinement over the pinned EthLib declarations EthLib.Consensus.processVoluntaryExit, getValidator, isActiveValidator, getCurrentEpoch, checkNoPendingWithdrawal and SameSizes (modules EthLib.Consensus.Transition.Operations and EthLib.Consensus.Proofs.Transition.Operations), ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c. Selected theorem VoluntaryExitDelay.voluntaryExitWithdrawableDelayExact proves the exact exit-lifecycle transition for a successful voluntary exit, the validator-initiated departure normative in the phase0 specification. Before the step the named validator is active in the current epoch and its exit epoch is the far future, so it is not already exiting; after the step the same index reads a validator whose withdrawable epoch is exactly its exit epoch plus MIN_VALIDATOR_WITHDRAWABILITY_DELAY, and when that delay is nonzero the exit epoch is no longer the far future. The same step keeps the validator and balance registry sizes, the exit epoch named in the message is not later than the current epoch, and no partial withdrawal is pending for the validator. Pre-state eligibility, exact withdrawable delay, registry shape and the pending-withdrawal gate are thereby synchronized across the exit transition.",
+  "novelty": "Fresh search 2026-12-28: GitHub PR title and body search in pq-evm-blueprints for processVoluntaryExit_exited, sameSizes_processVoluntaryExit and voluntaryExitWithdrawableDelayExact each returned zero. Neighbours classify the voluntary-exit operation and its first errors, replay an already-initiated exit, or gate on pending withdrawals; none composes pre-state active far-future eligibility with the exact withdrawable-epoch delay equation, the nonzero-delay exit-epoch consequence, registry-size preservation and the no-pending-withdrawal fact in one transition statement. That composed statement is proved here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2803",
+      "relationship": "Closed: exact classification of the voluntary-exit operation. Operation classification, not the composed active far-future to exact withdrawable-delay lifecycle transition with registry sizes and pending-withdrawal gate proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/640",
+      "relationship": "Closed: a replayed voluntary exit fails exactly with exitAlreadyInitiated. Replay failure, not the successful exit transition and its exact withdrawable epoch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3355",
+      "relationship": "Closed: exact classification of the voluntary-exit pending-withdrawal gate. Gate classification alone, not composed with eligibility, exact delay and registry-size preservation."
+    }
+  ],
+  "research_direction": "Voluntary exit lifecycle: active far-future eligibility, exact withdrawable delay, registry sizes",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Fresh dedup on 2026-12-28: GitHub search over pq-evm-blueprints PR titles and bodies (processVoluntaryExit_exited 0, sameSizes_processVoluntaryExit 0, voluntaryExitWithdrawableDelayExact 0; processVoluntaryExit neighbours are seven closed cards #640/#1052/#2803/#3355/#3840/#3979/#4531, no open classification), local bricks index in the workspace ledger (key lemmas 0 occurrences) and research submission slugs (no voluntary-exit-withdrawable slug). The composed lifecycle statement is unclassified in every gate.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib pinned commit for this track",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib version; root theorem stated directly over processVoluntaryExit, getValidator and SameSizes, composing the pinned Transition.Operations proofs.",
+        "priority_evidence": "Pinned commit e01e5968 in the pq-evm-blueprints Policy v7 stack, read on 2026-12-28."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-voluntary-exit-withdrawable-delay-exact.json",
+    "reproduce": "pnp check research/submissions/ethlib-voluntary-exit-withdrawable-delay-exact.json --lean with the track-pinned tools (Policy v7). Selected theorem VoluntaryExitDelay.voluntaryExitWithdrawableDelayExact, imports [EthLib.Consensus.Proofs.Transition.Operations]. Local Lean 4.36.0 lean --trust=0 exit 0 in assembled bundle form against EthLib@e01e5968; axioms propext, Classical.choice and Quot.sound only; source import lines 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x668de695b5C5fD5646D1Bb3b51362217Fd2C94e7",
+    "contributions": "Chose the target after fresh three-gate dedup, wrote and compiled the Lean proof and this record. Work done by an AI coding agent operated by the account holder.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope: one successful processVoluntaryExit step at any fork and preset. It claims nothing about how the exit epoch itself is chosen from the exit queue and churn limits, about signature verification beyond the step succeeding, about later withdrawal processing, or about states where the exit step fails."
+}
