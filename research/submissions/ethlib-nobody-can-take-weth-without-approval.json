@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Nobody can take your WETH if you approved nobody and do not touch it: proved on the deployed mainnet code, over any run of blocks",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, WethUntouched.result proves the following. Take any run of EthLib blocks from Dencun until before Hegota, with any transactions, callers and calldata. Let an account hold the 3124 bytes of code that mainnet holds at WETH, 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2, and let its ether cover the balances that it stores. Take any holder that allows nobody anything. Then after the blocks the holder has at least the WETH that it had before. The only way out is a named event in one of those blocks: the holder itself calls WETH, or a frame shows an explicit Keccak-256 clash, that is, another code with the hash of this code or one storage slot that serves two entries of the contract. In that case the statement names the block, and the holder still has its WETH before it.",
+  "novelty": "EthLib and the track prove nothing on who may lower a balance that a contract keeps. Solvency of the same contract says that all holders together can be paid; it would still hold if a caller could move the WETH of one holder to itself. This is the other half, the protection of one holder against everyone else. It needs new facts about the code: the word at an allowance slot of this owner is zero; a comparison with the caller, with the unlimited allowance, or with the amount, decides on each path whether the holder is a stranger or the amount is zero; and a write to an allowance can only be made by its owner or lower it by a covered amount. The reader of the bytecode carries these facts over all paths, a proof for both gas meters shows that each step of a real frame agrees with them, through reentry and reverts, and the kernel checks the certificate for the 3124 bytes. The balance also cannot wrap when it rises, which follows from the ether of the contract.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6317",
+      "relationship": "Open, by the same author: ether leaves a contract only when a frame of that contract sends it. It is on the ether of an account, for any code, and says nothing about the balances that a token keeps in storage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5584",
+      "relationship": "Merged, by the same author: another deployed contract, the leanXMSS verifier, answers as EthLib's verify. It follows one call of a code that writes no storage. Here the property is about who can change storage over all calls and blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3632",
+      "relationship": "Merged: a canonical paymaster approves a payment only on the claim of its owner. It is on one frame transaction of EIP-8141 and its APPROVE opcode, not on a token or its allowances."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5181",
+      "relationship": "Merged: ether is locked in a contract whose code has no byte that can send it. It is a test on single bytes about ether, and it cannot say which storage slot a write reaches or who called."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/StorageInvariant.lean",
+      "relationship": "Carries an invariant of the storage of one contract over blocks once each call of its code keeps it. Its invariant cannot mention the ether of the contract, so it cannot state that a token is backed. This result reuses its lemmas that other accounts keep the code and the storage."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/SystemCall",
+      "relationship": "Effects of the deployed bytecode of the beacon roots, block hash, withdrawal and consolidation contracts, for one system call each. None of them is a token or relates storage to ether."
+    }
+  ],
+  "research_direction": "Proves on the deployed mainnet code of WETH that the balance of a holder without approvals cannot be lowered by anyone else.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for transferFrom, approve, approval, spender, unauthorized, steal, cold wallet, WETH, ERC-20 and allowance. The approvals that appear are those of frame transactions of EIP-8141, which concern who pays for a transaction. None is about a token or about who can lower a balance in a contract.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L3064",
+        "title": "EthLib SOUNDNESS.md, the system contracts",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lists the deployed contracts whose bytecode EthLib verifies: four system contracts. No contract of users is among them, and no statement ties the storage of a contract to its ether."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for transferFrom, approve, approval, spender, unauthorized, steal, cold wallet, WETH, ERC-20 and allowance. The approvals that appear are those of frame transactions of EIP-8141, which concern who pays for a transaction. None is about a token or about who can lower a balance in a contract.",
+        "reference": "https://etherscan.io/address/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2#code",
+        "title": "Wrapped Ether (WETH9), the contract on mainnet",
+        "authors": [
+          "The WETH9 authors"
+        ],
+        "relationship": "The contract whose deployed code the statement quotes. Its source keeps balances in slot 3 and allowances in slot 4, as the statement spells out."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for transferFrom, approve, approval, spender, unauthorized, steal, cold wallet, WETH, ERC-20 and allowance. The approvals that appear are those of frame transactions of EIP-8141, which concern who pays for a transaction. None is about a token or about who can lower a balance in a contract."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-nobody-can-take-weth-without-approval.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-nobody-can-take-weth-without-approval.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The holder must allow nobody anything at the start; an approval given before is outside the result. A block in which the holder calls WETH itself, also through a delegation of EIP-7702 or as a contract, is one of the named events, and nothing is said about what follows it. The ether of the contract must cover the balances before the blocks. A companion package proves that this property lasts; here it is a premise, met by a fresh contract with empty storage, and it is not derived for the mainnet state of a given day. The blocks are those of EthLib, from Dencun until before Hegota. The code is a premise: the statement quotes the bytes that mainnet serves at that address, read on 2026-12-27 with eth_getCode from two providers. It assumes that no code of at most 23 bytes has the hash of this code. A clash of Keccak-256 in a frame is named as an alternative and not excluded. The result is about the number of WETH, not about its price."
+}
