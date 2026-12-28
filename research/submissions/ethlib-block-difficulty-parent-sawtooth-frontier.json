@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Block difficulty parent sawtooth frontier: period-2048 steps, monotonicity iff time factor at least -1, exact boundary drop below it (EthLib@e01e5968)",
+  "claim": "DifficultyParentFrontier.block_difficulty_parent_frontier characterizes how EthLib's blockDifficulty (EthLib.Execution.Blocks.Difficulty at EthLib@e01e5968) responds to the parent difficulty, for every fork, block number, timestamp, parent timestamp and ommer flag, with c the value of timeFactor and no self-defined constant in the statement. The factor c always lies in [-99, 2] for a block no earlier than its parent. Before Paris the child difficulty is exactly max 131072 (p + (p/2048)*c + bomb fork number).toNat in the parent difficulty p, and from Paris it is identically 0. So as a function of p the child difficulty is a period-2048 sawtooth: inside a period, one more unit of parent difficulty adds exactly one unit of child difficulty above the 131072 minimum, while crossing a period boundary adds exactly 1 + c (hence exactly 0 at c = -1). Consequently child difficulty is monotone nondecreasing in parent difficulty when c >= -1; but for -99 <= c <= -2 monotonicity fails with an exact quantified drop: at parent difficulty 2047999 the child difficulty exceeds that at 2048000 by exactly -c-1, so a harder parent can produce an easier child. In the saturated regime (Byzantium to before Paris, block at least 909 seconds after its parent) c = -99, the period form is max 131072 (1949*m + r + bomb fork number) for parent difficulty 2048*m + r, and the boundary drop at parent difficulty 139264 is exactly 98.",
+  "novelty": "Upstream EthLib (Execution/Proofs/Blocks/Difficulty.lean) proves the 131072 minimum, Paris zero, bomb delay/zero behaviour, timeFactor bounds and antitonicity in the timestamp, and blockDifficulty bounds and antitonicity in the timestamp, but nothing about dependence on the parent difficulty. Prior blueprint work covers other variables of the same function: closed PR #972 (bomb zero/doubling, timeFactor saturation, minimum binding), closed PR #4246 (step-lattice attainable difficulties as the factor varies), merged PR #3281 / research submission difficulty-dynamics-bomb-dominance (iterated difficulty tends to infinity), and closed PR #1999 (floor after the bomb). None states the period-2048 sawtooth in the parent difficulty, the exact inside-period +1 and boundary 1+c increments, the sharp monotonicity threshold c >= -1, or the exact -c-1 boundary drop (98 in the saturated c = -99 regime) showing a harder parent can yield an easier child. This is behavioral consensus arithmetic - monotonicity, exact increments and a sharp threshold with attained witnesses - not a decoder taxonomy.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Execution/Blocks/Difficulty.lean and EthLib/Execution/Proofs/Blocks/Difficulty.lean",
+      "relationship": "Pinned definitions of timeFactor, bomb and blockDifficulty; upstream proves minimum_le_blockDifficulty, blockDifficulty_of_paris_le, bomb_eq_zero, timeFactor bounds/antitonicity and blockDifficulty_antitone in the timestamp, but no parent-difficulty monotonicity, sawtooth period form, or boundary-drop quantification."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PRs #972, #4246, #1999, merged PR #3281, research submission difficulty-dynamics-bomb-dominance",
+      "relationship": "Cover bomb thresholds, timeFactor saturation, the step-lattice of attainable difficulties as the factor varies, the post-bomb floor, and iterated dynamics; none varies the parent difficulty at fixed factor or states the c >= -1 monotonicity threshold."
+    },
+    {
+      "reference": "Yellow Paper difficulty adjustment D(H) and EIP-2/EIP-100/EIP-649 factor rules; EIP-3675 Paris difficulty zero",
+      "relationship": "Protocol sources of the 2048 divisor, the -99 factor floor and the Paris zero; the contribution is the exact machine-checked parent-difficulty response of EthLib's implementation, including where monotonicity in the parent fails."
+    }
+  ],
+  "research_direction": "IV-H exact EthLib invariants: block-difficulty parent sawtooth and monotonicity threshold.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Difficulty.lean",
+        "title": "EthLib Execution.Blocks.Difficulty at e01e5968",
+        "relationship": "Pinned definitions of timeFactor, bomb and blockDifficulty characterized here.",
+        "priority_evidence": "The EthLib definitions and the Yellow Paper/EIP difficulty rules predate this work; only the parent-difficulty sawtooth frontier characterization is claimed.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched 2026-12-26 before building: GitHub PR search (open+closed) in MuncleUscles/pq-evm-blueprints for \"difficulty order reversal\", \"blockDifficulty monotone parent\", \"parent difficulty larger smaller\", \"difficulty sawtooth\", \"difficulty parent monotone threshold\", \"timeFactor -99 difficulty drop\", \"difficulty monotonicity\" and \"MINIMUM_DIFFICULTY blockDifficulty\" (all 0 hits), \"parent difficulty\" (3 hits: open #2318 EIP-161, closed #4944 header field readers, closed #1999 floor-after-bomb - none the same claim), blockDifficulty (6 hits incl. closed #972, #4246) and timeFactor (3 hits); full-text grep of all 1359 research submissions on origin/research at 098d3badf found blockDifficulty only in difficulty-dynamics-bomb-dominance (iterated dynamics) and timeFactor in none. Neighbouring assigned-area targets were abandoned as duplicated: block/ommer reward frontier (closed #4605, #4219), EIP-7918 excess-blob-gas order reversal (closed #465), base fee (merged #3701, #4999), gas-limit elasticity (merged #4999, #1012), withdrawal conservation (merged #1261), header field count (closed #2186)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-block-difficulty-parent-sawtooth-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-block-difficulty-parent-sawtooth-frontier.json --lean. Locally verified with Lean 4.36.0 --trust=0 -DwarningAsError=true against EthLib@e01e5968 (27-module closure of EthLib.Execution.Blocks.Difficulty), exit 0 in about 3 s; axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA8963657e30B983d31b955F96eF1E31A07256c7D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof by the contributor's agent (Muse) under Gm's direction: candidate selection after open+closed PR searches showed the reward, blob-excess, base-fee, gas-limit, withdrawal and header-field frontiers already covered and the parent-difficulty response unclaimed, statement design over pinned EthLib types with zero self-defined constants, period decomposition of the parent difficulty with exact increment and drop arithmetic, and local kernel compilation with axiom check."
+  },
+  "limitations": "Characterizes blockDifficulty as a function of the parent difficulty at fixed fork, number and timestamps, with the time factor abstracted as c = timeFactor ...; how c itself varies with elapsed time is used only through its [-99, 2] bounds and the saturated -99 regime at 909 seconds from Byzantium. The bomb term enters as the opaque summand bomb fork number; its own threshold behaviour is prior work (closed PR #972) and is not restated. Header validation (parent hash, timestamp ordering, gas used) and total-difficulty fork choice are outside this function. Hosted six-checker verification runs after submission."
+}
