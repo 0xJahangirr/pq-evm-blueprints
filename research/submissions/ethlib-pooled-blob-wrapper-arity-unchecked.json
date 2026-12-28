@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib pooled blob response accepts a one-item wrapper with no blobs: EIP-4844 network-form arity unchecked (formal)",
+  "claim": "For EthLib at pinned revision e01e5968, Contribution.result exhibits a 14-field blob transaction body whose one-item network wrapper 0x03 || rlp([tx_payload_body]), with no blobs, commitments or proofs, is accepted by the top-level pooled-response check EthLib.Execution.Network.Message.checkPooledResponse at Dencun as the answer to a request for the canonical transaction hash keccak256(0x03 || rlp(tx_payload_body)). EIP-4844 networking defines the pooled form as exactly rlp([tx_payload_body, blobs, commitments, proofs]) and requires the node to validate tx_payload_body and verify the wrapped data against it, with equal counts of versioned hashes, blobs, commitments and proofs. EthLib wireHash unwraps a type-3 payload on the first wrapper item alone, with no arity or count check, and hashes the body as the canonical transaction; checkPooled then only checks that the resulting hashes form a sublist of the requested hashes. So a response that carries no blob data at all passes the pooled-response check for the requested blob transaction.",
+  "novelty": "GitHub search on this track returned total 0 for networkBody, total 2 for wireHash and for checkPooledResponse. The open wireHash neighbour #1701 is the EIP-8141 frame identifying hash, a different defect in the same function; patch grep of #1701, #2882 (blob network-form classification), #2314 (announcement/broadcast classification), #2170 and #3161 (response/checkPooled classifications) found no checkPooledResponse arity or one-item-wrapper acceptance claim. Upstream EthLib at e01e5968 decodes and validates the four-item network form in Transactions.Network, but the eth pooled-response path never calls it: wireHash reads only the first wrapper item and checkPooledResponse checks only request-id equality and hash sublist order.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1701",
+      "relationship": "Open result on the same wireHash function: pooled frame transactions are identified by the wrong hash under EIP-8141. It does not exhibit a type-3 one-item wrapper, missing blobs/commitments/proofs, or acceptance by checkPooledResponse."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2882",
+      "relationship": "Open exact classification of the blob network-form admission gate. Patch grep found no checkPooledResponse or wrapper-arity acceptance claim; it classifies the network-form decoder, not the pooled-response check accepting a wrapper the decoder rejects."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2314",
+      "relationship": "Open classification of transaction announcement and broadcast admission, mentioning wireHash and startsWithList. It does not state that a one-item blob wrapper answers a pooled request for the canonical hash."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-4844#networking",
+      "relationship": "Normative rule: the pooled form is rlp([tx_payload_body, blobs, commitments, proofs]) and the node must validate the body and verify the wrapped data against it. The present result is the concrete EthLib counterexample at checkPooledResponse."
+    }
+  ],
+  "research_direction": "EIP-4844 pooled blob wrapper arity missing from EthLib checkPooledResponse: one-item wrapper without blobs validates",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read wireHash/networkBody/checkPooled in EthLib.Execution.Network.Transactions and Message.checkPooledResponse at pinned e01e5968: a type-3 payload whose first wrapper item is a list is unwrapped to that item and hashed as the canonical transaction, with no wrapper arity, blob, commitment or proof count check, and checkPooled only tests hash sublist order. Dedup on 2026-12-27: GitHub search networkBody total 0, wireHash total 2 (#1701 frame hash, #2314 announcement classification), checkPooledResponse total 2 (#2170, #3161 classifications); patch grep of #1701/#2882/#2314/#2170/#3161 found no one-item-wrapper acceptance. The witness body has the 14 fields of a blob transaction payload body with one versioned hash; wrapper and body bytes are obtained from RLP encode with decode/listEncodings recovered by the upstream round-trip theorems, so no hash or decoder computation enters the kernel check."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pooled-blob-wrapper-arity-unchecked.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-pooled-blob-wrapper-arity-unchecked.json --lean (Wave2 Lean 4.36 verifier, protocol da044c0f), or pnp preflight on the pull request for the hosted 6-checker run. Locally verified with lean --trust=0 exit 0 in about 1.5 seconds against the EthLib@e01e5968 import closure of EthLib.Execution.Network.Message plus the RLP round-trip proof modules; axioms are propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x03ADDE5E69178d80f605f4dAC847563268A8977A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found that EthLib wireHash unwraps a type-3 pooled payload on its first wrapper item alone, with no arity or count check, and proved a concrete witness: a 14-field blob transaction body in a one-item wrapper with no blobs, commitments or proofs hashes as the canonical transaction and passes Message.checkPooledResponse at Dencun as the answer to a request for that hash, against the EIP-4844 networking form and validation rule."
+  },
+  "limitations": "The witness is at Dencun with one concrete 14-field body, and the statement is about wireHash/checkPooled/checkPooledResponse only. EthLib separately decodes and validates the four-item network form in Transactions.Network, and a caller that runs that decoder on pooled bytes would reject this wrapper; neither is claimed broken here. The point is the pooled-response entry point itself, where EIP-4844 places the validation duty: the response check accepts a wrapper carrying no blob data as the requested blob transaction. No claim about frame transactions, eth/72 elided forms, or blob counts in a well-formed wrapper."
+}
