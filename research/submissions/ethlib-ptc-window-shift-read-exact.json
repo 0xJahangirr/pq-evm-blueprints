@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib PTC window shift read exact: retained committee kept, fresh epoch computed, dropped epoch refused, retained votes accepted",
+  "claim": "Over ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, PtcWindowShiftRead.ptcWindowShiftReadExact proves the read-side trichotomy of the EIP-7732 payload timeliness committee window shift. For every preset, fork at or after Glamsterdam, config and state whose processPtcWindow succeeds, and every state one epoch later holding the shifted window (with the stated 64-bit window/lookahead fits and a nonempty epoch): (1) a slot in a retained epoch (current through lookahead, at or after the Gloas fork epoch) reads through getPtc exactly the committee the unshifted window held for that slot; (2) a slot in the fresh epoch after the lookahead reads exactly computePtc config state slot, the committee computed from the pre-shift state; (3) a slot in the dropped previous epoch is refused with exactly AccessorError.ptcSlotOutOfRange slot other.slot; (4) a payload attestation for a retained slot has exactly the same getIndexedPayloadAttestation after the shift as before it; and (5) such an attestation that names the parent root, sits in the slot before the shifted state, indexes successfully from the unshifted window and validates in the shifted state is accepted by processPayloadAttestation in the shifted state, returning it unchanged. So the epoch-boundary rotation is read-correct: no retained committee changes, the only new committees read are the freshly computed epoch, and the dropped epoch cannot be read or voted with after the boundary.",
+  "novelty": "Checked live 2026-12-26 (UTC) and rechecked live 2026-12-28 (UTC) against MuncleUscles/pq-evm-blueprints research head 6afd91a7f3a6a01297409996e47fe5250c7ced0c and hosted open-policy.json on main dce740663866 (EthLib pin e01e59681bcd unchanged, admission open): this slug is absent on research (404 for both submission and artifact), code search for the slug returns 0; issue/PR search returned 2 for ptc-window-shift (closed unmerged #4144 generic committee window shift, closed unmerged #2624 PTC window epoch-transition classification), 7 for processPtcWindow and 12 for getPtc, none stating the getPtc retained/fresh/dropped trichotomy joined to indexed-attestation and processPayloadAttestation acceptance across the boundary. Closest open work is #5730 (Beacon API statePtc whole answer through getPtc, no shift), #2712 (Hegota processEpoch stage classification) and #6375 (opened 2026-12-27, PQ fork-choice payload committee vote retention through getPtc, no window shift). The merged neighbours ethlib-mainnet-aggregation-window-shift-read-exact and the mainnet proposer-lookahead shift-read (#5769, merged 2026-12-26) prove the analogous read refinement for other windows/schedules, not for the PTC window or its payload attestation consumer.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/PayloadTimeliness.lean",
+      "relationship": "Pinned upstream lemmas processPtcWindow_spec, getPtc_ok_of_processPtcWindow, ptcWindowPosition_sound, ptcWindowPosition_of_le and getPtc_exists, and the definitions in EthLib/Consensus/PayloadTimeliness.lean (processPtcWindow, getPtc, ptcWindowPosition, computePtcOf/computePtc, getIndexedPayloadAttestation, processPayloadAttestation). Upstream states the shifted entries and one retained-read direction; it does not state the forward retained equality, the fresh-epoch computePtc read, the dropped-epoch refusal, or attestation acceptance across the boundary proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2624",
+      "relationship": "Closed unmerged: exact classification of the processPtcWindow stage itself (checked epoch computation, fresh committee computation, first failure). It classifies the transition, not reads of the shifted window by getPtc or payload attestation acceptance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1265",
+      "relationship": "Closed unmerged: exact replay of repeated processPtcWindow applications at a fixed slot. It does not move to the next-epoch state or classify getPtc reads and attestation acceptance there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5730",
+      "relationship": "Open: Beacon API statePtc whole answer through getPtc (Gloas-only success, window committee, size, code-400 refusals) with no window shift. This submission is about the shift transition joined to the read and its attestation consumer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib-mainnet-aggregation-window-shift-read-exact.json",
+      "relationship": "Merged precedent: aggregation-committee window shift read refinement at Preset.mainnet. Analogous shape for a different window; it says nothing about the PTC window, getPtc, or payload attestations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5769",
+      "relationship": "Merged 2026-12-26: mainnet proposer-lookahead shift read exact. Analogous shift-read shape for the proposer schedule, not the PTC committee window or its vote acceptance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6375",
+      "relationship": "Open since 2026-12-27: PQ fork-choice payload committee vote retention after timely sends, using getPtc for the stored block state slot. It counts retained positive votes in the fork-choice store; it does not shift the PTC window or classify getPtc reads and attestation acceptance in the next-epoch state."
+    }
+  ],
+  "research_direction": "EIP-7732 PTC window rotation: shift transition joined to getPtc reads and payload attestation acceptance",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732: Enshrined Proposer-Builder Separation",
+        "authors": [
+          "EIP-7732 authors"
+        ],
+        "relationship": "Defines the payload timeliness committee and its window over previous/current/lookahead epochs, rotated at each epoch boundary; the shift and reads refined here are that window transition and consumer.",
+        "priority_evidence": "Published EIP predates this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib pinned commit for this track",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib version; root theorem stated directly over processPtcWindow, getPtc, computePtc, getIndexedPayloadAttestation, processPayloadAttestation, isValidIndexedPayloadAttestation, BeaconState, Config, Preset and getCurrentEpoch.",
+        "priority_evidence": "Pinned upstream commit predates this submission."
+      }
+    ],
+    "discovery_basis": "Read-side frontier of the pinned PTC window family, found by searching merged, open and closed pull-request titles and the research tree for processPtcWindow/getPtc and reading the pinned PayloadTimeliness definitions and upstream proof lemmas; upstream states the shifted entries and one retained-read direction, while the forward retained equality, fresh-epoch computePtc read, dropped-epoch ptcSlotOutOfRange refusal and retained-vote indexed/acceptance preservation across the boundary are not stated there or in the closest submissions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ptc-window-shift-read-exact.json",
+    "reproduce": "pnp check research/submissions/ethlib-ptc-window-shift-read-exact.json --lean with the track-pinned tools; root theorem PtcWindowShiftRead.ptcWindowShiftReadExact, imports [EthLib.Consensus.Proofs.PayloadTimeliness], Lean 4.36.0, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbB965e05c9DbA37b61d609d8E0AfcFe3dB3cf6Fc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Muse Spark 1.3 in Muse rechecked novelty and the hosted EthLib pin live, audited the pinned PayloadTimeliness definitions and upstream lemmas, chose the retained/fresh/dropped read trichotomy plus attestation acceptance as the frontier not stated upstream or in merged/open submissions, and wrote and compiled the proof locally against the pinned EthLib module chain. No PR, sign or submit was performed in the local build session."
+  },
+  "limitations": "The post-shift state is abstract: one epoch later and holding the shifted window, with explicit 64-bit fits for the lookahead and window; the theorem does not prove that a particular epoch-transition caller produces such a state. Acceptance assumes the indexed form succeeds from the unshifted window and validates in the shifted state (validator registry and domain effects live inside that validity hypothesis). This is a characterization of pinned EthLib behaviour, not a bug report and not a proof that the configured fork epochs or preset parameters are the right protocol values."
+}
