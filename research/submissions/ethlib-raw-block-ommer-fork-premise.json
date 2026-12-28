@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The raw form of every old block decodes back to the same block: its uncles need no extra assumption in a valid chain view (SOUNDNESS.md:10164)",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibRawBlockOmmerFork.result proves the following. SOUNDNESS.md says at line 10164 that the raw block of debug_getRawBlock decodes back to the block only when each ommer is at the fork that the decoder gives its own number (BlockRecord.decode_rawBlock), and at line 10165 that a valid view does not check the fork of an ommer against the fork schedule of the chain, so that condition is a hypothesis. This lemma discharges it for every canonical block above the lowest of a valid view. If ChainView.Valid holds for a view v, every fork of v.config before Paris activates by block, i + 1 is below the length of the canonical chain, and the raw block of v.canonical[i + 1] is raw, then bodyItems of that block gives items and Block.decode with the decoder fun n => (v.config.activeFork n 0).getD .frontier returns exactly items. The decoder reads only the number and the chain configuration, so a client can run it on raw bytes alone. The lemma also proves that mainnet meets the premise on its configuration, so on mainnet the decode back holds with no hypothesis beyond validity of the view. The proof takes the state transition that Valid.follows gives for the block: before Paris its checks run validateOmmers, whose fork check puts each ommer at the fork that activeFork gives its number and timestamp, before Paris; a fork before Paris that activates by block is the same at time zero, by activeFork_eq_some_iff; from Paris checkBlock_paris leaves no ommer.",
+  "novelty": "BlockRecord.decode_rawBlock in Proofs/Rpc/Raw.lean takes the fork of each ommer as a hypothesis, and SOUNDNESS.md states that a valid view does not supply it. No theorem ties the decode back to the view. The ommer check of the state transition does fix the fork of each ommer, but by number and timestamp, while the decoder reads only the number. The proof here closes that gap: it shows that the fork check of validateOmmers, which Valid.follows reaches through stateTransition_steps, gives the fork that the number schedule alone gives, whenever forks before Paris activate by block, and that mainnet meets that condition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Raw.lean",
+      "relationship": "BlockRecord.decode_rawBlock is the decode back with the ommer fork as a hypothesis. The lemma here discharges that hypothesis in a valid view."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Ommers.lean",
+      "relationship": "validateOmmers_activeFork gives the fork of each valid ommer by number and timestamp. The lemma here turns it into the fork by number alone."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Transition.lean",
+      "relationship": "checkBlock_validateOmmers and checkBlock_paris give the ommer checks before Paris and the empty ommers from Paris. The lemma here uses both through stateTransition_steps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2339",
+      "relationship": "Classifies the debug raw getters and their outputs. It does not decode a raw block back or touch the fork of an ommer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3363",
+      "relationship": "Classifies the named fork block decode entry, which takes ommers at the fork of their number as given. The lemma here derives that fact for blocks of a valid view."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5830",
+      "relationship": "Merged: an unresolved parameter gets the same unknown block error from every raw block getter. It is about requests that find no block and never decodes one."
+    }
+  ],
+  "research_direction": "Discharges the ommer fork premise of the raw block decode for blocks that a valid RPC view gives.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-22 for decode_rawBlock, getRawBlock, rawBlock ommer fork, ommer fork schedule, ommer fork decoder and raw block decodes. The hits are 2338, 2339 and 2340 on the debug raw getters, 3363 on the named fork block decode entry and 2563 on the pre-Paris header entry; none decodes a raw block of a view back or derives the fork of its ommers.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, raw getters",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 10164 and 10165 state the decode back with the ommer fork as a hypothesis that a valid view does not supply."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-22 for decode_rawBlock, getRawBlock, rawBlock ommer fork, ommer fork schedule, ommer fork decoder and raw block decodes. The hits are 2338, 2339 and 2340 on the debug raw getters, 3363 on the named fork block decode entry and 2563 on the pre-Paris header entry; none decodes a raw block of a view back or derives the fork of its ommers."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-raw-block-ommer-fork-premise.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-raw-block-ommer-fork-premise.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The lowest block, side blocks and the pending block are inputs of the view whose ommers no state transition checks, so the lemma does not cover them. A configuration with a fork before Paris that activates by time does not meet the premise."
+}
