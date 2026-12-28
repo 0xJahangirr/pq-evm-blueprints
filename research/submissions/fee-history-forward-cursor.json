@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "One forward scan computes the EthLib fee history reward row",
+  "claim": "For any block record, configuration and percentile list accepted by percentilesIncreasing, a single cursor fold equals BlockRecord.rewards. After the existing sorting and gas sum, the fold takes one tick per request plus one per sorted record, including any idle ticks. It advances a row only after a failed threshold test and holds that row when emitting a tip. Each tick performs at most one scaled comparison.",
+  "novelty": "Sharing a cursor is established practice, including go-ethereum v1.15.11 Oracle.processBlock. Our contribution is the proved refinement with EthLib exact decimal comparisons and the sum of row weights, without a floating-point threshold. The native map restarts tipAt for each query. The refinement instead carries the remaining records, remaining queries, cumulative gas and reversed output. A failed comparison discards one record for all later queries at once, even across mixed decimal exponents. This needs a suffix invariant for the whole pending output. Sortedness of the input tips and positive weights are unnecessary for that invariant. The result plugs directly into the reward field of ChainView.feeHistory.",
+  "research_direction": "Exact computation of gas-weighted RPC reward percentiles",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4154",
+      "relationship": "Gives the threshold law for individual tips, not a cursor shared across a whole request."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4782",
+      "relationship": "Lifts monotonicity to successful responses. Here the invariant preserves exact remaining outputs rather than only their ordering."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4597",
+      "relationship": "Reconstructs inputs from receipt responses. The present theorem changes the evaluation algorithm after those inputs are available."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5930",
+      "relationship": "Compares two reward functions using a determining set of requests. It does not fuse the independent scans on one block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5753",
+      "relationship": "Earlier reward equality probes address test selection rather than simultaneous execution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6426",
+      "relationship": "The validation condition concerns percentile order. We use the actual guard and compute all outputs."
+    }
+  ],
+  "limitations": "The budget counts fold ticks after forming sortedTips and the total. It does not bound arithmetic bit cost, sorting, reversal or end-to-end RPC time. No performance measurement or change to the deployed implementation is claimed. The final record and empty block follow the native fallbacks.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Fees.lean",
+        "title": "Fee history reward selection",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The reward row uses repeated scans over one sorted list. The cursor consumes the same total and decimal comparator.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Fees.lean",
+        "title": "Exact comparison and fee history equations",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses scaledLt_eq and the threshold reasoning underlying reaches_of_lt. The history equation connects the replacement to a successful request.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/go-ethereum/blob/v1.15.11/eth/gasprice/feehistory.go#L143-L153",
+        "title": "Oracle.processBlock",
+        "authors": [
+          "go-ethereum contributors"
+        ],
+        "relationship": "An earlier cursor algorithm for reward requests. Its numeric threshold and source of total gas differ from this EthLib proof.",
+        "priority_evidence": "Published go-ethereum v1.15.11, eth/gasprice/feehistory.go."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation against indexed public PRs and the closest accessible submissions. No priority is claimed for the underlying mathematics. Coverage is limited by public indexing and terminology."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fee-history-forward-cursor.json",
+    "reproduce": "Run pnp check research/submissions/fee-history-forward-cursor.json --lean with the pinned policy. Select ForwardRewards.row."
+  },
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6"
+    },
+    "contributions": "AI-assisted research with OpenAI Codex. Codex wrote the Lean proof, the independent use example and the submission draft."
+  }
+}
