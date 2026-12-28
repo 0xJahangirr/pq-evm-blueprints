@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "PQ payload committee vote retention after timely sends",
+  "claim": "In an EthLib honestForkChoice execution at PQ or later, assume partial synchrony with stabilization time G and delay D. Fix an honest receiver with a reachable starting store. At event k its store is UpToDate, holds state B for root r and is in B.slot. Let C be the payload committee returned by getPtc for that slot in B, with N positions. Choose either payload presence or blob data availability and any set X of positions. A matching message names the member at that position, r and B.slot, and passes validatePtcMessage at k. For every position in X, its member is honest and sent a matching positive message at an event j with max(time(j), G) + D <= time(k).\n\nFor any n >= k, remove a position from X if at some event l with k <= l < n the receiver is in B.slot and sees a matching negative message that was absent from its view at k. At n the selected vote map contains an array for r of size N. Every remaining position holds some true, and the number of positive entries is at least the number of remaining positions. Repeated members count by position.",
+  "novelty": "SOUNDNESS.md:13472 asks how payload committee votes reach the proposer. Unlike the ranked votes in VoteDelivery, a positive committee bit can be overwritten. Reachability gives both arrays and their sizes, so a visible matching vote can run the handler. UpToDate then forces its bit at k. Every matching vote in that view must agree at the seat, so replaying any of them preserves the positive bit.\n\nThe proof follows the block state and each selected seat through all eight receiver moves. A changed seat requires a visible wire vote for its member, root and slot. With the block state fixed, only the slot test depends on the store. The vote therefore passes the checks at k too. A negative write would witness exactly the exclusion in the bound. No accepted batch, initial vote lookup or later fixed point is assumed.\n\nAt a proposal event, apply the result independently to the two bits. If each remaining set has more than N / 2 seats, the lookups, sizes and counts supply the four vote premises of ProposalAt.extendsPayload_of_timely. The two sets need not coincide.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+      "relationship": "Lines 13466-13474 distinguish delivery to the proposer from the separate assumption on the head. This result addresses delivery and retention for a receiver in the slot of the stored block state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BuilderReveal.lean",
+      "relationship": "Lines 56-65 require the two arrays and strict majorities. The count bounds here compare directly with those thresholds."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/VoteDelivery.lean",
+      "relationship": "VoteAt.recorded_of_le retains a rank for an accepted ordinary attestation, not a value in an array that later votes can overwrite."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/StoreEntries.lean",
+      "relationship": "Reachable stores have sized vote arrays for known blocks. These facts alone allow every seat to be unset."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Handlers.lean",
+      "relationship": "The handler writes all matching positions on success. We derive success at k and identify the only possible sources of later changes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/5ae2aed44229c13abfc4abc6d978515fc8068d60/research/submissions/eip7732-builder-reveal-join.json",
+      "relationship": "The proposal and payment result starts with both majorities in the store. It does not derive either count from sends."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/5ae2aed44229c13abfc4abc6d978515fc8068d60/research/submissions/ptc-batches.json",
+      "relationship": "This characterizes permutations of isolated handler calls. Here each execution fixes the order and can interleave blocks, ticks and other moves."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/5ae2aed44229c13abfc4abc6d978515fc8068d60/research/submissions/pq-ghost-delayed-pivot.json",
+      "relationship": "This compares heads with and without an accepted batch before a tick and import. It assumes successful processing and reads the vote arrays before the tick."
+    }
+  ],
+  "research_direction": "Derive the vote counts needed for builder reveal from timely committee sends in the PQ fork choice network.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/VoteDelivery.lean",
+        "title": "Conditional delivery of accepted votes",
+        "authors": [
+          "fradamt-agent",
+          "Thomas Coratger"
+        ],
+        "relationship": "Extends the delivery and fixed point argument of UpToDate.recorded and VoteAt.recorded to payload committee messages. VoteAt.recorded_of_le uses monotone ranks rather than a bound on lost seats.",
+        "priority_evidence": "VoteDelivery.lean:624-720. The delivery argument dates to e8fccdc3475b32e8c27aff8c0e75b9f0c0a4a5ce, with changes in 6e24e3ca9cb0b6b63f484f3b7dda35d9d227d96f. The first commit also credits Caspar Schwarz-Schilling, Amp and Claude Opus 5.5."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/StoreEntries.lean",
+        "title": "Proofs: each known block of a reachable store has its entries",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "Uses the public entry and size theorems. Adapts the private proofs for ticks, attestations and slashings to show preservation of one selected seat.",
+        "priority_evidence": "StoreEntries.lean:883-927, 1019 and 1121-1135. The tick proof appears in 64d7421c065ea8cc95d22f3cfdfb164762f318e5 and d2e0f90464f61fcdd58b5a23574cd6846c3b2201."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Handlers.lean",
+        "title": "Proofs: the handlers of the fork choice",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "Uses the postcondition for an accepted vote at k and adapts its handler analysis to recover a validated message from any subsequent change at a seat.",
+        "priority_evidence": "Handlers.lean:2224-2242 and 2887-2939. The accepted vote theorem dates to 0c1e614368c508a1023bfafa564054ec78041bce."
+      }
+    ],
+    "discovery_basis": "Discovery refers only to the new Lean retention bound from timely sends through arbitrary receiver moves, not to the underlying delivery argument, store invariants or handler proofs credited in provenance.sources. We compared the pinned EthLib proofs, later local pq and master revisions, and merged research through 26f38105a6c457c21681edccb61b2dc483c7d554. We also searched open contribution titles. The silent seat result uses a lower bound on unregistered positions and assumes that intervening steps preserve the records. The honest seat result links duties to a single handler call. We found no equivalent loss bound in that search, which cannot establish priority outside the material examined."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-ptc-delivery-retention-under-synchrony.json",
+    "reproduce": "Run pnp check research/submissions/pq-ptc-delivery-retention-under-synchrony.json --lean with the pinned v7 image. For an illustrative run, use PQ, the minimal preset and config with GLOAS_FORK_EPOCH = 0, Assignment.single 0 0 0 and genesis time 0. Decode the default SSZ state and block, put one default PQ validator in the state and set the block stateRoot to the hash tree root of that state. Start both honest nodes at the resulting fork choice anchor at time 0. With acceptAll for this test only, let validator 0 send both bits true for the anchor at time 0 with zero signatures. Deliver to both, wait until 1 ms, tick receiver 1 and process the vote. Take k = 5, G = 0 and D = 1. Wait until 6000 ms, tick receiver 1, take n = 7 and continue with unbounded waits. All eight seats name validator 0. Both arrays keep eight positives. The vote carries no ordinary attestation statements, and the singleton view at k permits only replay or a tick to the same time."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "We developed the retention criterion, formalized the proof and evaluated a handler example with AI assistance. The proof adapts the CC0-1.0 EthLib arguments identified in provenance.sources."
+  },
+  "limitations": "Partial synchrony gives visibility, not processing. The theorem requires an up-to-date receiver in the slot of the stored block state, using the committee returned by getPtc for that slot, and actual timely sends that pass its checks. Because UpToDate requires a fixed point of all moves on view k, conflicting valid committee votes already in view k make UpToDate unsatisfiable at k. Honest membership alone does not guarantee these sends or rule out conflicting votes. A newly visible negative need not be processed, so the bound can undercount. It does not establish signature security, a proposal, payload verification, viability, head ancestry or finality. In a minimal PQ example with test signature checks, one vote set all eight seats. A tick into the next slot preserved both arrays. We evaluated these handlers and checked the example execution and fixed point by inspection, not by a formal existence proof."
+}
