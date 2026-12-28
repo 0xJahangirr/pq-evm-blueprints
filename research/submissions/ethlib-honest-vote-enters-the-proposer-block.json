@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An honest vote is not lost between two nodes: if its target is on the chain of the proposer, the block step accepts it until the next epoch ends",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, VoteEntersBlock.result proves the following. Take the network model of the honest fork choice in EthLib, at any fork from Electra to the last one before PQ, Gloas included, where all honest stores start from one anchor. Honest validators make their duty votes, each from its own store. An honest proposer builds on a block of its own store and advances the state of that block to its own slot. The proposer may follow another head than the voters, and the votes may have different heads. The one link asked for is the target: the chain of the proposer passes through the target block of each vote. Then the attestation steps of the proposer accept the whole list of votes, one after the other, whenever the slot of the block is after the slot of each vote and not past the end of the epoch after its target. At the end each voter holds the timely target flag. If this fails, two honest stores hold different blocks at one root, which is a hash collision. The theorem does not assume that the source of the vote matches the state of the proposer, that the signature is valid there, or that the history of the proposer names the target: all three are proved from the two stores. From Gloas the same holds for the payload index: a vote that the state of the proposer reads as one for the block of its own slot has index 0.",
+  "novelty": "SOUNDNESS.md says at line 5992 that no theorem yet shows that honest votes reach the blocks of the epoch, and at line 8589 that no theorem yet derives it from the network model. The library accepts an attestation in one given state, under a source match, a committee check and a signature check that are read in that same state (line 8628 says that the last two stay hypotheses and that Gloas is left out). Here the voter and the proposer are two nodes with two stores and maybe two heads, and the checks move from one to the other. The step that makes this work is a relation from the state of the target to every later state of the fork: it keeps the registry keys, the fork data, the committees and, across one epoch boundary, the justified checkpoint, which moves from current to previous. A store lemma then shows that the state of a checkpoint is related in this way to each state that a store advances from any descendant, also when the first slots of the epoch are empty. So the source of the vote is the one that the block step asks for, in the same epoch and in the next one. The list of votes is run in full, with the flags of the first votes kept by the later ones.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4947",
+      "relationship": "Merged: finality of anchored epochs from the network model. It takes as a premise that the votes are included in the blocks of the run. Here nothing is included yet: the theorem shows that the block step of the proposer accepts the votes, which is the part that such a premise leaves open."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6430",
+      "relationship": "Open, by the same author: an epoch is finalized when honest attesters agree and a chain includes their votes. The inclusion is a premise there. Here it is shown that an honest proposer can include them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6439",
+      "relationship": "Open, by the same author: each honest vote passes the committee check in the state of its target, and honest nodes count it in the fork choice. That check is a premise here, in the same form. That submission stops at the store; this one is about the state transition of a block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6447",
+      "relationship": "Open, by the same author: a validator on duty can always vote and its own node accepts the vote. It is about one node and its store. Here the vote goes to the block of another node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5625",
+      "relationship": "Merged: an attestation that passes its checks before a fork upgrade can be carried over it and passes them after it. It covers the committee and signature checks along a chain; the source, the stores and the step itself are not in it. Here there is one fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5716",
+      "relationship": "Merged: two honest stores read one vote state and one target, so what gossip reads for an aggregate holds at an honest includer that holds the voted block. It stops at these reads. Here the source, the signature and the target root are carried on to the state of the proposer and the block step is run, also when the proposer is on another head and does not hold the voted block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4908",
+      "relationship": "Merged: for a vote for the canonical ancestor at its slot, the history of the state and the slot of the block in the store agree on whether the vote is for its own slot. The same link is proved here on the way, for the lookahead state of the proposer, and used for the payload index of an honest vote."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/AttestationAccepted.lean",
+      "relationship": "processAttestation_exists_ok accepts one attestation in one state when that state gives the source, the committee check and the signature check. It is used for the last step here, after those three are proved for the state of the proposer. RunKept.attestationChecks (SigningContextKept.lean) moves the last two checks between runs and is used too; it does not cover the source or the target root. One private lemma of LivenessRecentVotes.lean is repeated here."
+    }
+  ],
+  "research_direction": "From the network to the chain: honest votes of one node in the block of another node",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for processAttestation with VoteAt, HonestVoteData, inclusion of honest votes, vote accepted by the proposer, and the lines 5992, 8589 and 8630 of the soundness notes; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Line 5992 and line 8589 say that no theorem yet shows that honest votes reach the blocks; line 8628 says that the committee check and the signature check stay hypotheses of the accepted attestation."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for processAttestation with VoteAt, HonestVoteData, inclusion of honest votes, vote accepted by the proposer, and the lines 5992, 8589 and 8630 of the soundness notes; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestDuties.lean",
+        "title": "EthLib, honest duties",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines HonestVoteData and VoteAt, the vote that an honest validator makes from its own store."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for processAttestation with VoteAt, HonestVoteData, inclusion of honest votes, vote accepted by the proposer, and the lines 5992, 8589 and 8630 of the soundness notes; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Operations.lean",
+        "title": "EthLib, block operations",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines processAttestation, the step that the theorem runs over the list of votes."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-28 for processAttestation with VoteAt, HonestVoteData, inclusion of honest votes, vote accepted by the proposer, and the lines 5992, 8589 and 8630 of the soundness notes; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-honest-vote-enters-the-proposer-block.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-honest-vote-enters-the-proposer-block.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It is a theorem on the EthLib model and says nothing on client programs. It covers the forks from Electra to before PQ, for stores of one fork, with the target past the first two epochs and before the next upgrade. The chain of the proposer must hold the target of each vote; a vote for a target on another branch is not covered. That a proposer puts the votes in its block is not shown, only that the attestation steps accept them. The votes are taken as sent, each for one validator: their aggregation, the limit on the number of attestations in a block, the delivery of the votes to the proposer in time, and the other operations of the block are outside the statement. The block that is built on is not the anchor block, the anchor is at the start of an epoch, and held blocks have nonzero state roots. Each vote passes the committee check in the state of its target, a premise. The proposer index of the state is given and is in the registry, the lists of flags match the registry, and the balances are within a budget that leaves room for the rewards; from Gloas the pending builder payments leave room for the weight of the voters. The preset conditions are stated and hold on mainnet. The other outcome is a hash collision between two honest stores."
+}
