@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Deposit effective-balance amount-count exact frontier: amounts from ceil(k/I)*I reach level k up to the credential cap",
+  "claim": "For pinned EthLib@e01e5968, getValidatorFromDeposit is the stage that builds the registry entry a deposit creates (addValidatorToRegistry and the pending-deposit application): a deposit amount a creates effective balance min(a-a%I,M), where I=EFFECTIVE_BALANCE_INCREMENT and M is the largest effective balance for the withdrawal credentials at the fork. Contribution.result counts amounts a=0..N (N<2^64, I>0): for 1<=k<=M exactly (N+1)-min(N+1,ceil(k/I)*I) amounts reach effective balance at least k and none reach a level above M; the cap M is reached exactly from ceil(M/I)*I on; a level v<M is hit exactly on the increment interval [v,v+I) when I divides v and never otherwise; below the saturation threshold the amount left over is exactly the rounding remainder a%I and above it the whole excess a-M; one more increment of amount raises the effective balance by one increment until the cap; and M is the Electra compounding cap for compounding credentials, the activation balance for other credentials from Electra, and the plain maximum before Electra.",
+  "novelty": "Transition connection: getValidatorFromDeposit is not a standalone rounding; it sets the effective balance, hence the reward weight and the activation eligibility, of every validator a deposit creates, with the Electra compounding cap of EIP-7251 read from the withdrawal credentials. The quantitative obstacle is the interaction of the increment rounding with that cap: a level k is first reached not at k but at the first whole-increment amount ceil(k/I)*I, levels below the cap that are not whole increments are never attained, the cap itself is first reached at ceil(M/I)*I which can overshoot M by almost an increment, and the leftover amount switches from the bounded rounding remainder to the unbounded excess over the cap exactly at that saturation threshold. Counting amounts by the effective balance they create, with the exact fiber interval and the credential-dependent cap regimes, is the new content.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #3924 EthLib round-to-increment law: greatest increment multiple below the amount, exact gap, monotone and idempotent",
+      "relationship": "Proves the rounding roundToIncrement used by the churn limits as a greatest-multiple law; it does not anchor to getValidatorFromDeposit, has no credential cap M, and does not count deposit amounts by effective balance, give the ceil(k/I)*I level threshold, the cap saturation threshold, or the exact fiber interval."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PRs #3962/#4261 EthLib mainnet effective-balance hysteresis exact trichotomy and open PR #2046 exact effective-balance hysteresis deadband census",
+      "relationship": "Classify updatedEffectiveBalance, the epoch update of an existing validator's effective balance inside its hysteresis band; they do not count deposit amounts creating a new validator, nor the rounding-plus-cap distribution of getValidatorFromDeposit."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #1289 Exact withdrawal-credential classification, effective-balance caps, and activation eligibility for EthLib Consensus",
+      "relationship": "Classifies credential kinds, their effective-balance caps and activation eligibility; it does not count deposit amounts by the effective balance they create, nor give level thresholds, saturation, fibers or leftovers for getValidatorFromDeposit."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research slug ethlib-pq-credentials-effective-balance-spec",
+      "relationship": "Specifies effective balances for PQ credentials; it is not an amount-count distribution over deposit amounts for the deposit-created validator at every fork and credential kind."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #564 EIP-8483: deposit-created validator's PQ registration exact increment and exit removal",
+      "relationship": "Tracks the PQ registration and exit removal of a deposit-created validator; it does not count amounts by effective balance or give the rounding/cap thresholds and fibers."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research slug churn-limit-threshold-exact",
+      "relationship": "Gives churn-limit thresholds in total active balance, where rounding to an increment also appears; it does not anchor to the deposit transition stage or count deposit amounts by created effective balance."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #5448 base-reward-per-increment-total-count-exact-frontier (credited), PR #5759 epoch-inactivity-penalty-delay-count-exact-frontier (closed, merit rejected) and PR #6310 inclusion-delay-attester-reward-count-exact-frontier (closed 2026-12-28, merit rejected)",
+      "relationship": "Count total active balances by per-increment base reward, inactivity delays by penalty, and inclusion delays by attester reward in epoch rewards transitions; different transition stages, variables and formulas from the deposit amount to effective balance map counted here."
+    }
+  ],
+  "research_direction": "Deposit transition: exact deposit-amount thresholds for the effective balance of a newly created validator",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned commit e01e5968 (EthLib/Consensus/Transition/Operations.lean getValidatorFromDeposit, EthLib/Consensus/Credentials.lean maxEffectiveBalanceAtFork)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned definition of the validator a deposit creates, whose effective balance is the deposit amount rounded down to a whole effective-balance increment and capped at the largest effective balance for its withdrawal credentials at the fork; addValidatorToRegistry and the pending-deposit application build registry entries through it.",
+        "priority_evidence": "Three-gate sweep 2026-12-25: research tree 1221 artifacts/1261 submissions contains no deposit-effective-balance or amount-count slug (28 deposit artifacts, 5 effective-balance artifacts, all different topics); local bricks index (1136 bricks, generated 2026-12-11) mentions getValidatorFromDeposit once inside a pending-deposit brick and has no deposit-effective entry; GitHub issue search getValidatorFromDeposit total 1 (closed #564, PQ registration), withdrawalMaxEffectiveBalance total 3 (open #1289 credential caps, two closed), and deposit amount effective balance count frontier total 0, with 836 open PRs in the repo at sweep time."
+      }
+    ],
+    "discovery_basis": "getValidatorFromDeposit sets the created validator effective balance to min(cap, amount rounded down to a whole increment I). Hence level k (1<=k<=cap/I) is reached exactly from amount ceil(k/I)*I, amounts below that threshold fall short, and every amount at or above ceil(cap/I)*I saturates at the cap; counting amounts in each fiber gives the exact thresholds, saturation and interval counts stated."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/deposit-effective-balance-amount-count-exact-frontier.json",
+    "reproduce": "Lean 4.36.0: extract artifact source, assemble import Init + artifact imports + namespace wrapper + source, run lean --trust=0 against EthLib oleans; exit 0, no warnings, and #print axioms Contribution.result gives propext, Classical.choice, Quot.sound, with no simp expansion of upstream definitions (unfold and rewrite only, congr_simp environment count unchanged 693 to 693 in local assembly). The root statement is index-free: the compounding-credential regime is stated with the pinned upstream predicate isCompoundingWithdrawalCredential cred, whose pinned definition is exactly the first-byte prefix test, so no array-index proof obligation is generated in the root statement (2026-12-27 repair after blueprints #6052 proof-invalid). Local EthLib has renamed the pinned maxEffectiveBalanceAtFork to withdrawalMaxEffectiveBalance, so local verification substituted that one identifier; the pinned e01e5968 definitions of"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA4Eb7bebD057b0a39Ea075C05Bd9F9e4472cC198",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored the exact deposit effective-balance amount-count frontier: effective balance min(a-a%I,M) at deposit amount a, the (N+1)-min(N+1,ceil(k/I)*I) count reaching level k up to the credential cap, cap saturation from ceil(M/I)*I, the increment-interval fiber below the cap and unattainability of non-increment levels, the remainder-versus-excess leftover switch, the one-increment step law, and the credential cap regimes."
+  },
+  "limitations": "Counts deposit amounts a=0..N with N<2^64 for a preset with EFFECTIVE_BALANCE_INCREMENT positive, at any fork and withdrawal credentials, with M the pinned credential cap for those credentials; the deposit signature, registry insertion, activation queue and later effective-balance hysteresis updates are prior work and are not restated. Amounts are counted in gwei, the unit the pinned definition reads, so each increment interval counts every gwei amount in it."
+}
