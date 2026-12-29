@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib CRC shift exact: GF(2) linearity of the division step, byte step and remainder (formal)",
+  "claim": "In EthLib@e01e5968, for every generator g, the CRC division step of RFC 3720 section 12.1 is exactly linear over GF(2): shift g (r xor s) (c xor d) = shift g r c xor shift g s d for all states r, s and entering coefficients c, d, with no hypotheses. Toggling one entering coefficient changes the step result by exactly g. The byte step shiftByte is likewise linear jointly in its state and its byte, and splits affinely into a zero-state part and a zero-byte part. The remainder of a concatenation continues the division from the remainder of the first part, and for two messages of equal size the XOR of their remainders is exactly the remainder-from-zero of their bytewise XOR message; hence equal-size messages have equal remainders if and only if that XOR message divides to zero from a zero start, the exact error-detection boundary of the checksum.",
+  "novelty": "crcRemainder, shiftByte and the slug are zero-hit in all three dedup gates (1601 credited slugs, 6432 PRs with 712 open, bricks, 2026-12-28 scan). The nearest credited work in the same module classifies the byte reversal reverseBits, and credited CRC-32C work fixes one generator and its values; neither states the generator-uniform GF(2) linearity of the division step, the byte step, or the remainder, nor the equal-size remainder-collision iff. This is a new family for the track reserve: not SSZ, DER, AES, gossip, jumpdest, ENR, fork digest or gas-limit work.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e5968 EthLib.Cryptography.Hash.Crc.Basic shift/shiftByte/remainder (RFC 3720 section 12.1)",
+      "relationship": "Upstream definitions of the division step, byte step and remainder; no linearity or collision characterisation is stated there."
+    },
+    {
+      "reference": "Credited blueprints brick: EthLib CRC digest byte reversal reverseBits (RFC 3720 section 12.1)",
+      "relationship": "Same module, different object: it classifies reversing the bits of one byte for the digest layout, not the division step or remainder algebra proved here."
+    },
+    {
+      "reference": "Credited CRC-32C / maskedCrc frontier work on the pinned EthLib",
+      "relationship": "Fixes the Castagnoli generator and the Snappy masked checksum values; this result is uniform over every degree-32 generator and concerns linearity, not any one checksum value."
+    }
+  ],
+  "research_direction": "EthLib CRC: exact GF(2) linearity of the RFC 3720 division step and remainder",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Reserve rebuild 2026-12-28: blueprints judging #6279/#6456/#6460 at cap 3 with reserve depth 0, so a new-family local reserve was written in blueprints-build22 without opening a PR. Candidate axes were deduped in batches; credited or competing axes (msmGas, U256 signed conversion, checked UInt64, BlobSchedule.ofNat, personalMessage, hexPrefix, activeFork, Op.decode, terminal PoW block) were excluded, and the CRC division step was selected for its generator-uniform exact linearity and small proven import closure."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-crc-shift-linearity-exact.json",
+    "reproduce": "lean --trust=0 (Lean 4.36.0) on import EthLib.Cryptography.Hash.Crc.Basic plus source against locally built pin e01e5968 oleans (Base.Word32, Cryptography.Hash.Crc.Basic); exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x66471FaABEd41bB26F63511F709c7C2d817CdF92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original exact GF(2)-linearity characterisation of the pinned EthLib CRC division step, byte step and remainder, with the equal-size remainder-collision iff."
+  },
+  "limitations": "Only the division step, byte step and uncomplemented remainder are pinned: the complemented digest byte layout, the CRC-32 and CRC-32C generator values, and Snappy framing above the checksum are separate rules not claimed here. The collision iff is stated for equal-size messages, which is where the shared initial value cancels."
+}
