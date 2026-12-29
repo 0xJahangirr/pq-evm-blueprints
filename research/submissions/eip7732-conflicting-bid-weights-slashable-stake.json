@@ -1,0 +1,95 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7732: a lower bound on slashable stake from payment weight gains at conflicting block roots",
+  "claim": "BidConflicts.result compares two accepted EthLib runs left and right from x to a and b on any one fork f under a shared configuration and signature-check policy. Let E be the epoch of x. Assume MIN_SEED_LOOKAHEAD + 2 < EPOCHS_PER_HISTORICAL_VECTOR in natural numbers. For any finite set S of slots in E, require slotCommitteeMembers to succeed at x for each s in S and getBlockRootAtSlot to succeed at a and b with different roots for s. Let C_s be the set of distinct indices in that slot's committee list. Let w be the initial effective balance function. Let L and R be its pointwise maxima with the effective balances at a and b respectively. Write H(T) for the sum of H over T. Let dl_s and dr_s be the values of slotPaymentWeight at a and b minus its value at x for s, with each difference truncated at zero.\nFor each s, minimize w(C_s minus (U union V)) over subsets U,V of C_s satisfying L(U) + dl_s <= L(C_s) and R(V) + dr_s <= R(C_s). U and V may overlap. Let P be the sum of these minima. There is a finite set D of indices satisfying DirectSafety.SlashableAtFrom left right E.toNat whose initial stake inside the union of the C_s is at least P. For every natural budget q, P <= q if and only if one can choose subsets A_s,B_s of each C_s with L(A_s) >= dl_s and R(B_s) >= dr_s such that the union of the intersections A_s with B_s has initial stake at most q.",
+  "novelty": "The proof turns payment weight gains into a lower bound on stake behind double votes without requiring conflicting justifications or matching final balances. Conflicting reads exclude slot zero. If both runs start at zero, they must take the same first slot step before either can process a block or read that slot's root. A nonzero final payment weight implies that the fork supports payments and the slot belongs to the current or previous epoch. Only then does the proof need to trace voters. Block processing places each contributing index in the slot's initial committee. Either the path to the vote or the remaining path stays in one epoch, giving the balance cap. The same-slot check and final root read identify the head. Shared indices thus have different vote data at one target epoch. Successful committee reads give unique positions in the shuffled list, so different slots cannot count the same index. No registry limit or global shuffle-product bound is assumed.\nThe minimum counts whole validators. Complementing each support gives feasible omissions, and complementing a minimizing pair gives supports with exactly that overlap cost. Real votes or empty supports for zero final weights ensure feasibility. Allowing overlapping omissions preserves the minimum because removing their intersection from one omission keeps the union and cannot increase its cost against that side's cap. With unchanged balances 64, 64, 64, 32 and gains of 128 each, both sides need at least two large members. Sharing just one suffices, so the minimum is 64 rather than the aggregate bound of 32. With gains of 64 each it is zero. These are capacity examples only.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/PaymentWeight.lean#L1044-L1105",
+      "relationship": "Run.slotPaymentWeight_le bounds one run's gain by the balances of distinct same-slot voters. It supplies the vote steps, not a comparison of the two runs or an overlap bound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PaymentReleaseChain.lean#L29-L106",
+      "relationship": "EIP-7732, Beacon chain changes (https://github.com/ethereum/EIPs/blob/f1ade090fd315895461fc3e249cb1a675aeb55a9/EIPS/eip-7732.md#L425-L436), describes how same-slot votes add weight to a pending payment. ReachesQuorum and advanceSlot_release connect weight to settlement under additional hypotheses. Here the input is weight growth, not release. The eip7732-proposer-unconditional-payment record (ed0c8caf770f68cef63343f3cb8d37620af22b2a) derives weight and release from honest participation. The ethlib-pq-fork-last-slot-votes-lost record (674e8391737a2886e927001aea4c7abac59d626c) rules out weight for a particular slot across an upgrade. Neither compares payment gains at conflicting roots."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Block.lean#L134-L153",
+      "relationship": "Casper FFG, section 2 (arXiv:1710.09437v4), gives the double-vote rule. EthLib compares the full attestation data at equal target epoch. Different heads suffice even if the checkpoint links agree."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LivenessVotes.lean#L316-L420",
+      "relationship": "eq_of_mem_committees uses the checked active list instead of a registry limit but requires the active count times the number of committees in the epoch to fit in 64 bits. Here the proof locates a member in the two successful cuts of the shuffled list. Uniqueness follows from their interval bounds without requiring every cut to succeed. The balance caps separately use same-epoch preservation at Proofs/Transition/EffectiveKept.lean lines 1178-1200 of this revision."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/168acd77ef1d58ba30d659df6777f0b8d5ec82bc/research/submissions/ffg-rotation-two-budgets.json#L5-L7",
+      "relationship": "The two-budget test uses disjoint omissions for abstract FFG links under rotation. Here the omissions may overlap, the demands come from observed payment gains and the cost uses a third weight, the initial stake. The budget test spans multiple slots and the lower bound uses votes recovered from both runs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/058ba3a315c3e0fdd376b88bb82f341f91cc0ae4/research/submissions/ethlib-ffg-justification-accountability.json#L5-L6",
+      "relationship": "The two-run conclusion there needs conflicting current-epoch justifications and matching active sets and balances. Here a head conflict at each selected slot suffices, and the bound depends on the observed weights rather than a fixed third."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/a05a122c9005bfca85d163a7477562b9a29218ed/research/submissions/peb-w8c-builder-withhold-forfeiture.json#L5-L6",
+      "relationship": "The withheld-block result gives a committee and balance bound and compares it with settlement. The related builder-withhold-same-block-root-from-run record (35ef55f96752ea15a000e7442a4481b2a0ce4821) proves root agreement within one run. Here neither withholding nor honesty is needed to extract cross-run double votes."
+    }
+  ],
+  "research_direction": "EthLib consensus: bound slashable stake from EIP-7732 builder-payment weights across conflicting histories.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/PaymentWeight.lean#L1044-L1105",
+        "title": "The weight of a builder payment comes from same-slot votes for its block",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "Uses the single-run bound on each branch with nonzero final weight, then recovers the committees, vote heads and balance caps. Zero final weight needs only the empty support.",
+        "priority_evidence": "The pinned EthLib revision already proves Run.slotPaymentWeight_le."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LivenessRecentVotes.lean#L209-L218",
+        "title": "Past block roots along chain steps",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "Uses blockRoot_of_chainSteps on the suffix from a vote step to identify the vote's head with the endpoint root.",
+        "priority_evidence": "The same pinned file also supplies runKept_of_chainSteps at lines 477-497 for the prefix."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/Conflict.lean#L109-L122",
+        "title": "Conflicting concrete checkpoint fields expose slashable quorum pairs",
+        "authors": [
+          "Thomas Coratger",
+          "fradamt-agent",
+          "Alexander Hicks"
+        ],
+        "relationship": "Uses the existing index-level predicate SlashableAtFrom, with a vote from each branch in the proof.",
+        "priority_evidence": "EthLib defines the predicate and states its limits on signer attribution at this revision."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/168acd77ef1d58ba30d659df6777f0b8d5ec82bc/research/submissions/ffg-rotation-two-budgets.json#L5-L7",
+        "title": "FFG under validator rotation: the exact two-budget test for one-third slashable stake",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Credits the two-budget omission method. Here omissions can overlap, and the proof derives the support equivalence directly without importing that result.",
+        "priority_evidence": "The merged record already describes indivisible common validators with two different omission budgets."
+      }
+    ],
+    "discovery_basis": "The new claim combines a run-level payment conflict bound with an attained minimum for the corresponding support constraints. The comparison is limited to the cited EthLib revision and related research records. It does not claim priority for the omission method or global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7732-conflicting-bid-weights-slashable-stake.json",
+    "reproduce": "Run pnp check research/submissions/eip7732-conflicting-bid-weights-slashable-stake.json --lean under Policy v7 with EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "contributions": "Developed the two-run payment bound, the proof that selected slots cannot reuse an index and the exact support budget equivalence with AI assistance. Uses pinned EthLib and Mathlib results.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Both runs start at one state and stay on the same fork under a shared configuration and signature-check policy. The selected slots lie in the initial epoch and require the stated seed history and successful reads. There is no fork lower bound or additional next-epoch deadline, but both endpoints must retain readable roots for every selected slot. Before Gloas or after a slot leaves the payment window, its weight is zero on that branch. A decrease counts as zero gain. Even two positive gains need not force positive overlap. Exactness is for indivisible committee subsets satisfying the two capacity inequalities, not for realizable runs. SlashableAtFrom concerns vote data at indices, not authenticated signer identities. No quorum, payout or executed penalty is assumed or concluded."
+}
