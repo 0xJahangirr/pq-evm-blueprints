@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "What one node finalizes is final at every node: two chains share one and the same finalized state, or a third of the stake is accountable, up to drift",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibFinalStateAgrees.result proves the following. Take two nodes in EthLib whose chains share a run from genesis to a state x and then go their own ways, over any slots, blocks and fork upgrades, to states a and b. Name them so that the finalized epoch of a is not the later one. Then both chains pass through one and the same beacon state z: the state at the first slot of the epoch that a finalized, after the block of that slot if there is one. So every balance, validator, key and queue at that point is equal at the two nodes, and the two chains can differ only in later blocks. The only alternatives are named: the direct-safety bound of EthLib, by which the unslashed stake at x is at most three times the stake that broke a slashing rule plus twice the drift of the validator set; a SHA-256 collision or a zero root in the headers of the two chains; two keys that give one legacy key at the upgrade to PQ; or a SHA-256 collision in the roots of two states, one on each chain. It holds at every fork, PQ included when the upgrade is in the shared part.",
+  "novelty": "EthLib's accountable safety is about headers. Its Conflict compares the lists of block headers of two runs, and its theorems say what follows when the lists differ. No theorem says what the nodes share when they do not differ, and equal headers are not equal states: the headers hold only roots, block bodies can differ, and the root of a state leaves out keys that its fork does not use. This proof closes that step and joins it to the safety theorem. It splits each run at the first slot of the finalized epoch and shows that the header list up to a checkpoint is the header list of the first part. It shows that the last header of a validated run holds the root of the state after its block, and that only empty slots follow, which lead to one state. It shows that two runs from one state are at one fork at each slot, with no premise on the order of the fork epochs. With the invariant of the state transition, which fixes the omitted keys, equal roots at one fork then give equal states or a named collision. The conclusion speaks of the runs themselves: each is a run to z followed by a run with only later blocks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5712",
+      "relationship": "Merged: accountable safety of forked runs carried across PQ. It bounds slashable stake when finalized checkpoints conflict and does not say what two chains share when they do not."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4969",
+      "relationship": "Merged: finality reaches other honest stores after the network delay, and heads descend from finalized roots. It speaks of checkpoints and block roots in stores. This theorem gives equality of the whole state on two runs, with no network or honesty premise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4527",
+      "relationship": "Merged: an order on recorded roots separates fork tips of two runs, for the conflict premise of the slack form. It compares roots, not states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5311",
+      "relationship": "Merged: a weak subjectivity bound with weights from real balance paths of two runs. It improves the stake bound; the shared state is not a subject."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6105",
+      "relationship": "Merged, same author: after the network delay two honest nodes hold the same chain of blocks. It needs honest nodes and delivery. Here the reason is finality and slashable stake, and the conclusion is about states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6131",
+      "relationship": "Open, same author: all chains to one last state pass through the same states. It starts from one common last state and says that it does not compare chains with different ends. Here the two ends differ and finality is what ties them."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/Safety.lean",
+      "relationship": "accountable_safety, used here for the case of a conflict. It takes a conflict of header lists as a premise and has no statement for the other case."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/StateTransition.lean",
+      "relationship": "applySignedBlock_steps: a validated block carries the root of the state after it. It is about one block; the step to equal states of two runs is new here."
+    }
+  ],
+  "research_direction": "Proves that a finalized beacon state is the same state at every node, not only the same block header.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for same checkpoint, finalized state, finalized balance, conflicting finalized, accountable safety, one third and same state, and SOUNDNESS.md for accountable_safety and Conflict. 4969, 5712, 4527 and 5311 are about roots, bounds and votes. 6131 binds states below one common last state. No result shows that two chains that finalize share a state.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DirectSafety/Execution.lean",
+        "title": "EthLib, runs, checkpoint paths and conflicts",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the header list of a run up to a checkpoint and the conflict of two checkpoints."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for same checkpoint, finalized state, finalized balance, conflicting finalized, accountable safety, one third and same state, and SOUNDNESS.md for accountable_safety and Conflict. 4969, 5712, 4527 and 5311 are about roots, bounds and votes. 6131 binds states below one common last state. No result shows that two chains that finalize share a state.",
+        "reference": "https://arxiv.org/abs/1710.09437",
+        "title": "Casper the Friendly Finality Gadget",
+        "authors": [
+          "Vitalik Buterin",
+          "Virgil Griffith"
+        ],
+        "relationship": "Source of accountable safety: two conflicting finalized checkpoints need a third of the stake to break a slashing rule."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for same checkpoint, finalized state, finalized balance, conflicting finalized, accountable safety, one third and same state, and SOUNDNESS.md for accountable_safety and Conflict. 4969, 5712, 4527 and 5311 are about roots, bounds and votes. 6131 binds states below one common last state. No result shows that two chains that finalize share a state."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-finalized-state-is-the-same-at-every-node.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-finalized-state-is-the-same-at-every-node.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The bound on accountable stake is the one of EthLib's accountable_safety, taken as it is, with its drift term; with a validator set that changes much between x and the finalized epochs the drift can be large and the bound weak. The premises are those of that theorem: a genesis built from deposits, the parameter conditions, the PQ upgrade in the shared part if a node reaches PQ, and enough active stake on both chains up to the later finalized epoch. The nodes are two runs of validated blocks, not fork choice stores. The state is the one at the first slot of the earlier finalized epoch; for epoch zero that is genesis. The balances are those of validators in the beacon state; execution balances are covered only through the payload header or block hash that the state holds. The sizes of the preset must not be zero, as on mainnet. Collisions are named and not bounded in chance."
+}
