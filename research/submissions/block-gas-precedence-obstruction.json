@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact robust block gas checks under a budget of EthLib re-settlements",
+  "claim": "Fix a fork from Glamsterdam, block environment, initial counts, lifted rules, a sender per job, precedence relation and a multiset of ordinary transactions with baseline BlockGas counts. At each prefix up to n earlier occurrences may retain their counts or independently replace them using transactionBlockGas with arbitrary leftover gas, refund and signed state reading whose nonnegative part fits the transaction gas limit. There exists an order satisfying the pairwise precedence constraints and passing checkBlockGas under all these replacements iff every nonempty submultiset has an eligible last occurrence. It must not precede any other remaining occurrence and must pass once with the other baseline counts plus the three separate largest-at-most-n increases. Compute increases from the zero-left zero-state execution reading, the transaction gas limit for state, and the native blob charge respectively, subtracting the baseline with saturation. The execution order is represented last first.",
+  "novelty": "Arbitrary re-settlements are reduced exactly to one synthetic vector, even when the three worst totals cannot occur jointly. The proof gets separate realizable maxima: zero left and zero state for execution, the transaction limit as state input for state, and the fixed blob output for blobs. Keeping a baseline above a maximum is essential. Each attaining sublist can be turned back into an actual list of settlement readings. A permutation-invariant skip/take recurrence and the real saturating gate then feed the known backwards scheduling criterion. We claim neither the general scheduling rule nor top-budget selection.",
+  "research_direction": "Execution block construction across forks",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/690",
+      "relationship": "GasPacking.peelCriterion already gives the abstract scheduling reduction, and arbitraryPacking handles fixed charges. It does not eliminate budgeted re-settlement quantifiers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6023",
+      "relationship": "mixedGasCapacity treats fixed inputs including state usage. We need exact maxima attained by distinct legal replacements in each coordinate with one shared occurrence budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5750",
+      "relationship": "ranked_bound supplies a top-k bound for ordered weights. It does not exhibit admissible settlement lists for the three different maxima."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5224",
+      "relationship": "A residual budget recurrence for base fees. That budget does not describe substitutions of individual BlockGas counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3814",
+      "relationship": "One-step failure priority and saturated capacities. A compatible last occurrence for every submultiset is additional."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5844",
+      "relationship": "The private Growing, Clear and Legal lemmas already supply generic residual scheduling and greedy extension by labelling occurrences. They do not compute the correlated deviation gate or prove the attainability and componentwise reduction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6250",
+      "relationship": "Inverts supplied payer and state rows for possible header totals. Here each prefix must pass a transaction reservation gate with shared uncertainty in which earlier charges rise."
+    }
+  ],
+  "limitations": "This concerns the exact block gas gate for the stated input domain of transactionBlockGas. Arbitrary readings are not claimed reachable by executing a transaction. Sender, nonce and state validity, joint EVM execution, whole-block acceptance, efficient computation of all submultisets and runtime gains are outside scope.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/Inclusion.lean",
+        "title": "checkBlockGas and checkGasCapacity",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The original fork-dependent reservation checks are run at every candidate prefix.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/Settlement.lean",
+        "title": "BlockGas.add and sum",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The supplied post-execution charges are accumulated as in body construction.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://doi.org/10.1287/opre.1030.0065",
+        "title": "The Price of Robustness",
+        "authors": [
+          "Dimitris Bertsimas",
+          "Melvyn Sim"
+        ],
+        "relationship": "The budgeted uncertainty idea and protection by the largest deviations are classical. Our proof uses discrete occurrence vectors, exact saturation and the real EthLib order gate.",
+        "priority_evidence": "Operations Research 52(1), 35-53, 2004."
+      },
+      {
+        "reference": "https://doi.org/10.1287/mnsc.19.5.544",
+        "title": "Optimal Sequencing of a Single Machine Subject to Precedence Constraints",
+        "authors": [
+          "Eugene L. Lawler"
+        ],
+        "relationship": "Classical backwards scheduling under precedence constraints. The Lean proof uses backward scheduling to derive a robust obstruction for the multi-resource EthLib gate.",
+        "priority_evidence": "Management Science 19(5), 544-546, 1973."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation against indexed public PRs and the closest accessible submissions. No priority is claimed for the underlying mathematics. Coverage is limited by public indexing and terminology."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/block-gas-precedence-obstruction.json",
+    "reproduce": "Run pnp check research/submissions/block-gas-precedence-obstruction.json --lean with the pinned policy. Select GasPeel.obstruction."
+  },
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6"
+    },
+    "contributions": "AI-assisted research with OpenAI Codex. Codex wrote the Lean proof, the independent use example and the submission draft."
+  }
+}
