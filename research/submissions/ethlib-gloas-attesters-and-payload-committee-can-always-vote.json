@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "At Gloas every validator on duty can vote: attesters and payload committee members both get a vote out that their node accepts",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, GloasDutiesVote.result proves the following. From Gloas a validator has two voting duties in the fork choice: it attests to the head, and the vote now also says whether the payload of the head is present, and a member of the payload timeliness committee votes on the payload of a block of the current slot. EthLib gives the steps of both duties apart, and each step can fail with an error of its own. This theorem runs both on one mainnet store at Gloas. The store has a head, and its state goes through the empty slots to the current slot. For any validator that this state assigns to a committee of the current slot, with a key that signs, the attestation data exists, the vote is built, and after any tick to a later slot of this epoch or of the next one onAttestation accepts it with real signature checks, with the new rule on the payload vote. For any validator that has its payload committee duty in the current slot, and any held block of that slot, the signature of the message exists and onPayloadAttestationMessage accepts it in the same slot. The premises are numeric limits of the store and a key that signs; the success of the steps is proved.",
+  "novelty": "The library proves parts of each duty apart, and SOUNDNESS.md says at lines 11240 to 11247 that the success of the empty slots at the head stays a premise. Here the steps are joined from the duty to the handler, at the fork that changes the vote. Three facts carry it. First, the vote on the payload that the data takes from the head always passes the new check of the handler: the head of a Gloas store is never a pending node, a head with its payload is one that the store verified, and in the slot of the block the vote is zero; a tick keeps the verified payloads. Second, the committee that the validator reads in the state of its head is the one that the handler reads in the state of the target checkpoint, which is shown to exist, also when the head is still the anchor block. Third, the store holds votes for each held block with one entry per seat, so that the message of a committee member is recorded and no step refuses it. The success of the empty slots and the existence of a head use the argument of our merged result 6174, here at Gloas with the builder payments and the payload tree.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6174",
+      "relationship": "Merged, by the same author: at Electra and Fulu the empty slots succeed, a head exists and the attestation data answer never fails with code 500. It ends at the data and does not cover Gloas, the vote, the payload committee or the handlers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6184",
+      "relationship": "Merged: a duty fetched one epoch ahead stays the same across branches. It compares duties of two states and does not build or check a vote."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4176",
+      "relationship": "Merged: when a duty position of the payload committee survives the cut of the committee at the PQ fork. It is about the seat across that fork, and not about a store that accepts the vote of each member at Gloas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2999",
+      "relationship": "Classifies when the first check of the attestation handler passes and its errors. It takes the attestation as given and does not show that an honest vote exists or passes the later checks."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestPtcSeat.lean",
+      "relationship": "Shows that the handler records the vote of a seated member when the signature under the state of the block exists, and leaves the result of the recording open. Here the signature is shown to exist and the recording to succeed."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestAttestations.lean",
+      "relationship": "Shows that an honest attestation is built from a committee with a value, and that a block accepts it in the state that builds it. The head, the data and the state are inputs there, and the fork choice store does not appear."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/VoteDelivery.lean",
+      "relationship": "Delivers an honest vote that exists to other honest nodes, with the committee check at the target as a hypothesis. Here the vote is shown to exist and that check is proved."
+    }
+  ],
+  "research_direction": "Both fork choice duties of an honest validator at Gloas, from the assignment to a vote that its own store accepts",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for onPayloadAttestationMessage, payload attestation message, PTC member, constructPayloadAttestation, getPayloadAttestationMessageSignature, timeliness committee, constructSingleAttestation, cast a vote and honest attester vote exists; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, limits of the validator data answers (L11240-11247) and the scope of honest attestations (L8630-8635)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L11240-11247 state that the success of the empty slots at the head stays a premise, and L8630-8635 describe that an honest attestation is built and accepted by a block in the state that builds it."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for onPayloadAttestationMessage, payload attestation message, PTC member, constructPayloadAttestation, getPayloadAttestationMessageSignature, timeliness committee, constructSingleAttestation, cast a vote and honest attester vote exists; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/HonestValidator.lean",
+        "title": "EthLib, the duties of an honest validator",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the signature of the payload attestation message and the data of an attestation, which the theorem runs."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for onPayloadAttestationMessage, payload attestation message, PTC member, constructPayloadAttestation, getPayloadAttestationMessageSignature, timeliness committee, constructSingleAttestation, cast a vote and honest attester vote exists; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, the handlers of the fork choice store",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines onTick, onAttestation with its check of the payload vote, and onPayloadAttestationMessage, whose success is the conclusion."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for onPayloadAttestationMessage, payload attestation message, PTC member, constructPayloadAttestation, getPayloadAttestationMessageSignature, timeliness committee, constructSingleAttestation, cast a vote and honest attester vote exists; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gloas-attesters-and-payload-committee-can-always-vote.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-gloas-attesters-and-payload-committee-can-always-vote.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork is Gloas on the mainnet preset and configuration, and no upgrade is crossed. The facts of the chain at the anchor state, the limits and the allowance of the blocks, the signers within the active balance, the end of the random draws, the sizes of the lists, the held justified state and the horizon of 6500 epochs are hypotheses, as in the totality theorems. That each active equivocator has a place in the justified state is a hypothesis too. The anchor block starts an epoch, is at the slot of its state, and the state records its header. No held block has a zero state root. That the key signs the data and that its signature verifies under the key of the registry, and for the attestation that it aggregates alone to a point that is not the point at infinity, is a hypothesis; the library proves the correctness of BLS apart, and it is left out to keep the proof small. The committee must fit the bits of an attestation. The payload message is about a held block of the current slot, and its two votes are any two values. Delivery to other nodes and inclusion in a block are not part of the statement."
+}
