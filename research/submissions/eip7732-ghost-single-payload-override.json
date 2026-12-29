@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7732: at most one previous-slot payload choice exactly corrects the boosted LMD-GHOST head from Gloas through PQ",
+  "claim": "For a mixed-fork Store.Reachable history, assume the anchor block is no later than its state and the store lacks its parent. At Gloas or later, assume a successful justified-state lookup, a successful nonempty filtered tree and Store.getHead returning h. The result derives ParentsBelow. Run the ordinary model ghost from the pending justified root with the filtered node view, latest votes, justified balances, effective boost and standard node order. Call its head m. There is a unique optional pivot: it names r exactly when the empty and full nodes of r both survive filtering, the full node passes the previous-slot test and the pending node of r is an ancestor of m. With no pivot, h.toModel = m. At a pivot, shouldExtendPayload succeeds with a Boolean b. Then h.toModel is exactly the ordinary model head starting at the full node if b is true or the empty node otherwise. It equals m if and only if b is true exactly when the full model weight is at least the empty model weight.",
+  "novelty": "The boosted head theorem in EthLib excludes every viable previous-slot decision, even one outside the chosen path. The new criterion uses the unmodified model path, not an ancestry test on the returned store head. A single surviving child needs no weight comparison. At a previous-slot contest with two viable alternatives, the executable weights are both zero, while the model keeps its original weights. Checked slot addition puts all such choices at one tree height. This rules out a second choice even on the branch the original model did not take. Disjoint child subtrees make a disagreement permanent, so the test characterizes equality of the entire terminal node, not just agreement on a local step.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7732#fork-choice-changes",
+      "relationship": "Specifies payload-status nodes and the special previous-slot decision. The single correction to an ordinary weighted walk is a derived property of EthLib, not an additional protocol rule."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Models/ForkChoice/PayloadTree.lean#L167-L173",
+      "relationship": "The model orders ties by root and status and explicitly leaves out the previous-slot rule. The proof keeps that order unchanged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/PayloadGhost.lean#L656-L694",
+      "relationship": "Store.getHead_eq_ghost_withBoost_of_gloas assumes noDecision on the entire filtered list. Here only a contest on the ordinary model path can require a correction."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Reachable.lean#L1208-L1241",
+      "relationship": "The ReachableAt version uses one fork and retains noDecision. The new theorem allows handlers at different forks and proves the replacement continuation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/PayloadReveal.lean#L166-L274",
+      "relationship": "These ancestry theorems assume the store head passes through a given block and the extension answer is known. Here the model locates the block and the proof derives a successful answer and the exact final node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/863950c0c8a3f5a123366b676cbd873e4f84330b/research/submissions/pq-invalid-payload-forkchoice-pruning.json#L5-L6",
+      "relationship": "The pruning result recovers model agreement after invalidation with boost disabled and no previous-slot decisions. Neither restriction applies here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/863950c0c8a3f5a123366b676cbd873e4f84330b/research/submissions/pq-ghost-delayed-pivot.json#L5-L6",
+      "relationship": "The delayed pivot compares two handler runs after a vote batch, tick and block import. This result compares one store with its mathematical model without prescribing an import or parent."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/643d8d906dc473cd68b8c0ef0d45bdb801f3eecc/research/submissions/ethlib-boosted-block-beats-rival-payload-votes.json#L5-L6",
+      "relationship": "This result identifies a boosted leaf under a bound on opposing votes. The present test needs no designated leaf or stake margin."
+    }
+  ],
+  "research_direction": "Consensus fork choice from Gloas through PQ: refine the EIP-7732 store head against boosted LMD-GHOST.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/PayloadGhost.lean#L406-L564",
+        "title": "EthLib payload-node view and ordinary walk comparison",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses the public child correspondence and the weight and order comparison method. The new induction tracks the remaining interval of the model path and permits a changed suffix.",
+        "priority_evidence": "The pinned library contains the comparison for the restricted walk before this proof."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Head.lean#L1344-L1389",
+        "title": "EthLib previous-slot child selection",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Applies the local choice theorem after deriving verification and the extension read from a successful comparison.",
+        "priority_evidence": "The pinned library already proves this local step given the extension answer."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/ReachableForks.lean#L1141-L1193",
+        "title": "EthLib linkage across forks",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses Reachable.linked and the missing anchor parent to obtain the tree order needed for the model.",
+        "priority_evidence": "The mixed-fork linkage theorem is part of the pinned EthLib revision."
+      }
+    ],
+    "discovery_basis": "The gap between ordinary status order and the store rule led to the model-path criterion and the restart proof. The comparison is limited to the cited EthLib revision and related public work. No external submission proof is imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7732-ghost-single-payload-override.json",
+    "reproduce": "Check theorem result with Lean 4.36.0 and Policy v7: pnp check research/submissions/eip7732-ghost-single-payload-override.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the model-path criterion and formalized the height, comparison, restart and terminal equality arguments with AI assistance. EthLib contributors supplied the store, model and imported lemmas."
+  },
+  "limitations": "This is a conditional refinement of a successful query on a handler-reachable store, not a proof that every query succeeds. The anchor slot order and missing parent, justified state and nonempty filtered tree are required. It does not address the empty-tree fallback, guarantee off-path payload reads, or assert network agreement or finality."
+}
