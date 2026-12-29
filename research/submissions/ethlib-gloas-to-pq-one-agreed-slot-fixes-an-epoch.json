@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Gloas to PQ, one slot of agreement fixes the epoch: honest heads stay on its block, and all honest finality votes of the epoch are the same",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, OneChainFromGloas.result proves the following. Take EthLib's network model of the honest fork choice at a fork from Gloas on, PQ included, where a head is a block together with the status of its payload. Delivery is synchronous, and the honest stores start from one anchor. Suppose that at the attestation deadline of the first slot of an epoch E every up-to-date honest head is one block B of that slot or descends from it. Suppose also that until the last attestation deadline of E, B is viable in each up-to-date honest store, or the justified block is on it, and that the votes against B plus the proposer boost weigh less than some honest validators that already had a duty since that slot. Then three things hold. From the next slot to the end of that period every up-to-date honest head is on B. There is one source checkpoint such that every vote that an honest validator signs for a slot of E goes from that source to the target (E, B). And no up-to-date honest store, to the end of the time covered, has a justified checkpoint of E other than (E, B). The only alternatives are two honest stores that collide on a root, or two runs from the anchor that give direct-safety evidence.",
+  "novelty": "SOUNDNESS.md says of the condition that every honest head stays on one block (L5989): the cover is the one assumption on the adversary, and no theorem derives it for a whole epoch. This theorem derives it from Gloas to PQ, from the agreement at one deadline, a viability premise and a bound on the opposing votes in each store. The fork choice of these forks is a different walk from the earlier one. It runs over nodes that are a block with a pending, empty or full payload, a payload decision of the previous slot weighs nothing and is settled by a tiebreaker, and the boost applies only under a further test. So the proof is new at its core: votes that outweigh the opposing nodes and the boost beat every sibling on the path to the pending node of B, and no payload decision lies on that path, because the slot of B is shown to be over in every store. The honest votes are then counted by the node that each supports. The existence of a head at each honest store is derived too, with the registry limits and scores of these forks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/DutyWindows.lean",
+      "relationship": "EthLib: link_of_anchored_duty gives the target and source of one duty when every honest head stays on the block for the whole stretch. That stretch is proved here from one deadline, the source is one for all voters, and rival checkpoints are excluded."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/Supporters.lean",
+      "relationship": "EthLib: isAncestor_getHead_of_duty_support keeps one store's head on a block when an honest duty majority supports it, more than half of all stake. Here the votes need only outweigh the opposing ones, and the support is derived over time from one deadline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6419",
+      "relationship": "Open, by the same author: the votes of an epoch before Gloas. It assumes a fork before Gloas, and its walk over blocks does not apply to nodes with a payload status, so it says nothing about Gloas, Heze or PQ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6418",
+      "relationship": "Open, by the same author: an agreed block stays on the honest chain, before Gloas only. It says nothing about finality votes, nor about any fork at which a head carries a payload status."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6367",
+      "relationship": "Open, by the same author: from Gloas on honest stores have heads and accept delayed blocks. It says that a head exists, not on which block it is. Its argument is included in the proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4947",
+      "relationship": "Open, by another author: finality from two epochs whose votes are included in blocks. It takes as a premise that honest heads stay on the first block of each epoch. This theorem derives that from one deadline; inclusion in blocks is not treated here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6411",
+      "relationship": "Open, by the same author: before Gloas, at the deadline of its slot the block of an honest proposer is the head of an honest attester. It says nothing about later slots or about the forks treated here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5716",
+      "relationship": "Merged, by another author: honest stores read one vote state for one given target. It does not say that honest voters choose the same target or the same source, nor that heads stay on a block."
+    }
+  ],
+  "research_direction": "Derives from the network model, from Gloas to PQ, that honest heads stay on one block for an epoch, which EthLib states as its one assumption on the adversary.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for HonestHeadsCover, getHead_of_duty_epoch, stakeAgainstNode, Gloas fork choice, payload status, empty node, full node, PayloadGhost, reorg, honest heads, link_of_anchored_duty, HonestVote, supermajority link and SOUNDNESS.md L5984, L5989, L6499 and L8762, and the theorems of EthLib. Pull requests 6418, 6419, 6367 and 4947 come closest; none derives, for a fork from Gloas on, that honest heads stay on a block or that honest votes of an epoch agree.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, honest votes of an epoch",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L5984-5992 describe the votes of an anchored epoch, and L5989 says that no theorem derives the cover for a whole epoch; L8762 says that the liveness model assumes no reorganization within the epoch."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for HonestHeadsCover, getHead_of_duty_epoch, stakeAgainstNode, Gloas fork choice, payload status, empty node, full node, PayloadGhost, reorg, honest heads, link_of_anchored_duty, HonestVote, supermajority link and SOUNDNESS.md L5984, L5989, L6499 and L8762, and the theorems of EthLib. Pull requests 6418, 6419, 6367 and 4947 come closest; none derives, for a fork from Gloas on, that honest heads stay on a block or that honest votes of an epoch agree.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/PayloadGhost.lean",
+        "title": "EthLib, fork choice with payload status",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Relates the walk of the store from Gloas on to LMD-GHOST over nodes of a block and a payload status; its sibling bound is applied here to the votes for a block against the votes that oppose it."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for HonestHeadsCover, getHead_of_duty_epoch, stakeAgainstNode, Gloas fork choice, payload status, empty node, full node, PayloadGhost, reorg, honest heads, link_of_anchored_duty, HonestVote, supermajority link and SOUNDNESS.md L5984, L5989, L6499 and L8762, and the theorems of EthLib. Pull requests 6418, 6419, 6367 and 4947 come closest; none derives, for a fork from Gloas on, that honest heads stay on a block or that honest votes of an epoch agree."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gloas-to-pq-one-agreed-slot-fixes-an-epoch.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-gloas-to-pq-one-agreed-slot-fixes-an-epoch.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Delivery is synchronous from the start. The agreement at the first deadline is a premise, and the first slot of the epoch must have a block. Viability of the block and the weight condition on opposing votes are premises for each up-to-date store until the last deadline of the epoch. The heads agree on the block, not on the status of its payload. That the block becomes justified is not claimed: this also needs two thirds of the stake and blocks that include the votes. That a justified checkpoint has an honest signer is a premise (JustifiedHonestlySigned). One fork is scheduled for the whole time, so an upgrade in between is not covered. The epoch starts after the anchor and after its justified epoch. The other premises are those of pull request 6367: the committee check of honest votes, nonzero state roots, the absent parent of the anchor, stores up to date at slot starts, floors and ceilings on stake, room in the registry, and from PQ no collision among keys deposited before the anchor."
+}
