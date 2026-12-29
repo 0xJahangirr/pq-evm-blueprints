@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An exited validator loses nothing more once its sync committee seats run out: across upgrades up to PQ its balance falls only by withdrawals to its own address",
+  "claim": "Over pinned EthLib@e01e5968, any preset, config and signature checks. ExitedBalance.result takes a run from a genesis state to a state x at Electra or later, and any further run of slots and signed blocks from x to a state y before PQ (upgrades to Fulu, Gloas and Heze may lie in it) whose registry is within the limit of the preset. At x, validator v at index i (not a builder index) is unslashed. Its exit epoch is at most the first epoch of some sync committee period n that starts after the Altair fork epoch, and period n is over at x. The withdrawal delay of the config is positive, and at x that many epochs have passed since the exit epoch. For mainnet the numbers are a period and a delay of 256 epochs, so from 511 epochs (about 54.5 hours) after the exit epoch on both waits are over. Then at y, with validator w at index i: (1) w is unslashed and its key is not in the current sync committee; (2) there is a list paid of withdrawals such that the balance of i at x is at most its balance at y plus the sum of paid; the withdrawal indices rise along paid, so none is counted twice; each names i, pays the execution address in the credentials of w, and is expected by the state at the withdrawal step of a block of the run, which from Gloas on has a full parent, so that the step runs. Nothing is asked of the validator, of other validators, of the consolidation queue or of finality: no vote, no signature, no absence of a leak.",
+  "novelty": "A validator that has left still sits in the registry, and its key can still sit in the sync committee, where every block it does not sign takes balance from it. Nothing at the pin or in the credited records says when that ends or that nothing else takes its balance. The nearest result is the open #6377: a validator that does its duty loses no money. There timely votes and signed seats are premises. Here no duty is done, both premises are gone, and the main obstacle of the proof is another one: the seats run out. New in the proof: (a) a committee drawn at the end of a period holds only validators active in the next epoch (fresh, drawn), the draw is followed from the Altair fork epoch through every slot, block and upgrade (slot_draws, run_draws, altair_state), and as the committee that serves was drawn a whole period earlier and registry keys are distinct, the validator has no seat (seat); (b) without a seat the sync aggregate takes nothing, whoever signs (noseat); (c) out in the previous epoch and unslashed, the rewards step leaves the balance as it is, in a leak too (idle); (d) every operation, the requests of a parent payload included, keeps the validator unslashed and its exit as it is, takes nothing from its balance, and queues no consolidation out of it (stay_* and stay_parent); (e) each stage of an epoch and each upgrade does the same (edge_low, edge_src, carry); (f) an expected withdrawal of this index can only pay the address of its own credentials, and withdrawal indices rise over the whole run, on top of the upstream one-step lemmas in WithdrawalAmounts (expected_home, apply_index, block_pays, ledger); (g) at x the validator is withdrawable and no consolidation out of it is left in the queue, both derived from the exit epoch (opened, unsourced). PR titles up to #6498 and the evidence index were searched on 2026-12-28 for exit, exited, retired, balance, withdrawal, sync committee and seat.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6377",
+      "relationship": "Open: from Electra until PQ the balance of a validator that votes in time and signs every seat falls only by withdrawals. Same form of conclusion on the withdrawals; the premises on votes and signatures are what this result removes for validators that have left, by the seat argument, which #6377 does not have. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5882",
+      "relationship": "Merged: the sweep pays a withdrawable validator its whole balance within a number of blocks. It takes the balance at the paying block as given and does not say what may be lost before. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6112",
+      "relationship": "Merged, by the same contributor: the loss rate of an ACTIVE offline validator with \"no sync committee seat\" as a premise. Here the validator has left, the loss is zero, and \"no seat\" is proved. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6433",
+      "relationship": "Open, by the same contributor: an upper bound on what a SLASHED validator loses until it may withdraw. Here the validator is unslashed and past that time. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5644",
+      "relationship": "Merged: Beacon API sync rewards against the balance in one block; notes that an exited member may still hold seats. It does not say when the seats end. Not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/SyncCommitteeProvenance.lean",
+      "relationship": "Used: how the committees move along slots and periods. It does not say that a member has not exited."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ValidatorStep.lean",
+      "relationship": "Used: over a step, an exited, withdrawable, unslashed validator keeps its flag and epochs. Nothing on balances or seats."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PendingConsolidations.lean",
+      "relationship": "Used: before PQ no pending consolidation has a source that may withdraw. It is on the queue, not on balances."
+    }
+  ],
+  "research_direction": "EthLib consensus: what stake can lose along chains",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the proofs of EthLib on exits, sync committees, rewards and withdrawals and the credited records on balances on 2026-12-28. Each treats one step or an active validator; none follows an exited one."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-exited-validator-keeps-balance.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-exited-validator-keeps-balance.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3650f0ff52210b9199b7d96e92F9D39F85f415dE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-6"
+    },
+    "contributions": "The Lean statement and the proof were produced by the claude-opus-5-6 agent in Claude Code; the contributor directed the work."
+  },
+  "limitations": "This follows from the consensus specification that EthLib models. Between its exit and the end of the period after it a validator may still hold seats and lose balance for blocks it does not sign; that loss is not bounded here. In that time a consolidation that the validator asked for may also move its balance to another validator, on purpose; the theorem speaks of the balance from x on. Slashed validators are not covered. The run ends before PQ, where the sync committee ends too. The bound is one-sided: deposits and top-ups may raise the balance. It is not said when the withdrawals come (see #5882). No example run from genesis is constructed."
+}
