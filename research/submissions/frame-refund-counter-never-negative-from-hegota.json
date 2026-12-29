@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Hegota the refund counter of a successful transaction is never negative, frame transactions included",
+  "claim": "From Hegota, in EthLib@e01e5968, the refund counter that a successful transaction settles is never negative, frame transactions (EIP-8141) included. Theorem RefundNeverNegativeFromHegota.result; its statement uses EthLib definitions only. It has two parts.\n(2) Frame transactions, on any block state, at a fork from Hegota: if checkFrameInclusion passes on TransactionState.ofBlock state and runFrames runs the frames from the state it gives, as processFrameTransaction runs them (Transactions/FrameProcess.lean L521-544), then 0 <= run.journal.refund, the counter summed over the frames that succeeded. processFrameTransaction cuts that sum with toNat (L534-536) under a comment that it never goes below zero; no upstream theorem proved it. Hypotheses: no indicator of EIP-7851 has the Keccak-256 hash of the empty code (upstream IndicatorsNotEmpty), and before the transaction the sender holds code or no nonzero word of storage. The proof needs the sender hypothesis: a sender whose storage is wiped earlier in the transaction could get code from the set-delegate operation, and a later frame could then take back refunds that no clear paid (not witnessed).\n(1) Other transactions, on chains: take a state where each code has its hash and each account with nonce 0 holds code that is no EIP-7702 delegation indicator (DelegationCodesHaveNonce), any chain of blocks from it at forks from Hegota, each meeting upstream's IndicatorsApartIn (no code a transaction finds collides with an indicator it lists, a Keccak-256 assumption), and a transaction that the body of a further such block comes to, with the same condition on its body. If its message ends with no error, its counter ends at zero or more, and the settled refund is that counter plus, for a call, the refund of the authorizations. As in #6138, the accounts that held storage at the start with nonce 0 and no code must not be empty just before the transaction.\nCode covered, at e01e5968: runFrames (FrameProcess.lean L427-471), executeFrame (L285-380), runsSetDelegate and setDelegateOperation (L237-282), FrameRun.rollback (L402-409), and TransactionRun.refundCounter_nonneg (Proofs/Transactions/Refund.lean L493).",
+  "novelty": "New:\n1. The sign of the summed refund counter of a frame transaction. One frame's counter can be negative (a later frame refills a slot an earlier frame cleared), so the bound is a loop invariant: the sum is at least the refund of the slots left cleared at accounts with a nonce or code. It is kept by each frame, approval, set-delegate operation, write of pending code and atomic-batch rollback.\n2. A call that creates nothing keeps each pending EIP-7851 code hash at an account with a nonce or code. Stated for calls that create nothing; a creating message (SETSELFDELEGATE in init code at an empty address) is left out.\n3. #6138's carry along a chain, extended to Hegota and later forks, with frame transactions in the body.\nReused: upstream's processMessage_clearedRefund_le, createsFresh_processMessage, keepsFollowable_rebuildReady and TransactionRun.refundCounter_nonneg. The chain helpers follow #6138's source (credited), with upstream's Hegota premises in place of its fork bound.",
+  "limitations": "The frame part does not cover a sender that holds storage but no code before the transaction (an account whose delegation was cleared, or one of the 28 mainnet accounts with storage, nonce 0 and no code). Both parts assume that no EIP-7851 indicator hashes to the empty code hash; the chain part also assumes upstream's IndicatorsApartIn for every block. The facts on the first state of the chain are assumed, not derived from blocks before Hegota. Messages that end with an error and frame transactions that are invalid are not covered. The bundle is above 32,768 bytes, so its source is not shown to the jury. The sender hypothesis is wider than the failing case, which needs a sender with nonce 0: it also shuts out a sender with a nonce, storage and no code (for example a cleared delegation).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6138",
+      "relationship": "Merged: the refund counter is never negative on chains from Dencun to before Hegota; it leaves out Hegota and later forks. Its chain helpers are followed here, with frame transactions added."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L14063-L14074",
+      "relationship": "Upstream's notes on TransactionRun.refundCounter_nonneg and its three facts of the block state, with IndicatorsApart from Hegota."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/FrameProcess.lean#L521-L544",
+      "relationship": "processFrameTransaction, which settles the frame refund sum with toNat; the frame loop and the frame step above it are the code this bundle covers."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/Refund.lean",
+      "relationship": "Upstream's bound for one message, processMessage_clearedRefund_le, and the cleared-slot refund it is stated with; applied to each frame call."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/BodyFollow.lean",
+      "relationship": "Upstream's IndicatorsApartIn and keepsFollowable_rebuildReady, which carry the facts on codes and delegations through a body at Hegota, frame transactions included."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/4ac9c0fd0002975c199cfdecc49f9c025d036bd6/EIPS/eip-8141.md",
+      "relationship": "EIP-8141, the frame transaction: frames, atomic batches, approvals and the refund of the frames that succeeded."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6321",
+      "relationship": "Merged: lifts receipt laws through refunds and atomic rollback of a frame transaction; it states no sign of the refund counter."
+    }
+  ],
+  "research_direction": "Settles, under the stated hypotheses, the sign of the settled refund counter from Hegota, for frame transactions as well as the others.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27, up to number 6387, titles and bodies, for the refund counter, its sign, never negative, refundCounter, journal.refund and frame refunds, and the 1,541 credited records. The nearest hits are 6138, 753 (closed, refund provenance through frame rollback), 6321 and 6383. None states the sign of a frame transaction's refund counter or of any counter from Hegota.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "EthLib, frame transactions",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The frame loop whose refund sum the theorem bounds."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27, up to number 6387, titles and bodies, for the refund counter, its sign, never negative, refundCounter, journal.refund and frame refunds, and the 1,541 credited records. The nearest hits are 6138, 753 (closed, refund provenance through frame rollback), 6321 and 6383. None states the sign of a frame transaction's refund counter or of any counter from Hegota.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/Refund.lean",
+        "title": "EthLib, the refund of one message",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the bound for each frame call."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27, up to number 6387, titles and bodies, for the refund counter, its sign, never negative, refundCounter, journal.refund and frame refunds, and the 1,541 credited records. The nearest hits are 6138, 753 (closed, refund provenance through frame rollback), 6321 and 6383. None states the sign of a frame transaction's refund counter or of any counter from Hegota.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Refund.lean",
+        "title": "EthLib, proofs on the refund counter",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the theorem for one ordinary transaction, which part (1) applies."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27, up to number 6387, titles and bodies, for the refund counter, its sign, never negative, refundCounter, journal.refund and frame refunds, and the 1,541 credited records. The nearest hits are 6138, 753 (closed, refund provenance through frame rollback), 6321 and 6383. None states the sign of a frame transaction's refund counter or of any counter from Hegota.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/BodyFollow.lean",
+        "title": "EthLib, proofs on the calls of a block body",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Carries the facts on codes and delegations through a body from Hegota."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27, up to number 6387, titles and bodies, for the refund counter, its sign, never negative, refundCounter, journal.refund and frame refunds, and the 1,541 credited records. The nearest hits are 6138, 753 (closed, refund provenance through frame rollback), 6321 and 6383. None states the sign of a frame transaction's refund counter or of any counter from Hegota."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-refund-counter-never-negative-from-hegota.json",
+    "reproduce": "Run pnp check research/submissions/frame-refund-counter-never-negative-from-hegota.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved in Lean 4 over EthLib@e01e5968; axioms checked."
+  }
+}
