@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib post-PQ EpochDrawsEnd/DrawsEnd vacuity defect, cap-based Aggregation/PqWindow/PTC draws, Gloas-PQ sizing, and Fulu-Gloas/Heze-PQ witnesses",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, PqTotalityDraws.result proves four zero-self-definition results over EthLib's post-Fulu consensus totality and PQ transition definitions. (1) Upstream post-PQ EpochDrawsEnd/DrawsEnd vacuity defect: for every preset, config, and signature checker, upgradeToPq rewrites every validator pubkey via requestPubkey (clearing the top 3 header bits of byte 0, contradicting BLS12-381 G1 compressed-point encoding), so G1.keyValidatePoint v.pubkey.bytes != .ok point for every validator in any post-upgrade PQ state; hence at every post-PQ sync-committee period boundary ((getCurrentEpoch state + 1) % EPOCHS_PER_SYNC_COMMITTEE_PERIOD = 0) where readyStages succeeds and any validator has an invalid BLS key, EpochDrawsEnd config checks state is false — making the DrawsEnd hypothesis of EthLib's processSlotsAcross_exists_ok unsatisfiable on every non-empty post-PQ run crossing a sync boundary. (2) Unconditional cap-based draw termination: refuting the three upstream comments 'No fact at the cap makes them end' (RunHypotheses.lean L68 & L154, UpgradePq.lean L151), proves AggregationDrawsEnd config state epoch whenever every active validator in epoch sits at drawCap preset fork (with DrawFits, positive SLOTS_PER_EPOCH, validators <= 2^40), PtcDrawsEnd config state epoch under the same cap condition plus positive committee count, at least SLOTS_PER_EPOCH active validators, effectiveBalance <= drawCap, and ptcSize * validators < 2^64, and PqWindowDrawsEnd config pre whenever every active validator over the MIN_SEED_LOOKAHEAD window sits at drawCap preset .pq. (3) Gloas-to-PQ BeaconState SSZ sizing (StatesSized): for Preset.mainnet and Preset.minimal and every fork from .glamsterdam through .pq, proves SszType.Sized state whenever all progressive list fields (including Heze PQ registration lists and the two-level PQ aggregationCommitteeWindow) have length below 2^256. (4) Concrete mainnet Fulu-to-Gloas and Heze-to-PQ crossing witnesses plus live ¬ DrawsEnd witness: (a) concrete mainnet Fulu state on unmodified Config.mainnet at epoch 505599 (slot 16179168) satisfying RunHolds with budget 2^57 where processSlotsAcross succeeds across GLOAS_FORK_EPOCH = 505600 through epoch 506000 (slot < 16192032), preserves RunHolds, and reaches fork = .glamsterdam from epoch 505600 onward; (b) concrete mainnet-preset Heze state and config (GLOAS = 505600, HEZE = 506000, PQ = 506100, satisfying mainnet RunConditions) at epoch 506099 (slot 16195168) satisfying RunHolds with budget 2^57 where processSlotsAcross succeeds across PQ_FORK_EPOCH = 506100 and post-PQ sync boundary 506112 through epoch 506400 (slot < 16204832), preserves RunHolds, and reaches fork = .pq, while ¬ DrawsEnd cfg checks ⟨.hegota, state⟩ 416 holds simultaneously on the same run.",
+  "novelty": "Exposes and formally proves an upstream soundness/vacuity defect in EthLib@e01e5968's consensus totality framework while closing open cap-based draw termination, Gloas-to-PQ SSZ sizing, and post-Fulu fork-crossing witness gaps. First (IV-H defect): EthLib's EpochDrawsEnd (Epoch.lean / RunHypotheses.lean) guards BLS pubkey validation and sync-committee fields by `.altair <= fork` rather than `.altair <= fork && fork < .pq`, even though processSyncCommitteeUpdates does not run at PQ and upgradeToPq overwrites every validator pubkey with requestPubkey (top 3 header bits zeroed), causing G1.keyValidatePoint to fail on every post-PQ validator. Thus EthLib's processSlotsAcross_exists_ok cannot be instantiated on any non-empty post-PQ run crossing a sync period boundary — proved both universally and via a live mainnet-preset Heze-to-PQ witness where processSlotsAcross succeeds through epoch 506400 while ¬ DrawsEnd holds at step 416 (internally introducing a repaired PQ-safe EpochDrawsEndPqSafe predicate). Second (IV-I draw termination): EthLib leaves AggregationDrawsEnd, PqWindowDrawsEnd, and PtcDrawsEnd unproved at drawCap with comments 'No fact at the cap makes them end' (RunHypotheses.lean L68, L154; UpgradePq.lean L151); Part (2) proves all three deterministically without any random-oracle assumption. Third (IV-I sizing and post-Fulu witnesses): proves SszType.Sized (StatesSized) from .glamsterdam through .pq (including the 2-level progressive aggregationCommitteeWindow) and constructs concrete mainnet Fulu-to-Gloas (on unmodified Config.mainnet across GLOAS_FORK_EPOCH = 505600) and mainnet-preset Heze-to-PQ (across PQ_FORK_EPOCH = 506100 and sync boundary 506112) crossing witnesses, going beyond AltairWitness.lean, merged #5506 (Deneb-to-Electra), merged #5806 (conditional genesis preservation), and open #6476 (Electra/Fulu strictly before Gloas).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/RunHypotheses.lean",
+      "relationship": "Defines EpochDraws and DrawsAtCap.drawsEnd, explicitly stating at L68 and L154 'No fact at the cap makes them end' for post-Fulu/PQ draws and gating BLS key validation by .altair <= fork without excluding .pq. Our theorem refutes the cap-draw gap (proving AggregationDrawsEnd and PtcDrawsEnd at drawCap) and proves EpochDrawsEnd/DrawsEnd vacuous at post-PQ sync boundaries."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/UpgradePq.lean",
+      "relationship": "Defines PqWindowDrawsEnd with comment at L151 'No fact at the cap makes them end, so a run assumes that they do.' Part (2) closes this unconditionally whenever active validators over the lookahead window sit at drawCap preset .pq."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/Run.lean",
+      "relationship": "Defines DrawsEnd and processSlotsAcross_exists_ok; Part (1) and Part (4b) prove that DrawsEnd is unsatisfiable after upgradeToPq at any sync-committee period boundary on any non-empty state, while processSlotsAcross itself remains total across PQ_FORK_EPOCH and post-PQ sync boundaries."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/RunFromAltair.lean",
+      "relationship": "Proves runHypotheses_of_quiet_altair strictly before ELECTRA_FORK_EPOCH; our result extends quiet-run totality and concrete witnesses across Gloas, Heze, and PQ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5506",
+      "relationship": "Merged: concrete mainnet Deneb-to-Electra crossing witness through epoch 368128; does not address post-Fulu forks (Gloas/Heze/PQ), cap-based Aggregation/PqWindow/PTC draw termination, Gloas-to-PQ SSZ sizing, or the post-PQ EpochDrawsEnd/DrawsEnd vacuity defect."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5806",
+      "relationship": "Merged: conditional RunHolds/ChainHolds preservation from genesis assuming RunBounded; does not establish cap-based Aggregation/PqWindow/PTC draw termination, Gloas-to-PQ SSZ sizing, concrete Fulu-to-Gloas or Heze-to-PQ crossing witnesses, or the post-PQ EpochDrawsEnd/DrawsEnd vacuity defect."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6476",
+      "relationship": "Open PR covering Electra/Fulu totality strictly before Glamsterdam (.pectra <= fork < .glamsterdam); our submission covers disjoint post-Fulu territory: the post-PQ EpochDrawsEnd/DrawsEnd vacuity defect, unconditional cap-based AggregationDrawsEnd/PqWindowDrawsEnd/PtcDrawsEnd, Gloas-to-PQ BeaconState SSZ sizing, and concrete mainnet Fulu-to-Gloas and Heze-to-PQ crossing witnesses."
+    }
+  ],
+  "research_direction": "Resolves post-PQ totality vacuity, cap-based committee draw termination, Gloas-to-PQ sizing, and post-Fulu witnesses in EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched open, merged, and closed pq-evm-blueprints PRs on 2026-12-28 for EpochDrawsEnd, DrawsEnd, AggregationDrawsEnd, PqWindowDrawsEnd, PtcDrawsEnd, upgradeToPq, keyValidatePoint, GLOAS_FORK_EPOCH, PQ_FORK_EPOCH, and StatesSized. No prior or open PR identifies the post-PQ EpochDrawsEnd/DrawsEnd vacuity defect, proves AggregationDrawsEnd/PqWindowDrawsEnd/PtcDrawsEnd at drawCap, proves Gloas-to-PQ BeaconState SSZ sizing, or constructs mainnet Fulu-to-Gloas or Heze-to-PQ crossing witnesses.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/RunHypotheses.lean",
+        "title": "EthLib Consensus Totality RunHypotheses",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Source of the post-PQ EpochDrawsEnd BLS key-validation vacuity defect and the explicit 'No fact at the cap makes them end' comments (L68, L154) closed by PqTotalityDraws.result."
+      },
+      {
+        "priority_evidence": "Searched open, merged, and closed pq-evm-blueprints PRs on 2026-12-28 for PqWindowDrawsEnd and upgradeToPq. No prior PR proves PqWindowDrawsEnd at drawCap or shows upgradeToPq pubkeys unconditionally fail G1.keyValidatePoint.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/UpgradePq.lean",
+        "title": "EthLib Consensus PQ Upgrade Totality Proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines PqWindowDrawsEnd (L151) and PQ upgrade totality premises closed and analyzed by PqTotalityDraws.result."
+      },
+      {
+        "priority_evidence": "Searched open, merged, and closed pq-evm-blueprints PRs on 2026-12-28 for SOUNDNESS.md totality notes (L13508-13537). Merged #5506, merged #5806, and open #6476 stop strictly before Glamsterdam.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib Consensus Soundness Notes (L109-113, L13508-13537)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents DrawsEnd, DrawsAtCap.drawsEnd, upgradeToPq requestPubkey form, and the absence of post-Altair/post-Fulu crossing witnesses addressed by PqTotalityDraws.result."
+      }
+    ],
+    "discovery_basis": "Audited EthLib@e01e5968's post-Fulu totality chain (Run.lean, RunHypotheses.lean, Epoch.lean, UpgradePq.lean, and Compress.lean) and searched open, merged, and closed pq-evm-blueprints PRs on 2026-12-28. Discovered that upgradeToPq's requestPubkey clears the compressed-point header bits required by G1.keyValidatePoint, rendering EpochDrawsEnd/DrawsEnd unsatisfiable at every post-PQ sync period boundary, and proved unconditional cap-based termination for AggregationDrawsEnd, PqWindowDrawsEnd, and PtcDrawsEnd along with Gloas-to-PQ BeaconState SSZ sizing and concrete mainnet Fulu-to-Gloas and Heze-to-PQ crossing witnesses."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-totality-draws-vacuity.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-pq-totality-draws-vacuity.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized and verified over pinned EthLib@e01e5968 with Lean 4.36.0, Policy v7 Wave 2 (ethlibLint: true, stmt_bytes=19,545 B < 20,000 B, 0 self-defs in statement), IntakeProbe, and all six independent kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron)."
+  },
+  "limitations": "Part (3) instantiates SszType.Sized for Preset.mainnet and Preset.minimal (while the internal lemma beaconState_sized_of_glamsterdam is fully parametric in any preset with NeZero bounds). Part (4) proves empty-slot crossing witnesses (up to epoch 506000 on unmodified Config.mainnet for Fulu-to-Gloas, and up to epoch 506400 on a mainnet-preset config with HEZE_FORK_EPOCH = 506000 and PQ_FORK_EPOCH = 506100 for Heze-to-PQ, since Config.mainnet leaves HEZE_FORK_EPOCH and PQ_FORK_EPOCH at FAR_FUTURE_EPOCH); non-empty block runs after Gloas are outside scope."
+}
