@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib SLH-DSA address-encoding and verify-gate frontier: toByte/toInt round trip, 32-byte address fields recoverable, length gates reject (formal)",
+  "claim": "For the SLH-DSA verifier newly pinned in EthLib (imports EthLib.Cryptography.SlhDsa; root anchored at toByte, toInt, address, base2b and verify), the artifact proves: (1) for every x and width w, toInt (toByte x w) = x % 256^w and (toByte x w).length = w, so the FIPS 205 big-endian encoding loses exactly the bits above the width and nothing else; (2) the 32-byte address encoding is injective on its field ranges: if layer, type, key pair and the two trailing words are below 256^4 and the tree index is below 256^12, on both sides, then equal addresses have all six fields equal, so no two distinct hash calls in the hypertree/FORS addressing share an address; (3) verify rejects whenever the context exceeds 255 bytes, the signature length differs from p.sigBytes, or the public key length differs from 2*p.n, for every parameter set p and every message; (4) every base-2^b digit base2b s b i is below 2^b, the WOTS+/FORS digit bound; and (5) every address has length exactly 32.",
+  "novelty": "Searched 2026-12-30 against the repin EthLib@ffee2219 (changelog 2026-12-29): GitHub PR search in pq-evm-blueprints returns 0 for SlhDsa, 0 for verifyInternal and 0 for shake128s; the SlhDsa module itself is new in this pin (absent at e01e5968, the previous blueprints pin), so no merged artifact or open PR covers its address encoding or verify gates. Nearest families are the older percent-encoding and signature-size work, which do not touch SLH-DSA.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints PR #4548 EthLib Keymanager queryEpoch percent-encoding divergence (closed, merit 0)",
+      "relationship": "Percent-encoding decode divergence in the Keymanager API. Different encoding, different module; no SLH-DSA address or verify content."
+    },
+    {
+      "reference": "FIPS 205 SLH-DSA standard, Sections 4.2, 11 and Algorithms 2-4, 20, 24",
+      "relationship": "Normative source for the address layout, toByte/toInt/base2b and the verify length checks formalised in EthLib; the artifact proves the pinned Lean definitions realise exactly that encoding and those gates."
+    }
+  ],
+  "research_direction": "Post-quantum signature verification in EthLib: exact SLH-DSA (FIPS 205) address encoding and verification gates at the new pin.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Original exact-spec observation on the newly pinned EthLib Cryptography.SlhDsa (https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Cryptography/SlhDsa.lean), a module added between the previous blueprints pin e01e5968 and ffee2219: toByte writes the width-byte big-endian form most-significant first, so toInt inverts it modulo 256^width; the address concatenates 4+12+4+4+4+4-byte fields, hence field recovery from equality inside the ranges; verify and verifyInternal check context, signature and public-key lengths before any hashing. The artifact pins down that round trip, the address injectivity, the rejection gates and the digit bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-slhdsa-address-encoding-verify-gates-exact.json",
+    "reproduce": "Lean 4.36.0 with imports [EthLib.Cryptography.SlhDsa] (pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb): lean --trust=0 on module+public import form exits 0 against the pinned sources (5-module dependency closure compiled locally); #print axioms Contribution.result gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x064155D1fAAb3c353B975bAFB5CC8a6012F2ce23",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found the newly pinned, uncovered SLH-DSA module after the 2026-12-29 repin, ran the open/merged PR prior-art search, proved the exact toByte/toInt round trip, address field recovery, verify length gates and digit bound, and verified compilation and axioms against the pinned EthLib sources."
+  },
+  "limitations": "The result is about the encoding and the length gates as pinned: it does not prove signature unforgeability, that a well-formed signature verifies, or SHAKE256 correctness; those layers compose on top of this addressing frontier. Address injectivity is stated inside the FIPS 205 field ranges, which is where the verifier calls it."
+}
