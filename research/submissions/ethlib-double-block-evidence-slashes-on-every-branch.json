@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Once one node accepts proof that a validator signed two blocks for one slot, that proof slashes it on every branch of any other node where it is still slashable",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EvidenceSlashes.result proves the following. Take two mainnet beacon nodes at one fork from Fulu up to and including the last fork before PQ. The handlers built their stores from one anchor state, a state of a chain from genesis, and the two stores may hold different blocks and have different heads. The first node accepts a proposer slashing on its gossip topic, which it checks against its own head state, for a validator in the registry of the anchor. Take any block state that the second node holds, on any branch, and run it to any later slot up to the current one. If the validator is still slashable there, then processProposerSlashing on that state succeeds, and the validator is slashed after it. No premise says that the signatures verify at the second node or that the slashing step succeeds there: both are proved.",
+  "novelty": "EthLib has the exact outcome of the gossip check at the head of one node, and for proposer slashings it proves the success of the block step only at PQ, where the slashing has no churn. No theorem of the library joins the two, or two nodes. This one does. The signatures pass over because both states follow the anchor: the validator keeps its key, and the fork versions and the genesis validators root stay. The success of slashValidator is not taken as a premise either. It has seven conditions on 64-bit room, on the exit queue, the slashed balance of the epoch, the rewards and the proposer, and the source proves each of them for a state of a bounded chain that empty slots carried on. In the library that success is proved only at the turn of an attester slashing inside a block.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6261",
+      "relationship": "Closed: an attester slashing for one validator is included on the state of one chain, and the slashed flag stays. It has one chain and starts from signatures valid in it. Here the evidence is a proposer slashing that another node accepted at its own head, on another branch, and the success of the slashing is proved from the bounds of the chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4031",
+      "relationship": "Merged: after a block includes slashing evidence, the same evidence can slash only a validator that joined later. It limits the second use of evidence on one chain. Here the first use on each branch is proved to succeed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5255",
+      "relationship": "Closed: which error the second of two slashings for one validator gives on one state, across the two types of evidence. It is about failure after a slashing; here the validator is still slashable and the step succeeds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5211",
+      "relationship": "Closed: the fork choice refuses attester slashings that the chain accepts at a fork boundary. It is about the store handler and another type of evidence; here the gossip check and the block step agree, within one fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1749",
+      "relationship": "Merged: the full normal form of processProposerSlashing on one state, with its errors in order. It says when the step fails and does not show that it succeeds on a state of a chain, or speak of gossip."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1236",
+      "relationship": "Merged: at PQ the block step accepts evidence signed before the fork. This theorem stops before PQ, so it does not meet that case."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6378",
+      "relationship": "Merged, by the same author: a validator that follows the protocol is never slashed. That is the safety of the innocent; this theorem is the other side, that evidence against a cheater works on every branch."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/SlashingAccepted.lean",
+      "relationship": "processProposerSlashing_ok_of_pq_le gives the success of the block step from PQ on, where no churn is read. Before PQ the file has a result for attester slashings only, with the room of the slashing as a premise."
+    }
+  ],
+  "research_direction": "Slashing works across branches: evidence that the network spreads is evidence that any proposer can use",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for ProposerSlashing, slashing evidence, slashable, evidence, two blocks, cheat and includable; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 9241 to 9264 give when a block accepts slashing evidence: for attester slashings of one validator, up to what slashing the validator returns. Line 7415 gives the signing context that runs keep."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for ProposerSlashing, slashing evidence, slashable, evidence, two blocks, cheat and includable; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Gossip/Operations.lean",
+        "title": "EthLib, gossip checks of operations",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines validateProposerSlashing, the check that the first node runs at its head state."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for ProposerSlashing, slashing evidence, slashable, evidence, two blocks, cheat and includable; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Block.lean",
+        "title": "EthLib, block processing",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines checkHeaderSignature and processProposerSlashing, the step that the theorem proves to succeed."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-28 for ProposerSlashing, slashing evidence, slashable, evidence, two blocks, cheat and includable; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-double-block-evidence-slashes-on-every-branch.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-double-block-evidence-slashes-on-every-branch.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It is a theorem on the EthLib model and says nothing on client programs. It covers proposer slashings, not attester slashings, on the mainnet preset and configuration, within one fork from Fulu up to the last fork before PQ. The block step runs on a held state after its empty slots, so other operations of the same block, which come before the slashing, are not covered. The validator must be in the registry of the shared anchor and slashable on the target state: one that is already slashed or withdrawable there is not slashed again. As premises, the anchor state is on a chain from genesis and keeps the bounds ChainHolds, neither store is past the next fork, the second store is at most 6500 epochs after the first epoch of the bounds, its blocks and what they spend are within the mainnet limits, and the signers at each epoch end hold at most the active balance, as in the chain results of the library. The slots are taken to run. The proof of the chain of a held state is shared with earlier submissions of the same author, and one step on the exit queue follows a private proof of the library."
+}
