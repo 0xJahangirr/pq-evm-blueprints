@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Minimum by-hash calls to replay overlapping Engine payload ranges",
+  "claim": "PayloadBatches.optimal_replay checks a batch of sparse ranges against another store through EthLib's payloadBodiesExport at V1 or V2. Clip each valid request at the source tip and use its canonical index to label occupied slots. Let D count distinct labels and C be the target limit. A fixed list of by-hash requests determines agreement for every valid target exactly when the pages of length at most C cover those labels. Two targets giving the same responses must then agree on whether they retain all selected source fields. Packing first occurrences into pages of width C attains the minimum D accepted ID positions and ceil(D/C) calls. Competitors can reorder or repeat keys, include extras and use empty or oversized pages. Every sufficient plan reconstructs the batch from its successful replies and the source layout. Equality to the range replies holds exactly when every selected ID retains the ordered transaction bytes and optional withdrawal tuples, and at V2 also the optional access list. The reconstruction preserves holes and overlaps.",
+  "novelty": "At review, open Blueprints PR #6328 compared one aligned pair of lookups on a single abstract store. Here a fixed by-ID plan has to determine agreement for every independent target store, across a whole batch with overlaps and holes. The minimum depends on the union of occupied positions. For ranges 50 through 81 and 51 through 82 with height 64 absent, 62 occupied positions need just 32 IDs. One omitted ID permits an extra transaction at that ID in a valid target that otherwise agrees. Every tested response stays fixed, including size errors. Conversely the first reply for each ID restores every occurrence at its original offset, even when the target marks the block noncanonical.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4805",
+      "relationship": "V2 JSON equality for one full-length hash list and a range on an abstract store. Here sparse offsets share requests across a batch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6328",
+      "relationship": "Aligns one hash per returned height for V1 and V2 in one BodyStore. I classify all fixed plans for comparing another store through the typed export."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5140",
+      "relationship": "A shortest universal V2 range suite for stores of bounded height. Here the source workload is given and target calls are by ID with a known cap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3758",
+      "relationship": "Concatenates adjacent range pages. Overlapping ranges can need the same body several times."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2641",
+      "relationship": "Studies the export checks and dispatch. I follow the resulting values through reconstruction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5731",
+      "relationship": "Studies V2 projection to V1. This theorem fixes one version throughout each comparison."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1537",
+      "relationship": "Classifies size and range limits. Rejected pages cannot cover a required ID."
+    }
+  ],
+  "research_direction": "Optimal retrieval of sparse payload ranges from independent Engine stores",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Exports/PayloadBodies.lean#L35-L139",
+        "title": "Engine payload body export",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The concrete entry checks, two lookups and PyValue dispatch used here.",
+        "priority_evidence": "Pinned EthLib e01e5968."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/PayloadBodies.lean#L81-L258",
+        "title": "Single request specifications",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "I use the native success and size-error lemmas to prove the batch guarantee.",
+        "priority_evidence": "Pinned EthLib e01e5968."
+      },
+      {
+        "reference": "https://github.com/ethereum/execution-apis/blob/1ca0818569467cff85b7f41372f22e728d5daa14/src/engine/shanghai.md#engine_getpayloadbodiesbyrangev1",
+        "title": "Engine API payload bodies by range",
+        "authors": [
+          "Ethereum execution-apis contributors"
+        ],
+        "relationship": "Defines the source order, null positions and clipping.",
+        "priority_evidence": "Execution API revision 1ca0818 cited by EthLib."
+      }
+    ],
+    "discovery_basis": "I inspected the pinned exports, upstream lookup proofs, the public intake and Blueprints payload-bodies proposals. I compared the theorem statements in 4805, 6328 and 5140."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/engine-sparse-body-batch.json",
+    "reproduce": "Run pnp check research/submissions/engine-sparse-body-batch.json --lean with the pinned environment. Inspect PayloadBatches.optimal_replay, coverage, packed and reconstruct."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8d594416821aca329a18C9C9a25f8B1DE6f3e297",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex prepared this proof for evgk, extending our unpublished single-range argument with a batch reconstruction, an independent row variation and sharp page and ID bounds."
+  },
+  "limitations": "The source supplies the height-to-ID index separately. Ranges use positive UInt64 starts and counts within the source limit. Both limits are at least 32. Both snapshots have unique IDs and canonical heights, hold their tips and have fork-compatible fields through Glamsterdam. The cost counts fixed target by-hash calls at one version. IDs and transaction bytes are opaque inputs to the Lean export. This excludes chain validity, adaptive requests, transport and runtime."
+}
