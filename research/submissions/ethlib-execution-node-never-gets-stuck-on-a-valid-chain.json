@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An execution node never gets stuck: whatever it saw before, the payloads of a valid chain and one update bring it to the right head and state",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, NodeNeverStuck.result proves the following. Take a node of the Engine API model that starts from a block after the merge and has any history of calls. It then gets the payloads of a valid chain of n blocks on that starting block, one engine_newPayload request after the other, and between them any other calls: payloads of other forks, bad payloads, updates, builds. The theorem shows three things. No payload of the chain is answered INVALID or INVALID_BLOCK_HASH. One engine_forkchoiceUpdated that names the last block, with a safe and a finalized block of the chain, is then answered VALID with the hash of that block, not SYNCING, not INVALID and not with an error. And after it the node knows every block of the chain as valid, with exactly the state that running the blocks in order gives, and has the last block as its head, unless it had already finalized a block after it. The only other case is that the node met a different block under the hash of a block of the chain; then the theorem names the colliding pair of Keccak-256 inputs.",
+  "novelty": "The library proves the steps of the node one at a time, and that answers do not change later on (SOUNDNESS.md, lines 9860 to 9940). It has no theorem that a node gets to the head of a chain. This is not evident from the steps, because a node has several ways to be stuck: a block that it once recorded as invalid is answered INVALID forever, and so are all its descendants; a payload whose run aborts is answered SYNCING and is not kept, so that every later payload has an unknown parent; and an update answers SYNCING if one block of the chain stays unvalidated, or an error if a named block is not found on the chain. The theorem rules out all of these for a valid chain. The proof builds a second node by hand, which knows the blocks of the chain and nothing else, and shows that the real node never disagrees with it on a judged block. An induction over the payloads then shows that each one is recorded, since a run on a parent that is judged is the run of the valid chain and so does not abort. The recent blocks that the node reads from its store are shown to be the last 255 blocks of the chain, also past that length. That no hash comes twice in the chain is not assumed but proved from the block numbers, up to a collision.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6511",
+      "relationship": "Open, by the same author: a payload that one node answers VALID is never answered INVALID by a second node. It compares two nodes when one of them has already run the block, and allows SYNCING and ACCEPTED for the other. Here no node has run the chain, and the node is shown to get to the head itself. The proof reuses its invariant and its comparison of two nodes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6510",
+      "relationship": "Open, by the same author: on the consensus side, a beacon node that replays a valid chain adds every block. It is about onBlock and the votes in the blocks, takes the payloads as they come and has no Engine API node."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node.lean",
+      "relationship": "Shows, for one payload that was answered valid on the head, that the next update to it is not SYNCING. It does not cover payloads that were only accepted, a chain of payloads, or a node that has seen other blocks before."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node/Proposal.lean",
+      "relationship": "Composes one update, one build and one payload into a VALID answer for the block that the node built, and assumes that the node does not know that block as invalid. Here the blocks come from others, there are n of them, and nothing is assumed about what the node knows of them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6346",
+      "relationship": "Open, by the same author: one node never rejects a block that it built itself. It is about a single own block and allows the answer ACCEPTED as an end. Here the node ends with VALID at the head of a whole chain of blocks of others."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4073",
+      "relationship": "Closed: when a forkchoice update validates its head and when it answers syncing. It is an exact description of one step and does not show that a node ever leaves the syncing answer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6016",
+      "relationship": "Merged: the size of the tree is enough fuel for every walk over the known payloads. It is about the length of walks in the forkchoice answer and does not run any block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3622",
+      "relationship": "Open: which statuses, reasons and hashes a single engine_newPayload call can answer. It is about one call on one chain and says nothing on a sequence of calls."
+    }
+  ],
+  "research_direction": "Liveness of the execution node: from any history, a valid chain is always enough to reach its head",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for engine sync, catch up, stuck, forkchoiceUpdatedStep, validateChain, newPayloadStep, SYNCING, payloads in order and Node.ofAnchor, and the titles of the newest ones up to 6509 for engine, node and payload; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 9860 to 9940 describe what is proved on the steps of the node: single answers and that they stay the same, with no result on reaching the head of a chain."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for engine sync, catch up, stuck, forkchoiceUpdatedStep, validateChain, newPayloadStep, SYNCING, payloads in order and Node.ofAnchor, and the titles of the newest ones up to 6509 for engine, node and payload; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Node.lean",
+        "title": "EthLib, the node of the Engine API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the node, engine_newPayload and engine_forkchoiceUpdated as steps, and the validation of the chain of a head."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for engine sync, catch up, stuck, forkchoiceUpdatedStep, validateChain, newPayloadStep, SYNCING, payloads in order and Node.ofAnchor, and the titles of the newest ones up to 6509 for engine, node and payload; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the state transition of a chain",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines stateTransition and addBlock, which give the valid chain of the theorem."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-28 for engine sync, catch up, stuck, forkchoiceUpdatedStep, validateChain, newPayloadStep, SYNCING, payloads in order and Node.ofAnchor, and the titles of the newest ones up to 6509 for engine, node and payload; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-execution-node-never-gets-stuck-on-a-valid-chain.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-execution-node-never-gets-stuck-on-a-valid-chain.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It is a theorem on the EthLib model of a node: the steps are those of Reachable, one after the other, so concurrent calls, pruning of blocks and restarts are outside, and it says nothing on client programs or running time. The node starts from one block of Paris or later, as Node.ofAnchor builds it, and the chain builds on that block, so the change from proof of work is not covered. The payloads come in the order of the chain and each request passes the checks before execution, with the right versions, blob hashes and requests. A payload that comes only before its parent, and not again after it, is not covered. That the blocks pass stateTransition, in the form without the seal check that the node uses, is what makes the chain valid. As a premise, the node knows no block under the parent hash of the starting block, which is the condition that the library itself uses. The update has no payload attributes and names a safe and a finalized block of the chain, both with a hash that is not zero. If the node had finalized a block after the last one, then the update is answered VALID and the head stays, as step 2 of the method allows. A collision of Keccak-256 is not excluded but named. Part of the source is shared with the submissions 6346 and 6511 of the same author, which are still open."
+}
