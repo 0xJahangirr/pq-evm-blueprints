@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Hegota, code changes of non-created accounts after EIP-7702 authorizations trace to a SETSELFDELEGATE in a succeeding frame call or a set-delegate frame",
+  "claim": "From Hegota, every code change of an account not created by the transaction, after its EIP-7702 authorizations, traces to SETSELFDELEGATE or a set-delegate frame, for every transaction an EthLib@e01e5968 block applies: a SETSELFDELEGATE that survives its call or, in an EIP-8141 frame transaction, a SETSELFDELEGATE in a frame whose call succeeded or a set-delegate frame of the default code. This carries #6048 (ordinary calls only) to creation and frame transactions.\nTheorem DelegHq.result; its statement uses EthLib definitions only. Take a fork from Hegota and a transaction that applyBodyTransaction (Execution/Blocks/Transition.lean L296) accepts with default overrides.\n(1) A frame transaction: checkFrameInclusion gives included and processFrameTransaction (Execution/Transactions/FrameProcess.lean L521-544) gives out. For each account w not in out's created accounts whose code hash after differs from the block before, either (a) for some frame i, from the loop state r that runFrames over frames 0 to i - 1 gives from included's state, the call that executeFrame makes (transient storage cleared, the target and, for a value, the origin read; then framePrepare and processMessage) ends without error, and from its start runs #6048's path: every call entered returns without error with the settled hash pending at w, down to a running frame at w whose byte at the program counter is SETSELFDELEGATE, whose step succeeds and leaves that hash pending, the hash being Keccak-256 of the ECDSA-disabled indicator of the popped delegate; or (b) w is the sender, and some SENDER frame aimed at w has data of SET_DELEGATE_DATA_LENGTH bytes starting with SET_DELEGATE_SELECTOR (FrameTransactions/Types.lean L61, L66), a nonzero delegate and the sender's secp256k1 claim proved, and the settled hash is Keccak-256 of that delegate's indicator.\n(2) A call or a creation (tx.to may be none): #6048's conclusion. A failed first-frame preparation keeps every code hash; otherwise each account not created whose settled hash differs from the state after the EIP-7702 authorizations has #6048's path from the first frame, a call or a creation.\nCase (1) runs through executeFrame (L285-380): adoption of pending hashes after each successful frame (L374) and before the set-delegate operation (L348-371), failed frames (L380), proof frames, default VERIFY approvals, atomic-batch rollbacks and skipped frames (runFrames L427-471, FrameRun.rollback L402-409).",
+  "novelty": "#6048 says: \"Ordinary calls only, not creation transactions, frame transactions or system calls.\" New here:\n1. Frame transactions: an invariant of the frame loop that every changed code hash has a source, kept through per-frame adoption, rollbacks, skipped, failed and proof frames and approvals.\n2. The second source, the set-delegate operation, tied to the frame's data and the sender's claim. No instruction runs there, so #6048's path cannot reach it.\n3. Creation transactions, whose first frame is a creation.\n4. #6048's message lemmas hold for every gas meter, so they apply inside frames.\nReused: #6048's message-level proof and top-level proof are copied, with the meter made generic and no proof change; the call case is #6048's result proved again as part of the whole. The loop follows the shape of EthLib's FrameSteps.runFrames.",
+  "limitations": "System calls are not covered, nor code written by the EIP-7702 authorization list of a call or creation (compared after it, as in #6048). In a frame transaction the source is a frame's call from the real loop state before it; the theorem does not say that the frame was not skipped, that its batch was not rolled back later, or that it wrote last. It proves existence of a source, not uniqueness. Accounts the transaction created are excluded. The theorem is about EthLib's definitions at the pin, not a deployed client. The bundle is above 32,768 bytes, so the jury sees a summary, not the source.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6048",
+      "relationship": "Credited: the same trace for ordinary calls only. Its proof is copied and generalised here; creation and frame transactions are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4661",
+      "relationship": "Credited: classifies runsSetDelegate and the outcomes of setDelegateOperation for one frame, without tracing a settled hash through the frame loop."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5670",
+      "relationship": "Credited: a frame transaction leaves no pending hash at its end. Here that is re-proved between frames as part of the loop invariant."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6162",
+      "relationship": "Credited: an EOA's code moves only with its secp256k1 claim. It does not name where a new code comes from, nor treat accounts with code."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "executeFrame, runFrames, the set-delegate operation and processFrameTransaction, through which every frame transaction is traced."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FrameSteps.lean",
+      "relationship": "An invariant scaffold for the frame loop; its set-delegate step quantifies over every delegate, so a strengthened copy of its walk is used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/870c91f28b184b0d2202b796a16a3b32ec56d355/EIPS/eip-7851.md#setselfdelegate",
+      "relationship": "EIP-7851: pending writes of SETSELFDELEGATE, rolled back on failure and committed after success."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/e20631d9bdb1971a07c4670519237f5477c8d6cf/EIPS/eip-8141.md#set-delegate-operation",
+      "relationship": "EIP-8141: frame transactions and the set-delegate operation of the default code, the second source of a code change."
+    }
+  ],
+  "research_direction": "EIP-7851 and EIP-8141 account code changes from Hegota: where every delegation change of a block's transactions comes from",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28, up to number 6455, titles and bodies, for SETSELFDELEGATE, set-delegate operation or frame, runsSetDelegate, provenance, settled code and code hash with frames, and the 1,601 credited records. The nearest are 6048, 4661, 5670 and 6162. None traces code changes in frame or creation transactions.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "EthLib, frame transactions",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "executeFrame, runFrames, setDelegateOperation and processFrameTransaction, through which the theorem traces every frame transaction."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28, up to number 6455, titles and bodies, for SETSELFDELEGATE, set-delegate operation or frame, runsSetDelegate, provenance, settled code and code hash with frames, and the 1,601 credited records. The nearest are 6048, 4661, 5670 and 6162. None traces code changes in frame or creation transactions.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the block transition",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "applyBodyTransaction and applyFrameTransaction, the transaction step of a block that the theorem covers."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-28, up to number 6455, titles and bodies, for SETSELFDELEGATE, set-delegate operation or frame, runsSetDelegate, provenance, settled code and code hash with frames, and the 1,601 credited records. The nearest are 6048, 4661, 5670 and 6162. None traces code changes in frame or creation transactions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7851-code-changes-traced-in-frame-and-creation-transactions.json",
+    "reproduce": "Run pnp check research/submissions/eip7851-code-changes-traced-in-frame-and-creation-transactions.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved in Lean 4 over EthLib@e01e5968; axioms checked."
+  }
+}
