@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Electra/Fulu quiet-run totality, Deneb-to-Electra and Electra-to-Fulu crossing witnesses, and mainnet Fulu ChainHolds/honest-run witness",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, ElectraFuluTotality.electra_fulu_totality_and_mainnet_witnesses proves four zero-self-definition results over EthLib's consensus totality and honest-run definitions. (1) General parametric Electra/Fulu quiet-run totality hypotheses: for any preset, config, signature checker, and quiet state at fork in {Electra, Fulu} (.pectra <= fork < .glamsterdam) with empty pending deposit and consolidation queues, valid validator BLS pubkeys, and a single compounding unslashed active non-exiting validator at MAX_EFFECTIVE_BALANCE_ELECTRA whose balance covers the closed-form cumulative reward-and-inactivity drain over the run, all four totality run hypotheses hold unconditionally: SignersEarly, DrawsAtCap, StatesSized, and EpochLimitBeforeAltair. (2) Mainnet Deneb-to-Electra crossing witness: constructs a concrete quiet mainnet Deneb state at epoch 364031 (slot 11648992) satisfying RunHolds with budget 2^57 such that for every signature checker and every slot through epoch 369000, processSlotsAcross succeeds across ELECTRA_FORK_EPOCH = 364032 (tracking EIP-7251 queueCompoundingExcess and 128 ETH/epoch pending-deposit churn through the 32 ETH to 2048 ETH effective-balance jump), preserves RunHolds, and reaches fork = .pectra from epoch 364032 onward. (3) Mainnet Electra-to-Fulu crossing witness: constructs a concrete mainnet Electra state at epoch 411391 (slot 13164512) satisfying RunHolds with budget 2^57 such that for every signature checker and every slot strictly before epoch 505600 (crossing FULU_FORK_EPOCH = 411392 across 94,208 epochs), processSlotsAcross succeeds and preserves RunHolds. (4) Mainnet Fulu ChainHolds and honest-run witness: constructs a concrete mainnet Fulu state at epoch 411392 (slot 13164544) unconditionally satisfying RunHolds, ChainHolds under BlockStep.mainnet with budget 2^57, processSlotsAcross totality before epoch 505600, and for every signature checker, honest validator set, payloadVote, key, vrfSeed, XmssSigning, and step count up to epoch 417892, an explicit honest Run from that state staying at Fulu and satisfying run.Honest, run.SignersAtEnds, NoExitAtBoundary at every epoch boundary in the run, and advanceSlotAcross succeeding at the end state.",
+  "novelty": "Closes the remaining Electra/Fulu totality and honest-run witness gaps noted in SOUNDNESS.md@e01e5968 L13547 and L13664 beyond EthLib's RunFromAltair.lean / AltairWitness.lean and merged PRs #5506 and #5806. First, EthLib's runHypotheses_of_quiet_altair (RunFromAltair.lean) stops strictly before ELECTRA_FORK_EPOCH because Electra introduces EIP-7251 compounding 2048 ETH effective balances and pending deposit/consolidation queues; Part (1) establishes the general parametric Electra/Fulu quiet-run totality theorem (for arbitrary preset, config, checks, and fork in {Electra, Fulu}) with an explicit closed-form drain bound at MAX_EFFECTIVE_BALANCE_ELECTRA. Second, merged PR #5506 proved a concrete Deneb-to-Electra crossing through epoch 368128 but neither proved the general parametric Electra/Fulu theorem nor crossed FULU_FORK_EPOCH = 411392 nor proved any Fulu ChainHolds or honest-run witness; Parts (1)-(4) supply the parametric Electra/Fulu theorem, an Electra-to-Fulu crossing witness across 94,208 epochs (411391 to 505599), a Deneb-to-Electra crossing through epoch 369000, and a concrete Fulu state. Third, merged PR #5806 proved conditionally that any Run from genesis whose end state satisfies RunBounded preserves RunHolds and ChainHolds, explicitly leaving open the second clause of SOUNDNESS.md L13664 (no concrete Fulu witness and no witness for run.Honest / run.SignersAtEnds / NoExitAtBoundary / draws along an honest Run); Part (4) closes that open clause unconditionally with an explicit mainnet Fulu state, ChainHolds under BlockStep.mainnet, and a verified honest Run up to epoch 417892.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5506",
+      "relationship": "Merged: proves a concrete mainnet Deneb-to-Electra crossing witness through epoch 368128. Does not prove the general parametric Electra/Fulu quiet-run totality theorem, does not cross FULU_FORK_EPOCH = 411392, and does not prove a Fulu ChainHolds or Run.Honest / SignersAtEnds / NoExitAtBoundary witness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5806",
+      "relationship": "Merged: proves conditionally that states reached by a Run from genesis preserve RunHolds and ChainHolds assuming RunBounded at the end state, explicitly leaving open concrete Fulu witness existence and the honest-Run signers/draws clause of SOUNDNESS.md L13664, which Part (4) closes unconditionally."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/RunFromAltair.lean",
+      "relationship": "Proves runHypotheses_of_quiet_altair strictly before ELECTRA_FORK_EPOCH using the 32 ETH cap; Part (1) generalizes quiet-run totality hypotheses across Electra and Fulu at MAX_EFFECTIVE_BALANCE_ELECTRA."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/AltairWitness.lean",
+      "relationship": "Constructs mainnet totality witnesses before Altair and at the Altair fork epoch; Parts (2)-(4) extend concrete mainnet witnesses across Deneb-to-Electra, Electra-to-Fulu, and Fulu ChainHolds and honest runs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestRunSlotSteps.lean",
+      "relationship": "Defines the honest-run slot step hypotheses (Run.Honest, Run.SignersAtEnds, NoExitAtBoundary) instantiated unconditionally by our mainnet Fulu witness in Part (4)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+      "relationship": "Documents at L13547 and L13664 the missing witnesses across the Electra fork epoch, at Fulu states with ChainHolds, and for signers and draws along an honest Run."
+    }
+  ],
+  "research_direction": "Extends consensus-layer slot totality, fork-crossing witnesses, and honest-run liveness witnesses across Electra and Fulu in EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched open, merged, and closed pq-evm-blueprints PRs on 2026-12-28 for totality, 13547, 13664, AltairWitness, Deneb, Electra, Fulu, and RunHolds. Merged #5506 covered only a concrete Deneb-to-Electra witness through epoch 368128; merged #5806 proved conditional preservation from genesis assuming RunBounded and left concrete Fulu and honest-Run signers/draws open; no PR proves parametric Electra/Fulu quiet-run totality, an Electra-to-Fulu crossing witness, or an unconditional mainnet Fulu ChainHolds and honest-run witness.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib Consensus Soundness Notes (L13547, L13664)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Identifies the open Electra fork-crossing, Fulu chain-facts, and honest-Run signer/draw witness gaps addressed by ElectraFuluTotality.electra_fulu_totality_and_mainnet_witnesses."
+      },
+      {
+        "priority_evidence": "Searched open, merged, and closed pq-evm-blueprints PRs on 2026-12-28 for totality, 13547, 13664, AltairWitness, Deneb, Electra, Fulu, and RunHolds. No prior PR generalizes runHypotheses_of_quiet_altair to Electra/Fulu compounding validators at MAX_EFFECTIVE_BALANCE_ELECTRA.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7251",
+        "title": "EIP-7251: Increase the MAX_EFFECTIVE_BALANCE",
+        "authors": [
+          "mike",
+          "francesco",
+          "dapplion",
+          "Mikhail Kalinin",
+          "Aditya Asgaonkar"
+        ],
+        "relationship": "Defines the 2048 ETH compounding effective-balance cap, upgrade-time queueCompoundingExcess, and 128 ETH/epoch pending-deposit churn proved across Electra and Fulu."
+      },
+      {
+        "priority_evidence": "Searched open, merged, and closed pq-evm-blueprints PRs on 2026-12-28 for totality, 13547, 13664, AltairWitness, Deneb, Electra, Fulu, and RunHolds. No prior PR proves an Electra-to-Fulu crossing witness or a concrete mainnet Fulu ChainHolds and honest-Run witness.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/ChainRun.lean",
+        "title": "EthLib ChainRun and Run Totality Proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines RunHolds, ChainHolds, BlockStep.mainnet, and processSlotsAcross_exists_ok_mainnet instantiated by our Deneb-to-Electra, Electra-to-Fulu, and Fulu witnesses."
+      }
+    ],
+    "discovery_basis": "Searched open, merged, and closed pq-evm-blueprints PRs on 2026-12-28 for totality, 13547, 13664, AltairWitness, Deneb, Electra, Fulu, and RunHolds. Merged #5506 proved a concrete Deneb-to-Electra witness to epoch 368128; merged #5806 proved conditional genesis preservation assuming RunBounded and left concrete Fulu and honest-Run witnesses open. No prior PR proves general Electra/Fulu quiet-run totality hypotheses, an Electra-to-Fulu crossing witness, or an unconditional mainnet Fulu ChainHolds and honest-run witness."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-electra-fulu-totality-witnesses.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-electra-fulu-totality-witnesses.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized and verified over pinned EthLib@e01e5968 with Lean 4.36.0, Policy v7 Wave 2 (ethlibLint: true), IntakeProbe, and all six independent kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron)."
+  },
+  "limitations": "Part (1) covers forks strictly before Glamsterdam (.pectra <= fork < .glamsterdam) on quiet states with empty pending deposit and consolidation queues. Parts (2)-(4) construct single-validator mainnet witnesses over empty-slot runs (up to epoch 369000 for Deneb-to-Electra, epoch 505599 for Electra-to-Fulu and Fulu slot totality, and epoch 417892 for the Fulu honest Run); post-Fulu (Gloas/Heze/PQ) witnesses and non-empty block runs are outside scope."
+}
