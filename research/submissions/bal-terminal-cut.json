@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7928: exact terminal balance discrepancies against an executed block",
+  "claim": "TerminalCut.stateTransition_balance_audit derives a header-matched body execution from successful stateTransition. With the stated initial rebuild invariants and standard code and bounded queues after withdrawals, all four requests preserve accounts. For every address the produced terminal balance list is empty for zero aggregate withdrawal and otherwise is the singleton containing the executed transaction-end balance plus aggregate wei. For any candidate BAL, the finite filter reports an address iff its terminal list differs from the produced one. An empty report is equivalent to agreement at all addresses.",
+  "novelty": "The comparison quantifies over arbitrary candidate lists, without assuming canonical order, row uniqueness or correct earlier balances. The proof transports the code and queue conditions across joined calls, extracts exact multiplicity from the concrete builder and proves that a finite scan of withdrawal and candidate addresses misses no disagreement. It does not use the produced BAL as checker input.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/6783",
+      "relationship": "Rebuilds transaction prefixes through distinct indices. Here the withdrawal and all request calls share one index."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4523",
+      "relationship": "Account-row coverage differs from the presence of a particular balance entry in an account row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2360",
+      "relationship": "A storage-write helper sequence is not the actual request sequence of a successful block transition."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/SystemCall",
+      "relationship": "The systemCall_dequeue results for WithdrawalRequests, ConsolidationRequests, BuilderDeposits and BuilderExits supply the standard-contract account preservation context, not a reachability example."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1261",
+      "relationship": "Cumulative withdrawal amounts and account outcomes do not specify the final balance-change list."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4769",
+      "relationship": "The request output order does not determine the account effect or candidate discrepancies."
+    }
+  ],
+  "research_direction": "Execution-layer functional correctness of EIP-7928 terminal balance changes",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks",
+        "title": "EthLib execution block proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Adapts the account lookup in AccessListFollow and the transaction induction in AccessListRebuild. Uses BodyFollow and Withdrawal for the tracking hypotheses and the exact credit equation.",
+        "priority_evidence": "The sources are included in the EthLib revision pinned by this track's v7 verifier."
+      }
+    ],
+    "discovery_basis": "Compared the pinned block proofs, EthLib PR 6783 and track decisions on account support and builder helpers. The local index search tests identical statement hashes only, not semantic priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/bal-terminal-cut.json",
+    "reproduce": "With confirmed attribution and the pinned v7 image, run pnp check research/submissions/bal-terminal-cut.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Devin developed the execution proof, candidate checker and tests, adapting EthLib proof steps as identified above. Codex reviewed the submission and prepared the PR description."
+  },
+  "limitations": "Glamsterdam to before Hegota, successful execution, RebuildReady and Rebuildable, with four code and queue hypotheses at one cut. Requires a trusted executed transaction state. Only N+1 balance changes are audited, not address support, earlier values, ordering, other fields or validity of the block. No production performance claim."
+}
