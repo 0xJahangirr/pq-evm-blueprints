@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "After Gloas a mainnet node never fails its validators: attesters and payload committees always get their vote data, even after empty slots",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, GloasDutyData.result proves the following. SOUNDNESS.md says, at lines 11240 to 11246 and 11366 to 11392, that the answers with the data to vote on assume a head and the success of the empty slots, and that no theorem carries that success to the states of a store. This theorem gives both on mainnet at the Gloas fork. Take a store that the handlers build with real signature checks from an anchor at the start of an epoch, with a clock within 6500 epochs of the first epoch of the chain. Then every state that the store holds goes through the empty slots to every later slot up to the current one. The store has a head. No request for payload attestation data and no request for attestation data, for any slot, committee index and optimistic store, is refused with code 500. The conditions are on the entries of the store: blocks within the mainnet limits and allowance, signers within the active balance, draws that end, lists within their limits, the justified state held, and a justified chain that holds what the node finalized before.",
+  "novelty": "From Gloas three things change, and the proof for the earlier forks stops at each of them. The registry list has no limit in its type, so its bound must be proved: it is derived here from the registry load that a chain of blocks carries, for each held state and for the justified state after its empty slots. The head rule reads the justified balance of each equivocator, and that read fails when the justified state has no such validator: it is derived here that every active equivocator has a place, from the condition that the justified chain holds what earlier stores of the node finalized. The empty slots need lists within their limits, which is a stated premise. The result then joins the totality of the slot transition, the walk to the head and the two answers of the API in one statement about one store. No theorem of the library or earlier contribution known to us states that either answer never fails with code 500 on a store at Gloas without assuming the head and the empty slots.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6174",
+      "relationship": "The same promise for attestation data at a fork before Gloas. Its proof uses that the registry list is bounded by its type and that the head rule reads no equivocator balance, and both are false from Gloas. It says nothing about payload attestation data."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5487",
+      "relationship": "Shows that a reachable Gloas store registers every active equivocator, or finality conflicts. It keeps the registry limits, the weight cap and the viable nodes as premises and does not treat empty slots or validator data. Its argument for equivocators is reused here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5787",
+      "relationship": "Merged: with a head in the store, code 500 occurs exactly when the empty slots from the head state fail. It leaves open whether they can fail. Here they cannot, at Gloas under the stated limits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5143",
+      "relationship": "Classifies the answers for payload attestation data by fork, head and block of the slot. It does not prove that the head exists, which is the only cause of code 500 there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2856",
+      "relationship": "An exact classification of the payload attestation data answer. The existence of the head stays a case of the classification and is not proved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6367",
+      "relationship": "Heads exist from Gloas for the honest nodes of a network model. This result is about one store without a network model, and it adds the empty slots of every held state and both API answers."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/ValidatorDataReachable.lean",
+      "relationship": "Excludes code 500 with the head and the success of the empty slots as hypotheses. Both are proved here for Gloas on mainnet."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HeadTotality.lean",
+      "relationship": "The Gloas head theorem takes the viable nodes, the registry limits, the weight cap and the registered equivocators as hypotheses. All four are derived here."
+    }
+  ],
+  "research_direction": "The Beacon API gives honest validators the data for their votes on a mainnet store at the Gloas fork",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for payload attestation data, attestation data, ActiveEquivocatorsRegistered, empty slots, processSlotsAcross, code 500, producePayloadAttestationData and the SOUNDNESS.md lines; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, limits of the validator data answers (L11240-11246, L11366-11392)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L11240-11246 and L11366-11392 describe that the answers with vote data take the head and the success of the empty slots as premises, and that no theorem carries that success to the states of a store."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for payload attestation data, attestation data, ActiveEquivocatorsRegistered, empty slots, processSlotsAcross, code 500, producePayloadAttestationData and the SOUNDNESS.md lines; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/ValidatorData.lean",
+        "title": "EthLib, the attestation data and payload attestation data answers of the Beacon API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the two answers that the theorem is about, with the errors that become code 500."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for payload attestation data, attestation data, ActiveEquivocatorsRegistered, empty slots, processSlotsAcross, code 500, producePayloadAttestationData and the SOUNDNESS.md lines; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gloas-node-always-gives-validators-their-vote-data.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-gloas-node-always-gives-validators-their-vote-data.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork is Gloas itself on the mainnet preset and configuration, and no upgrade is crossed. The facts of the chain at the anchor state, the limits and the allowance of the blocks, the signers within the active balance, the end of the random draws and the list limits are hypotheses, as in the totality theorems. That the justified chain holds the finalized checkpoint of each earlier store of the node is a hypothesis: accountable safety gives it when less than one third of the stake is slashable, and that step is not part of this statement. The state of the justified checkpoint must be held, and the parent of the anchor block must not be held. The horizon is 6500 epochs from the first epoch of the chain, and that epoch is at most 2^40. Only code 500 is excluded: other refusals, such as a slot after the current one or an optimistic head, remain."
+}
