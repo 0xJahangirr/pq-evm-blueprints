@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Resuming EthLib e2store decoding at the last complete record in any byte stream",
+  "claim": "For every byte array, including a failed download, there is a greatest prefix length p at which EthLib's raw e2store decode succeeds. Keep the records decoded there as an array. On every input sharing just those p bytes, decodeFrom at p with that array equals a fresh decode, including the complete error value. At p the original stream has ended, has a short header, has nonzero reserved bytes, or lacks payload bytes. Once all eight header bytes are present, replacing everything after them preserves a reserved-byte error. For a short payload, every replacement below the announced end that preserves the header and earlier records gives the exact truncated-data error. Stopping exactly at that end returns the saved records plus the replacement record.",
+  "novelty": "A reader can justify retrying at a record boundary even when no successful parse of the entire input exists. The proof carries an invariant for arbitrary continuations through every recursive transition. It then rules out all intermediate later successful cuts using header stability. This gives a substitution rule for the raw decode used at the start of decodeFile in the Era, Era1, E2hs and Ere paths. A reserved-byte error contains no offset, so a boundary cannot in general be read out of that error alone.",
+  "research_direction": "Incremental raw record decoding for Ethereum history archives",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4806",
+      "relationship": "Independent two-way cuts in an already successful stream. Here the original bytes may fail, and the tail may be replaced."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5374",
+      "relationship": "Local header and file failure rules. Those rules do not locate the greatest decodable prefix of an arbitrary stream."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1666",
+      "relationship": "Error precedence for container decoding. The result here relates executions on different byte arrays."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2791",
+      "relationship": "Container laws. The new claim concerns maximal restart and the entire result on each replacement suffix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5069",
+      "relationship": "Independent partitions of consensus era files at higher-level boundaries. No era structure is required here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5654",
+      "relationship": "Encoder length and first failure. The input here is arbitrary bytes."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/E2store.lean",
+        "title": "E2store record decoder",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the exact recursive decoder and its file-level caller.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/E2store.lean",
+        "title": "E2store canonicality and append laws",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses readHeader_eq_ok for the header bound. Successful encode/decode and append facts already exist.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/History/Era1.lean",
+        "title": "Era1 reader",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "An example consumer of the file-level decoder.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation and public research related to Incremental raw record decoding for Ethereum history archives. No priority is claimed for the underlying mathematical tools. The prior-art search is limited by public indexing and terminology."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/e2store-maximal-restart.json",
+    "reproduce": "Run pnp check research/submissions/e2store-maximal-restart.json --lean with the pinned policy. Select ArchiveResume.recover."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6"
+    },
+    "contributions": "AI-assisted research with OpenAI Codex. Codex drafted the theorem and proof. Separate Codex sessions performed technical reproduction and a prior-art assessment."
+  },
+  "limitations": "This is a specification of a restart point, not an implementation that locates it. It preserves raw decoding, including failure. Version checks and higher-level archive validation still have to run. There is no I/O, throughput, or chain-validity claim. A short header can change meaning as it fills. A continuation beyond the next record is covered by the restart equality, with no predicted outcome for later records."
+}
