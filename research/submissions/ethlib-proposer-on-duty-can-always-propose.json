@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A proposer on duty is never stuck: on a mainnet node at Fulu, after any empty slots, it can put a valid block on the head, and its own node adds that block",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, ProposerCanPropose.result proves the following. Take a mainnet beacon node at Fulu, or a later fork before Gloas, whose store the handlers built from an anchor on a chain from genesis, and that holds no block of the current slot yet. Then the node has a head, the state of the head goes through the empty slots to the current slot, and that state names a proposer that is in the registry. Take the honest block of the library (HonestBlock) for that state, with no attestation in it, a valid RANDAO reveal and a payload that passes the payload step. If the proposer is not slashed and the active balance is above 1.5 ETH, then the block builds on the head, processBlock accepts it, and the state after it has a root. Once the block carries that root, is signed, and its data is available, onBlock of the node adds it.",
+  "novelty": "The library runs an honest block on a state that is given, and takes as premises the header facts, the budget and the room for the deposit votes. It does not start from the store of a node or end with the handler that adds the block. This theorem covers the whole duty: head, empty slots, proposer, block, state root, handler. On the way it proves what the block step asks for: the parent root is the head, the list of deposit votes has room, the reward of a sync committee member has a value, each key of the current sync committee is in the registry, the buffer holds the root of the slot before, and the block is after the finalized epoch.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6447",
+      "relationship": "Open, by the same author: the same promise for the other duty, a validator on duty can always vote. A vote is one message that its node checks; here a whole block must pass the state transition, and its state root must exist."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6478",
+      "relationship": "Open, by the same author: once a block has passed validateOnBlock, the store adds it. It starts from a block that is valid. Here that validity is proved for the block of the proposer, and the step of that submission is used at the end."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6110",
+      "relationship": "Merged, by the same author: the list of deposit votes has room for the vote of each block. It is one of the conditions of a block, and its proof is repeated here to meet that condition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6489",
+      "relationship": "Open, by the same author: a node does not reject on gossip a block that its own chain accepts. It starts from an accepted block; here a block that is accepted is shown to exist for each head and slot."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/471",
+      "relationship": "Merged: from PQ the honest block passes processBlock with a full parent payload that carries requests. It is one step on a given state from PQ on; here the fork is before Gloas, and the start is the store of a node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6510",
+      "relationship": "Open, by the same author: a node that falls behind adds each block of a valid chain. The chain of valid blocks is given there; here the next block is built."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6076",
+      "relationship": "Merged, by the same author: at Gloas a payload built from the update of the proposer passes the envelope check. It is about the payload and its envelope, not about the beacon block or the store."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestBlock.lean",
+      "relationship": "processBlock_honestBlock and applySignedBlock_of_processBlock run an honest block with attestations on a given state, under stated header, budget and vote room conditions. Some private steps for the header and the unsigned sync aggregate are repeated here."
+    }
+  ],
+  "research_direction": "Liveness of block production: from the store of a node to a block that the same node adds",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for empty block, always propose, proposer can, block production, getBeaconProposerIndex, processSyncAggregate, duty and stuck; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 8682 to 8707 describe the honest block on a given state and what it assumes; lines 8790 to 8793 say that its conditions, and an execution part that passes, are assumptions of the liveness model."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for empty block, always propose, proposer can, block production, getBeaconProposerIndex, processSyncAggregate, duty and stuck; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/StateTransition.lean",
+        "title": "EthLib, state transition",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines processSlots, processBlock and stateTransition, which the theorem proves to succeed for the block."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for empty block, always propose, proposer can, block production, getBeaconProposerIndex, processSyncAggregate, duty and stuck; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, fork choice handlers",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines validateOnBlock and onBlock, the handler that adds the block to the store of the node."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-28 for empty block, always propose, proposer can, block production, getBeaconProposerIndex, processSyncAggregate, duty and stuck; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-proposer-on-duty-can-always-propose.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-proposer-on-duty-can-always-propose.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It is a theorem on the EthLib model and says nothing on client programs. It covers the mainnet preset and configuration at Fulu and any later fork before Gloas, for a store of one fork. The block is the honest block of the library with no attestation: it has no slashing, deposit, exit, credential change or execution request, and no sync signature, so it shows that a valid block exists and not that a full one passes. That the payload passes its step, which includes its withdrawals and the answer of the execution layer, is a premise; since the block carries no execution request, that premise asks for a payload that brings none, so a slot at which requests wait in the queues of the execution layer is not covered. Premises too are the validity of the RANDAO reveal and of the block signature, and the availability of the data. The proposer must not be slashed and the active balance must be above 1.5 ETH. As premises on the store, the anchor comes from genesis, starts an epoch, keeps the bounds ChainHolds and the known limits on its deposit votes and target flags, and is not after the shuffling of the current epoch; the store has a viable block, a finalized epoch after genesis and the state of its justified checkpoint; its blocks and what they spend are within the mainnet limits, their state roots are not zero and none is the parent of the anchor; the present is within 6500 epochs of the first epoch of the bounds and before the next fork; and on the empty slots the signers hold at most the active balance and the random draws end, as in the chain results of the library. The proofs of the store steps and of the room for deposit votes are shared with earlier submissions of the same author."
+}
