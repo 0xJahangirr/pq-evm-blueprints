@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Hegota, ether never leaves and code never changes at the system contracts, the EIP-8483 registration contracts and the leanXMSS verifier, frames included",
+  "claim": "From Hegota on, ether never leaves, and code never changes, at a contract whose code runs no CALL, CALLCODE, DELEGATECALL, CREATE, CREATE2, SELFDESTRUCT or APPROVE at an opcode position, along every chain of EthLib@e01e5968 blocks, frame transactions (EIP-8141) included. This covers the two EIP-8483 registration contracts, which call the leanXMSS verifier by STATICCALL, the verifier itself and the six system contracts. Theorem HegotaLock.result; its statement uses EthLib definitions only. It has four parts.\n(1) Take A whose code hash is keccak256 C, with C stored under it, no other code with that hash, C not empty and no delegation indicator at any fork, A not the frame entry point ENTRY_POINT (Transactions/FrameProcess.lean L43), and no opcode position of C (opcodePositions, Evm/Machine/JumpDest.lean L55, which skips push data) that decodes to one of the seven opcodes. STATICCALL and SETSELFDELEGATE are allowed. Then along every run chain.Reaches allowed chain' whose blocks are all at forks from Hegota, A's balance never falls, its code hash stays keccak256 C, and C stays stored. The blocks are any that stateTransition accepts: ordinary and frame transactions (processFrameTransaction, FrameProcess.lean L521-544), system calls including the EIP-8483 request reads, withdrawals and rewards.\n(2) Nine codes meet the premises on C: VALIDATOR_CODE (570 bytes), BUILDER_CODE (504) and LEANXMSS_VERIFIER_CODE (908) of Blocks/PqRegistrationPredeploys.lean (L55, L80, L117), and the six system codes of #5963 (EIP-7002, 7251, 8282 twice, 4788, 2935).\n(3) VALIDATOR_CODE and BUILDER_CODE each hold STATICCALL at an opcode position (by disassembly at bytes 262 and 246, the call of the verifier at 0x0435cdb9..). So the premise of #5963, which forbids STATICCALL, fails for both.\n(4) So any account that holds one of the nine codes keeps every wei from Hegota on, under the premises of (1) on A and the state. The ether that the registration and request contracts receive stays in them whatever later transactions, frames and system calls do.",
+  "novelty": "New:\n1. The lock from Hegota along chains, which #5776 (\"the Hegota chain-level locked-ether theorem remains open\") and #6143 (\"its consumer is the open chain-level lift\") leave open and #5963 leaves out (its limitation 1, the registration contracts included). New parts: frame transactions inside blocks, the pending EIP-7851 code written at the end of each message, and the Hegota system calls.\n2. STATICCALL from the locked contract. EthLib's STATICCALL message moves value from A with value 0, so the entry condition is weakened to nonzero values. The pc invariant is carried through the call and its resume, and a STATICCALL to A itself is shown to run C.\n3. The message and frame-transaction proofs of #5776 and #6143 with the opcode read at opcode positions, not at every byte.\nReused: #5963's pc invariant (PcBoundary), #5776's step relation and #6143's approval step lemma, by name. #6143's frame and loop proofs, #5963's transaction, block and chain proofs and #1367's call-step lemma are copied and adapted.",
+  "limitations": "Only blocks from Hegota are covered; before Hegota #5963 covers codes without STATICCALL. Codes with CALL, CALLCODE or DELEGATECALL at an opcode position are excluded even when they move no value. The mainnet deposit code is not scanned here. Keccak uniqueness of C under its hash is assumed, as in #5181, #5963, #5776 and #6143, and so are the code hash and the stored code at the start and A != ENTRY_POINT. Parts (2) to (4) are about EthLib's code constants for any account that holds them; that the predeploy addresses hold them is not proved here. The conclusion is a lower bound on the balance; nothing is counted. The bundle is above 32,768 bytes, so its source is not shown to the jury.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5963",
+      "relationship": "Credited dependency: the same lock for the six system contracts before Hegota, with the opcode read at opcode positions and STATICCALL forbidden. Its pc invariant is used by name; its chain proofs are adapted to Hegota."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6143",
+      "relationship": "Credited dependency, over #5776: from Hegota a contract with no APPROVE, CALL, CREATE or SELFDESTRUCT byte is never sender or payer of a frame transaction. Its frame proofs are adapted to the opcode-position premise and to STATICCALL."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5776",
+      "relationship": "Credited, in #6143's closure: the Hegota lock for one message under a byte premise; its limitations leave the chain-level theorem open. Its step relation is used by name."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5181",
+      "relationship": "Credited, in #5963's closure: the byte-level lock along chains before Hegota; its helpers are used through #5963."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1367",
+      "relationship": "Credited: the pc stays at an opcode position for any code. Its call-step landing lemma is adapted here for the STATICCALL step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6329",
+      "relationship": "Open, another account: the mainnet deposit contract keeps its ether before Hegota, its code using STATICCALL. Different code and forks; not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/PqRegistrationPredeploys.lean",
+      "relationship": "The EIP-8483 registration contract codes and the leanXMSS verifier code that parts (2) to (4) scan."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/f34250ba80bf6779e66a9784fde3b0782b5b5b31/EIPS/eip-8483.md",
+      "relationship": "EIP-8483, the PQ registration request contracts whose received ether the theorem shows locked from Hegota."
+    }
+  ],
+  "research_direction": "Closes the chain-level lock of ether from Hegota for the PQ registration contracts, the verifier and the system contracts.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27, up to number 6432, titles and bodies, for locked ether, never leaves, keeps its ether, code never changes, the registration contract codes and opcode positions, and the 1,577 credited records. The nearest hits are 1367, 5181, 5641, 5776, 5963, 6143 and the open 6275, 6317 and 6329, all before Hegota or below chain level. None states a lock from Hegota along chains or admits STATICCALL with frame transactions.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the block transition",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "stateTransition and applyBody, through which the theorem runs every block from Hegota."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27, up to number 6432, titles and bodies, for locked ether, never leaves, keeps its ether, code never changes, the registration contract codes and opcode positions, and the 1,577 credited records. The nearest hits are 1367, 5181, 5641, 5776, 5963, 6143 and the open 6275, 6317 and 6329, all before Hegota or below chain level. None states a lock from Hegota along chains or admits STATICCALL with frame transactions.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "EthLib, frame transactions",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "processFrameTransaction, runFrames and executeFrame, covered for every frame transaction of a block."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27, up to number 6432, titles and bodies, for locked ether, never leaves, keeps its ether, code never changes, the registration contract codes and opcode positions, and the 1,577 credited records. The nearest hits are 1367, 5181, 5641, 5776, 5963, 6143 and the open 6275, 6317 and 6329, all before Hegota or below chain level. None states a lock from Hegota along chains or admits STATICCALL with frame transactions.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/PqRegistrationPredeploys.lean",
+        "title": "EthLib, the EIP-8483 contracts",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The three codes that the theorem scans and shows locked."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27, up to number 6432, titles and bodies, for locked ether, never leaves, keeps its ether, code never changes, the registration contract codes and opcode positions, and the 1,577 credited records. The nearest hits are 1367, 5181, 5641, 5776, 5963, 6143 and the open 6275, 6317 and 6329, all before Hegota or below chain level. None states a lock from Hegota along chains or admits STATICCALL with frame transactions.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Machine/JumpDest.lean",
+        "title": "EthLib, opcode positions",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "opcodePositions, at which the premise reads the opcodes."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27, up to number 6432, titles and bodies, for locked ether, never leaves, keeps its ether, code never changes, the registration contract codes and opcode positions, and the 1,577 credited records. The nearest hits are 1367, 5181, 5641, 5776, 5963, 6143 and the open 6275, 6317 and 6329, all before Hegota or below chain level. None states a lock from Hegota along chains or admits STATICCALL with frame transactions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ether-locked-from-hegota-system-and-pq-registration-contracts.json",
+    "reproduce": "Run pnp check research/submissions/ether-locked-from-hegota-system-and-pq-registration-contracts.json --lean at the declared track pin. The dependencies pr-5963-794e326e528f-76b444805737 and pr-6143-8b1d97bfc545-e9aa4010556c are identified by their bundle hashes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-5963-794e326e528f-76b444805737",
+      "use": "PcBoundary.OnB with onB_startFrame, decode_of_onB, instruction_lands, lands_boundary and onB_of_lands carry the pc of a frame at A over opcode positions; #5181's helpers (Safe2, Held, locked_prepareFirstFrame, safe_settleGas, getAccount_join) are used through it.",
+      "importance": "The premise reads opcodes at opcode positions only, which needs the pc invariant; without it every frame of A would have to be checked byte by byte, which the nine codes fail."
+    },
+    {
+      "id": "pr-6143-8b1d97bfc545-e9aa4010556c",
+      "use": "NoApproveFrames.stepJ, Ok, G, LG, hashNe and codeHyp, with #5776's HegotaLockedEther.P, R, fsr, R.instruction and sco, give the approval context and the step relation of each frame.",
+      "importance": "They show that a frame transaction never makes A the payer or the approved sender, which keeps A's ether through every frame transaction of a block."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved in Lean 4 over EthLib@e01e5968; axioms checked."
+  }
+}
