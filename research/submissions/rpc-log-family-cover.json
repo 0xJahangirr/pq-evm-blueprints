@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A finite test for joint coverage of EthLib log selectors and a single ordered receipt scan",
+  "claim": "Fix a target selector and a list of reader filters. Supply an address and a topic absent from all reader address lists and all reader topic lists respectively. Enumerate only the target's explicit alternatives and one such sentinel for each wildcard, using the target's exact topic count and empty data. Covering every test log by at least one reader is equivalent to covering every target match together with the following scan guarantee. On any common block list where all readers' matchingLogs calls succeed, reading receiptLogs once per block occurrence selected by any reader succeeds and the target-filtered flattened rows are exactly the target matchingLogs response.",
+  "novelty": "The family quantifier matters: the covering reader may depend on the whole address/topic tuple. A single hardest wildcard choice and dropping trailing topics give a joint representative whose acceptance by any reader transfers to the original log. The proof then assembles success of one union scan from separate successful scans and preserves full LogInfo order and multiplicity. No reader has to contain the entire target.",
+  "research_direction": "Execution RPC log filters and shared receipt reads",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6293",
+      "relationship": "Our earlier selector union and scan result asks whether that OR equals some single selector via splice closure. A nonrectangular union may still cover the present target. We need a finite target-only containment criterion and construction of a single successful block read from separate successes, without an exact fusion premise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5755",
+      "relationship": "Single-reader implication and refiltering. We adapt the receipt restriction proof to a union block predicate, and prove the finite multi-reader test and successful shared read."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5926",
+      "relationship": "Uses Bloom summaries to prune pages. No Bloom assumptions here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6078",
+      "relationship": "Studies polling across reorgs rather than coverage on a shared list."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5722",
+      "relationship": "Partitions the block range, not a selector across readers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1563",
+      "relationship": "Defines one predicate and its topic and length rules. Does not decide union coverage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2258",
+      "relationship": "Parser and selection classification. We use the original selectors."
+    }
+  ],
+  "limitations": "Supplied sentinels must satisfy the freshness hypotheses. The product of alternatives may be large. These are selector and matchingLogs results for common blocks. They do not resolve RPC ranges, combine unindexed response payloads, or specify which error occurs if a required reader fails.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Filter.lean",
+        "title": "Filter.selects, selectsIn and matchingLogs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Actual topic and address tests plus ordered block receipt scans.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Filter.lean",
+        "title": "Filter proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Reuses the selected block and receipt projection laws.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Base/Proofs/MapM.lean",
+        "title": "MapM proof library",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Transfers per-reader success to exactly the union of selected block occurrences.",
+        "priority_evidence": "Public revision e01e59681bcd8bafc31f57d379922995829e2a2c pinned in the track policy."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation against indexed public PRs and the closest accessible submissions. No priority is claimed for the underlying mathematics. Coverage is limited by public indexing and terminology."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rpc-log-family-cover.json",
+    "reproduce": "Run pnp check research/submissions/rpc-log-family-cover.json --lean with the pinned policy. Select QueryCover.finiteScan."
+  },
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6"
+    },
+    "contributions": "AI-assisted research with OpenAI Codex. Codex wrote the Lean proof, the independent use example and the submission draft."
+  }
+}
