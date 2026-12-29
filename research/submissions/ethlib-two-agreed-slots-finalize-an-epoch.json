@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Ethereum finalizes an epoch when honest attesters agree on one block in the first slot of two epochs in a row and a chain includes their votes",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, TwoSlotsFinalize.result proves the following. Take EthLib's network model of the honest fork choice at a fork before Gloas, with synchronous delivery and honest stores that start from one anchor. Take two checkpoints, each the block of the first slot of its epoch, in two epochs in a row. Suppose that at the attestation deadline of each of these two slots every up-to-date honest head is on that block. Suppose also that until the last deadline of the epoch the block is viable in each up-to-date honest store, or the justified block is on it, and that the votes against it plus the proposer boost weigh less than some honest validators that already had a duty since that slot. Take a chain from Altair on through both epochs that has the two blocks. For unslashed honest validators with two thirds of the active stake of each epoch, let each have signed a vote for a slot of the epoch, and let a block of that epoch include a vote of this validator for the same target. Nothing is said of what that target is. Then the chain finalizes the first checkpoint when the second epoch ends, and no up-to-date honest store, to the end of the time covered, has justified a rival of either checkpoint. The only alternatives are two honest stores that collide on a root, or two runs from the anchor that give direct-safety evidence.",
+  "novelty": "SOUNDNESS.md describes finality under synchrony in two halves that are not joined. From included votes for a given target, Run.finalized_of_included finalizes an epoch. The votes have that target when every honest head stays on the block for the whole epoch, and of this cover the file says (L5989) that it is the one assumption on the adversary, and that no theorem derives it for a whole epoch. This theorem removes that assumption and joins the halves. Agreement is asked at one deadline in each epoch, the rest of the epoch is proved by induction on time against the votes of an adversary, and it follows that the honest votes name the checkpoint. So the premise on inclusion no longer says what the votes vote for, and the conclusion is a finalized checkpoint in the state of the chain. The second half of the conclusion speaks of every honest node: none has justified another checkpoint of either epoch.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4947",
+      "relationship": "Open, by another author: finality from two epochs whose honest votes are included. It assumes that every honest head stays on the first block for the whole of each epoch (HonestHeadsCover). That is what is proved here, from agreement at one deadline and a bound on opposing votes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/IncludedJustification.lean",
+      "relationship": "EthLib: Run.finalized_of_included finalizes an epoch from included votes whose target is given as a premise. Here the target of each vote is a result of the network model."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/DutyWindows.lean",
+      "relationship": "EthLib: link_of_anchored_duty gives the target of one honest duty when every honest head stays on the block for the stretch. That stretch is derived here, and the votes are followed into a chain and to finality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6419",
+      "relationship": "Open, by the same author: all honest votes of one epoch have one source and one target. It has no chain, no inclusion and no finality. Its argument is included in the proof, once for each of the two epochs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6418",
+      "relationship": "Open, by the same author: an agreed block stays on the honest chain. It speaks of heads only, not of votes, justification or finality. Its argument is included in the proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4969",
+      "relationship": "Open, by another author: a finalized checkpoint that one honest store has spreads to others under synchrony. It starts from a checkpoint already finalized; here the finalization itself is derived."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5234",
+      "relationship": "By another author: the inactivity leak joined to included votes and finality. The target of the included votes is a premise there, and there is no fork choice or adversary."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LivenessContinuation.lean",
+      "relationship": "EthLib: plausible liveness builds one honest run that finalizes. Here any chain with the stated votes finalizes, in an execution with an adversary, and the votes come from the honest fork choice."
+    }
+  ],
+  "research_direction": "Joins the network model to finality: one agreed slot in each of two epochs replaces the premise that honest heads stay on a block for a whole epoch.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for finalized_of_included, currentJustified_of_included, IncludesTargetVote, HonestHeadsCover, link_of_anchored_duty, finality, finalizes, two epochs, synchrony, network to finality and SOUNDNESS.md L5941, L5984, L5989, L5992 and L8589, and the theorems of EthLib. Pull requests 4947, 6419, 4969 and 5234 come closest; none derives finality without assuming where honest heads or votes point for the whole epoch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, finality under synchrony",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L5983-5992 describe finality under synchrony from anchored epochs, and L5989 says that no theorem derives the cover for a whole epoch; L8580-8595 describe finality from included votes."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for finalized_of_included, currentJustified_of_included, IncludesTargetVote, HonestHeadsCover, link_of_anchored_duty, finality, finalizes, two epochs, synchrony, network to finality and SOUNDNESS.md L5941, L5984, L5989, L5992 and L8589, and the theorems of EthLib. Pull requests 4947, 6419, 4969 and 5234 come closest; none derives finality without assuming where honest heads or votes point for the whole epoch.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestDuties.lean",
+        "title": "EthLib, duties of honest validators",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the vote that an honest validator may sign, HonestVoteData and MaySign, from which the source and the target are read."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for finalized_of_included, currentJustified_of_included, IncludesTargetVote, HonestHeadsCover, link_of_anchored_duty, finality, finalizes, two epochs, synchrony, network to finality and SOUNDNESS.md L5941, L5984, L5989, L5992 and L8589, and the theorems of EthLib. Pull requests 4947, 6419, 4969 and 5234 come closest; none derives finality without assuming where honest heads or votes point for the whole epoch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-two-agreed-slots-finalize-an-epoch.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-two-agreed-slots-finalize-an-epoch.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork is before Gloas, and delivery is synchronous from the start. The agreement at the first deadline of each epoch is a premise, and the first slot of each epoch must have a block. Viability of the block and the weight condition on opposing votes are premises for each up-to-date store until the last deadline of the epoch. That blocks include the votes is a premise, as EthLib states that no theorem derives it (L8589); votes of the last slot of an epoch cannot be included within it, so the two thirds must be reached without them. That a justified checkpoint has an honest signer is a premise (JustifiedHonestlySigned). The epochs are past the first two and start after the anchor and after its justified epoch. The other premises are those of pull request 6073: the committee check of honest votes, nonzero state roots, the absent parent of the anchor, stores up to date at slot starts, and floors and ceilings on stake."
+}
