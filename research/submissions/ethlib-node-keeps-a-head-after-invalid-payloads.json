@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "However many payloads turn out invalid in a row, the beacon node can undo them all and still has a chain head exactly when its justified block is left",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, HeadAfterInvalid.result proves the following. Take a mainnet beacon node at a fork before Gloas whose fork choice store the handlers built from a sound anchor with a forward clock. It holds the state of its justified checkpoint, with at most 2 * 10^17 Gwei of active stake. Now take any list of answers INVALID: any blocks, known to the node or not, each with any latest valid hash or with none. The node runs Store.onInvalidPayload for each of them in turn. The theorem shows that every one of these removals ends without an error and that the justified checkpoint does not change. After the last one, Store.getHead gives a head exactly when the store still holds the justified block. And any head that it gives is a block that is still in the store, so the node never votes for a block that was removed.",
+  "novelty": "EthLib proves that a store has a head (getHead_exists) only for stores that the handlers reach, and only when the viable nodes are given as computed. A store after a removal is not one of these, because no handler takes a block away, so the library says nothing on the head after an invalid payload. This theorem gives it, and it proves the viable nodes instead of taking them. The proof names the facts that a store needs for a head: each parent below its child, no orphan above the finalized slot, each vote and the boost on a held block, and a voting source for each held block. It shows that the handlers give these facts and that each removal keeps them, since the votes, the boost and the records of a removed block go with it. The converse, no justified block and no head, makes the condition exact.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4028",
+      "relationship": "Merged: before Gloas getHead fails exactly when the viable tree or its first comparison fails. It names the step that can fail in any store; it does not say that these steps succeed, and it has no removal. Here they are proved to succeed after any list of removals when the justified block is left."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4348",
+      "relationship": "Merged: on one concrete store, a later tick can promote a stale unrealized checkpoint of a removed block, and then there is no head. That case is a tick after the removal and ends in a justified block that is not held, which is the other side of the equivalence here. This theorem is on every store, right after the removals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4007",
+      "relationship": "Merged: what the head and the Beacon API answer when the store lacks the state of the justified checkpoint. Here that state is held, and the question is the justified block after removals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6073",
+      "relationship": "Merged, by the same author: in the network model honest nodes always have a head. Its stores only gain blocks, and no payload turns out invalid there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6421",
+      "relationship": "Open, by the same author: a store that lost the bad blocks has the same head as a store that never had them. It compares heads that exist and takes the removals as successful; here both are proved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6432",
+      "relationship": "Open: after an invalid head the fast confirmation rule fails for the rest of the epoch, on a concrete run in which getHead recovers. Here the recovery of getHead is proved for every store of the handlers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6518",
+      "relationship": "Open, by the same author: a removal with the hash of the execution node keeps every block that an honest execution node finds valid. It does not speak of the head. The two fit together: when the payload of the justified block is valid, that block is left, which is the condition here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HeadTotality.lean",
+      "relationship": "getHead_exists gives a head for a store that the handlers reach, with the viable nodes as a premise. Some of its private steps are repeated here for a store given by facts, not by a run of handlers."
+    }
+  ],
+  "research_direction": "The fork choice after optimistic sync goes wrong: a node that undoes invalid payloads keeps a chain head",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for getHead, head after invalid, headless, brick, no viable, getFilteredNodeTree, after removal, recovers, always has a head and liveness; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 11238 and 11239 say that getHead_exists gives the head when the viable nodes are computed and the justified state is held; lines 7838 to 7841 give the success of one removal on a reachable store."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for getHead, head after invalid, headless, brick, no viable, getFilteredNodeTree, after removal, recovers, always has a head and liveness; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Optimistic.lean",
+        "title": "EthLib, fork choice after an invalid payload",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines firstInvalidBlock, removeDescendants, removeBlocks and Store.onInvalidPayload, which the theorem runs for each answer."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for getHead, head after invalid, headless, brick, no viable, getFilteredNodeTree, after removal, recovers, always has a head and liveness; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Head.lean",
+        "title": "EthLib, the head of the fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines getFilteredNodeTree, getWeight and getHead, whose success after the removals is proved."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-28 for getHead, head after invalid, headless, brick, no viable, getFilteredNodeTree, after removal, recovers, always has a head and liveness; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-node-keeps-a-head-after-invalid-payloads.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-node-keeps-a-head-after-invalid-payloads.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It is a theorem on the EthLib model and says nothing on client programs. It covers the forks before Gloas on the mainnet preset and configuration, and a store of one fork. The removals follow each other with no block, vote or tick between them; a later tick can move the justified checkpoint, as submission 4348 shows, and is not covered. That the justified block is left is the condition of the equivalence and is not proved here. As premises, the store comes from handlers with a forward clock, the anchor state is sound in the sense of Invariant, the anchor block starts an epoch and is not after its state, the parent of the anchor is not held, the state of the justified checkpoint is held, its active stake is at most 2 * 10^17 Gwei, and the hash tree root of each block of the list can be computed. The theorem does not say that the removed blocks are the right ones. Some private proof steps of the library on the head and the boost are repeated in the source, and part of the source on the viable nodes is shared with earlier submissions of the same author."
+}
