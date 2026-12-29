@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7732: votes and attester slashings cannot turn proposer boost from on to off, and the exact stake that restores it",
+  "claim": "Fix a fork f from Glamsterdam onward, including PQ. Let s satisfy Store.ForwardReachableWith c k A B. The nonzero boost root names a held block whose parent p at root r is held exactly one slot earlier. The parent epoch precedes any scheduled successor of f. The parent state at r has fork f and satisfies RegistryWithinLimit. Its active validator count times the number of committees for that epoch is below 2^64. Assume MIN_SEED_LOOKAHEAD + 1 < EPOCHS_PER_HISTORICAL_VECTOR. Let J be the cached justified state. Suppose shouldApplyProposerBoost returns v in s. Let t follow by any finite sequence of successful onAttestation calls from either source and onAttesterSlashing calls at f with c and k. Then getCommitteesBetweenSlots in s at r for the single slot of p succeeds, as does calculateCommitteeFraction in J for REORG_HEAD_WEIGHT_THRESHOLD. Write C for the resulting validator set and T for the threshold. Credit supporters of the pending node at r in J and all equivocators in C. Call these sets of credited validators X in s and Y in t. Then X is a subset of Y and every final equivocator in C has an entry in J. Let W = stake(X) + stake(Y \\ X), using effective balances in J and zero for absent indices. For every Boolean y, shouldApplyProposerBoost in t returns y if and only if W < 2^64 and (y is true exactly when v is true or W >= T).",
+  "novelty": "Why does the parent keep full credit when a slashing removes a supporting vote? Every initial supporter voted for the parent itself in the last eligible slot. A tie cannot replace that message. The first new block must pass the finalized checkpoint check, so the anchor block cannot be later than its state. Adjacency then puts the parent state at the vote slot. The target state already covers the vote epoch, so committee agreement needs neither lookahead to be positive. The initial test supplies all committee reads and checks existing committee equivocators. Each new index comes from evidence validated against the justified block state, whose registry cannot shrink on the way to J. Slashing thus moves the same balance to the committee tally exactly once. Nonnegative balances bound every partial sum by the total. If the parent ends weak it began weak, so the unchanged timeliness scan already succeeded. Otherwise the decision skips that scan.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/f1ade090fd315895461fc3e249cb1a675aeb55a9/EIPS/eip-7732.md#L444-L453",
+      "relationship": "EIP-7732 withholds boost for a weak previous-slot parent when its proposer produced another timely block. The law across handler calls concerns the EthLib implementation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Head.lean#L503-L616",
+      "relationship": "Characterizes a successful boost decision in one store. Here the timeliness scan is reused only if the parent remains weak."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/ProposerHead.lean#L341-L388",
+      "relationship": "Describes the weakness check, including its registration and arithmetic checks. Initial success supplies registration for the old committee equivocators."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HeadTotality.lean#L650-L768",
+      "relationship": "Uses disjoint supporter and equivocator stakes to prove totality under a stake cap and registration assumptions. Here credit persists across a batch and the exact sum determines success."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/CommitteeAgreement.lean#L148-L231",
+      "relationship": "Relates committees in the target and head states for a range of vote slots. Here the vote names the parent itself, so a direct run from target to parent suffices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/aa99b2a5b6ec79bd61afd8a8d00bb1e1ad7c1aec/research/submissions/ethlib-active-equivocators-registered-on-reachable-stores.json#L5-L7",
+      "relationship": "Derives broader registration or exceptional outcomes under safety hypotheses. Here initial success and slashing validation suffice for the one committee window."
+    },
+    {
+      "reference": "https://github.com/playfaculty/pq-evm-blueprints/blob/14e1c4bdc99a8dc3811fa8f17d4d5d9515e7068a/research/submissions/lmd-ghost-slashing-pivot-stake.json#L5-L7",
+      "relationship": "For different heads before and after one slashing, the LMD-GHOST sibling margin includes a separate boost term. Here neither head is an input and the boost decision is determined."
+    },
+    {
+      "reference": "https://github.com/stephanbananine122-code/pq-evm-blueprints/blob/847f9de0409a4da8a8d940ca223fa9b031bc0d19/research/submissions/forkchoice-proposer-boost-gate-exact-classification.json#L5-L7",
+      "relationship": "Classifies the boost gate in one store, without comparing credit across votes and slashings."
+    }
+  ],
+  "research_direction": "EIP-7732 fork choice: exact changes in proposer boost eligibility under votes and attester slashings",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I derived the stake law by comparing the strict slot order for replacing a vote with the extra credit for committee equivocators in the weak-parent test. The proof uses the pinned EthLib handlers and committee theorems directly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7732-proposer-boost-restoration-exact-stake.json",
+    "reproduce": "Check Contribution.result with Lean 4.36.0 and EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c using pnp check research/submissions/eip7732-proposer-boost-restoration-exact-stake.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "I derived and formalized the credit inclusion and the exact proposer boost restoration criterion with AI assistance."
+  },
+  "limitations": "No ticks, block imports or fork changes occur in the batch. The cache starts at f and vote targets are no later than the parent epoch, so the justified state stays at f. Credit inclusion and registration hold even on overflow. No example of restoration or overflow is asserted and the chain head is not determined."
+}
