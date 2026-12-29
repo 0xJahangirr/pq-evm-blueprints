@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Multi-search balance-weighted random-oracle union bounds, interleaved slot-seed collision term, and exact cache footprint",
+  "claim": "Over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (import EthLib.Consensus.Proofs.Accessors.ProposerRandomOracle; 0 self-definitions in statement, baseline-only formal_statement 19,470 B < 20,000 B, axioms propext, Classical.choice, Quot.sound), SearchRunRandomOracle.multi_search_run_bounds closes the multi-search and 40-byte slot-seed collision gap documented in EthLib SOUNDNESS.md (L7189-L7195 and L13523). Fix any preset, starting shared random-oracle cache, count m, heterogeneous fork schedule fork : Fin m -> Fork, nonempty candidate arrays indices, balance arrays bounded by drawCap, arbitrary orders, and committee size. (1) Fixed distinct seeds: for any injective seed : Fin m -> Bytes32 whose drawInput entries below 2^64 are absent from cache, running all m calls to querySearch sequentially on one shared cached random oracle fails on at least one search with probability at most sum_k size * (1 - 2^(-drawBits (fork k)))^((2^64 - 1) / size), and running all m calls to queryProposerSearch sequentially on the same shared oracle fails on at least one slot with probability at most sum_k (1 - 2^(-drawBits (fork k)))^(2^64 - 1). (2) Interleaved slot-seed derivation with exact collision term: for any m slot-seed inputs (epochSeed k, slot k) with slot k < 2^64, pairwise distinct pairs, and finite prefix set F containing every epochSeed k and all pre-cached drawInput prefixes, with each slot-seed input drawInput (epochSeed k) (slot k) initially fresh, running the m interleaved steps that query the shared random oracle on drawInput (epochSeed k) (slot k) to derive the slot's seed s and immediately run querySearch (or queryProposerSearch) on s fails on at least one step with probability at most ((m * |F| + m * (m - 1) / 2) / 2^256) plus the corresponding union-bound sum above. (3) Exact 44-byte getSeed domain separation: every 44-byte getSeed hash input (domainType || toLE 8 epoch || mix) is distinct from every 40-byte drawInput seed block. (4) Exact two-sided cache footprint of querySearch: for every state z in the support of querySearch on seed from cache, letting B = 2^64 / drawsPerHash fork, z.2 x = cache x for every x outside {drawInput seed b | b < B}, and (z.2 (drawInput seed b)).isSome = true for every b < B, proving that a collision between an earlier proposer seed and a later slot's epochSeed populates that slot's 40-byte seed-derivation cache entry.",
+  "novelty": "Upstream EthLib@e01e5968 SearchRandomOracle.lean (prEvent_querySearch_fails_le) and ProposerRandomOracle.lean (prEvent_queryProposerSearch_fails_le) bound only a single balance-weighted search for one fixed seed; SOUNDNESS.md (L7189-L7195, L13523) explicitly notes that no theorem sums the bound over a multi-search run, because a slot's seed input and a draw input both hash 40 bytes and querySearch caches every draw input of its seed. We prove the exact two-sided cache footprint of querySearch ({drawInput seed b | b < 2^64 / drawsPerHash fork}), lift single-search bounds to sequential multi-search runs over heterogeneous forks and a shared cached random oracle, establish the interleaved slot-seed derivation plus search bound via an inductive prefix-set invariant yielding the exact birthday-plus-cross-collision term (m * |F| + m * (m - 1) / 2) / 2^256, and prove 44-byte getSeed domain separation alongside cache-pollution sharpness.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 EthLib/Consensus/Proofs/Accessors/SearchRandomOracle.lean and SOUNDNESS.md:L7169-L7195",
+      "relationship": "Proves single-search failure bounds prEvent_querySearch_fails_le and prEvent_querySearch_fails_le_of_size_le for one fixed seed and flags multi-search composition, cache footprint, and 40-byte slot-seed collision as open; this theorem closes all three over a shared cached random oracle."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Consensus/Proofs/Accessors/ProposerRandomOracle.lean and SOUNDNESS.md:L13523-L13524",
+      "relationship": "Proves single-slot proposer-search bound prEvent_queryProposerSearch_fails_le and SHA-256 correspondence; this theorem lifts it to multi-slot distinct-seed and interleaved slot-seed-derivation runs with the exact collision term."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Cryptography/Proofs/RandomOracleTable.lean",
+      "relationship": "Provides AllQueriesSatisfy and randomOracle cache-invariance machinery, extended here to exact two-sided cache-footprint preservation and monotonicity for queryDraws, querySearch, and queryProposerSearch."
+    }
+  ],
+  "research_direction": "IV-I EthLib SOUNDNESS.md:L7189-L7195 & L13523 closure: multi-search random-oracle union bounds and 40-byte slot-seed collision term",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Audit of EthLib@e01e5968 SOUNDNESS.md (L7169-L7195, L13523-L13524), Consensus/Accessors.lean, Consensus/Proofs/Accessors/{Draw,DrawRandomOracle,SearchRandomOracle,ProposerRandomOracle}.lean, and Cryptography/Proofs/RandomOracleTable.lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-multi-search-ro-collision-bounds.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7, ethlibLint: true, 6 independent kernels: leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron). Theorem SearchRunRandomOracle.multi_search_run_bounds over EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c; bundle 37,362 B (source 36,593 B); candidate.ndjson 107,399,644 B (1,978,818 lines); formal_statement 19,470 B (0 self-defs); IntakeProbe 0/1 fallen; statement_hash 977eab6e6c56b55562c4f7e38d9eae994470ad3a14375eac8a47a9746d2911fa; bundle_hash 85623d1f11c162d1fa621f13f70586511ed2bef0d8a741fbe6f3661c36a2093e; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized exact two-sided cache footprint for querySearch, multi-search sequential union bounds over heterogeneous forks, interleaved slot-seed derivation with exact 2^-256 collision term, 44-byte getSeed domain separation, and full Policy v7 / 6-kernel verification."
+  },
+  "limitations": "Bounds hold in the lazy random-oracle model for SHA-256 (matching SearchRandomOracle.lean and ProposerRandomOracle.lean) rather than for concrete SHA-256. The schedules of candidates, balances, orders, epoch seeds, and slots are fixed non-adaptively before oracle execution, and epochSeed values are taken as inputs rather than derived inside the same oracle run from RANDAO mixes (though Part 3 proves 44-byte getSeed inputs are domain-separated from all 40-byte drawInput and slot-seed inputs). Within one querySearch run, all m searches share a common committee size parameter (while proposer searches fix size 1 and fork schedules may vary freely per step)."
+}
