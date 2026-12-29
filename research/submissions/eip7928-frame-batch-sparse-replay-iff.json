@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7928 and EIP-8141: agreement on the output access list suffices to replay a frame batch",
+  "claim": "Fix a block environment, an ordered list of frame transactions, an incoming body and a proposed BodyOutput z. Use the block access list built by z. Suppose the two incoming block states agree on every account and storage slot the list names, and on the result of fetching code under each named account's incoming code hash. Then applyTransactions returns z on the first base state if and only if it returns z on the second. In both the input and the proposed output, each run uses its own base state in the block and in the snapshot that the access list builder takes at the start of a position. All other fields match exactly. This includes the output writes and storage clears, the builder records, execution, state and blob gas, cumulative gas charged, typed receipts, ordered logs and transaction results. The transactions may depend on earlier writes. No agreement at intermediate steps or on unrelated code is required.",
+  "novelty": "EthLib's RunAgrees compares one transaction from an already agreeing prefix. The next transaction can read code under a different hash, and even recording the first transaction can require a new code lookup. I prove that agreement survives both operations. After settlement, each named account has the empty code hash, a hash with a matching code write, or its old hash. A fresh transaction has no pending code to supply another case. This gives agreement at the new hashes after the writes join the block. I use it to replay the builder's code lookups and use the position snapshot to distinguish storage changes from writes of unchanged values. The remaining transactions extend the builder, so the final list covers every step. Induction then needs just one comparison at entry, even if a later transaction calls code that an earlier one installed. Unlike running transactions separately from reconstructed list prefixes, this replays the ordered batch itself on a second base state.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d/EIPS/eip-7928.md#scope-and-inclusion",
+      "relationship": "EIP-7928 includes accounts accessed without changes as well as changed accounts. The theorem uses the list that execution builds, not an independently supplied list."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/4ac9c0fd0002975c199cfdecc49f9c025d036bd6/EIPS/eip-8141.md#behavior",
+      "relationship": "EIP-8141 specifies the sender checks and the execution of frames in order. Replay across base states is a derived property of the Lean implementation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/4ac9c0fd0002975c199cfdecc49f9c025d036bd6/EIPS/eip-8037.md#block-level-gas-accounting",
+      "relationship": "EIP-8037 separates execution gas and state gas at block level. The theorem reproduces both counters rather than comparing just the gas charged to payers."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/AccessListAgrees.lean#L107-L129",
+      "relationship": "RunAgrees relates frame outputs using code hashes from the block before that transaction. It does not give agreement at the next position or reconstruct the builder."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/AccessListBuilder.lean#L115-L194",
+      "relationship": "The builder compares writes with the start of the position and fetches changed code from the end of the call. Matching write sets alone does not justify these comparisons."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f49b5422f18f36be6bce85991abb42aa94a14331/research/submissions/hegota-bal-transaction-footprint.json#L5-L6",
+      "relationship": "The footprint theorem identifies the accounts and slots in one run and bounds the list size. It does not compare runs on different base states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/a34874fbc15667cf9cb6942a5ec9a1e28fd00dbb/research/submissions/eip8141-frame-suffix-reservation-replay.json#L5-L6",
+      "relationship": "The suffix theorem varies gas counters while fixing the starting world state. Here the base state varies and the gas counters agree exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/03798fa0879bacdad438cefd904106b30fb3fd77/research/submissions/ethlib-independent-transactions-any-order.json#L5-L6",
+      "relationship": "The order theorem permutes independent transactions before Hegota. This theorem preserves order and permits dependencies between frame transactions."
+    }
+  ],
+  "research_direction": "Execution layer: replay of EIP-8141 frame transactions from agreement on the EIP-7928 block access list",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean#L301-L319",
+        "title": "EthLib transaction stage of a block",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem uses this indexed execution loop directly, with its initial gas counters and empty receipt, log and result lists.",
+        "priority_evidence": "The definition of applyTransactions is part of the pinned EthLib revision e01e5968."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FrameNoninterference.lean#L1074-L1099",
+        "title": "EthLib agreement for one frame transaction",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "I use frameTransaction_agrees for admission, execution and equal transaction trackers after deriving read coverage from the final builder.",
+        "priority_evidence": "EthLib already proves this single transaction result at revision e01e5968."
+      }
+    ],
+    "discovery_basis": "I derived the batch equivalence by tracking the code hashes of named accounts across transactions and replaying each update to the access list builder. The comparison covers the cited EthLib results and related repository submissions. I claim no priority for the single transaction theorem or for the list coverage lemmas."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7928-frame-batch-sparse-replay-iff.json",
+    "reproduce": "Run pnp check research/submissions/eip7928-frame-batch-sparse-replay-iff.json --lean with the Policy v7 image. The selected theorem is Contribution.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "I developed the batch replay statement and proof with AI assistance. EthLib contributors supplied the execution rules, access list coverage, code origin and single transaction agreement lemmas."
+  },
+  "limitations": "This is the frame-only transaction stage with default overrides. The environment, order, incoming writes, storage clears and builder data apart from the base references stay fixed. The equivalence concerns one proposed successful output. It neither requires success nor compares errors if both runs fail. It does not validate a whole block, establish equality of state roots or show that every listed item is necessary for replay."
+}
