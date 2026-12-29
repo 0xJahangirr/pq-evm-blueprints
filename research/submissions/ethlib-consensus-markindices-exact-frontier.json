@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib consensus markIndices exact: entry true iff in-bounds listed index, order and duplicate invariance (EthLib@e01e5968)",
+  "claim": "Exact frontier of the pinned EthLib beacon-chain index marking EthLib.Consensus.markIndices (EthLib@e01e5968), the flag array behind getTotalBalance. Theorem MarkIndicesExact.result proves: (1) for every registry size and index list, markIndices has exactly that size, and entry i is some true iff i is in bounds and some listed validator index has toNat = i, some false iff i is in bounds with no listed index naming it, and none iff i is out of bounds — so out-of-registry indices mark nothing and duplicates count once. (2) Marking is order- and duplicate-invariant: markIndices size (l ++ m) = markIndices size (m ++ l) and markIndices size (l ++ l) = markIndices size l for all index lists l, m.",
+  "novelty": "New structural family for this track: the exact entrywise characterization of markIndices, the set-marking step inside getTotalBalance, with its order and duplicate invariance. Credited total-balance and active-validator work classifies balance sums and activity windows; it does not state which entries markIndices sets, that out-of-registry indices are inert, or that reordering and duplicating the index list leave the flag array unchanged. This is not a census or readout variant of those families.",
+  "prior_art": [
+    {
+      "reference": "credited total-active-balance / getTotalBalance classifications",
+      "relationship": "Those classify the summed effective balance and its increment floor. This submission classifies the underlying markIndices flag array entrywise, with order and duplicate invariance."
+    },
+    {
+      "reference": "credited active-validator-index classifications",
+      "relationship": "Those classify which validators are active at an epoch. This submission proves the marking law for an arbitrary index list and registry size, independent of activity."
+    }
+  ],
+  "research_direction": "EthLib consensus accessors: markIndices exact frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search on 2026-12-28 via the GitHub API over this track: the research tree credited submission slugs and open PR titles contained no markIndices entry; total-balance hits concern the summed balance, not the flag array. The pinned upstream Accessors.lean defines markIndices but proves no entrywise characterization or invariance for it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-consensus-markindices-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-consensus-markindices-exact-frontier.json; the artifact is a version-2 bundle with imports ['EthLib.Consensus.Accessors'] and theorem MarkIndicesExact.result. Verified locally with Lean 4.36.0 (lean --trust=0, exit 0; axioms only propext, Classical.choice and Quot.sound; no sorry, native_decide or bv_decide), EthLib modules compiled from the pinned source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xeD8989de283357ccf9E84eeAd43F0952ddb6Ab92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "The contributor (AI-assisted, model muse-spark) scanned pinned EthLib modules against this track's credited ledger, bricks and open PR titles, selected this markIndices family, stated its exact frontier, and proved it in Lean against the pinned source."
+  },
+  "limitations": "The result classifies only markIndices itself: its size, entries, and invariance under reordering and duplication of the index list. It makes no claim about summed balances, overflow, or which indices a caller passes."
+}
