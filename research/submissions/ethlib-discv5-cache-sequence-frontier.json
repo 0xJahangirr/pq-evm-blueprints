@@ -1,0 +1,50 @@
+{
+  "attribution": {
+    "contributions": "Proved the exact sequence frontier of the EthLib discv5 session cache and WHOAREYOU challenge store: executing putSession and putChallenge over arbitrary arrival sequences, the size from empty is exactly min(distinct keys, 1024) for both stores, and a new key at a full cache keeps the size at the cap and evicts an old key. Root statement names no self-defined definitions and contains no let/match.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e"
+  },
+  "claim": "ethlib_discv5_cache_sequence_frontier. Executing EthLib putSession and putChallenge over arbitrary arrival sequences: from an empty discv5 session cache or WHOAREYOU challenge store, the size after any sequence is exactly the smaller of the number of distinct peer keys in the sequence and the cap MAX_SESSIONS = MAX_CHALLENGES = 1024, so a flood of distinct peers fills each store to the cap and never past it and repeated keys never inflate it; and a new key at a full cache keeps the size at the cap and evicts an old key. Root statement names no self-defined definitions and contains no let/match.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-discv5-cache-sequence-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/ethlib-discv5-cache-sequence-frontier.json --lean under Policy v7. Select ethlib_discv5_cache_sequence_frontier; its four conjuncts are the exact size from empty for session and challenge sequences, and the full-cache eviction law for putSession on NodeState.sessions and for putChallenge on NodeState.challenges."
+  },
+  "kind": "lemma",
+  "limitations": "The result classifies the two bounded stores that EthLib putSession and putChallenge maintain, keyed by node ID and endpoint; it does not classify which entry is oldest when a full cache evicts, the request store, handshake cryptography, or packet handling. The cap values are the EthLib choices MAX_SESSIONS and MAX_CHALLENGES, both 1024.",
+  "novelty": "Single-state classification of the discv5 node state and the unbounded request store are known on this track, but no result composes putSession and putChallenge over an arbitrary arrival sequence: the exact occupancy min(distinct keys, 1024) from empty, and a new key at a full cache keeping the size at the cap while evicting an old key are the frontier laws, proved by induction with distinct-key accounting over a custom-ordered TreeMap whose module provides no TransCmp instance. This is the flood bound a node relies on: neither store grows past 1024 however many distinct peers arrive, and the newest peer is never shut out.",
+  "prior_art": [
+    {
+      "reference": "Exact classification of the EthLib discv5 node state (open on this track, PR 1815)",
+      "relationship": "Single-state classification of the node stores; the present result executes putSession and putChallenge over arbitrary sequences and proves exact occupancy and full-cache eviction laws."
+    },
+    {
+      "reference": "EthLib discv5 keeps every unanswered request: the one node store with no bound, no eviction and no time of sending (closed on this track, PR 4789)",
+      "relationship": "The request store is unbounded; the present result proves the opposite frontier for the session and challenge stores, exact size min(distinct keys, 1024) from empty."
+    },
+    {
+      "reference": "EthLib custody advertisement ratchet exact: final count is the peak requirement, sequence number moves only on records (credited on this track, PR 5933)",
+      "relationship": "PeerDAS custody advertisement over a requirement sequence; the present result is the discv5 session/challenge cache occupancy and eviction frontier, a different mechanism and store."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Searched open and closed PRs on pq-evm-blueprints 2026-12-28 via authenticated GitHub search: putSession/discv5 (2 results, open 1815 node-state classification), MAX_SESSIONS evict (2), NodeState session challenge (1); no sequence-composition result for putSession/putChallenge. Credited slugs in state.json checked: no discv5 cache slug. Pinned EthLib e01e5968 Networking/Discv5/Node.lean fetched via GitHub API: key type is SessionCacheKey at the pin, putSession/putChallenge/MAX_SESSIONS/MAX_CHALLENGES bodies identical to the local tree.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "Ethereum Foundation"
+        ],
+        "priority_evidence": "Normative source for the discv5 session cache bound and WHOAREYOU challenge storage that putSession and putChallenge implement.",
+        "reference": "https://github.com/ethereum/devp2p/blob/9a2eb4d5b9f652063eb28e55753fb877a311e07d/discv5/discv5-theory.md#sessions",
+        "relationship": "The discv5 theory text specifies sessions tied to node ID and endpoint, a limited session cache, and challenges kept for a short duration; EthLib caps both stores at 1024.",
+        "title": "discv5 theory: Sessions"
+      }
+    ]
+  },
+  "research_direction": "EthLib discv5 networking: exact session and challenge cache occupancy and eviction frontier over arrival sequences",
+  "schema_version": 3,
+  "title": "EthLib discv5 cache sequence exact: session and challenge stores hold min(distinct peers, 1024), full cache evicts an old peer (formal)"
+}
