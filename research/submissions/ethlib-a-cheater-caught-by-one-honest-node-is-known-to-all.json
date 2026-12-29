@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A validator caught double voting by one honest Ethereum node is known to every honest node one network delay later, for good, and no honest one is ever named",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibCheatersKnown.result proves the following. Take an execution of EthLib's network model in which honest validators run the fork choice of one fork before PQ from one anchor, with a network that delivers within a delay after some time GST. Let k be an event at least the delay after the event n and GST. At k each honest node has processed the messages in its view and holds the blocks that honest nodes held at n. Suppose that, for each slashing an honest node accepted before n, its justified block then and the justified block of each honest node at k have a common ancestor whose state already has the signers of the slashing. Then every validator that any honest node lists as an equivocator at n is not honest, and every honest node lists it at k and at every later event. If two honest nodes caught nobody new between n and k, their lists at k name exactly the same validators. The evidence may come alone or inside a block, and anyone may have made it.",
+  "novelty": "EthLib proves how one store adds equivocators and that an honest validator is never listed. It has no theorem that takes a listed equivocator from one node to another, and the pull requests found on the lists stay inside one store. Theorems that compare two nodes take equal lists as a premise, including an earlier one by the same author. This theorem derives that premise from delivery. The step that needs proof is that the check of a slashing is not a function of the slashing: each node checks its signatures in the state of its own justified block, and these blocks can differ. The proof traces each entry of a list to the event and the message that caused it, carries the keys, the fork versions and the genesis root from the common ancestor along both chains, and shows that the second node accepts the same evidence.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6167",
+      "relationship": "Open, by another author: what two attester slashings, in either order or repeated, do to the equivocator list of one store. It has no second store, no message delivery and no check of the evidence at another node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2960",
+      "relationship": "Open, by another author: when validateOnAttesterSlashing accepts and which error comes first, for one store. It does not compare two nodes with different justified blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5211",
+      "relationship": "By the same author, not credited: after a fork upgrade the fork choice refuses slashings of the new fork until a block of that fork is justified. The present theorem stays in one fork and shows that within it the evidence is accepted at every honest node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6108",
+      "relationship": "Merged, by the same author: the order in which votes are recorded does not change the head, for validators that are not listed as equivocators. It keeps the list fixed; here the list itself is shown to reach every node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6389",
+      "relationship": "Open, by the same author: two honest nodes choose one head after a quiet delay. It is about votes and heads, and has no result on how the lists of equivocators spread."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/HonestEquivocators.lean",
+      "relationship": "EthLib: Execution.equivocatingIndices_honest shows that no honest validator is on the list of an honest node. It is used here for that part. The file does not show that a faulty validator on one list gets on another."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/SigningContextKept.lean",
+      "relationship": "EthLib: an indexed attestation valid in one state is valid in another that follows the same state. It is about two states; the link to fork choice stores, justified blocks and delivery is made here."
+    }
+  ],
+  "research_direction": "Rules out that a double voter is discounted at one honest node and still counted at another, which would let its votes split the network.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for equivocatingIndices, equivocators, onAttesterSlashing, attester slashing in fork choice, cheater, slashable votes delivered to nodes, and the same known equivocators, and read the bodies of the closest ones. Searched EthLib and SOUNDNESS.md for equivocat.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The fork choice sections say that no known equivocator is honest and assume facts on known equivocators in the results on heads. They do not say that two honest nodes know the same ones."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for equivocatingIndices, equivocators, onAttesterSlashing, attester slashing in fork choice, cheater, slashable votes delivered to nodes, and the same known equivocators, and read the bodies of the closest ones. Searched EthLib and SOUNDNESS.md for equivocat.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, the handlers of fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines Store.onAttesterSlashing, its checks in the state of the justified block, and addEquivocators, which the theorem follows at both nodes."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for equivocatingIndices, equivocators, onAttesterSlashing, attester slashing in fork choice, cheater, slashable votes delivered to nodes, and the same known equivocators, and read the bodies of the closest ones. Searched EthLib and SOUNDNESS.md for equivocat."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-a-cheater-caught-by-one-honest-node-is-known-to-all.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-a-cheater-caught-by-one-honest-node-is-known-to-all.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The nodes stay in one fork before PQ. The common ancestor with the signers in its registry is a premise: a key that was added on only one of two branches can not be checked on the other. The blocks that honest nodes held at n are assumed to be held at k, since evidence inside a block is processed only with the block. Each honest node is assumed to have processed its messages at k, in the sense of EthLib's UpToDate. The equality of two lists is stated for a period with no new catch, because a node may hear of an offence just before k. The theorem is on the lists, not on the head."
+}
