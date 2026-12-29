@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7732: A surviving registry index determines which deposits count toward each builder key in an accepted block",
+  "claim": "For every preset and configuration, take a successful EthLib processBlock from Glamsterdam onward with any signature checks and execution engine. Assume BuilderDebtCovered at entry and at most 2^40 entries in each of the final validator and builder registries. Before PQ only, require positive amounts on all parent builder deposits with the builder credential prefix.\n\nFor any registry key k, the sum of its closing balances plus its recorded debits equals the sum of its opening balances plus the following credits, in natural numbers. Keep parent builder deposits in order with the builder prefix and depositRegistryKey equal to k. Count all of them from PQ onward. Before PQ, also count all of them if some index holds k in both registries. Otherwise start at the first matching request for which isValidBuilderDepositSignature returns ok true, including that request and every later match regardless of signature. Count none if there is no such request.\n\nFor each closing row with key k, count withdrawals tagged with its builder index in the final payloadExpectedWithdrawals only when the parent hash in the block bid matches the block hash of the latest bid in the opening state. Otherwise the debit is zero. The equality sums across duplicate keys and needs no intermediate state as input.",
+  "novelty": "Seeing a key at both ends is not enough. Before PQ, a deposit for B can take the reusable zero-balance row of A. An invalid deposit for A then fails to register it. A valid deposit can put A at another index, where even a top-up with an invalid signature counts. Counting every request for A would include the rejected one.\n\nThe proof fixes the final key list while working backward through deposits. A positive write pins its key at that index for the rest of the batch because only zero balances can be displaced. For a different key, the written index therefore cannot witness survival on either side of the step. For the written key, a top-up supplies a common index and a fresh registration ends the skipped prefix. Withdrawals can drain the row but preserve its key. This turns a per-index debit law and one-request update rules into a per-key balance check using the two block states and the block, even with reuse and a nonempty queue.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-7732.md#L419-L429",
+      "relationship": "EIP-7732 orders parent processing and withdrawal recording. The index flag on line 83 distinguishes builder debits from validator debits."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8282.md#L163-L165",
+      "relationship": "EIP-8282 distinguishes registration from top-up after checking the credential prefix. Positivity is weaker than the deposit minimum on line 133."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#L54-L58",
+      "relationship": "EIP-8530 removes the deposit signature requirement and describes derived keys and immediate exits for new legacy deposits. EthLib encodes derived keys with an 8-byte prefix and 40-byte key, and the theorem groups by EthLib's registry key of the fork."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/BuilderRequests.lean#L713-L757",
+      "relationship": "processBuilderDepositRequest_spec gives the successor for one request. I use its checked writes to track which index stays occupied and the increment for each key."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/BuilderDebtWithdrawals.lean#L658-L682",
+      "relationship": "The settled debt theorem accounts for one builder index at the withdrawal step. I sum its equality over closing rows with the chosen key."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PayloadInputs.lean#L810-L827",
+      "relationship": "The block preserves the withdrawal record. This artifact independently derives the bid hash equivalence determining whether the record describes this block or must be ignored."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4f2073e542d82b39d42d3119df1106f5bc5042e6/research/submissions/gloas-onboarding.json#L5-L7",
+      "relationship": "The Fulu upgrade result gives a first-valid suffix for onboarding into an empty registry. Block processing can instead displace an opening key and register it again elsewhere."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/8a79135f7407ca64250d217d7e139d878fd8f314/research/submissions/pq-builder-book-lossless-settlement.json#L5-L8",
+      "relationship": "The PQ history result balances the whole registry with credits from an ordered subsequence. Here the credited suffix is explicit for each key and also covers pre-PQ replacement."
+    }
+  ],
+  "research_direction": "IV-G: Consensus-layer accounting for builder deposits, registry reuse and recorded withdrawals across a block",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/BuilderDebtBlock.lean#L154-L182",
+        "title": "Gloas block decomposition",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "I use the successful block decomposition to transport the final registry bounds and isolate the steps that can affect balances.",
+        "priority_evidence": "The imported processBlock_gloas_steps theorem at the policy revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/ParentPayload.lean#L277-L328",
+        "title": "Parent payload request order",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "The parent payload theorem supplies the actual builder deposit fold and the surrounding request steps, or an empty parent with no requests.",
+        "priority_evidence": "The imported processParentExecutionPayload_ok theorem at the same EthLib revision."
+      }
+    ],
+    "discovery_basis": "I derived the common-index rule from the zero-balance reuse condition and the order of deposits and withdrawals. The comparison is limited to the cited protocol rules, EthLib transition proofs and related onboarding and settlement results. Neither related result decides credit by index survival across an accepted block. No submitted proof is imported or ported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7732-builder-credit-suffix-by-surviving-index.json",
+    "reproduce": "Run pnp check research/submissions/eip7732-builder-credit-suffix-by-surviving-index.json --lean to check theorem result against the pinned EthLib imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the surviving-index criterion, formalized the per-key accounting proof and checked the block-level equality with AI assistance."
+  },
+  "limitations": "This accounts for consensus-layer balance changes, not eventual delivery by the execution layer. Block success, the full BuilderDebtCovered invariant (stronger than numerical solvency alone), the two final size bounds and pre-PQ positivity are hypotheses. Signature validity refers to the supplied checker. The equality does not assume key uniqueness or identify a payment recipient."
+}
