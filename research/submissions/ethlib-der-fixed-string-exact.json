@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib DER fixedString exact: BMPString and UniversalString character peeling, length and scalar iff (formal)",
+  "claim": "In EthLib@e01e5968, the fixed-width DER character validator fixedString accepts a two-octet BMPString character followed by a rest exactly when that character, read most significant octet first, is a Unicode scalar value and the rest is accepted, and likewise for a four-octet UniversalString character. Every accepted width-2 byte list has even length and every accepted width-4 byte list has length a multiple of four. A width-2 byte list is accepted exactly when it is the concatenation of two-octet characters each of which is a Unicode scalar value. Every code point below 65536 is accepted in its two-octet encoding exactly when it is a Unicode scalar value, and every code point below 4294967296 is accepted in its four-octet encoding exactly when it is a Unicode scalar value.",
+  "novelty": "fixedString, unicodeScalar and the slug are zero-hit in all three dedup gates (1483 credited slugs, 6243 PRs with 770 open, bricks, 2026-12-27 scan). Credited blueprints work importing EthLib.Serialization.Der pins the OBJECT IDENTIFIER reader and strict DER reading; none pins the fixed-width character strings of X.690 section 8.23 that certificate BMPString and UniversalString values pass through. This pins their acceptance for all byte lists: peeling one whole character at either width, the length divisibility at both widths, the character-list characterisation at width 2, and sharpness at both widths, where surrogates and values above the Unicode range are exactly the rejected code points.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e5968 EthLib.Serialization.Der fixedString and unicodeScalar (X.690 sections 8.23.7 and 8.23.8)",
+      "relationship": "Upstream definitions of the fixed-width character validator and the Unicode scalar test; no peeling law, length divisibility, character-list characterisation or encoding sharpness is stated there. The two-module closure at the policy pin was compiled directly for this bundle."
+    },
+    {
+      "reference": "pq-evm-blueprints credited ethlib-der-oid-minimal-exact importing EthLib.Serialization.Der",
+      "relationship": "Imports the same module and pins the OBJECT IDENTIFIER reader oid and its minimal subidentifier rules. Its statement is about identifier components, not fixed-width character strings, so the laws here are disjoint."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #6263 ethlib-ssz-readuint-exact, PR #6267 ethlib-ssz-lookup-option-exact and PR #6279 ethlib-ssz-leading-width-exact (in judging)",
+      "relationship": "Pin SSZ integer reading, compatible-union selector resolution and struct fixed-part width. This bundle is about DER character strings in certificates, a different encoding and a different validator; no statement here is about SSZ layout or selectors."
+    }
+  ],
+  "research_direction": "EthLib DER: exact acceptance of fixed-width character strings",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Reserve rebuild 2026-12-27: blueprints reserve depth fell to zero when the leadingWidth reserve was claimed as PR #6279 after the SSZ vectorSlices merit rejection, with #6263 and #6267 also in judging at cap 3. Replacement built on EthLib.Serialization.Der, which credited blueprints artifacts import (der-oid-minimal and strict-read work, bricks imports checked), using the e01e5968 two-module closure extracted from the local EthLib checkout. Three-gate scan 2026-12-27: 1483 credited slugs, 6243 PRs (770 open), bricks; fixedString, unicodeScalar and the slug zero hits, while the SSZ codec, AES, gossip, jumpdest, ENR, DepositPubkey and mayDisconnect families were avoided as instructed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-der-fixed-string-exact.json",
+    "reproduce": "lean --trust=0 (Lean 4.36.0) on import EthLib.Serialization.Der plus source against locally built oleans for the 2-module Der closure at the policy pin e01e5968: exit 0, axioms propext/Quot.sound only. Local reserve only; no PR opened."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x66471FaABEd41bB26F63511F709c7C2d817CdF92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original exact characterisation of the pinned EthLib DER fixed-width character-string validator, with its proof. No credited dependencies and no self-defined wrappers in the root statement."
+  },
+  "limitations": "Only the fixed-width validator is pinned: UTF8String, PrintableString and IA5String validation, tag checking in validatePrimitive, and certificate name matching are separate rules not claimed here. Widths other than 2 and 4, which no DER string type uses, are not characterised beyond the peeling and length laws stated for the two used widths."
+}
