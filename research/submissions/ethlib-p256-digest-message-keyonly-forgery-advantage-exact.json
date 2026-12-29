@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "P-256 digest-message GenDSA is key-only forgeable: exact advantage ((n-2)/n)((2^256-2)/2^256), one permutation query, no signing queries",
+  "research_direction": "GenDSA security frontier: the identity-permutation (digest-as-message) case excluded from the upstream uniform-permutation bound",
+  "claim": "Proves Contribution.result in Lean over EthLib@e01e5968 (imports EthLib.Cryptography.Proofs.Secp256r1.Security, EthLib.Cryptography.Proofs.Secp256k1.Security.QueryBound, EthLib.Base.Proofs.ByteOrder, VCVio.EvalDist.ProbabilityBounds and VCVio.EvalDist.Monad.Measure, no dependencies). There is an adversary for ecdsaScheme id, the P-256 scheme whose message hash is the identity on 32-byte digests (the P256VERIFY digest-as-message game), that given only the public key X makes at most one permutation query and zero signing queries (IsQueryBoundP with isPermQuery bound 1 and isSignQuery bound 0 for every X), and whose forgeAdvantage at every fuel is exactly (((Fn.modulus - 2 : Nat) : ENNReal) / Fn.modulus) * (((2^256 - 2 : Nat) : ENNReal) / 2^256). The adversary queries the permutation at encode (g + X), sets t to the answer reduced modulo the curve order n, and returns the 32-byte big-endian digest of t with signature (t, t); then the verification point is t*(g + X), so s^-1 * U = g + X and its conversion is t by construction, and the empty signing cache makes the message fresh. It wins exactly when the key scalar x avoids 0 and -1 and t is nonzero. The permutation answer at a fixed input is uniform, and it reduces to 0 modulo n for exactly two values (0 and n), because n < 2^256 < 2n for the P-256 order; the key scalar is uniform and avoids two values. Hence the exact product. In particular the digest-as-message game has advantage near 1, so any unforgeability bound for it must carry a near-1 term: the message hash must be a real hash, not the identity on digests.",
+  "novelty": "First exact key-only forgery advantage for the identity-permutation P-256 digest-message game in the track (re-searched 2026-12-28: slug not credited on research 10747fd, no open forgeAdvantage or key-only forgery claim, no open webski101 blueprints PR). Upstream forgeAdvantage_ecdsaScheme_le bounds only the uniform-permutation game and warns it does not cover the identity permutation; the upstream comments note qualitatively that forging then needs no signature, but no theorem states the adversary, its query bounds, or the exact advantage. The new content is the formal adversary with proved query bounds (one permutation query, zero signing queries, every fuel), the exact win condition x not in {0, -1} and t nonzero, and the exact probability ((n-2)/n)((2^256-2)/2^256), including the two-value count from n < 2^256 < 2n. This is not a parameter sweep or corollary of the uniform-permutation bound: it settles the excluded case at the opposite extreme, advantage near 1 instead of negligible.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 EthLib/Cryptography/Proofs/Secp256r1/Security.lean forgeAdvantage_ecdsaScheme_le",
+      "relationship": "Upstream unforgeability bound for a uniform permutation, with query-bound hypotheses. It explicitly does not cover the identity permutation (the precompile digest case); this submission proves the exact advantage in that excluded case."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Cryptography/Proofs/Secp256k1/Security/Game.lean, Scheme hash comment, and Secp256r1/Security.lean ecdsaScheme docstring",
+      "relationship": "Upstream comments observe qualitatively that if the hash only reduces a digest modulo n, forging needs no signature. No upstream theorem formalises the adversary, its query bounds, or the exact advantage; that formalisation and count are this submission."
+    },
+    {
+      "reference": "research/artifacts/p256verify-gendsa-game-frontier.json (credited)",
+      "relationship": "Credited frontier identifying the P256VERIFY verification with the GenDSA game. This submission uses that game with identity hash and proves its exact key-only forgery advantage; it does not restate the frontier identification."
+    },
+    {
+      "reference": "research/artifacts/ethlib-ecdsa-small-r-fourfold-malleability-eip7951-forgery.json (credited)",
+      "relationship": "Credited malleability forgery for small-r ECDSA signatures. Different mechanism (transforming an existing signature); this adversary needs no signature at all and its advantage is exact for the digest-message game."
+    },
+    {
+      "reference": "research/artifacts/ethlib-p256-protocol-verifier.json and ethlib-p256-proof-frame-hasclaim.json (credited)",
+      "relationship": "Credited P-256 verifier/protocol-frame results. They do not state a forgery advantage for the digest-as-message game."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read forgeAdvantage_ecdsaScheme_le at EthLib@e01e5968 and found the identity permutation explicitly excluded; the Game.lean hash comment sketches why. Designed the one-query key-only adversary (query at encode (g + X), return digest of t with signature (t, t)), verified the win condition and the arithmetic n < 2^256 < 2n independently, searched pq-evm-blueprints credited slugs and open PRs on 2026-12-28 (no forgeAdvantage or key-only forgery claim), built EthLib@e01e5968 and compiled the proof (axioms propext, Classical.choice, Quot.sound only; no Contribution constants in the statement)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-p256-digest-message-keyonly-forgery-advantage-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-p256-digest-message-keyonly-forgery-advantage-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8942Cf07e39e24279C1ff800CF0cA8B09C7D44A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the excluded identity-permutation case in the upstream bound, designed the one-query key-only adversary, proved its query bounds and exact win condition, counted the two reducing values from n < 2^256 < 2n, factored the exact advantage, and packaged the bundle with novelty searches against open and credited claims."
+  },
+  "limitations": "The result is about the digest-as-message game (hash = identity on 32-byte digests), which is what a digest precompile runs; it does not claim P-256 ECDSA with a real message hash is forgeable, and the upstream uniform-permutation bound is untouched. The adversary is existential in the statement and uses the permutation oracle of the game once; with the identity permutation that query is the identity, so the attack is also concrete. The exact advantage is for a uniform key scalar including 0, as the upstream experiment draws it; conditioning on a valid nonzero key changes the first factor to (n-2)/(n-1). No matching upper bound beyond the exact value is needed, since the advantage is computed exactly."
+}
