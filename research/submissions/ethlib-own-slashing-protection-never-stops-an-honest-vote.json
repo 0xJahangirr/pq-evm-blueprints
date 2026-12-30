@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Slashing protection does not silence an honest validator: at its deadline it has voted in the slot, or may sign the vote of its head, unless its votes lagged",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, OwnVotesNeverBlock.result proves the following. Take any execution of EthLib's network model of the honest fork choice, at any fork, with any message delays and any messages from dishonest senders. At the attestation deadline of a slot where an honest, up-to-date validator has a duty, take the vote that the head of its store gives. Suppose that this head is a viable leaf, that it is not the anchor block of an anchor after genesis, and that each earlier vote of the validator was for a block of the epoch of that vote or of the epoch before. Then the validator has already voted in this slot, or the whole signing rule MaySign holds for the vote now: in particular, no earlier vote in its view is slashable with it, in either order.",
+  "novelty": "SOUNDNESS.md (L7300-7346) lists seven premises of Execution.notSlashable_of_viableHead, two of them assumptions that can fail in reachable executions. The second says that the source of each earlier vote is at most the justified epoch of the store now. It was open: pull requests 4574 and 4608 treat other premises of an earlier form of the theorem and keep this one as a premise. This theorem derives it from a condition on the chain that a person can check: no earlier vote was for a block more than one epoch old. The proof follows the vote back to its head. A state advanced across one epoch boundary takes the pull-up of its block, which the store adopts at the first tick of the new epoch; the justified epoch then never falls. The condition fits the failure that SOUNDNESS.md describes, where a vote of epoch 3 comes from a block of epoch 1. The premise that the view holds no other vote of the slot is dropped too, and becomes the first case of the conclusion. The result is the full rule MaySign and not only its last clause.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/HonestVoteAllowed.lean",
+      "relationship": "EthLib: Execution.notSlashable_of_viableHead shows the last clause of the signing rule with the two assumptions notAnchor and sourceBound, and with the premise that no other vote of the slot is in the view. The proof uses it; sourceBound is derived here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4574",
+      "relationship": "Merged, by another author: shows the assumption own, that each vote of an honest validator in its view is one that it signed. It keeps sourceBound as a premise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4608",
+      "relationship": "Merged, by another author: shows the assumption headSource apart from the anchor case, and restates the theorem with sourceBound still a premise. The same step is proved again here, with the same anchor condition; the bound on earlier votes is new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6378",
+      "relationship": "Open, by the same author: a validator that follows the protocol is never slashed. That is safety; this theorem is the other side, that the protection does not stop the honest vote."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6121",
+      "relationship": "By another author: replaying the votes of an honest validator gives an exact EIP-3076 record. It is about the record that a client keeps, not about whether the vote of the head is allowed."
+    }
+  ],
+  "research_direction": "Removes the open assumption on earlier votes of EthLib's theorem that slashing protection allows an honest vote, and gives the whole signing rule.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for sourceBound, headSource, notSlashable_of_viableHead, HonestVoteAllowed, MaySign, slashing protection, surround votes, honest votes that are blocked, and SOUNDNESS.md L7285-7346, and the theorems of EthLib. Pull requests 4574 and 4608 are the closest; none derives the bound on the sources of earlier votes.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, the signing rule of honest votes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L7304-7346 list the premises of notSlashable_of_viableHead and describe how the bound on the sources of earlier votes can fail."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for sourceBound, headSource, notSlashable_of_viableHead, HonestVoteAllowed, MaySign, slashing protection, surround votes, honest votes that are blocked, and SOUNDNESS.md L7285-7346, and the theorems of EthLib. Pull requests 4574 and 4608 are the closest; none derives the bound on the sources of earlier votes.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/HonestDuties.lean",
+        "title": "EthLib, the duties of honest validators",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines MaySign, HonestVoteData, UpToDate and the network model honestForkChoice, on which the theorem is stated."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for sourceBound, headSource, notSlashable_of_viableHead, HonestVoteAllowed, MaySign, slashing protection, surround votes, honest votes that are blocked, and SOUNDNESS.md L7285-7346, and the theorems of EthLib. Pull requests 4574 and 4608 are the closest; none derives the bound on the sources of earlier votes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-own-slashing-protection-never-stops-an-honest-vote.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-own-slashing-protection-never-stops-an-honest-vote.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Three conditions remain. The head is a viable leaf; the case where no leaf is viable is not covered. The anchor is of the genesis epoch, or the vote is not for a block that holds the anchor state. Each earlier vote was for a block of its own epoch or of the one before; without this the claim can fail, as SOUNDNESS.md explains, and it is a premise on the history, not derived from the network. The vote that the head gives is taken as given: the theorem does not show that the store has a head or that its state can be advanced. The validator is up to date, and its store has the genesis time of the model. The deadline falls inside the slot, and the history of block roots covers two epochs, as in both presets. It is about the rule of the model, not about the EIP-3076 record that a client keeps. It does not say that the validator sends the vote."
+}
