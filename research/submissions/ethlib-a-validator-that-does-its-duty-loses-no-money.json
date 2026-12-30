@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A validator that does its duty loses no money: from Electra until PQ its balance falls only by withdrawals paid to its own address",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibDutyKeepsBalance.result proves the following. Take any run of slots and signed blocks in EthLib that starts at Electra or later and ends before PQ, with every fork upgrade on the way. Take a validator that is not slashed at the end and that did its duty: at the end of each epoch for which it had to vote, its vote for source and target of the previous epoch was in time, and in each block every sync committee seat with its key signed. It is not the source of a pending consolidation at the end of an epoch, and it does not switch to compounding credentials on the way. Then there is a list of withdrawals such that the balance at the start is at most the balance at the end plus their sum. The indices in the list rise, so no withdrawal is counted twice. Each one names this validator, is expected by the state at the withdrawal step of a block of the run, and goes to the address in the credentials that the validator has at that step. So no slot, epoch, block, operation, request of the execution layer or upgrade takes anything else, whether or not the chain finalizes or leaks.",
+  "novelty": "EthLib proves for one epoch of an inactivity leak at one fork that a voter's balance does not fall, and its result over a run bounds the effective balance under the premise that every step between epochs keeps the capped balance. This proof has no leak premise and turns that premise into a theorem. For the epoch it reads the penalties for source, target, head and inactivity at any finality state, then the slashings, pending deposits, consolidations and builder payments. For the block it uses the balance ledger of the operations, the requests and the parent payload, and shows that the only charges fall on slashed validators or on a switch to compounding. It shows that a sync aggregate lowers no validator whose seats all signed. For withdrawals it follows the three loops that build the expected list and shows that each entry for a validator carries the address in its credentials, and that builder entries never name it. It shows that the next withdrawal index moves only at the withdrawal step, by the length of the list, which gives distinct indices over the whole run. An induction over the run then adds up the withdrawals across all blocks and upgrades.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6112",
+      "relationship": "Merged: the most that an offline validator with no sync seat loses while the chain finalizes. That is the cost of not voting. This theorem is the opposite case, a validator that votes, with sync seats, in or out of a leak, and with withdrawals listed one by one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4401",
+      "relationship": "Merged: on every chain each withdrawal index is charged once with no gap. It is a ledger of indices and speaks neither of duties nor of what else can lower a balance. Here the indices only serve to count each withdrawal once."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6104",
+      "relationship": "Merged, same author: the exact balance change of a proposer in one block that holds sync seats. It is one block and one proposer. Here it is any validator over a whole run, with epochs and withdrawals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3813",
+      "relationship": "Merged: exact values of the flag and inactivity deltas of one epoch. It gives the terms of the epoch step for all flags; it has no block, no withdrawal and no run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4971",
+      "relationship": "Open: an honest validator can always vote without being slashable, in a model of the vote rules. It is about slashing conditions and not about balances."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/InactivityLeakVoter.lean",
+      "relationship": "EthLib: in one epoch of a leak a voter's balance is not lowered. Some of its parts are used here. It needs the leak and stops at one epoch of one fork."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/InactivityLeakVoterRun.lean",
+      "relationship": "EthLib: over a run of leaking epochs the effective balance of a voter is bounded from below, given that all steps between epochs keep its capped balance. That premise is proved here for blocks and slots, up to the listed withdrawals, for the actual balance."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/BlockLedger.lean",
+      "relationship": "EthLib: the credits and debits of the operations of a block. It is used here for each operation; it does not join blocks to epochs, upgrades or a run."
+    }
+  ],
+  "research_direction": "Proves that a validator that votes and signs in time never loses stake, except by withdrawals to its own address.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for loses no money, never loses, balance never falls, duty, honest validator, withdrawal index, distinct withdrawal, actualBalanceAt and OfflineCost, and SOUNDNESS.md for InactivityLeakVoterRun and capped balance. 6112 bounds the loss of an offline validator and 4401 orders withdrawal indices. No result bounds the balance of a validator that does its duty.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Transition/Withdrawals.lean",
+        "title": "EthLib, expected withdrawals and the withdrawal step",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the withdrawals whose owner, address and index the theorem lists."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for loses no money, never loses, balance never falls, duty, honest validator, withdrawal index, distinct withdrawal, actualBalanceAt and OfflineCost, and SOUNDNESS.md for InactivityLeakVoterRun and capped balance. 6112 bounds the loss of an offline validator and 4401 orders withdrawal indices. No result bounds the balance of a validator that does its duty.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-4895",
+        "title": "EIP-4895: Beacon chain push withdrawals as operations",
+        "authors": [
+          "Alex Stokes",
+          "Danny Ryan"
+        ],
+        "relationship": "Source of the withdrawal index, the validator index and the address of a withdrawal."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for loses no money, never loses, balance never falls, duty, honest validator, withdrawal index, distinct withdrawal, actualBalanceAt and OfflineCost, and SOUNDNESS.md for InactivityLeakVoterRun and capped balance. 6112 bounds the loss of an offline validator and 4401 orders withdrawal indices. No result bounds the balance of a validator that does its duty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-a-validator-that-does-its-duty-loses-no-money.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-a-validator-that-does-its-duty-loses-no-money.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The duty is a premise about flags and bits on the chain, not about sending a message in time: a vote that proposers leave out counts as missed. The sync seat bits are asked in every block of the run. The run starts at Electra or later and ends before PQ. The validator is unslashed at the end, is not the source of a pending consolidation at an epoch's end, and does not switch to compounding credentials; a switch moves the excess balance to a pending deposit, which this theorem does not follow. The registry has a balance for each validator at the start and stays within the limit of the preset, and the index has no builder flag, as for each index below 2^40. The address is the one in the credentials at the withdrawal step; that credentials stay the same over a run is not claimed. The balance is the one in Gwei on the beacon chain. The theorem is a bound: it does not say how much the validator earns, and that the execution layer credits the address is outside it."
+}
