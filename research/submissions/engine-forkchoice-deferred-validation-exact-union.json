@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Engine: block cache changes from forkchoice updates are the union of changes from validating each head alone",
+  "claim": "EthLib can accept a payload off the current chain and save its request for later validation. A forkchoice update (FCU) can settle several such blocks on the way to its proposed head. Two heads can share ancestors, so the second update may stop at a block that the first one has already validated.\nTheorem result gives a conflict-free merge rule for this deferred validation cache. Start with any node and any finite list of builder, version and JSON parameter triples. Run the top-level FCU step forkchoiceUpdatedCustodyStep in order, passing the returned node to the next call. Fix any hash y and any optional KnownBlock value w different from the initial lookup at y. For each request that passes forkchoiceUpdatedParams, run validateChain for its decoded head on the initial node, with the initial block count as fuel. The final batch lookup at y equals w if and only if at least one of these isolated runs gives w at y.\nThus every changed record comes from an isolated run, and every isolated change survives the batch. Two isolated runs that change the same hash must agree on the entire record, including the post-state of a valid block. The law also covers invalidity passed from parent to child. For any overlap between branches, the union depends only on the set of decoded heads. Reordering or repeating requests cannot change it. A decoding failure contributes nothing. A later error in the update does not undo validation.",
+  "novelty": "The merged chain-walk result bounds searches on a fixed payload tree. The archived head-validation result treats idle walks, failed decoding and a still-accepted head that answers SYNCING in one call. Neither compares writes to the mutable blocks map. EthLib's Reachable.lookup protects records already valid or invalid, but does not identify which accepted records settle or what gets stored. The payload delivery result counts newPayload passes and excludes forkchoice updates.\nThe new step is to compare a validation on the original snapshot with one after earlier updates. Each changed entry must come from its original accepted request and the current settled parent. Changes preserve the full blocks used to build the recent chain. At a valid parent the proof uses its actual difficulty and post-state. At an invalid parent it follows the invalid record down the branch. A repeated hash closes a set of accepted blocks that neither walk can change. Otherwise the number of distinct visited entries bounds the fuel needed. The two walks agree at their requested head even when one stops early. At every other hash the comparison retains earlier changes and adds exactly the isolated ones. Lifting this through the build and custody steps rules out both a new record that no isolated run produced and a lost isolated change.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/execution-apis/blob/1ca0818569467cff85b7f41372f22e728d5daa14/src/engine/paris.md#L95-L217",
+      "relationship": "Payload validation steps 1, 4 and 6 cover ancestors, stable verdicts and side-branch sync. Step 5 of engine_newPayloadV1 permits deferral off the canonical chain. Step 4 of engine_forkchoiceUpdatedV1 requires validity before applying a head. The union law concerns EthLib's implementation of this policy."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L9857-L9879",
+      "relationship": "Describes how a node keeps accepted payloads, runs them oldest first on an update and handles an invalid parent or an aborted run. It describes one update, not how the changes from several updates combine."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Node.lean#L161-L467",
+      "relationship": "Lines 161-253 define execution and storage of off-head payloads. Lines 292-316 define validateChain and the decoder gate in validateHead. Lines 343-376 and 417-467 connect validation to the update, build and custody steps. The theorem uses these definitions directly."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Exports/Node.lean#L48-L127",
+      "relationship": "The FCU branch of nodeCall at lines 60-64 calls forkchoiceUpdatedCustodyStep with exportBuilder. The declaration of runNodeOf spans lines 95-127. Its foldlM at lines 117-126 passes the next node to the following request. The theorem starts at the FCU step and allows any builder."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node.lean#L1107-L1119",
+      "relationship": "Reachable.lookup preserves settled records. In the same file, newPayloadStep_of_not_head at lines 232-253 explains how requests enter the accepted cache. The proof uses payloadTree_lookup, recordBlock_lookup_of_ne and storeBuild_keeps at lines 35-37, 492-494 and 951-958."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Node/Grounded.lean#L290-L369",
+      "relationship": "The private lemmas already show that one walk leaves a parent-closed set of accepted blocks alone. Here the proof establishes that such sets in the original snapshot stay fixed across updates and uses that fact to compare two walks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/efaaee17928de54714f7f435dc022998553d47c7/research/submissions/engine-chain-walk-exact-fuel.json",
+      "relationship": "The merged result proves a sharp fuel bound for read-only ancestor searches, including cycles. A search never replaces an accepted entry with a valid post-state or an invalid verdict. Its fuel bound alone cannot compare the records produced by overlapping validations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/6719e84eb324d561d005c34a805f17a6e9342fb7/research/submissions/engine-node-forkchoice-validate-head-exact-fixed.json",
+      "relationship": "The archived result covers one forkchoiceUpdatedStep when validation is idle, the parameters fail to decode or the head stays accepted. It does not follow successful execution or invalid propagation through a batch of updates."
+    }
+  ],
+  "research_direction": "Conflict-free merging of deferred validation results in the EthLib Engine block cache",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compared EthLib's deferred-validation policy with its one-step preservation proofs and the cited walk and head-validation results. The question was whether a snapshot suffices to recover the exact cache changes of a sequential batch. The proof relates two runs before inducting over calls. It uses the pinned EthLib decoder in Engine/ForkchoiceUpdated.lean:466-506, ByHash.length_le_size in Base/Proofs/ByHash.lean:55-58 and forkchoiceUpdatedCustodyStep_eq in Engine/Proofs/Node/Custody.lean:198-213. It imports no research artifact."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/engine-forkchoice-deferred-validation-exact-union.json",
+    "reproduce": "Run pnp check research/submissions/engine-forkchoice-deferred-validation-exact-union.json --lean under Policy v7 with EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c. The only public theorem is result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed and verified the snapshot comparison, the invariant for settled block records and the batch union theorem with AI assistance. The node operations and cited supporting lemmas are from EthLib."
+  },
+  "limitations": "The list contains only forkchoice updates, with no intervening newPayload calls. The result compares final block records by hash, not response values, the selected head, finality, builds, custody or the internal shape of the map. It does not assert that every accepted block settles. It needs no acyclicity, successful execution or successful response. The proof starts at the node step rather than the outer request parser. The comparison is pointwise, not a bound on computation time. It gives a specification for combining validation results, not a concurrent implementation or a requirement that the Engine API run calls in parallel."
+}
