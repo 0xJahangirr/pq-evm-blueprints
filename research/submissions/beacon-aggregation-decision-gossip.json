@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Beacon duties and gossip agree on DVT aggregation decisions (SOUNDNESS.md L11283)",
+  "claim": "Fix an attester duty returned by EthLib attesterDuties on dutyState and any voteState reached from a shared ancestor along accepted chains that keep the duty epoch's fixed activity without crossing PQ. BeaconAggregationDecision.result proves three facts closing the remaining aggregation-decision gap of SOUNDNESS.md L11283.\n\n1. The committee assigned to the duty exists on dutyState and its size fits in 64 bits, so duty.committeeLength.toNat recovers the exact committee size without truncation.\n2. Any beacon committee read on voteState at the duty's slot and committee index has that exact same size, independent of RANDAO seed divergence, and duty belongs to aggregatingDuties duties selections iff the first matching selection in selections for (duty.validatorIndex, duty.slot) passes isAggregator on that voteState committee size.\n3. Before PQ, for every pre-Electra or Electra-to-Heze SignedAggregateAndProof whose store vote state is voteState, slot and committee match the duty, and selection proof matches that first middleware selection, acceptance by validateAggregateAndProof forces duty to belong to aggregatingDuties duties selections.",
+  "novelty": "While EthLib proves committee membership for attesterDuties and prior submissions addressed subscription subnets and custody requirements at SOUNDNESS.md L11283, BeaconApi.Preparation.aggregatingDuties had no theorem linking its 64-bit truncated committeeLength and middleware lookup to gossip validation. The proof establishes lossless 64-bit committee sizing directly from getBeaconCommittee's checked active-set bound, shows committee sizes agree across diverging accepted chains via shared epoch activity without requiring identical RANDAO seeds, and composes this equivalence with validateAggregateAndProof across both legacy and Electra-onward pre-PQ forks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5742",
+      "relationship": "Proved the subscription-subnet part of SOUNDNESS.md L11283; this submission closes the remaining aggregation-decision gap for aggregatingDuties and gossip validateAggregateAndProof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5750",
+      "relationship": "Proved the custody-requirement reachability part of SOUNDNESS.md L11283; this submission addresses the sibling DVT aggregation decision rule in EthLib.Consensus.BeaconApi.Preparation."
+    }
+  ],
+  "research_direction": "EthLib protocol invariants at SOUNDNESS.md L11283",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11283",
+        "title": "Pinned EthLib SOUNDNESS.md",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Documents the unproved aggregation-decision gap in BeaconApi.Preparation addressed by this theorem.",
+        "priority_evidence": "Verified open gap at SOUNDNESS.md L11283 against pinned EthLib@e01e5968, research branch records, open PRs, and upstream EthLib history."
+      }
+    ],
+    "discovery_basis": "Audited pinned EthLib@e01e5968 SOUNDNESS.md L11283 alongside research branch submissions and upstream BeaconApi/Preparation proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-aggregation-decision-gossip.json",
+    "reproduce": "Run pnp check research/submissions/beacon-aggregation-decision-gossip.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd8a18eB1A26E9690403dA701F00C20B978d767fc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formal Lean 4.36.0 proof connecting BeaconApi.Preparation.aggregatingDuties to cross-chain beacon committee sizes and gossip validateAggregateAndProof."
+  },
+  "limitations": "Cross-chain committee size agreement requires both chains to descend from a shared state where the duty epoch's activity is fixed without crossing PQ. The gossip validateAggregateAndProof clause applies before PQ, where selection proofs govern aggregator eligibility; from PQ, aggregation committees replace selection proofs."
+}
