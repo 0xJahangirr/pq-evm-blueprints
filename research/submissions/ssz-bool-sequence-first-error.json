@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "SSZ boolean sequences across three public decoders: exact first error and full output",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, BoolSequence.result proves the following. At ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, BoolSequence.result computes deserialize for every byte array, vector length, list maximum and optional progressive list maximum. At 2^32 bytes or above, offsetOverflow wins. Below that size, vector length mismatch yields scope and exceeding a present list cap yields overLimit. In the remaining cases the first byte outside {0,1} determines notABit, or all bytes decode in order to their boolean values.",
+  "novelty": "An independent specification uses a single find? and map on raw bytes. The proof relates every extracted byte to its original position and establishes the reverse accumulator invariant for all prefixes. This determines which error survives even when several bytes are invalid or the size is also wrong. Round-trip or slicing laws alone do not determine this result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Ssz/Codec/Deserialize.lean#L201-L363",
+      "relationship": "Defines vectorSlices, listSlices and the public deserialize entry with its accumulator loop."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6036",
+      "relationship": "Closed: the exact slicing of a vector into parts. It stops at the parts. This proof follows the public decoder through the value of each element, and covers both list forms too."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1514",
+      "relationship": "Closed: when a list of elements of fixed width is cut into parts, and the ways that this is refused. The elements are not decoded there, so it says nothing on which bad byte is reported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1796",
+      "relationship": "Closed: the slicing by an offset table for elements of variable size. Booleans have a fixed size, so that path is not used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2860",
+      "relationship": "Closed: laws of the element and field loops of the decoder. Here the whole public decoder is computed on the raw bytes, with the size checks before the loop."
+    }
+  ],
+  "research_direction": "EthLib SSZ wire codec conformance for boolean sequences, including EIP-7916 progressive lists.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for notABit, deserializeEachFrom, vectorSlices, listSlices, SSZ bool and Ssz.Codec.Deserialize; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Ssz/Codec/Deserialize.lean#L201-L363",
+        "title": "EthLib SSZ deserialization",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines vectorSlices, listSlices and the public deserialize entry with its accumulator loop."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-28 for notABit, deserializeEachFrom, vectorSlices, listSlices, SSZ bool and Ssz.Codec.Deserialize; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ssz-bool-sequence-first-error.json",
+    "reproduce": "Run pnp check research/submissions/ssz-bool-sequence-first-error.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Only homogeneous boolean vectors, lists and progressive lists are covered. Packed bitlists and bitvectors use different wire formats. This is a conformance result."
+}
