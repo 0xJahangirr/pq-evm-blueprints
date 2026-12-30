@@ -1,0 +1,90 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8483: Hall's criterion for covering a validator cohort at PQ migration by ordering one payload",
+  "claim": "Fix any preset, a Heze state s, an ExecutionRequests payload and a finite cohort C of validator indices. Assume PqRegistrationsDistinct at s and at most 2^64 entries in each of the validator and builder registries. All initial validator registrations belong to C and target their own owner. No validator request consolidates. Neither the initial validator rows nor any validator request use a key derived by computeLegacyXmssPubkey from any validator in s.\nFor each i in C, let K(i) contain its initial key, if present, and the keys of its authorized requests. A request qualifies when the first validator matching its BLS public key is at i, that validator has exit epoch FAR_FUTURE_EPOCH and its execution withdrawal credentials name the request source address. Count distinct 40-byte pqKey values, regardless of who holds them.\nThere is a permutation of the complete validator registration request list for which processParentPqRegistrations succeeds with a state t and every i in C occurs in getValidatorPqRegistrations t if and only if, for every subset U of C, the union of K(i) over i in U has at least |U| elements. The permutation respects the payload bound, preserves multiplicities and changes no other payload field.",
+  "novelty": "Hall's theorem gives distinct choices, but a request for a key that another validator holds does nothing. Even a valid matching might ask two owners to swap keys when neither can move. The proof uses a matching to reach coverage rather than to install that matching.\nKeep each assigned key either on its owner or backed by a pending authorized request. Until coverage, choose only cohort requests. Distinct owners then give fewer rows than assigned keys, so some assigned key is free. Its request appends or replaces a row. It changes no other owner's row or authorization, and injectivity keeps the other witnesses available. Removing one occurrence decreases the remaining length even if the write adds no owner. Once covered, process the entire suffix, including retries and outsiders. Replacements preserve owners, the builder fold leaves their rows alone, and provenance ensures the migration filter keeps them. Conversely, distinct surviving keys and their origins give the matching. Thus a deficient subset rules out every order even when the cohort as a whole has enough keys.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/f34250ba80bf6779e66a9784fde3b0782b5b5b31/EIPS/eip-8483.md#replacing-instead-of-dropping-existing-registrations",
+      "relationship": "EIP-8483 allows a later valid request to replace a registration. Its section on source address authorization explains why a matching key alone does not authorize a write."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#key-migration",
+      "relationship": "EIP-8530 distinguishes registered validators from those that exit at migration. The theorem tests coverage of the registration filter, not the rest of the fork transition."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/PqRegistrations.lean#L55-L123",
+      "relationship": "The transition checks the first registry match and the source. It skips a request if another validator holds the key. The proof derives an append or replacement when the selected key is free."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PqRegistrationRefresh.lean#L372-L395",
+      "relationship": "processParentPqRegistrations_perm proves the same outcome for every ordering of ready refreshes at distinct slots with distinct fresh keys. Here an order may fail to cover the cohort, new owners may join and keys may be contested."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/85fe83e6e3ff4c1d55713e58d00c96ae3f89e08e/research/submissions/eip8483-occupied-key-handoff.json#L5-L7",
+      "relationship": "The occupied-key handoff compares two orders for two occupied slots. This criterion handles a whole cohort and arbitrary alternatives for each owner."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/c4c791044eb1099202355de41c8d49a95120624b/research/submissions/eip8483-ordered-builder-handoffs-at-pq-upgrade.json#L5-L7",
+      "relationship": "The builder result traces one requested key through a fixed order with a one-to-one pairing of owners and targets. Here both the order and the final validator keys are open."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/UpgradePq.lean#L439-L444",
+      "relationship": "On a successful upgrade, upgradeToPq_isActiveAt uses the same filtered registrations to decide which previously active positions remain active at and after the fork epoch."
+    },
+    {
+      "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/Hall/Finite.lean#L242-L250",
+      "relationship": "The finite Hall theorem converts subset counts to an injective choice of keys. It does not order requests or address temporary conflicts."
+    }
+  ],
+  "research_direction": "EthLib consensus: decide validator registration coverage before committing to an EIP-8483 request order.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/Hall/Finite.lean#L242-L250",
+        "title": "Hall's Marriage Theorem for finite index types",
+        "authors": [
+          "Alena Gusakov",
+          "Bhavik Mehta",
+          "Kyle Miller"
+        ],
+        "relationship": "Uses Finset.all_card_le_biUnion_card_iff_existsInjective' on the family of candidate key sets indexed by the cohort.",
+        "priority_evidence": "The pinned Mathlib file proves the finite matching equivalence independently of protocol transitions."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PqRegistrations.lean#L902-L914",
+        "title": "PQ registration payload provenance",
+        "authors": [
+          "Edgars Nemše"
+        ],
+        "relationship": "Uses the origins of final validator rows in both directions. The same module also proves preservation of distinctness and the single-request provenance laws.",
+        "priority_evidence": "The pinned revision already contains processParentPqRegistrations_provenance and the definition of ValidatorPqRegistrationFrom."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PqRegistrationContracts.lean#L458-L476",
+        "title": "Success of the parent payload registration phase",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "Uses the index bounds to lift a permutation of the validator fold through the unchanged builder fold to a successful parent transition.",
+        "priority_evidence": "The pinned processParentPqRegistrations_eq_ok_iff gives the success conditions and the order of both folds."
+      }
+    ],
+    "discovery_basis": "The new step is the equivalence between a static matching condition and coverage by sequential registration writes using every request. The comparison covers the pinned EthLib proofs, Mathlib's finite Hall theorem and related registration results in this repository. It is not an exhaustive search of scheduling literature or a claim of priority for Hall's theorem."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8483-validator-migration-hall-criterion.json",
+    "reproduce": "Run pnp check research/submissions/eip8483-validator-migration-hall-criterion.json --lean under Policy v7 with EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c. The sole public theorem is result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "contributions": "Developed and verified the coverage criterion, the free-key scheduling invariant and its connection to the migration filter with AI assistance. Uses the cited EthLib and Mathlib theorems.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This is a pre-commitment ordering criterion for the consensus layer registration phase only. It does not permit reordering a committed payload or establish execution layer feasibility. All validator requests must be non-consolidating. All initial validator registrations must belong to cohort C and be self-registrations. No initial or proposed validator key may be a legacy key of any validator in the starting registry. The distinctness and registry size assumptions apply to both validators and builders. Coverage means membership in getValidatorPqRegistrations at the resulting state, not a prescribed key assignment or continued activity across intervening transitions. The result does not claim that upgradeToPq always succeeds."
+}
