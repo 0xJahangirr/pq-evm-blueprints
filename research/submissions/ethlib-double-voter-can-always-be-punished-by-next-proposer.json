@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A validator that votes twice can be punished by the very next honest proposer: a block with the proof is valid, and it slashes the offender and nobody else",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibPunishableOffence.result proves the following. Take a beacon state of Electra or Fulu at a slot that has no block yet. Take two votes of one validator that conflict, a double vote or a surround vote, each with a signature that is valid at that state, and let the validator be slashable. Take the honest proposer of the slot, who is not slashed, and the block that it would build with no operation in it, whose execution payload is accepted. The theorem shows that there is a signed block which is that block with the two votes as its one attester slashing and with a new state root, that the signature is the one which the secret key of the proposer makes, and that applySignedBlock with every check on, the signature of the block and the state root included, accepts it. After the block the offender is slashed, and the slashed flag at every other position of the registry is what it was before. The divisors of a slashing in the preset are taken to be positive, as they are in the mainnet preset.",
+  "novelty": "The library proves what the single operation does. SOUNDNESS.md says at line 10709 that its theorems do not show that a block of either run could include a slashing built from the signatures, and at line 10822 that the theorem on the operation is conditional on the inclusion and does not show that the block passes its other checks. The honest block of the library, for which it proves that all steps pass, carries no slashing by definition (HonestBlock.attesterSlashings), so it cannot be used for this. The theorem closes that gap at the two forks. The proof runs every step of the block with the evidence in its body: the header, whose body root is another one now, the payload, the RANDAO reveal, the deposit vote, the slashing with the room for the exit queue, the slashed balance and the reward, the other operations, and then the sync aggregate on the state that the slashing changed, where the registry and the balances are no longer those of the honest block. Then the state root and the signature are put on the block and the block passes the full step.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4952",
+      "relationship": "Merged: the attester slashing of one validator succeeds at its turn in a block, over more forks and epochs, and the flag stays to the end of the block. It takes a block whose steps before the slashing succeed, and for the end of the block it takes that the whole block succeeds. That such a block exists and passes is what is proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6540",
+      "relationship": "Open, by the same author: proof of a double proposal that one node accepts slashes the validator on every branch of another node. It is about the operation on the other branch and builds no block. Here it is a double or surround vote, and the result is a whole valid signed block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6261",
+      "relationship": "Closed: attester slashings for all forks at the level of the operation, with the slashed flag after a block that is assumed to pass. It shows no block that passes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/489",
+      "relationship": "Merged: from PQ, the slashing of many voters is a fold of single slashings and succeeds with enough room. It is about the operation at later forks, not about a block with its other steps, root and signature."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/476",
+      "relationship": "Merged: after the PQ fork a lone double voter is slashed by the operation. It covers other forks and signatures and does not show that a block with it is valid."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4031",
+      "relationship": "Merged: evidence that a block has included can not be used again later in the chain. It starts from an accepted block with the slashing, which is what this theorem provides."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/HonestBlock.lean",
+      "relationship": "Shows that the block of an honest proposer passes its steps and can be signed. That block carries no slashing, a field of its definition. Its private lemmas on the header, the deposit vote, the budget and the empty sync aggregate are followed here, with the reads changed to the state after a slashing."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/DirectSafety/Includable.lean",
+      "relationship": "Shows that a slashing at its turn in a block succeeds or finds the validator slashed already, when the steps before it succeed. It says nothing on the rest of the block, as SOUNDNESS.md line 10822 notes."
+    }
+  ],
+  "research_direction": "Accountability made real: proof of a double vote can always be turned into a valid block that slashes the offender",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for attester slashing, includable, valid block that slashes, punish, double voter, next proposer, whistleblower and slashing evidence; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Line 9238 says that the theorems alone do not show that a block could include such a slashing, and line 10822 that no theorem shows that the block passes its other checks."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for attester slashing, includable, valid block that slashes, punish, double voter, next proposer, whistleblower and slashing evidence; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Transition/StateTransition.lean",
+        "title": "EthLib, the state transition",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines processBlock and applySignedBlock, the full step of a signed block that the theorem runs."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for attester slashing, includable, valid block that slashes, punish, double voter, next proposer, whistleblower and slashing evidence; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Transition/Operations.lean",
+        "title": "EthLib, the operations of a block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines processAttesterSlashing and processOperations, which the evidence goes through."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for attester slashing, includable, valid block that slashes, punish, double voter, next proposer, whistleblower and slashing evidence; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/HonestBlockInput.lean",
+        "title": "EthLib, the block of an honest proposer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines HonestBlock, the block without operations into which the evidence is put."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-28 for attester slashing, includable, valid block that slashes, punish, double voter, next proposer, whistleblower and slashing evidence; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-double-voter-can-always-be-punished-by-next-proposer.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-double-voter-can-always-be-punished-by-next-proposer.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It is a theorem on the EthLib model and says nothing on client programs. It covers Electra and Fulu only. The block carries the evidence and nothing else: no attestations, no deposits, no exits, no execution requests and an empty sync aggregate; it does not show that a block with those and the evidence passes. The evidence names one validator, as two votes signed by it alone do; aggregates of many signers are not covered. The two votes must be valid and the validator slashable at the state of the slot. That the execution payload passes after the header of the block is a premise, for any operations in the body, since the payload step does not read them. That a signature by the secret key of the proposer verifies under its public key is a premise as well; for BLS the library proves it (Signatures.sign_ok and Signatures.verify_sign), and it is taken as a premise to keep the proof small. The state must be within a budget for the stake, with room to the end of 64 bits for the stake, the slot and the exit queue, each key of the sync committee must be in the registry, and the preset and configuration meet conditions that are listed. The theorem does not say that a proposer will include the evidence, how large the loss of the offender is, or what happens to the block in the fork choice. The divisors of a slashing in the preset are positive (Preset.SlashingDivisorsPositive), which EthLib proves of the mainnet preset. EIP-8560 lets the fork choice refuse a block with an attester slashing from an epoch of the configuration on; the theorem is about the state transition, which has no such rule, so it says nothing of the fork choice after that epoch."
+}
