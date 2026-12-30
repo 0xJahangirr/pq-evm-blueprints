@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A timely signed payload vote reaches every assigned seat at a peer within 32 slots of a shared anchor",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPtcDelivery.result proves the following. At EthLib e01e5968, take a Gloas or Heze execution with 32 slots per epoch and one epoch of seed lookahead. An honest sender has a payload committee assignment on a held duty state and sends its signed vote. An honest receiver holds the voted block state for that slot. With the shared anchor, timing and key conditions below, both states return the same committee. Every position of the sender at the up-to-date receiver contains the transmitted payload and blob availability flags, even if one validator has several positions. The flags can independently be true or false.",
+  "novelty": "SOUNDNESS.md lines 7222-7249 describe the common-state lookahead premise. For a recent shared anchor, we recover both transition histories from the execution and derive the committee window from slot distance. We then prove that both vote arrays exist and have room, use the duty-state signature at the receiving handler and turn delivery into two actual table reads via the receiver's fixed point. No successful receiver handler, matching seat assignment or prior vote count is assumed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6375",
+      "relationship": "Starts at PQ with the seat and receiver validation supplied. This result covers the earlier BLS forks and derives the receiving committee and successful recording from the sender duty."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6448",
+      "relationship": "Establishes local voting at Gloas. Its stated scope excludes delivery to another node, which is the conclusion here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4176",
+      "relationship": "Transfers seats across PQ for given chain steps within a common window. Here both paths are recovered from an execution at one pre-PQ fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1558",
+      "relationship": "Studies counts of setPtcVotes. Here the two bits come from a sent signed message and are read in the receiver store."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4496",
+      "relationship": "Studies the local assignment lookup. This proof starts from a successful assignment and transports it to another store."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4503",
+      "relationship": "Assumes receiver majorities for proposal and payment. Here the claim concerns each assigned position before aggregation."
+    }
+  ],
+  "research_direction": "Connect a duty signed on one branch to the receiving fork-choice store in the first 32 slots after a shared anchor.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Reviewed PRs and local submissions for 7249, getPtcAssignment, getPtc_eq_of_chainSteps, PTC lookahead, common ancestor, payload committee, receiver, timely sends and onPayloadAttestationMessage. The local index is incomplete. GitHub search also returned #6375.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7219-L7249",
+        "title": "Scope of the PTC duty proof",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Describes the common-state lookahead and records the gap between a local duty and a network execution."
+      },
+      {
+        "priority_evidence": "Reviewed PRs and local submissions for 7249, getPtcAssignment, getPtc_eq_of_chainSteps, PTC lookahead, common ancestor, payload committee, receiver, timely sends and onPayloadAttestationMessage. The local index is incomplete. GitHub search also returned #6375.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestPtcSeat.lean#L104",
+        "title": "Signing from the duty state",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Relates the receiving handler to a recording operation given paths and a common lookahead."
+      },
+      {
+        "priority_evidence": "Reviewed PRs and local submissions for 7249, getPtcAssignment, getPtc_eq_of_chainSteps, PTC lookahead, common ancestor, payload committee, receiver, timely sends and onPayloadAttestationMessage. The local index is incomplete. GitHub search also returned #6375.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Network.lean#L533",
+        "title": "Network execution",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Provides forward reachability used to recover the transition histories in the two stores."
+      },
+      {
+        "priority_evidence": "Reviewed PRs and local submissions for 7249, getPtcAssignment, getPtc_eq_of_chainSteps, PTC lookahead, common ancestor, payload committee, receiver, timely sends and onPayloadAttestationMessage. The local index is incomplete. GitHub search also returned #6375.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Bls/SignaturesCorrect.lean#L674",
+        "title": "Single-signer BLS verification",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies the bls premise for each signed byte string."
+      }
+    ],
+    "discovery_basis": "Reviewed PRs and local submissions for 7249, getPtcAssignment, getPtc_eq_of_chainSteps, PTC lookahead, common ancestor, payload committee, receiver, timely sends and onPayloadAttestationMessage. The local index is incomplete. GitHub search also returned #6375."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ptc-duty-to-peer-delivery.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-ptc-duty-to-peer-delivery.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork stays between Gloas and Heze inclusive. Signature checks are BLS. Honest stores start forward reachable from one anchor. Held states at the two reads precede the next fork. The voted slot is at most the anchor slot plus 32. Assignment and signing succeed, the sender owns the index, and the receiving block state has its key. The honest receiver holds that state at the message slot, is current in that slot and up to date after the later of send and stabilization plus the delay. The result concerns this event, with no guarantee of later retention, majority, proposer choice, block inclusion, existence of such a run or arbitrary old anchors. Single-signer BLS correctness for this key and signature is an explicit premise, supplied by EthLib.Cryptography.Bls.Signatures.fastAggregateVerify_sign. This keeps the BLS implementation proof outside the export."
+}
