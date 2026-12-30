@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib eth session writer is version-blind: eth/68 session sends eth/69/71/72 messages its decoder rejects (formal)",
+  "claim": "At pinned EthLib 102cfcdc, Message.decode takes the negotiated EthVersion and rejects IDs that version does not use as unknownId (BlockRangeUpdate 0x11 needs eth/69, GetBlockAccessLists 0x12 eth/71, GetCells 0x14 eth/72), but Message.encode takes no version and sendEth never reads session.version. Existential Contribution.result (baseline symbols only) exhibits an active eth/68 session (both Status done) that sendEth accepts sending all three messages; each encodes successfully, Message.decode eth68 rejects its bytes as unknownId of its ID, and the decoder of the message's own version (eth69/eth71/eth72) accepts the same bytes back as that message. Semantically, for every fork, session, version v and message m, changing only session.version to v never changes whether sendEth refuses the send. So the session writer can emit wire bytes the negotiated-version decoder refuses, with no version check anywhere on the send path.",
+  "novelty": "First credited-track record isolating the eth capability send-path version blindness. Race check 2026-12-30: GitHub code search over pq-evm-blueprints research/submissions for sendEth, Message.encode, getCells, unknownId, version-blind all returned 0; open PR search for sendEth found only #2415 (EL session export dispatch classification, explicitly disjoint from receiveEth/sendEth rules), version-blind open PRs #1970/#1542 are Beacon API/proposer-builder entries. Sweep 2026-12-29 at research 11482f05 (1707 submissions) likewise grep-clean. Closest upstream FitsVersion/decode_encode pins that a fitting message reads back; it never states sendEth/encode accept non-fitting messages on a negotiated session.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdc EthLib.Execution.Network.Message/Session and Proofs.Network.Message",
+      "relationship": "Upstream definitions composed here: Message.encode (no version argument), Message.decode/ofItem version gates, sendEth (never reads session.version), FitsVersion and decode_encode used for the own-version roundtrip."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #2415 EL session export dispatch exact",
+      "relationship": "Classifies export entry dispatch and explicitly excludes the eth receiveEth/sendEth rules; does not state send-path version blindness."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research discv5-whoareyou-encode-nonempty-message (credited, author's round 4)",
+      "relationship": "Same writer-produces-what-reader-rejects shape in discv5; different protocol, message set and version mechanism (eth capability negotiation), no entailment."
+    }
+  ],
+  "research_direction": "EthLib eth capability (devp2p eth/68-72) writer/reader soundness: Message.encode and sendEth acceptance versus Message.decode negotiated-version ID gating",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/102cfcdca98a8fd0979a0ca5d354147007f1ec96",
+        "title": "EthLib pinned Execution.Network.Message and Session",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies pinned Message.encode/decode/ofItem, EthSession/sendEth and Proofs.Network.Message FitsVersion/decode_encode.",
+        "priority_evidence": "pq-evm-blueprints pins EthLib at 102cfcdca98a8fd0979a0ca5d354147007f1ec96, Lean 4.36.0."
+      },
+      {
+        "reference": "https://github.com/ethereum/devp2p/blob/9a2eb4d5b9f652063eb28e55753fb877a311e07d/execution/eth.md",
+        "title": "devp2p eth capability specification",
+        "authors": [
+          "ethereum/devp2p contributors"
+        ],
+        "relationship": "Normative source cited by Session.lean/Message.lean: negotiated version determines the message set; BlockRangeUpdate eth/69, access lists eth/71, cells eth/72.",
+        "priority_evidence": "Session.lean and Message.lean cite eth.md sections Basic Operation and Protocol Messages at devp2p 9a2eb4d5."
+      }
+    ],
+    "discovery_basis": "Higher-odds sweep 2026-12-29 across all 6 ethpq tracks ranked this first (35-45%); race re-check 2026-12-30 via GitHub code/open-PR search (0 credited hits for sendEth/Message.encode/getCells/unknownId/version-blind in submissions; closest open #2415 disjoint). Manual audit of pinned Message.lean decode gates versus encode signature and Session.lean sendEth body (session.version unread); witnesses verified by Lean kernel, own-version roundtrip via upstream decode_encode, eth/68 rejection via RLP decode_encode plus ofItem branch simp."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eth-sendeth-version-blind-encode-decode-rejects.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/eth-sendeth-version-blind-encode-decode-rejects.json --lean with the pinned Policy v7 image; locally lake build Contribution under Lean 4.36 importing EthLib.Execution.Network.Session and EthLib.Execution.Proofs.Network.Message at 102cfcdc. Axioms: propext, Classical.choice, Quot.sound only; no sorry/native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC823Ea6c8955B9185b7B5bE2B36996e62BBe9674",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found and formalized the eth session send-path version-blindness counterexample over pinned EthLib definitions, including three version-tier witnesses and the general sendEth version-independence statement."
+  },
+  "limitations": "Writer-side asymmetry only: a jury may weigh version selection as the caller's responsibility, since EthSession documents that messages are read as the negotiated version and the decoder of that version gives such messages. The hook is that sendEth is the session's own send gate (it checks Status ordering, transaction resend/blob rules and request tracking) yet never checks the negotiated version it stores, and encode cannot check it at all. No claim about snap, Status form mismatch, receipt part forms, or announcement forms."
+}
