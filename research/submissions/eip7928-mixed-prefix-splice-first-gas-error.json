@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7928 and EIP-8037: predict the first gas error or the settled totals of a mixed batch after a new prefix",
+  "claim": "Fix one EthLib block environment at Paris or later. Suppose the indexed scan of applyBodyTransaction on a batch xs succeeds from body src with zero gas counters, zero cumulative charge and empty output lists. Keep the output before each transaction and the final output z. Separately, suppose applyTransactions on a prefix ys from body dst succeeds with output p.\nLet L be the block access list built by z. Require BlockState.AgreesOnList between the block state of src and the block state at p. This compares optional accounts and storage words where L names them, and code lookup results only at the hashes of those accounts in src. No global code availability or agreement at intermediate states is assumed.\nFor batch transaction i, add the execution, state and blob gas at p to the corresponding settled counters just before i in the source run. At these shifted counters, use checkBlockGas for ordinary transactions. For an EIP-8141 frame transaction, use checkFrameTransaction and then checkGasCapacity with frameReservations and its blob gas. Test in order.\nThe result of applyTransactions from dst on ys ++ xs, projected on success, equals the following prediction. The first failed test returns BlockError.invalidTransaction with zero-based index ys.length + i and the exact inclusion error. If every test passes, block gas adds component by component, cumulative gas charged adds separately, and the transaction results and logs of p precede those of z. The prediction does not execute the batch again.",
+  "novelty": "A transaction can reserve more gas than it ultimately uses. Testing only the sum of the prefix and batch totals can miss a rejection in the middle. Summing reservations instead ignores what earlier transactions actually settled. The proof pairs each reservation with the counters immediately before it.\nA new prefix can change prior writes, builder records, indices and counters together. The frame-only sparse replay equivalence fixes the incoming writes, records and counters. The frame suffix capacity theorem fixes the body and indices. Neither supplies the intermediate run needed to apply the other to a mixed batch.\nThe final list covers earlier steps because later joins extend the builder. In the other direction, agreement follows the current code hashes of listed accounts. A fresh transaction has no pending code. An account therefore keeps its hash, takes the empty hash or points to code written by this transaction. The builder fetches code only on a change, so recording the replay succeeds even with different prior records. The same cases give agreement for the next step, even if it calls newly installed code.\nFor ordinary transactions the recorded sender read preserves the sender checks in both inclusion orders. For frames the proof first changes state at the original counters, then moves the capacity check. The two folds stop at the same error without assuming a successful replay.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/AccessListAgrees.lean#L34-L48",
+      "relationship": "Both this theorem and eip7928-frame-batch-sparse-replay-iff use the incoming hashes in AgreesOnList. That frame-only result compares successful full outputs under a change of base state. Here a prefix can also change prior writes and gas. We predict the first rejection or four success fields."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/FrameSuffixReplay.lean#L93-L116",
+      "relationship": "Like the merged eip8141-frame-suffix-reservation-replay, this compares a frame scan with a fixed gas offset on the same body and indices. It characterizes successful traces. We allow ordinary transactions between frames and locate the first block error after changing the prefix."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/AccessListComplete.lean#L49-L98",
+      "relationship": "The proof uses coverage after a join and extension by either transaction kind. The merged hegota-bal-transaction-footprint and eip7928-bal-exclusion identify support and minimum list size or row count. Here coverage of one run suffices to compare two executions, without a minimality assumption."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/NoninterferenceRun.lean#L481-L516",
+      "relationship": "processTransaction_agrees transports one ordinary execution after inclusion. The merged ethlib-independent-transactions-any-order permutes independent ordinary transactions before Hegota. We keep the order, allow dependencies and check inclusion at the new counters."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/Inclusion.lean#L156-L184",
+      "relationship": "Before Glamsterdam the ordinary check reserves no state gas. From Glamsterdam it reserves the full gas limit against state capacity. The merged gas-capacity-first-failure-frontier resolves precedence within one check. Here the index and error identify the first failing transaction."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Process.lean#L777-L819",
+      "relationship": "EIP-8037 settlement counts net state gas and applies the calldata floor to execution gas. The merged mixed-block-receipt-supply uses gas charged after refunds to reconcile ETH supply within one successful block. We use settled block counters to predict whether a different prefix causes a rejection."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/FrameInclusion.lean#L32-L77",
+      "relationship": "EIP-8141 uses distinct frame budgets and an execution floor. Successful source inclusion fixes the static validation, so only the capacity test can newly fail at this step."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/AccessListBuilder.lean#L142-L166",
+      "relationship": "recordAccountWrite reads code only if the hash changed since the start of the position. We prove that this lookup succeeds for replayed transactions. Unlike the sufficient condition in Blocks.Codes, our argument needs no code availability for unrelated accounts."
+    }
+  ],
+  "research_direction": "EthLib execution: reuse an ordered batch trace to test a different block prefix without running the batch again.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/AccessListAgrees.lean#L59-L94",
+        "title": "From access list coverage to reads and sender checks",
+        "authors": [
+          "Alexander Hicks",
+          "Thomas Coratger"
+        ],
+        "relationship": "Adapts the coverage and sender arguments. The ordinary inclusion equality shifts counters, handles both sides of Glamsterdam and retains the exact error.",
+        "priority_evidence": "The pinned EthLib file already proves both private lemmas at unchanged gas."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/CodeRules.lean#L243-L283",
+        "title": "Code origin through an ordinary transaction",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Adapts the private code origin argument via runTransaction_eq_ok and deleteAccounts_invariant. Only origin is needed, not the rules on code bytes. The same invariant supplies both join success and agreement after the join.",
+        "priority_evidence": "The pinned proof composes preservation through gas purchase, message execution, settlement and deletions."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FrameNoninterference.lean#L1074-L1099",
+        "title": "Agreement for frame inclusion and execution",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses frameTransaction_agrees to change the block state before moving inclusion to the shifted counters.",
+        "priority_evidence": "The pinned theorem transports one frame transaction with the same prior gas."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/1062c968ac5bb77b83eead2dbbe50eb3d3868d54/research/submissions/eip7928-frame-batch-sparse-replay-iff.json#L5-L7",
+        "title": "EIP-7928 and EIP-8141: agreement on the output access list suffices to replay a frame batch",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "Adapts the frame code origin argument, not an import. The earlier equivalence keeps the starting writes and builder records fixed. Here the proof handles ordinary steps too, allows different builders and predicts errors at shifted indices.",
+        "priority_evidence": "The cited revision states the frame-only result and its use of incoming code hashes."
+      }
+    ],
+    "discovery_basis": "The question was whether one comparison at the cut and a sequence of reservation checks determine the actual result of concatenation. I compared the pinned EthLib execution proofs with merged and open PEB work on access lists, transaction ordering, frame replay and gas capacity. This search does not establish priority across other execution models or unpublished work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7928-mixed-prefix-splice-first-gas-error.json",
+    "reproduce": "Run pnp check research/submissions/eip7928-mixed-prefix-splice-first-gas-error.json --lean under Policy v7 with EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c. The only public theorem is result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "contributions": "Developed and verified the mixed batch induction, shifted checks, builder join and indexed error equality with AI assistance. Adapts the cited EthLib coverage, sender and code origin arguments and the frame invariant from my earlier frame-only proof.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This is the transaction stage with default overrides, not whole-block validation. The prefix and batch must succeed separately in the same environment from Paris onward. The list is built during execution, not assumed to match a header commitment. EIP-8037 state gas reservations apply from Glamsterdam and frames require Hegota or later. Entry agreement is sufficient, not proved necessary. The prediction still needs the source gas counters before each transaction, which the final list alone does not provide. Success does not rule out internal execution errors. The conclusion does not compare final states, access lists, receipts or state roots."
+}
