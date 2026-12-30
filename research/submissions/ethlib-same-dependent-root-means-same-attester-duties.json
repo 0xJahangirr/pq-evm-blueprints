@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Two beacon nodes that give the same dependent root give the same attester duties, whatever their heads and starting points, or SHA-256 is broken",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibSameDuties.result proves the following. Take two beacon nodes in EthLib. Each starts from its own state, a genesis state or the state after any block, and follows its own slots, blocks and fork upgrades to its own state, at any fork before PQ. Ask both for the attester duties of the same validators in the same epoch, from epoch 2 on, where both starts are before the previous epoch. If both answers of dutiesResponse carry the same dependent_root, the two answers are equal: the same validators, public keys, slots, committees, committee sizes and seats. The two nodes may have different heads, be on different branches, be at different forks and be in different epochs. The only alternatives are failures of the hash, and the theorem names them: two different 64-byte inputs with one SHA-256 digest, hashed for the two block headers or the two states behind that root, or a state of one of the nodes that hashes to 32 zero bytes.",
+  "novelty": "The Beacon API tells a validator client to compare dependent_root and to fetch its duties again only when it changes. EthLib computes that root and the duties by separate reads of the state, one from the block roots and one from the RANDAO mixes and the registry, and proves facts about each. Nothing relates the two. PR 6184 shows that duties stay the same after a state that two branches share, and says in its limitations that it assumes the shared state and does not derive it from equal dependent roots. This proof derives it. An invariant along the chain shows that every block root that a state records names the state after one block, through the state root that the next slot writes into the header, and that the empty slots after that block lead to one state only. Equal roots then give equal headers and equal states or a SHA-256 collision. This step needs care: the root of a state leaves out keys that its fork does not use, and the hash alone does not say which fork a state is at. The invariant of the state transition settles the first, and the fact that EthLib keeps each state on the fork schedule settles the second. So both nodes passed through one common state at the start of the epoch before the duty, although they need not share a start. From there the seed, the active set, the committee count and the keys are the same in both.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6184",
+      "relationship": "Open, same author: duties stay the same on every branch after a shared state, before PQ. Its limitations say that the shared state is assumed and not derived from equal dependent roots. This theorem derives it, for nodes that may have started from different states, and states the result for the whole API answer with keys and seats."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4656",
+      "relationship": "Closed: which slot the dependent root of the proposer and payload committee duties is read from. It does not say what an equal root implies for the duties."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3456",
+      "relationship": "Closed: at the PQ fork epoch the dependent root does not fix the attesters. This theorem is about all states before PQ, where it does."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4596",
+      "relationship": "Merged, same author: attester duties count the active seats of the public committee answer of one state. It compares two endpoints and not two nodes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/BeaconApi/Duties.lean",
+      "relationship": "Facts about the duties and about the dependent root of one state, such as attesterDuties_committee and dependentRoot_eq. No theorem there relates the root to the duties."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/ActiveKept.lean",
+      "relationship": "getActiveValidatorIndices_eq_of_chainSteps: two runs from a shared state keep one active set. It is a step here, once the shared state is found."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6131",
+      "relationship": "Open, same author: one last state fixes the validated chain that leads to it from one first state. It starts from equal states of one start and says that it does not compare chains that end in different states. Here the two last states and the two starts differ, only one recorded root is equal, and the result is about duties."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6356",
+      "relationship": "Open, same author: an aggregate accepted at one node passes the checks in a block of another node, over two fork choice stores that hold the voted block. It binds the state of a block that both stores hold by its root. Here no block or store is shared; the common state is recovered from the root that a later state records."
+    }
+  ],
+  "research_direction": "Proves the promise of dependent_root in the Beacon API: an equal root gives equal attester duties.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for dependent root, dependent_root, attester duties, proposer duties, shuffling, two nodes and duty caching, and the SOUNDNESS.md of EthLib for dependentRoot. 6184 assumes a shared state. 4656 and 1597 state which slot the root is read from. 3456 is about the PQ fork epoch. 6131 and 6356 bind states by a root, for other purposes. No result derives equal duties from equal roots.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/BeaconApi/Duties.lean",
+        "title": "EthLib, the duty answers of the Beacon API",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines dutiesResponse, attesterDuties and dependentRoot, the subject of the theorem."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for dependent root, dependent_root, attester duties, proposer duties, shuffling, two nodes and duty caching, and the SOUNDNESS.md of EthLib for dependentRoot. 6184 assumes a shared state. 4656 and 1597 state which slot the root is read from. 3456 is about the PQ fork epoch. 6131 and 6356 bind states by a root, for other purposes. No result derives equal duties from equal roots.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Transition/StateTransition.lean",
+        "title": "EthLib, the slot and block steps",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the slot step that writes the state root into the header and records the block root."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for dependent root, dependent_root, attester duties, proposer duties, shuffling, two nodes and duty caching, and the SOUNDNESS.md of EthLib for dependentRoot. 6184 assumes a shared state. 4656 and 1597 state which slot the root is read from. 3456 is about the PQ fork epoch. 6131 and 6356 bind states by a root, for other purposes. No result derives equal duties from equal roots."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-same-dependent-root-means-same-attester-duties.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-same-dependent-root-means-same-attester-duties.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Attester duties only; proposer, sync committee and payload committee duties are not covered. Both nodes are before PQ: the upgrade to PQ removes unregistered validators, and closed PR 3456 describes how the dependent root misses that. The first two epochs are excluded, since their dependent root is the genesis root that the caller passes. Each start must be before the first slot of the epoch before the duty, must have a latest header at its own slot with an empty state root, as a genesis state or a state after a block has, must keep the invariant of the state transition, and must be at the fork of its epoch; the theorem does not check this for a downloaded checkpoint. The fork epochs must be in order. An epoch must have at least two slots, both seed lookaheads must be at least one epoch, and the sizes of the preset must not be zero, as on mainnet. Both answers must succeed. The theorem names a collision or a zero root and does not bound the chance of either. It is about EthLib's definitions, not about another client."
+}
