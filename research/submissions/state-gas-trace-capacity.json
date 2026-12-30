@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact starting gas for signed charge and refill traces of the EthLib EIP-8037 meter",
+  "claim": "Fix a list of pairs (c,d), with c a natural execution charge and d a signed state charge applied after c. Each row runs the native StateGasMeter charge, chargeState and refill operations. Fold the list right from (0,0), sending the suffix pair (E,P) to (c+E,c+max(0,d+P)). Starting with reservoir r, the native fold succeeds exactly for execution budgets g with g ≥ max(E, max(0,P−r)). The bound is attained at the meter boundary.",
+  "novelty": "For a repaid meter, H = gasLeft + spill and C = reservoir − spill. The execution debit needs H and H+C each at least c. A signed state update then changes C by −d, so the suffix imposes a separate bound. These give the exact backwards recurrence and allow repeated reservoir queries from two integers. A refund later in the row cannot pay its execution charge. For the native slot charge s = 97,920, the synthetic traces [(100,s),(100,−s),(1000,0)] and [(100,s),(1000,0),(100,−s)] share execution total, net state cost and peak state-only use. At zero reservoir they still need 98,120 and 99,120 gas respectively.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4838",
+      "relationship": "Uses the held-execution and two-pool coordinates to relate two instruction runs. We characterize the least budget for existence of success on an explicitly fixed signed meter trace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6115",
+      "relationship": "Adjacent operations of the same kind combine exactly. A charge before a refill can still fail. The mixed trace theorem records that intermediate condition."
+    },
+    {
+      "reference": "https://www.cs.cmu.edu/afs/cs.cmu.edu/project/scandal/public/papers/CMU-CS-90-190.html",
+      "relationship": "Provides the general scan framework. The new guarantee is the exact refinement of the native partial operations by two balance inequalities, including the pre-refill debit."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Gas/StateGasRun.lean",
+      "relationship": "Runs.keeps and Runs.repaid characterize the endpoint after a successful run of native operations. The new boundary proof eliminates the prior existence assumption for a supplied fixed trace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/796",
+      "relationship": "Derives exact budget bounds and first-error information for the authorization-list prelude. The new list of signed state updates admits refills and accounts for the execution charge immediately before each refill."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6480",
+      "relationship": "Optimizes transaction ordering for robust block-gas gates under possible re-settlements. This result operates within a fixed frame-level meter trace before settlement."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8037",
+      "relationship": "Specifies reservoir-first state charging, execution-only charging, and spill-first state refills. The checked native functions implement those operations."
+    }
+  ],
+  "research_direction": "EthLib EVM gas accounting and exact EIP-8037 fixed trace budget estimation",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4838",
+        "title": "Gas monotonicity and stuck-state exclusion for EIP-8037 and EIP-8141 meters",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "Uses the held-execution and two-pool coordinates to relate two instruction runs. We characterize the least budget for existence of success on an explicitly fixed signed meter trace.",
+        "priority_evidence": "Merged contribution #4838 states the two coordinate differences explicitly in stateDom."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6115",
+        "title": "Same-kind charges and refills splice on the EthLib state gas meter",
+        "authors": [
+          "mahafuzamun943-design"
+        ],
+        "relationship": "Adjacent operations of the same kind combine exactly. A charge before a refill can still fail. The mixed trace theorem records that intermediate condition.",
+        "priority_evidence": "Closed contribution #6115 gives an exact additive splice for each operation independently."
+      },
+      {
+        "reference": "https://www.cs.cmu.edu/afs/cs.cmu.edu/project/scandal/public/papers/CMU-CS-90-190.html",
+        "title": "Prefix Sums and Their Applications",
+        "authors": [
+          "Guy E. Blelloch"
+        ],
+        "relationship": "Provides the general scan framework. The new guarantee is the exact refinement of the native partial operations by two balance inequalities, including the pre-refill debit.",
+        "priority_evidence": "CMU-CS-90-190 gives the general prefix scan operation and its applications."
+      }
+    ],
+    "discovery_basis": "Derived a necessary-and-sufficient bound by tracking held execution and signed state credit before and after each native action. Compared public endpoint, monotonicity, homogeneous splice, authorization-list and block-level gas results, and independently reviewed the fixed trace theorem."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/state-gas-trace-capacity.json",
+    "reproduce": "Verify the artifact under Blueprints Policy v7, Lean 4.36.0 and EthLib e01e5968. The selected declaration is EthLib.Execution.Evm.StateGasMeter.foldlM_charge_chargeState_refill_ok_iff."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin (alaminvyn) directed and scoped this research. Codex derived the recurrence, formalized it, and verified the proof. A separate Codex reviewer checked mathematical correctness and merit. EthLib supplies the CC0-1.0 native baseline.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Native Lean proof, separate mathematical review and independent integer replay"
+    }
+  },
+  "limitations": "The theorem assumes the list of meter costs is given. It does not assert the reachability of that cost list from EVM bytecode or cover gas-sensitive control flow, nested calls, rollback, commits, or transaction admission. The example uses synthetic meter charges and makes no claim of measured performance."
+}
